@@ -3,16 +3,17 @@ import type { PruebaSincronismo } from "../domain/prueba";
 import { fmt } from "../domain/sincronismo";
 import { anular, listarPruebas } from "../storage/pruebas";
 import type { Db } from "../storage/db";
+import type { Sistema } from "../domain/sistemas";
 
-export function PantallaHistorial({ db, version }: { db: Db | null; version: number }) {
+export function PantallaHistorial({ db, version, sistema }: { db: Db | null; version: number; sistema: Sistema }) {
   const [pruebas, setPruebas] = useState<PruebaSincronismo[]>([]);
   const [filtro, setFiltro] = useState("");
   const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     if (!db) return;
-    void listarPruebas(db, filtro.trim() ? filtro.trim().toUpperCase() : undefined).then(setPruebas);
-  }, [db, filtro, version, recarga]);
+    void listarPruebas(db, { sistema, ...(filtro.trim() ? { tag: filtro.trim().toUpperCase() } : {}) }).then(setPruebas);
+  }, [db, filtro, version, recarga, sistema]);
 
   async function pedirAnulacion(id: string) {
     if (!db) return;

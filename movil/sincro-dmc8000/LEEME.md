@@ -1,7 +1,16 @@
-# Sincronismo grupo–red · DMC 8000
+# Sincronismo grupo–red · DMC 8000 y DeepSea + CAT
 
 PWA sin conexión para poner en servicio y diagnosticar el paralelo de grupos
-electrógenos con la red en sistemas con control maestro DMC 8000.
+electrógenos con la red. Arriba se elige el sistema:
+
+- **DMC 8000 (Cummins):** control maestro DMC 8000 sobre controladores PowerCommand.
+- **DeepSea + CAT 800 kW:** un DSE8610 MKII por grupo CAT (1000 kVA), enlazados por
+  MSC, y un DSE8660 MKII en la acometida. «Paralelo con red» pasa a ser una central
+  de N grupos (recorte de punta o carga base, arranque por demanda, reparto por
+  grupo) y el diagnóstico y la lista son los propios de DSE (MSC, J1939 con el ECM
+  CAT, polarización de velocidad y de tensión, desacople de red).
+
+Cada prueba guardada lleva su sistema; el historial muestra las del sistema elegido.
 
 | Pestaña | Qué hace |
 |---|---|
@@ -10,8 +19,9 @@ electrógenos con la red en sistemas con control maestro DMC 8000.
 | Diagnóstico | Síntomas → causas probables → qué verificar (no sincroniza, sin permisivo 25, potencia inversa, reactivos, oscilación, pérdida de red). |
 | Historial | Pruebas guardadas en el teléfono (IndexedDB). Se anulan con motivo; no se borran. |
 
-Los nombres de parámetros, menús y códigos de falla del DMC 8000 no están en la
-app: se confirman en el manual del equipo instalado.
+Los nombres de parámetros, menús y textos de alarma exactos del DMC 8000 y de los
+DSE no están en la app: se confirman en el manual del equipo y, en DeepSea, en
+DSE Configuration Suite para el firmware instalado.
 
 ## Estructura
 - `src/domain/` cálculos y reglas puras (sin React)

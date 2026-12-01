@@ -39,3 +39,10 @@ summary { cursor:pointer; font-weight:600; } h4 { margin:10px 0 4px; }
 .tarjeta header { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .tarjeta time { color:var(--suave); font-size:.85rem; }
 .tarjeta.anulada { opacity:.6; } .tarjeta.anulada b { text-decoration:line-through; }
 .etiqueta { margin-left:auto; font-size:.85rem; font-weight:600; }
+.sistemas, .modo { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; }
+.sistemas button.activo, .modo button.activo { background:var(--acento); color:#111; border-color:var(--acento); font-weight:600; }
+.barra-grupos { display:flex; gap:8px; align-items:end; margin:8px 0; }
+.grupo { flex:0 1 56px; height:90px; border:1px solid var(--borde); border-radius:8px; background:var(--panel); position:relative; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; }
+.grupo span { display:block; background:var(--ok); opacity:.55; }
+.grupo small { position:absolute; top:4px; left:0; right:0; text-align:center; color:var(--suave); }
+.grupo.marcha { border-color:var(--ok); }

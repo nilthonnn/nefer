@@ -1,9 +1,11 @@
 /** Registro de una prueba de sincronismo. Se anula, no se borra. */
 import { evaluarCierre, type MedidasSincronismo, type ResultadoSincronismo } from "./sincronismo";
 import type { Respuesta } from "./checklist";
+import type { Sistema } from "./sistemas";
 
 export interface PruebaSincronismo {
   id: string;
+  sistema: Sistema;
   tag: string;
   fecha: string;
   medidas: MedidasSincronismo;
@@ -14,6 +16,7 @@ export interface PruebaSincronismo {
 }
 
 export interface DatosNuevaPrueba {
+  sistema: Sistema;
   tag: string;
   medidas: MedidasSincronismo;
   checklist?: Record<string, Respuesta>;
@@ -29,6 +32,7 @@ export function crearPrueba(d: DatosNuevaPrueba, ahora: Date, id: string): Prueb
   if (!tag) throw new Error("El TAG del grupo es obligatorio");
   return {
     id,
+    sistema: d.sistema,
     tag,
     fecha: ahora.toISOString(),
     medidas: { ...d.medidas },

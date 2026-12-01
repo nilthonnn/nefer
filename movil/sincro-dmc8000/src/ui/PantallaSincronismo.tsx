@@ -1,18 +1,17 @@
 import { useMemo, useState } from "react";
 import { evaluarCierre, fmt, type MedidasSincronismo } from "../domain/sincronismo";
-import { CHECKLIST, type Respuesta } from "../domain/checklist";
+import type { ItemChecklist, Respuesta } from "../domain/checklist";
+import { SISTEMAS, type Sistema } from "../domain/sistemas";
 import { crearPrueba } from "../domain/prueba";
 import { guardarPrueba } from "../storage/pruebas";
 import type { Db } from "../storage/db";
 import { Campo, Comprobaciones } from "./comun";
 import { Sincronoscopio } from "./Sincronoscopio";
 
-const INICIAL: MedidasSincronismo = {
-  kVA: 2000, vGenV: 4170, vRedV: 4160, fGenHz: 60.05, fRedHz: 60, faseDeg: 0, rotacionCorrecta: true, tCierreMs: 80,
-};
+interface Props { db: Db | null; sistema: Sistema; checklist: readonly ItemChecklist[]; alGuardar: () => void }
 
-export function PantallaSincronismo({ db, alGuardar }: { db: Db | null; alGuardar: () => void }) {
-  const [m, setM] = useState(INICIAL);
+export function PantallaSincronismo({ db, sistema, checklist, alGuardar }: Props) {
+  const [m, setM] = useState<MedidasSincronismo>(SISTEMAS[sistema].medidasIniciales);
   const [tag, setTag] = useState("");
   const [obs, setObs] = useState("");
   const [lista, setLista] = useState<Record<string, Respuesta>>({});
@@ -24,7 +23,7 @@ export function PantallaSincronismo({ db, alGuardar }: { db: Db | null; alGuarda
   async function guardar() {
     if (!db) return;
     try {
-      await guardarPrueba(db, crearPrueba({ tag, medidas: m, checklist: lista, observaciones: obs }, new Date(), crypto.randomUUID()));
+      await guardarPrueba(db, crearPrueba({ sistema, tag, medidas: m, checklist: lista, observaciones: obs }, new Date(), crypto.randomUUID()));
       setMensaje("Prueba guardada en el teléfono"); setObs(""); setLista({}); alGuardar();
     } catch (e) { setMensaje((e as Error).message); }
   }
@@ -60,8 +59,8 @@ export function PantallaSincronismo({ db, alGuardar }: { db: Db | null; alGuarda
       )}
 
       <details>
-        <summary>Lista de puesta en servicio ({Object.keys(lista).length}/{CHECKLIST.length})</summary>
-        {CHECKLIST.map((it) => (
+        <summary>Lista de puesta en servicio ({Object.keys(lista).length}/{checklist.length})</summary>
+        {checklist.map((it) => (
           <div key={it.id} className="item">
             <span><small>{it.grupo}</small><br />{it.texto}</span>
             <div className="botones">

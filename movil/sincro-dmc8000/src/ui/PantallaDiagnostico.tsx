@@ -1,11 +1,10 @@
-import { SINTOMAS } from "../domain/diagnostico";
+import type { Sintoma } from "../domain/diagnostico";
 
-export function PantallaDiagnostico() {
+export function PantallaDiagnostico({ sintomas, nota }: { sintomas: readonly Sintoma[]; nota: string }) {
   return (
     <section>
-      <p className="nota">Causas típicas de sistemas de paralelo con control maestro. Los nombres de parámetros y
-        códigos de falla del DMC 8000 y de los controladores de grupo se confirman en el manual del equipo instalado.</p>
-      {SINTOMAS.map((s) => (
+      <p className="nota">{nota}</p>
+      {sintomas.map((s) => (
         <details key={s.id}>
           <summary>{s.titulo}</summary>
           <h4>Causas probables</h4>
