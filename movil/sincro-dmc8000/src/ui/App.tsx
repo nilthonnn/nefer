@@ -7,10 +7,11 @@ import { CHECKLIST_DEEPSEA, SINTOMAS_DEEPSEA } from "../domain/deepsea";
 import { PantallaSincronismo } from "./PantallaSincronismo";
 import { PantallaReparto } from "./PantallaReparto";
 import { PantallaCentral } from "./PantallaCentral";
+import { PantallaRed } from "./PantallaRed";
 import { PantallaDiagnostico } from "./PantallaDiagnostico";
 import { PantallaHistorial } from "./PantallaHistorial";
 
-const PESTANAS = ["Sincronismo", "Paralelo con red", "Diagnóstico", "Historial"] as const;
+const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Diagnóstico", "Historial"] as const;
 type Pestana = (typeof PESTANAS)[number];
 const CLAVE = "sincro-sistema";
 
@@ -57,6 +58,7 @@ export function App() {
             checklist={sistema === "deepsea" ? CHECKLIST_DEEPSEA : CHECKLIST} alGuardar={() => setVersion((v) => v + 1)} />
         )}
         {pestana === "Paralelo con red" && (sistema === "deepsea" ? <PantallaCentral /> : <PantallaReparto />)}
+        {pestana === "Red comercial" && <PantallaRed sistema={sistema} />}
         {pestana === "Diagnóstico" && (
           <PantallaDiagnostico sintomas={sistema === "deepsea" ? SINTOMAS_DEEPSEA : SINTOMAS} nota={NOTA_DIAG[sistema]} />
         )}

@@ -16,6 +16,7 @@ Cada prueba guardada lleva su sistema; el historial muestra las del sistema eleg
 |---|---|
 | Sincronismo | Ventana de cierre según IEEE 1547-2018 (tabla 5) por potencia del grupo; ΔV, Δf, Δφ, ángulo de avance del interruptor, tiempo en ventana y sincronoscopio. Lista de puesta en servicio (OK/NO/NA) y guardado por TAG. |
 | Paralelo con red | Carga base y recorte de punta: importación/exportación, kVA y kVAR del grupo, tiempo de rampa, avisos de exportación sin permiso y de carga baja. |
+| Red comercial | **Retorno sin corte:** descarga en rampa y tiempo en paralelo contra el máximo de la distribuidora (propone la rampa mínima). **Ajustes de desacople:** 27/59, 81U/O, ROCOF y salto de vector contra una referencia editable (por defecto IEEE 1547-2018 cat. II, 60 Hz, como supuesto). **Corte de red:** despeje ≤ 2 s, margen al recierre y carga a deslastrar en isla. |
 | Diagnóstico | Síntomas → causas probables → qué verificar (no sincroniza, sin permisivo 25, potencia inversa, reactivos, oscilación, pérdida de red). |
 | Historial | Pruebas guardadas en el teléfono (IndexedDB). Se anulan con motivo; no se borran. |
 
