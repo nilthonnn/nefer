@@ -1,0 +1,41 @@
+:root { --fondo:#f6f7f9; --panel:#fff; --texto:#1b2230; --suave:#4b5563; --borde:#d5dae1; --ok:#15803d; --aviso:#b45309; --mal:#b91c1c; --acento:#b45309; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --fondo:#11151c; --panel:#1a2029; --texto:#e7ebf0; --suave:#a3adba; --borde:#2d3542; --ok:#4ade80; --aviso:#fbbf24; --mal:#f87171; --acento:#f59e0b; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.45 system-ui, sans-serif; }
+.cabecera { padding:14px 16px 4px; } .cabecera h1 { margin:0; font-size:1.3rem; } .cabecera p { margin:0; color:var(--suave); font-size:.9rem; }
+nav { display:flex; gap:4px; overflow-x:auto; padding:8px 16px; position:sticky; top:0; background:var(--fondo); z-index:1; }
+nav button { white-space:nowrap; }
+nav button[aria-selected="true"] { background:var(--acento); color:#111; border-color:var(--acento); font-weight:600; }
+main { padding:0 16px 32px; max-width:900px; margin:0 auto; }
+button { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--borde); background:var(--panel); color:var(--texto); min-height:40px; cursor:pointer; }
+button.primario { background:var(--acento); color:#111; border-color:var(--acento); font-weight:600; }
+button:disabled { opacity:.5; }
+.rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:12px 0; }
+.campo { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--suave); }
+.campo input, .campo textarea { font:inherit; color:var(--texto); background:var(--panel); border:1px solid var(--borde); border-radius:8px; padding:8px; width:100%; }
+.campo.check { flex-direction:row; align-items:center; gap:8px; color:var(--texto); }
+.campo.check input { width:22px; height:22px; }
+.fila { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:12px; } .fila .campo { flex:1 1 200px; }
+.resultado { display:grid; grid-template-columns:minmax(140px, 200px) 1fr; gap:16px; align-items:start; background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:12px; }
+@media (max-width:560px) { .resultado { grid-template-columns:1fr; } .sincronoscopio { max-width:200px; margin:0 auto; } }
+.sincronoscopio .dial { fill:none; stroke:var(--borde); stroke-width:2; }
+.sincronoscopio .sector { fill:var(--ok); opacity:.25; }
+.sincronoscopio .aguja { stroke-width:3; stroke-linecap:round; } .aguja.dentro { stroke:var(--ok); } .aguja.fuera { stroke:var(--mal); }
+.sincronoscopio .eje { fill:var(--texto); } .sincronoscopio text { fill:var(--suave); font-size:7px; }
+.veredicto { font-size:1.3rem; font-weight:700; margin:0 0 4px; }
+.ok { color:var(--ok); } .aviso { color:var(--aviso); } .bloquea { color:var(--mal); }
+.comprobaciones { list-style:none; padding:0; margin:8px 0; } .comprobaciones li { padding:4px 0; }
+.nota { color:var(--suave); font-size:.9rem; } .error { color:var(--mal); font-weight:600; }
+details { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:12px 0; }
+summary { cursor:pointer; font-weight:600; } h4 { margin:10px 0 4px; }
+.item { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--borde); }
+.item small { color:var(--suave); } .botones { display:flex; gap:4px; } .botones button { min-width:44px; padding:6px; }
+.botones button.activo { background:var(--acento); color:#111; border-color:var(--acento); }
+.guardar { display:grid; gap:10px; margin-top:12px; }
+.cifras { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:10px; margin:12px 0; }
+.cifras div { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:10px; }
+.cifras dt { color:var(--suave); font-size:.85rem; } .cifras dd { margin:0; font-size:1.15rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:10px 0; }
+.tarjeta header { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .tarjeta time { color:var(--suave); font-size:.85rem; }
+.tarjeta.anulada { opacity:.6; } .tarjeta.anulada b { text-decoration:line-through; }
+.etiqueta { margin-left:auto; font-size:.85rem; font-weight:600; }
