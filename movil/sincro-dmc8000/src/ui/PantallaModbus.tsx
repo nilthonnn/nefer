@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  MAPA_PLANTILLA, aMedidas, bloquesDeLectura, completo, direccion, leerMapa, validarMapa,
-  type Magnitud, type Registro, type Valor,
+  EQUIPOS, FUENTE_GENCOMM, MAPA_PLANTILLA, ROTACION, aMedidas, bloquesDeLectura, completo, direccion, leerMapa, validarMapa,
+  type Equipo, type Magnitud, type Registro, type Valor,
 } from "../domain/gencomm";
 import type { MedidasSincronismo } from "../domain/sincronismo";
 import type { Db } from "../storage/db";
@@ -12,6 +12,9 @@ interface Props { db: Db | null; alUsar: (m: Partial<MedidasSincronismo>) => voi
 
 export function PantallaModbus({ db, alUsar }: Props) {
   const [mapa, setMapa] = useState<Registro[]>(() => MAPA_PLANTILLA.map((r) => ({ ...r })));
+  const usarEquipo = (e: Equipo) => { setMapa(EQUIPOS[e].mapa.map((r) => ({ ...r }))); setValores(new Map()); setEstado(`Mapa de ${EQUIPOS[e].nombre} cargado: guárdelo para que quede en el teléfono`); };
+  const equipoActual = (Object.keys(EQUIPOS) as Equipo[]).find((e) =>
+    EQUIPOS[e].mapa.length === mapa.length && EQUIPOS[e].mapa.every((r, i) => r.pagina === mapa[i]?.pagina && r.offset === mapa[i]?.offset));
   const [serie, setSerie] = useState<OpcionesSerie>({ baudios: 19200, paridad: "none", bitsParada: 1 });
   const [esclavo, setEsclavo] = useState(1);
   const [enlace, setEnlace] = useState<EnlaceModbus | null>(null);
@@ -87,6 +90,13 @@ export function PantallaModbus({ db, alUsar }: Props) {
         <p className="error">Este navegador no tiene Web Serial. Use Chrome o Edge en una computadora con el adaptador USB–RS485.
           Modbus TCP no se puede abrir desde un navegador: necesita una pasarela.</p>
       )}
+      <div className="sistemas" role="radiogroup" aria-label="Equipo que se lee">
+        {(Object.keys(EQUIPOS) as Equipo[]).map((e) => (
+          <button key={e} role="radio" aria-checked={equipoActual === e} className={equipoActual === e ? "activo" : ""}
+            disabled={!!enlace} onClick={() => usarEquipo(e)}>{EQUIPOS[e].nombre}</button>
+        ))}
+      </div>
+      <p className="nota">{equipoActual ? `${EQUIPOS[equipoActual].lados}. ` : "Mapa personalizado. "}Registros de {FUENTE_GENCOMM}.</p>
       {noVerificados > 0 && (
         <p className="aviso">⚠ {noVerificados} registro(s) del mapa sin verificar contra el documento GenComm de su DSE.
           Confirme página, offset y escala antes de usar las lecturas.</p>
@@ -108,7 +118,8 @@ export function PantallaModbus({ db, alUsar }: Props) {
             <option value={1}>1</option><option value={2}>2</option>
           </select></label>
       </div>
-      <p className="nota">Use el ID, la velocidad y la paridad configurados en el puerto RS485 del DSE (DSE Configuration Suite).</p>
+      <p className="nota">Use el ID y la velocidad configurados en el puerto RS485 del DSE (DSE Configuration Suite). Según GenComm
+        la familia 86xx MKII usa 8 bits, sin paridad y 1 bit de parada.</p>
 
       <div className="fila">
         {enlace
@@ -125,17 +136,17 @@ export function PantallaModbus({ db, alUsar }: Props) {
           return (
             <div key={r.magnitud}>
               <dt>{r.nombre}{!r.verificado && completo(r) && <span className="aviso"> (S)</span>}</dt>
-              <dd>{v?.ok ? `${v.valor.toLocaleString("es-PE", { maximumFractionDigits: 3 })} ${r.unidad}` : <small className="nota">{v ? v.motivo : completo(r) ? "—" : "sin dirección"}</small>}</dd>
+              <dd>{v?.ok ? (r.magnitud === "rotGen" || r.magnitud === "rotRed" ? ROTACION[v.valor] ?? `código ${v.valor}` : `${v.valor.toLocaleString("es-PE", { maximumFractionDigits: 3 })} ${r.unidad}`) : <small className="nota">{v ? v.motivo : completo(r) ? "—" : "sin dirección"}</small>}</dd>
             </div>
           );
         })}
       </dl>
-      <button className="primario" disabled={!hayParaSincro} onClick={() => alUsar(medidas)}>Usar f y V en Sincronismo</button>
+      <button className="primario" disabled={!hayParaSincro} onClick={() => alUsar(medidas)}>Usar f, V y rotación en Sincronismo</button>
 
       <details>
         <summary>Mapa de registros GenComm ({mapa.filter(completo).length}/{mapa.length} con dirección)</summary>
-        <p className="nota">Dirección = página × 256 + offset. Valores de 32 bits: palabra alta primero. Los valores más altos de cada
-          tipo se toman como «sin dato». Ambas cosas son supuestos: confírmelos en el GenComm de su modelo.</p>
+        <p className="nota">Dirección = página × 256 + offset, desde 0. Valores de 32 bits: palabra alta en la dirección más baja y
+          leídos en un solo mensaje. Los 8 valores más altos de cada tipo son centinelas («sin dato»), no lecturas. Todo según {FUENTE_GENCOMM}.</p>
         {mapa.map((r, i) => (
           <div key={r.magnitud} className="fila-mapa">
             <b>{r.nombre}</b>
@@ -154,7 +165,7 @@ export function PantallaModbus({ db, alUsar }: Props) {
           <button className="primario" disabled={!db} onClick={() => void guardar()}>Guardar mapa</button>
           <button onClick={exportar}>Exportar</button>
           <label className="boton-archivo">Importar<input type="file" accept="application/json" onChange={(e) => void importar(e.target.files?.[0])} /></label>
-          <button onClick={() => setMapa(MAPA_PLANTILLA.map((r) => ({ ...r })))}>Restaurar plantilla</button>
+
         </div>
       </details>
     </section>

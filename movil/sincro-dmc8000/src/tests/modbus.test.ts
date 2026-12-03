@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { crc16, interpretarRespuesta, peticionLectura, respuestaLectura } from "../domain/modbus";
-import { MAPA_PLANTILLA, aMedidas, bloquesDeLectura, decodificar, direccion, leerMapa, validarMapa, type Registro } from "../domain/gencomm";
+import { EQUIPOS, MAPA_PLANTILLA, aMedidas, bloquesDeLectura, decodificar, direccion, leerMapa, validarMapa, type Registro } from "../domain/gencomm";
 import { EnlaceModbus, type PuertoBytes } from "../storage/serial";
 
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join(" ");
@@ -41,7 +41,7 @@ describe("mapa GenComm", () => {
     expect(decodificar(reg({ pagina: 4, offset: 16, palabras: 2, escala: 0.1 }), regs)).toMatchObject({ ok: true, valor: 480 });
     const neg = decodificar(reg({ pagina: 4, offset: 26, palabras: 2, conSigno: true, escala: 1 }), regs);
     expect(neg).toEqual({ ok: true, valor: -1000 });
-    expect(decodificar(reg({ pagina: 4, offset: 36 }), regs)).toEqual({ ok: false, motivo: "sin dato en el equipo" });
+    expect(decodificar(reg({ pagina: 4, offset: 36 }), regs)).toEqual({ ok: false, motivo: "sin dato: no implementado en este equipo" });
     expect(decodificar(reg({ pagina: null }), regs).ok).toBe(false);
   });
   it("pasa f y V a la pantalla de sincronismo", () => {
@@ -53,8 +53,38 @@ describe("mapa GenComm", () => {
     expect(() => validarMapa([{ ...MAPA_PLANTILLA[0], offset: 300 }])).toThrow();
     expect(() => validarMapa([{ ...MAPA_PLANTILLA[0], magnitud: "x" }])).toThrow();
   });
-  it("la plantilla no marca nada como verificado", () => {
-    expect(MAPA_PLANTILLA.every((r) => !r.verificado)).toBe(true);
+  it("direcciones según GenComm v2.228PKH (págs. 4 y 6)", () => {
+    const dir = (e: keyof typeof EQUIPOS, m: string) => {
+      const r = EQUIPOS[e].mapa.find((x) => x.magnitud === m);
+      return r && r.pagina !== null && r.offset !== null ? direccion(r.pagina, r.offset) : -1;
+    };
+    // DSE8610: grupo contra barra
+    expect([dir("dse8610", "fGen"), dir("dse8610", "vGen"), dir("dse8610", "fRed"), dir("dse8610", "vRed")]).toEqual([1031, 1038, 1091, 1098]);
+    expect([dir("dse8610", "kWGen"), dir("dse8610", "fp"), dir("dse8610", "rotGen"), dir("dse8610", "rotRed")]).toEqual([1536, 1557, 1073, 1118]);
+    // DSE8660: barra contra red
+    expect([dir("dse8660", "fGen"), dir("dse8660", "fRed"), dir("dse8660", "vRed"), dir("dse8660", "kWGen"), dir("dse8660", "fp")]).toEqual([1091, 1059, 1066, 1584, 1605]);
+    expect(MAPA_PLANTILLA.every((r) => r.verificado)).toBe(true);
+    // los 32 bits empiezan en dirección par (GenComm 10, nota 17)
+    for (const e of Object.values(EQUIPOS)) for (const r of e.mapa) {
+      if (r.palabras === 2 && r.pagina !== null && r.offset !== null) expect(direccion(r.pagina, r.offset) % 2).toBe(0);
+    }
+  });
+  it("cada preset se lee en pocos bloques y nunca parte un valor de 32 bits", () => {
+    expect(bloquesDeLectura(EQUIPOS.dse8610.mapa)).toEqual([{ inicio: 1029, cantidad: 90 }, { inicio: 1536, cantidad: 22 }]);
+    const r = (offset: number, palabras: 1 | 2) => ({ ...(MAPA_PLANTILLA[0] as Registro), pagina: 4, offset, palabras });
+    const b = bloquesDeLectura([r(0, 1), r(124, 2)]);
+    expect(b).toEqual([{ inicio: 1024, cantidad: 1 }, { inicio: 1148, cantidad: 2 }]);
+  });
+  it("rotación: iguales ⇒ correcta, distintas ⇒ incorrecta, indeterminada ⇒ no se toca", () => {
+    const mapa = EQUIPOS.dse8610.mapa.filter((x) => x.magnitud === "rotGen" || x.magnitud === "rotRed");
+    expect(aMedidas(leerMapa(mapa, new Map([[1073, 1], [1118, 1]])))).toEqual({ rotacionCorrecta: true });
+    expect(aMedidas(leerMapa(mapa, new Map([[1073, 1], [1118, 2]])))).toEqual({ rotacionCorrecta: false });
+    expect(aMedidas(leerMapa(mapa, new Map([[1073, 0], [1118, 1]])))).toEqual({});
+  });
+  it("centinela de 32 bits con signo: sobre rango", () => {
+    const kw = EQUIPOS.dse8610.mapa.find((x) => x.magnitud === "kWGen") as Registro;
+    expect(decodificar(kw, new Map([[1536, 0x7fff], [1537, 0xfffe]]))).toEqual({ ok: false, motivo: "sin dato: sobre el rango medible" });
+    expect(decodificar(kw, new Map([[1536, 0x000c], [1537, 0x3500]]))).toEqual({ ok: true, valor: 800 });
   });
 });
 

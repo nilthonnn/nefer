@@ -1,13 +1,15 @@
 /**
- * Mapa de registros GenComm (DSE). Dirección = página × 256 + offset.
- * Los registros de la plantilla NO están verificados contra el documento oficial
- * de DSE: se confirman con el GenComm del modelo instalado (DSE8610 MKII / DSE8660 MKII)
- * antes de confiar en una lectura.
+ * Mapa de registros GenComm (DSE). Dirección = página × 256 + offset, desde 0.
+ * Fuente: «GenComm standard for use with generating set control equipment»,
+ * Deep Sea Electronics, versión 2.228PKH, 16/07/2020 — página 4 (Basic Instrumentation)
+ * y página 6 (Derived Instrumentation, asignación 8xxx/7xxx/6xxx).
+ * Que un modelo implemente un registro se ve en la lectura: si no lo tiene devuelve
+ * el valor centinela «no implementado» y la app lo muestra como «sin dato».
  */
 import type { MedidasSincronismo } from "./sincronismo";
 import { MAX_REGISTROS } from "./modbus";
 
-export type Magnitud = "fGen" | "vGen" | "fRed" | "vRed" | "kWGen" | "fp" | "rpm" | "vBat";
+export type Magnitud = "fGen" | "vGen" | "fRed" | "vRed" | "kWGen" | "fp" | "rpm" | "vBat" | "rotGen" | "rotRed";
 
 export interface Registro {
   magnitud: Magnitud;
@@ -23,16 +25,58 @@ export interface Registro {
   fuente: string;
 }
 
-export const MAPA_PLANTILLA: readonly Registro[] = [
-  { magnitud: "fGen", nombre: "Frecuencia del grupo", unidad: "Hz", pagina: 4, offset: 7, escala: 0.1, palabras: 1, conSigno: false, verificado: false, fuente: "Fuente secundaria (guía de terceros), no DSE" },
-  { magnitud: "rpm", nombre: "Velocidad del motor", unidad: "rpm", pagina: 4, offset: 6, escala: 1, palabras: 1, conSigno: false, verificado: false, fuente: "Fuente secundaria (guía de terceros), no DSE" },
-  { magnitud: "vBat", nombre: "Tensión de batería", unidad: "V", pagina: 4, offset: 5, escala: 0.1, palabras: 1, conSigno: false, verificado: false, fuente: "Fuente secundaria (guía de terceros), no DSE" },
-  { magnitud: "vGen", nombre: "Tensión del grupo L1-L2", unidad: "V", pagina: null, offset: null, escala: 0.1, palabras: 2, conSigno: false, verificado: false, fuente: "Cargar del GenComm del equipo" },
-  { magnitud: "fRed", nombre: "Frecuencia de red / barra", unidad: "Hz", pagina: null, offset: null, escala: 0.1, palabras: 1, conSigno: false, verificado: false, fuente: "Cargar del GenComm del equipo" },
-  { magnitud: "vRed", nombre: "Tensión de red / barra L1-L2", unidad: "V", pagina: null, offset: null, escala: 0.1, palabras: 2, conSigno: false, verificado: false, fuente: "Cargar del GenComm del equipo" },
-  { magnitud: "kWGen", nombre: "Potencia activa total del grupo", unidad: "kW", pagina: null, offset: null, escala: 0.001, palabras: 2, conSigno: true, verificado: false, fuente: "Cargar del GenComm del equipo" },
-  { magnitud: "fp", nombre: "Factor de potencia", unidad: "", pagina: null, offset: null, escala: 0.01, palabras: 1, conSigno: true, verificado: false, fuente: "Cargar del GenComm del equipo" },
-];
+export const FUENTE_GENCOMM = "GenComm DSE v2.228PKH (16/07/2020)";
+
+type Fila = [Magnitud, string, string, number, number, number, 1 | 2, boolean];
+const fila = ([magnitud, nombre, unidad, pagina, offset, escala, palabras, conSigno]: Fila): Registro => ({
+  magnitud, nombre, unidad, pagina, offset, escala, palabras, conSigno, verificado: true,
+  fuente: `${FUENTE_GENCOMM}, pág. ${pagina} offset ${offset}`,
+});
+
+export type Equipo = "dse8610" | "dse8660";
+
+export const EQUIPOS: Record<Equipo, { nombre: string; lados: string; mapa: readonly Registro[] }> = {
+  dse8610: {
+    nombre: "DSE8610 MKII (en cada grupo)",
+    lados: "Compara el grupo contra la barra común",
+    mapa: ([
+      ["fGen", "Frecuencia del grupo", "Hz", 4, 7, 0.1, 1, false],
+      ["vGen", "Tensión del grupo L1-L2", "V", 4, 14, 0.1, 2, false],
+      ["rotGen", "Rotación del grupo", "", 4, 49, 1, 1, false],
+      ["fRed", "Frecuencia de la barra", "Hz", 4, 67, 0.1, 1, false],
+      ["vRed", "Tensión de la barra L1-L2", "V", 4, 74, 0.1, 2, false],
+      ["rotRed", "Rotación de la barra", "", 4, 94, 1, 1, false],
+      ["kWGen", "Potencia activa total del grupo", "kW", 6, 0, 0.001, 2, true],
+      ["fp", "Factor de potencia promedio del grupo", "", 6, 21, 0.01, 1, true],
+      ["rpm", "Velocidad del motor", "rpm", 4, 6, 1, 1, false],
+      ["vBat", "Tensión de batería del motor", "V", 4, 5, 0.1, 1, false],
+    ] as Fila[]).map(fila),
+  },
+  dse8660: {
+    nombre: "DSE8660 MKII (en la acometida)",
+    lados: "Compara la barra de grupos contra la red",
+    mapa: ([
+      ["fGen", "Frecuencia de la barra", "Hz", 4, 67, 0.1, 1, false],
+      ["vGen", "Tensión de la barra L1-L2", "V", 4, 74, 0.1, 2, false],
+      ["rotGen", "Rotación de la barra", "", 4, 94, 1, 1, false],
+      ["fRed", "Frecuencia de red", "Hz", 4, 35, 0.1, 1, false],
+      ["vRed", "Tensión de red L1-L2", "V", 4, 42, 0.1, 2, false],
+      ["rotRed", "Rotación de red", "", 4, 50, 1, 1, false],
+      ["kWGen", "Potencia activa total de la barra", "kW", 6, 48, 0.001, 2, true],
+      ["fp", "Factor de potencia promedio de la barra", "", 6, 69, 0.01, 1, true],
+    ] as Fila[]).map(fila),
+  },
+};
+
+export const MAPA_PLANTILLA: readonly Registro[] = EQUIPOS.dse8610.mapa;
+
+/** Códigos de rotación de fases (GenComm, página 4). */
+export const ROTACION: Record<number, string> = {
+  0: "indeterminada (falta tensión en alguna fase)",
+  1: "L1-L2-L3",
+  2: "L3-L2-L1",
+  3: "error: dos o más fases en fase",
+};
 
 export function direccion(pagina: number, offset: number): number {
   if (!Number.isInteger(pagina) || pagina < 0 || pagina > 255) throw new RangeError("Página GenComm entre 0 y 255");
@@ -48,26 +92,28 @@ export interface Bloque { inicio: number; cantidad: number }
 
 /** Agrupa los registros cargados en el menor número de lecturas contiguas (sin cruzar páginas). */
 export function bloquesDeLectura(mapa: readonly Registro[]): Bloque[] {
-  const dirs = mapa.filter(completo).flatMap((r) => {
-    const d = direccion(r.pagina, r.offset);
-    return r.palabras === 2 ? [d, d + 1] : [d];
-  });
-  const unicas = [...new Set(dirs)].sort((a, b) => a - b);
+  // Un valor de 32 bits se lee siempre en un solo mensaje (GenComm 8.1 nota 6).
+  const tramos = mapa.filter(completo)
+    .map((r) => { const d = direccion(r.pagina, r.offset); return { ini: d, fin: d + r.palabras - 1 }; })
+    .sort((a, b) => a.ini - b.ini);
   const bloques: Bloque[] = [];
-  for (const d of unicas) {
+  for (const t of tramos) {
     const ultimo = bloques[bloques.length - 1];
-    const mismaPagina = ultimo !== undefined && Math.floor(ultimo.inicio / 256) === Math.floor(d / 256);
-    if (ultimo && mismaPagina && d - ultimo.inicio < MAX_REGISTROS) ultimo.cantidad = d - ultimo.inicio + 1;
-    else bloques.push({ inicio: d, cantidad: 1 });
+    const mismaPagina = ultimo !== undefined && Math.floor(ultimo.inicio / 256) === Math.floor(t.fin / 256);
+    if (ultimo && mismaPagina && t.fin - ultimo.inicio < MAX_REGISTROS) {
+      ultimo.cantidad = Math.max(ultimo.cantidad, t.fin - ultimo.inicio + 1);
+    } else bloques.push({ inicio: t.ini, cantidad: t.fin - t.ini + 1 });
   }
   return bloques;
 }
 
 /**
- * Valores reservados de GenComm para «sin dato» (no implementado, fuera de rango,
- * falla de transductor…). Se toman los 8 valores más altos de cada tipo. SUPUESTO:
- * confirmar en el documento GenComm.
+ * Centinelas de GenComm (sección 8.1): los 8 valores más altos de cada tipo significan
+ * no implementado, fuera de rango por arriba/abajo, falla de transductor, dato malo,
+ * entrada digital alta/baja o reservado. No son lecturas.
  */
+const MOTIVO_CENTINELA = ["no implementado en este equipo", "sobre el rango medible", "bajo el rango medible",
+  "falla del transductor", "dato malo", "entrada digital alta", "entrada digital baja", "reservado"];
 function esCentinela(crudo: number, palabras: 1 | 2, conSigno: boolean): boolean {
   if (palabras === 1) return conSigno ? crudo >= 0x7ff8 && crudo <= 0x7fff : crudo >= 0xfff8;
   return conSigno ? crudo >= 0x7ffffff8 && crudo <= 0x7fffffff : crudo >= 0xfffffff8;
@@ -75,7 +121,7 @@ function esCentinela(crudo: number, palabras: 1 | 2, conSigno: boolean): boolean
 
 export type Valor = { ok: true; valor: number } | { ok: false; motivo: string };
 
-/** Decodifica un registro. 32 bits: palabra alta primero (SUPUESTO, confirmar en GenComm). */
+/** Decodifica un registro. 32 bits: palabra alta en la dirección más baja (GenComm 10, nota 15). */
 export function decodificar(r: Registro, regs: ReadonlyMap<number, number>): Valor {
   if (!completo(r)) return { ok: false, motivo: "sin dirección" };
   const d = direccion(r.pagina, r.offset);
@@ -83,7 +129,10 @@ export function decodificar(r: Registro, regs: ReadonlyMap<number, number>): Val
   const baja = r.palabras === 2 ? regs.get(d + 1) : 0;
   if (alta === undefined || baja === undefined) return { ok: false, motivo: "no leído" };
   const crudo = r.palabras === 1 ? alta : alta * 0x10000 + baja;
-  if (esCentinela(crudo, r.palabras, r.conSigno)) return { ok: false, motivo: "sin dato en el equipo" };
+  if (esCentinela(crudo, r.palabras, r.conSigno)) {
+    const tope = r.palabras === 1 ? (r.conSigno ? 0x7fff : 0xffff) : (r.conSigno ? 0x7fffffff : 0xffffffff);
+    return { ok: false, motivo: `sin dato: ${MOTIVO_CENTINELA[tope - crudo] ?? "centinela"}` };
+  }
   const bits = r.palabras * 16;
   const valorConSigno = r.conSigno && crudo >= 2 ** (bits - 1) ? crudo - 2 ** bits : crudo;
   return { ok: true, valor: valorConSigno * r.escala };
@@ -98,6 +147,10 @@ export function aMedidas(valores: ReadonlyMap<Magnitud, Valor>): Partial<Medidas
   const m: Partial<MedidasSincronismo> = {};
   const v = (k: Magnitud) => { const x = valores.get(k); return x?.ok ? x.valor : undefined; };
   const fGen = v("fGen"); const fRed = v("fRed"); const vGen = v("vGen"); const vRed = v("vRed");
+  const rotGen = v("rotGen"); const rotRed = v("rotRed");
+  if (rotGen !== undefined && rotRed !== undefined && (rotGen === 1 || rotGen === 2) && (rotRed === 1 || rotRed === 2)) {
+    m.rotacionCorrecta = rotGen === rotRed;
+  }
   if (fGen !== undefined) m.fGenHz = fGen;
   if (fRed !== undefined) m.fRedHz = fRed;
   if (vGen !== undefined) m.vGenV = vGen;
