@@ -62,3 +62,20 @@ describe("velocidad por J1939 directo al ECM", () => {
     expect(termino("j1939")!.definicion).toContain("TSC1");
   });
 });
+
+describe("bornes de la hoja de datos DSE8610 MKII (8610-02) y del CDVR", () => {
+  const hilo = (c: string) => todos.find((k) => k.codigo === c)!;
+  it("cada señal del DSE va a su bloque oficial", () => {
+    expect(hilo("G3-CAN2-H").desde).toContain("bornes 26–28");
+    expect(hilo("MSC-H").desde).toContain("bornes 32–34");
+    expect(hilo("G3-VR+").desde).toContain("bornes 38–39");
+    expect(hilo("G3-VG-L1").hasta).toContain("bornes 44–47");
+    expect(hilo("G3-VB-L1").hasta).toContain("bornes 48–51");
+    expect(hilo("G3-CT-L1").hasta).toContain("bornes 52–56");
+    expect(hilo("G3-52C").desde).toContain("bornes 7–14");
+  });
+  it("la polarización de tensión llega al CDVR P12-6 (+) y P12-3 (−)", () => {
+    expect(hilo("G3-VR+").hasta).toBe("CDVR P12-6 (A, +)");
+    expect(hilo("G3-VR−").hasta).toBe("CDVR P12-3 (B, −)");
+  });
+});

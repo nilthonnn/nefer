@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { BORNE_POR_CONFIRMAR, CLASES, COLOR_CSS, armarCableado, revisarCableado, type Cable, type Color, type Componente } from "../domain/cableado";
 import { termino } from "../domain/glosario";
 import { PLACAS } from "../domain/placa";
+import { SimulacionCierre } from "./SimulacionCierre";
 
 const PLACA = PLACAS.EG088!;
 const GRUPO = "G3";
@@ -136,6 +137,8 @@ export function PantallaCableado({ alVerTermino }: Props) {
           </tbody>
         </table>
       </div>
+
+      <SimulacionCierre />
 
       <p className="nota">Esquema de referencia para revisar e identificar el cableado, no un plano de construcción. Secciones, calibres de
         fusible, rango de la polarización de tensión y bornes salen de la memoria de cálculo y de los manuales (DSE 057-254, guía de aplicación del

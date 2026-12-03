@@ -48,11 +48,13 @@ describe("cálculos del unifilar (a mano)", () => {
     expect(() => corrienteNominal(0, 480)).toThrow();
   });
 
-  it("cortocircuito en barra del caso DeepSea (3 × C32): 41,8 + 3 × 9,55 ≈ 70,5 kA → 85 kA", () => {
+  it("cortocircuito en barra del caso DeepSea (3 × C32): 1,1 × (41,8 + 3 × 9,55) ≈ 77,6 kA → 85 kA", () => {
     expect(aporteCortocircuitoKA(corrienteNominal(2000, 480), 0.0575)).toBeCloseTo(41.84, 1);
     const u = armarUnifilar("deepsea", PARAMETROS_INICIALES.deepsea);
     expect(aporteCortocircuitoKA(corrienteNominal(1137.5, 480), 0.1432)).toBeCloseTo(9.55, 2);
-    expect(u.iccBarraKA).toBeCloseTo(70.5, 1);
+    expect(u.iccBarraKA).toBeCloseTo(77.6, 1);
+    // pandapower IEC 60909 (scripts/validar_cortocircuito.py) da 76.3 kA: la app queda del lado seguro y a menos de 2 %.
+    expect(Math.abs(u.iccBarraKA - 76.3) / 76.3).toBeLessThan(0.02);
     expect(poderDeCorte(u.iccBarraKA)).toBe(85);
     expect(u.inBarraA).toBeCloseTo(4104.6, 1);
   });

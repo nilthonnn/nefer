@@ -124,7 +124,7 @@ export function PantallaUnifilar({ sistema, alVerTermino }: Props) {
 
       <Parametros p={p} set={set} setP={setP} sistema={sistema} />
       <p className="nota">Esquema de referencia para entender y revisar la instalación, no un plano de construcción. Calibres con
-        regla de 1,25 × In (S), TC con primario ≥ In, cortocircuito simplificado (In ÷ x″d e In ÷ z con red infinita). El diseño final
+        regla de 1,25 × In (S), TC con primario ≥ In, cortocircuito simplificado (In ÷ x″d e In ÷ z con red infinita, por el factor c = 1.1 de IEC 60909; validado con pandapower: 77.6 kA aquí contra 76.3 kA del cálculo IEC completo). El diseño final
         requiere estudio de cortocircuito y coordinación (IEC 60909), los requisitos de la distribuidora y el CNE, y la revisión y firma de un
         ingeniero colegiado.</p>
     </section>

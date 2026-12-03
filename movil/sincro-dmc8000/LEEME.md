@@ -55,6 +55,18 @@ tensión). La velocidad va por J1939 directo al ECM (mensaje TSC1), en un bus EC
 120 Ω en los extremos) va marcado (S). `src/domain/cableado.ts` arma los datos y `revisarCableado`
 comprueba extremos, códigos únicos y que el verde/amarillo sea solo tierra.
 
+### Bornes, investigación y simulación
+
+- Bloques de bornes del DSE8610 MKII tomados de su hoja de datos oficial (parte 8610-02): ECU J1939 26–28,
+  MSC 32–34, gobernador 35–36, AVR 38–39, tensión de grupo 44–47, de barra 48–51, TC 52–56, entradas 59–70,
+  salidas CC 7–14. El orden dentro de cada bloque sigue «borne ?» hasta ver las instrucciones 053-182.
+- Polarización de tensión al regulador CDVR: P12-6 (+) y P12-3 (−), ±10 Vcc, 1 V = 1 % en modo AVR.
+- `src/domain/simulacion.ts`: el DSE manda TSC1 cada 10 ms (0.125 rpm por bit) y la tensión al CDVR; la
+  orden de cierre la juzga `evaluarCierre`. Con TSC1 cierra a ~3° al tocar contactos; sin TSC1 no cierra.
+  Se ve en la pestaña Cableado.
+- `scripts/validar_cortocircuito.py` (pandapower, IEC 60909): 76.3 kA en barra frente a 70.5 kA del cálculo
+  simple; la app aplica ahora c = 1.1 y da 77.6 kA. X″d de placa = 0.029 Ω, igual que la placa.
+
 ## Aprender
 48 términos en 6 niveles (lo básico → sincronizar → paralelo con red → proteger → comunicar), cada uno
 con la palabra que muestra el controlador en inglés, por qué importa y un ejemplo real calculado con

@@ -112,3 +112,17 @@ p.aviso { color:var(--aviso); font-weight:600; }
 .tabla tr.sel td { background:color-mix(in srgb, var(--acento) 14%, transparent); }
 .enlace { background:none; border:0; padding:0; color:var(--acento); font-weight:700; text-decoration:underline; cursor:pointer; min-height:0; }
 .cableado .puerto { fill:var(--suave); pointer-events:none; }
+
+/* Simulación del cierre */
+.resultado-sim { margin:8px 0; padding:10px 12px; border-left:5px solid var(--suave); background:var(--panel); border-radius:3px; }
+.resultado-sim.ok { border-left-color:var(--ok); } .resultado-sim.mal { border-left-color:var(--mal); }
+.grafico { margin:10px 0; } .grafico figcaption { font:600 .9rem var(--rotulo); color:var(--texto); margin-bottom:2px; }
+.grafico svg { display:block; width:100%; height:auto; background:var(--panel); border:1px solid var(--borde); border-radius:4px; touch-action:pan-y; }
+.g-banda { fill:color-mix(in srgb, var(--suave) 16%, transparent); }
+.g-rejilla { stroke:var(--borde); stroke-width:1; }
+.g-eje { fill:var(--suave); font:10px var(--rotulo); }
+.g-linea { fill:none; stroke:var(--acento); stroke-width:2; stroke-linejoin:round; }
+.g-cierre { stroke:var(--texto); stroke-width:1; stroke-dasharray:4 3; }
+.g-cruz { stroke:var(--suave); stroke-width:1; }
+.g-punto { fill:var(--acento); stroke:var(--panel); stroke-width:2; }
+.g-tip { fill:var(--texto); font:600 11px var(--rotulo); }

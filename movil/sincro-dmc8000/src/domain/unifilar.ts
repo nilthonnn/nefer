@@ -70,6 +70,13 @@ export function relacionTC(inA: number): string | null {
 /** Aporte simétrico inicial: I″k ≈ In / x″d (grupo) o In / z (transformador con red infinita). */
 export const aporteCortocircuitoKA = (inA: number, pu: number): number => inA / pu / 1000;
 
+/**
+ * Factor de tensión c para la corriente máxima en baja tensión (IEC 60909-0, tabla 1: 1.10 con
+ * tolerancia de +10 %). Sin él, la estimación queda ~8 % por debajo de un cálculo IEC 60909
+ * completo (ver scripts/validar_cortocircuito.py).
+ */
+export const C_MAX_BT = 1.1;
+
 export const poderDeCorte = (kA: number): number | null => siguiente(ICU_KA, kA);
 
 export type TipoElemento = "red" | "medidor" | "trafo" | "interruptor" | "barra" | "grupo" | "controlador" | "tc" | "carga" | "rele";
@@ -125,7 +132,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
   const inBarraA = Math.max(inTrafoA, inGrupoA * p.grupos);
   const iccGrupo = aporteCortocircuitoKA(inGrupoA, p.xdSubtransitoria);
   const iccTrafo = aporteCortocircuitoKA(inTrafoA, p.zTrafo);
-  const iccBarraKA = iccTrafo + p.grupos * iccGrupo;
+  const iccBarraKA = C_MAX_BT * (iccTrafo + p.grupos * iccGrupo);
   const icu = poderDeCorte(iccBarraKA);
   const avisos: string[] = [];
   const cal = (i: number) => { const c = calibreInterruptor(i, p.tensionV); if (c === null) avisos.push(`No hay calibre normalizado para ${n0(i)} A: divida la barra o suba la tensión.`); return c; };
@@ -216,7 +223,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
       id: "barra", tipo: "barra", rotulo: `Barra ${kV(p.tensionV)}`, titulo: "Barra común",
       detalle: [
         `Corriente de diseño ${n0(inBarraA)} A (la mayor entre la red y la suma de los grupos).`,
-        `Cortocircuito estimado en barra: ${n1(iccTrafo)} kA de la red + ${p.grupos} × ${n1(iccGrupo)} kA de los grupos = ${n1(iccBarraKA)} kA (S: x″d ${p.xdSubtransitoria}, red infinita).`,
+        `Cortocircuito estimado en barra: ${n1(iccTrafo)} kA de la red + ${p.grupos} × ${n1(iccGrupo)} kA de los grupos × c ${C_MAX_BT} (IEC 60909) = ${n1(iccBarraKA)} kA (S: x″d ${p.xdSubtransitoria}, red infinita).`,
         `Todo interruptor conectado a esta barra necesita poder de corte ≥ ${icuTxt}.`,
         "Calcule el valor real con IEC 60909 (skill pandapower) antes de comprar.",
       ],
