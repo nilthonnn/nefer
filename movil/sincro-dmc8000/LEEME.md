@@ -34,6 +34,18 @@ admite borrar ni editar, solo anular una vez. Migración en
 `supabase/migrations/`; la reversión en `supabase/reversion/` es destructiva y no
 se aplica sin aprobación explícita. Sin esas variables la app sigue 100 % local.
 
+## CLI para agentes y técnicos (`sincro`)
+Mismo dominio que la app, por terminal y con `--json` (método CLI-Anything).
+```
+npm run build:cli
+node bin/sincro.mjs ayuda
+node bin/sincro.mjs cierre --kva 800 --v-gen 482 --v-red 480 --f-gen 60.1 --f-red 60 --fase 5 --t-cierre 60
+node bin/sincro.mjs tramas --equipo dse8610 --esclavo 10
+```
+Sale con 0 (bien), 1 (error de uso) o 2 (no cerrar). Sin argumentos abre un modo
+interactivo. Comandos y reglas para agentes: `.claude/skills/sincro-cli/SKILL.md`;
+pruebas: `src/cli/PRUEBAS.md`.
+
 ## Diseño
 Colores de tablero (gris RAL 7035, azul de mímico, lámpara verde y rojo de
 disparo); el veredicto se muestra como ventana de anunciador. Contraste AA en
@@ -43,11 +55,12 @@ claro y oscuro, foco visible, cifras tabulares.
 - `src/domain/` cálculos y reglas puras (sin React)
 - `src/storage/` IndexedDB con `idb`, cliente Supabase con `fetch` y sincronización
 - `src/ui/` pantallas React
+- `src/cli/` comandos de la CLI (puros); arranque en `bin/sincro.mjs`
 - `src/tests/` Vitest (dominio y almacén con `fake-indexeddb`)
 
 ## Comandos
 ```
 npm install
-npm run typecheck && npm test && npm run build
+npm run typecheck && npm test && npm run test:cli && npm run build
 npm run dev
 ```

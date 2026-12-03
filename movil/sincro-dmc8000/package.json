@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:cli": "vite build -c vite.cli.config.ts",
+    "test:cli": "npm run build:cli && node scripts/probar-cli.mjs"
   },
   "dependencies": {
     "idb": "^8.0.4",
@@ -24,5 +26,8 @@
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^3.2.7"
+  },
+  "bin": {
+    "sincro": "bin/sincro.mjs"
   }
 }

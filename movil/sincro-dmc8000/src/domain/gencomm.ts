@@ -158,6 +158,18 @@ export function aMedidas(valores: ReadonlyMap<Magnitud, Valor>): Partial<Medidas
   return m;
 }
 
+/**
+ * GenComm entrega la frecuencia cuantizada (DSE8610/8660 MKII: pasos de 0.1 Hz).
+ * Un deslizamiento menor que el paso se lee como 0 y el ángulo de adelanto sale
+ * subestimado; con la ventana de 0.1 Hz (> 1 500 kVA) el error iguala al límite.
+ */
+export function avisoResolucionFrecuencia(mapa: readonly Registro[]): string | null {
+  const pasos = mapa.filter((r) => (r.magnitud === "fGen" || r.magnitud === "fRed") && completo(r)).map((r) => r.escala);
+  const paso = pasos.length ? Math.max(...pasos) : 0;
+  if (paso < 0.05) return null;
+  return `La frecuencia llega por Modbus en pasos de ${paso} Hz: el Δf leído puede diferir hasta ±${paso} Hz del real y un deslizamiento lento se lee como 0. Confirme deslizamiento y sentido en el sincronoscopio del controlador antes de cerrar.`;
+}
+
 export function validarMapa(x: unknown): Registro[] {
   if (!Array.isArray(x)) throw new Error("El mapa debe ser una lista");
   const magnitudes = new Set(MAPA_PLANTILLA.map((r) => r.magnitud));

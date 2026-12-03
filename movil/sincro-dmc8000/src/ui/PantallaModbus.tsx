@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  EQUIPOS, FUENTE_GENCOMM, MAPA_PLANTILLA, ROTACION, aMedidas, bloquesDeLectura, completo, direccion, leerMapa, validarMapa,
+  EQUIPOS, FUENTE_GENCOMM, avisoResolucionFrecuencia, MAPA_PLANTILLA, ROTACION, aMedidas, bloquesDeLectura, completo, direccion, leerMapa, validarMapa,
   type Equipo, type Magnitud, type Registro, type Valor,
 } from "../domain/gencomm";
 import type { MedidasSincronismo } from "../domain/sincronismo";
@@ -83,6 +83,7 @@ export function PantallaModbus({ db, alUsar }: Props) {
 
   const medidas = aMedidas(valores);
   const hayParaSincro = Object.keys(medidas).length > 0;
+  const avisoFrecuencia = avisoResolucionFrecuencia(mapa);
   const noVerificados = mapa.filter((r) => completo(r) && !r.verificado).length;
 
   return (
@@ -144,6 +145,7 @@ export function PantallaModbus({ db, alUsar }: Props) {
           );
         })}
       </dl>
+      {avisoFrecuencia && <p className="aviso">{avisoFrecuencia}</p>}
       <button className="primario" disabled={!hayParaSincro} onClick={() => alUsar(medidas)}>Usar f, V y rotación en Sincronismo</button>
 
       <details>
