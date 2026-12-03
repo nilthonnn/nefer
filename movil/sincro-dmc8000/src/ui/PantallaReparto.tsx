@@ -24,7 +24,7 @@ export function PantallaReparto() {
         <Campo etiqueta="kW actuales" unidad="kW" valor={d.kWActual} onChange={set("kWActual")} />
         <Campo etiqueta="Rampa" unidad="kW/s" valor={d.rampaKWporS} onChange={set("rampaKWporS")} />
         <label className="campo check">
-          <input type="checkbox" checked={d.exportacionPermitida} onChange={(e) => set("exportacionPermitida")(e.target.checked)} />
+          <input name="exportacion" type="checkbox" checked={d.exportacionPermitida} onChange={(e) => set("exportacionPermitida")(e.target.checked)} />
           <span>Exportación a red permitida</span>
         </label>
       </div>

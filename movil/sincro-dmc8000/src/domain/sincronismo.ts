@@ -13,8 +13,8 @@ export interface Ventana {
 export function ventanaIEEE1547(kVA: number): Ventana {
   if (!(kVA > 0)) throw new RangeError("La potencia del grupo debe ser mayor que 0 kVA");
   if (kVA <= 500) return { dfHz: 0.3, dVPct: 10, dPhiDeg: 20, tramo: "hasta 500 kVA" };
-  if (kVA <= 1500) return { dfHz: 0.2, dVPct: 5, dPhiDeg: 15, tramo: "más de 500 hasta 1 500 kVA" };
-  return { dfHz: 0.1, dVPct: 3, dPhiDeg: 10, tramo: "más de 1 500 kVA" };
+  if (kVA <= 1500) return { dfHz: 0.2, dVPct: 5, dPhiDeg: 15, tramo: "más de 500 hasta 1\u00a0500 kVA" };
+  return { dfHz: 0.1, dVPct: 3, dPhiDeg: 10, tramo: "más de 1\u00a0500 kVA" };
 }
 
 export interface MedidasSincronismo {

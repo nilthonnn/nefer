@@ -32,7 +32,7 @@ export function PantallaCentral() {
         <Campo etiqueta="Factor de potencia" valor={d.fp} paso={0.01} onChange={set("fp")} />
         <Campo etiqueta="Arranca otro grupo sobre" unidad="%" valor={d.umbralArranquePct} onChange={set("umbralArranquePct")} />
         <label className="campo check">
-          <input type="checkbox" checked={d.exportacionPermitida} onChange={(e) => set("exportacionPermitida")(e.target.checked)} />
+          <input name="exportacion" type="checkbox" checked={d.exportacionPermitida} onChange={(e) => set("exportacionPermitida")(e.target.checked)} />
           <span>Exportación a red permitida</span>
         </label>
       </div>

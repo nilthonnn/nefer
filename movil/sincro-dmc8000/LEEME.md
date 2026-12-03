@@ -25,9 +25,23 @@ Los nombres de parámetros, menús y textos de alarma exactos del DMC 8000 y de 
 DSE no están en la app: se confirman en el manual del equipo y, en DeepSea, en
 DSE Configuration Suite para el firmware instalado.
 
+## Nube (opcional)
+El teléfono guarda primero. Si el despliegue define `VITE_SUPABASE_URL` y
+`VITE_SUPABASE_ANON_KEY` (ver `.env.example`), en Historial aparece «Nube»:
+entrada con código al correo, botón Sincronizar y sincronización automática al
+volver la señal. Cada técnico ve solo sus pruebas (RLS por `owner`); la base no
+admite borrar ni editar, solo anular una vez. Migración en
+`supabase/migrations/`; la reversión en `supabase/reversion/` es destructiva y no
+se aplica sin aprobación explícita. Sin esas variables la app sigue 100 % local.
+
+## Diseño
+Colores de tablero (gris RAL 7035, azul de mímico, lámpara verde y rojo de
+disparo); el veredicto se muestra como ventana de anunciador. Contraste AA en
+claro y oscuro, foco visible, cifras tabulares.
+
 ## Estructura
 - `src/domain/` cálculos y reglas puras (sin React)
-- `src/storage/` IndexedDB con `idb`
+- `src/storage/` IndexedDB con `idb`, cliente Supabase con `fetch` y sincronización
 - `src/ui/` pantallas React
 - `src/tests/` Vitest (dominio y almacén con `fake-indexeddb`)
 

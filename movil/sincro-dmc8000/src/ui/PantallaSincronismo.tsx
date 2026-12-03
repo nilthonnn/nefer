@@ -39,7 +39,7 @@ export function PantallaSincronismo({ db, sistema, precarga, checklist, alGuarda
         <Campo etiqueta="f red" unidad="Hz" valor={m.fRedHz} paso={0.01} onChange={set("fRedHz")} />
         <Campo etiqueta="Ángulo grupo − red" unidad="°" valor={m.faseDeg} onChange={set("faseDeg")} />
         <label className="campo check">
-          <input type="checkbox" checked={m.rotacionCorrecta} onChange={(e) => set("rotacionCorrecta")(e.target.checked)} />
+          <input name="rotacion" type="checkbox" checked={m.rotacionCorrecta} onChange={(e) => set("rotacionCorrecta")(e.target.checked)} />
           <span>Rotación de fases verificada igual</span>
         </label>
       </div>
@@ -51,8 +51,8 @@ export function PantallaSincronismo({ db, sistema, precarga, checklist, alGuarda
             <p className={r.permiteCierre ? "veredicto ok" : "veredicto bloquea"}>
               {r.permiteCierre ? "Cierre permitido" : "No cerrar"}
             </p>
-            <p className="nota">Ventana IEEE 1547-2018, {r.ventana.tramo}
-              {r.periodoSincronoscopioS !== null && <> · sincronoscopio {fmt(r.periodoSincronoscopioS, 1)} s/vuelta</>}</p>
+            <p className="nota">Ventana IEEE 1547-2018 para {r.ventana.tramo}.
+              {r.periodoSincronoscopioS !== null && <> El sincronoscopio da una vuelta cada {fmt(r.periodoSincronoscopioS, 1)} s.</>}</p>
             <Comprobaciones lista={r.comprobaciones} />
           </div>
         </div>
@@ -73,8 +73,8 @@ export function PantallaSincronismo({ db, sistema, precarga, checklist, alGuarda
       </details>
 
       <div className="guardar">
-        <label className="campo"><span>TAG del grupo</span><input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="GE-01" /></label>
-        <label className="campo"><span>Observaciones</span><textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={2} /></label>
+        <label className="campo"><span>TAG del grupo</span><input name="tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="GE-01" /></label>
+        <label className="campo"><span>Observaciones</span><textarea name="observaciones" value={obs} onChange={(e) => setObs(e.target.value)} rows={2} /></label>
         <button className="primario" disabled={!db || r instanceof Error} onClick={guardar}>Guardar prueba</button>
         {mensaje && <p className="nota" role="status">{mensaje}</p>}
       </div>

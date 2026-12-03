@@ -4,6 +4,7 @@ import { fmt } from "../domain/sincronismo";
 import { anular, listarPruebas } from "../storage/pruebas";
 import type { Db } from "../storage/db";
 import type { Sistema } from "../domain/sistemas";
+import { PanelNube } from "./PanelNube";
 
 export function PantallaHistorial({ db, version, sistema }: { db: Db | null; version: number; sistema: Sistema }) {
   const [pruebas, setPruebas] = useState<PruebaSincronismo[]>([]);
@@ -25,7 +26,8 @@ export function PantallaHistorial({ db, version, sistema }: { db: Db | null; ver
 
   return (
     <section>
-      <label className="campo"><span>Filtrar por TAG</span><input value={filtro} onChange={(e) => setFiltro(e.target.value)} /></label>
+      <PanelNube db={db} alCambiar={() => setRecarga((n) => n + 1)} />
+      <label className="campo"><span>Filtrar por TAG</span><input name="filtro-tag" value={filtro} onChange={(e) => setFiltro(e.target.value)} /></label>
       {pruebas.length === 0 && <p className="nota">Sin pruebas guardadas.</p>}
       {pruebas.map((p) => (
         <article key={p.id} className={p.anulada ? "tarjeta anulada" : "tarjeta"}>

@@ -4,7 +4,7 @@ export function Campo(p: { etiqueta: string; valor: number; onChange: (v: number
   return (
     <label className="campo">
       <span>{p.etiqueta}{p.unidad ? ` (${p.unidad})` : ""}</span>
-      <input type="number" inputMode="decimal" step={p.paso ?? "any"} value={Number.isFinite(p.valor) ? p.valor : ""}
+      <input name={p.etiqueta} type="number" inputMode="decimal" step={p.paso ?? "any"} value={Number.isFinite(p.valor) ? p.valor : ""}
         onChange={(e) => p.onChange(e.target.value === "" ? Number.NaN : Number(e.target.value))} />
     </label>
   );

@@ -72,7 +72,7 @@ function Desacople() {
   const resultados = FUNCIONES_DESACOPLE.map((f) => compararAjuste(f, ajustes[f.id], refs[f.id]));
   const num = (v: number | undefined) => (v !== undefined && Number.isFinite(v) ? v : "");
   const entrada = (que: "a" | "r", id: string, campo: keyof Ajuste, v: number | undefined, etiqueta: string) => (
-    <input type="number" inputMode="decimal" step="any" aria-label={etiqueta} value={num(v)}
+    <input name={etiqueta} type="number" inputMode="decimal" step="any" aria-label={etiqueta} value={num(v)}
       onChange={(e) => cambiar(que, id, campo, e.target.value === "" ? Number.NaN : Number(e.target.value))} />
   );
   return (

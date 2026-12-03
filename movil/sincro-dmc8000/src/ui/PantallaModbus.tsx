@@ -107,17 +107,17 @@ export function PantallaModbus({ db, alUsar }: Props) {
 
       <div className="rejilla">
         <label className="campo"><span>Esclavo (ID Modbus)</span>
-          <input type="number" min={1} max={247} value={esclavo} onChange={(e) => setEsclavo(Number(e.target.value))} disabled={!!enlace} /></label>
+          <input name="esclavo" type="number" min={1} max={247} value={esclavo} onChange={(e) => setEsclavo(Number(e.target.value))} disabled={!!enlace} /></label>
         <label className="campo"><span>Baudios</span>
-          <select value={serie.baudios} onChange={(e) => setSerie({ ...serie, baudios: Number(e.target.value) })} disabled={!!enlace}>
+          <select name="baudios" value={serie.baudios} onChange={(e) => setSerie({ ...serie, baudios: Number(e.target.value) })} disabled={!!enlace}>
             {[9600, 19200, 38400, 57600, 115200].map((b) => <option key={b}>{b}</option>)}
           </select></label>
         <label className="campo"><span>Paridad</span>
-          <select value={serie.paridad} onChange={(e) => setSerie({ ...serie, paridad: e.target.value as OpcionesSerie["paridad"] })} disabled={!!enlace}>
+          <select name="paridad" value={serie.paridad} onChange={(e) => setSerie({ ...serie, paridad: e.target.value as OpcionesSerie["paridad"] })} disabled={!!enlace}>
             <option value="none">Ninguna</option><option value="even">Par</option><option value="odd">Impar</option>
           </select></label>
         <label className="campo"><span>Bits de parada</span>
-          <select value={serie.bitsParada} onChange={(e) => setSerie({ ...serie, bitsParada: Number(e.target.value) as 1 | 2 })} disabled={!!enlace}>
+          <select name="bits-parada" value={serie.bitsParada} onChange={(e) => setSerie({ ...serie, bitsParada: Number(e.target.value) as 1 | 2 })} disabled={!!enlace}>
             <option value={1}>1</option><option value={2}>2</option>
           </select></label>
       </div>
@@ -129,7 +129,7 @@ export function PantallaModbus({ db, alUsar }: Props) {
           ? <button onClick={() => void desconectar()}>Desconectar</button>
           : <button className="primario" disabled={!hayWebSerial()} onClick={() => void conectar()}>Conectar</button>}
         <button disabled={!enlace} onClick={() => void leer()}>Leer</button>
-        <label className="campo check"><input type="checkbox" checked={continua} disabled={!enlace} onChange={(e) => setContinua(e.target.checked)} /><span>Lectura continua (1 s)</span></label>
+        <label className="campo check"><input name="continua" type="checkbox" checked={continua} disabled={!enlace} onChange={(e) => setContinua(e.target.checked)} /><span>Lectura continua (1 s)</span></label>
       </div>
       {estado && <p className="nota" role="status">{estado}{hora && ` · ${hora}`}</p>}
 
@@ -155,19 +155,19 @@ export function PantallaModbus({ db, alUsar }: Props) {
             <b>{r.nombre}</b>
             <small className="nota">{r.fuente}{completo(r) && ` · dirección ${direccion(r.pagina, r.offset)}`}</small>
             <div className="controles-mapa">
-              <label>Pág.<input type="number" min={0} max={255} value={r.pagina ?? ""} onChange={(e) => cambiarFila(i, { pagina: e.target.value === "" ? null : Number(e.target.value) })} /></label>
-              <label>Offset<input type="number" min={0} max={255} value={r.offset ?? ""} onChange={(e) => cambiarFila(i, { offset: e.target.value === "" ? null : Number(e.target.value) })} /></label>
-              <label>Escala<input type="number" step="any" value={r.escala} onChange={(e) => cambiarFila(i, { escala: Number(e.target.value) })} /></label>
-              <label>Bits<select value={r.palabras} onChange={(e) => cambiarFila(i, { palabras: Number(e.target.value) as 1 | 2 })}><option value={1}>16</option><option value={2}>32</option></select></label>
-              <label><input type="checkbox" checked={r.conSigno} onChange={(e) => cambiarFila(i, { conSigno: e.target.checked })} />Con signo</label>
-              <label><input type="checkbox" checked={r.verificado} onChange={(e) => cambiarFila(i, { verificado: e.target.checked, fuente: e.target.checked ? "Verificado con GenComm del equipo" : r.fuente })} />Verificado</label>
+              <label>Pág.<input name={`pagina-${i}`} type="number" min={0} max={255} value={r.pagina ?? ""} onChange={(e) => cambiarFila(i, { pagina: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+              <label>Offset<input name={`offset-${i}`} type="number" min={0} max={255} value={r.offset ?? ""} onChange={(e) => cambiarFila(i, { offset: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+              <label>Escala<input name={`escala-${i}`} type="number" step="any" value={r.escala} onChange={(e) => cambiarFila(i, { escala: Number(e.target.value) })} /></label>
+              <label>Bits<select name={`bits-${i}`} value={r.palabras} onChange={(e) => cambiarFila(i, { palabras: Number(e.target.value) as 1 | 2 })}><option value={1}>16</option><option value={2}>32</option></select></label>
+              <label><input name={`signo-${i}`} type="checkbox" checked={r.conSigno} onChange={(e) => cambiarFila(i, { conSigno: e.target.checked })} />Con signo</label>
+              <label><input name={`verificado-${i}`} type="checkbox" checked={r.verificado} onChange={(e) => cambiarFila(i, { verificado: e.target.checked, fuente: e.target.checked ? "Verificado con GenComm del equipo" : r.fuente })} />Verificado</label>
             </div>
           </div>
         ))}
         <div className="fila">
           <button className="primario" disabled={!db} onClick={() => void guardar()}>Guardar mapa</button>
           <button onClick={exportar}>Exportar</button>
-          <label className="boton-archivo">Importar<input type="file" accept="application/json" onChange={(e) => void importar(e.target.files?.[0])} /></label>
+          <label className="boton-archivo">Importar<input name="importar-mapa" type="file" accept="application/json" onChange={(e) => void importar(e.target.files?.[0])} /></label>
 
         </div>
       </details>
