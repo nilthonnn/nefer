@@ -95,3 +95,20 @@ p.aviso { color:var(--aviso); font-weight:600; }
 .ficha p { margin:6px 0; max-width:68ch; }
 .ejemplo { border-left:4px solid var(--acento); background:var(--fondo); padding:6px 10px; margin:8px 0; }
 .ficha h3 { font-size:1rem; margin:10px 0 4px; } .ejemplo h3 { margin:2px 0; }
+
+/* Cableado EMCP ↔ DSE */
+.cableado .recinto { fill:none; stroke:var(--borde); stroke-width:1.5; stroke-dasharray:8 4; }
+.cableado .funda { fill:none; stroke:var(--suave); stroke-linejoin:round; }
+.cableado .hilo { fill:none; stroke-linejoin:round; }
+.cableado .zona-toque { fill:none; stroke:transparent; stroke-width:14; }
+.cableado .el.sel .funda { stroke:var(--acento); }
+.cableado .muestra { stroke:var(--suave); stroke-width:.6; }
+.cableado .fuerte-w { font-weight:700; }
+.muestra-color { display:inline-block; width:12px; height:12px; border:1px solid var(--suave); border-radius:2px; vertical-align:-1px; margin-right:2px; }
+.tabla-marco { overflow-x:auto; margin:8px 0; }
+.tabla { border-collapse:collapse; width:100%; font-size:.86rem; }
+.tabla th, .tabla td { border-bottom:1px solid var(--borde); padding:5px 6px; text-align:left; vertical-align:top; }
+.tabla th { font-family:var(--rotulo); color:var(--suave); font-weight:600; }
+.tabla tr.sel td { background:color-mix(in srgb, var(--acento) 14%, transparent); }
+.enlace { background:none; border:0; padding:0; color:var(--acento); font-weight:700; text-decoration:underline; cursor:pointer; min-height:0; }
+.cableado .puerto { fill:var(--suave); pointer-events:none; }

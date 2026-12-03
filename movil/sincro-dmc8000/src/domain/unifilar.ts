@@ -22,7 +22,11 @@ export interface ParametrosUnifilar {
 }
 
 export const PARAMETROS_INICIALES: Record<Sistema, ParametrosUnifilar> = {
-  deepsea: { grupos: 2, kWGrupo: 800, fpGrupo: 0.8, tensionV: 480, kVATrafo: 2000, tensionMTkV: 22.9, xdSubtransitoria: 0.15, zTrafo: 0.0575 },
+  /* Placa EG088 (CAT C32) en una barra de tres grupos; la prueba placa.test.ts exige que coincida con PLACAS.EG088. */
+  deepsea: {
+    grupos: 3, kWGrupo: 910, fpGrupo: 0.8, tensionV: 480, kVATrafo: 2000, tensionMTkV: 22.9, xdSubtransitoria: 0.1432, zTrafo: 0.0575,
+    placa: { tag: "EG088", motor: "CAT C32, alternador CAT SR5, armazón 1402, prime 910 kW", controlador: "CAT EMCP 4.4" },
+  },
   dmc8000: { grupos: 2, kWGrupo: 1600, fpGrupo: 0.8, tensionV: 4160, kVATrafo: 5000, tensionMTkV: 22.9, xdSubtransitoria: 0.15, zTrafo: 0.065 },
 };
 
@@ -132,7 +136,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
 
   const controladorGrupo = ds ? "DSE8610 MKII" : "PowerCommand del grupo (confirme el modelo instalado)";
   const controladorRed = ds ? "DSE8660 MKII" : "DMC 8000";
-  const motor = p.placa ? `${p.placa.motor} (placa ${p.placa.tag})` : ds ? "Cat (C27 o DE800S GC: 800 ekW a 1800 rpm según ficha Cat)" : "Cummins";
+  const motor = p.placa ? `${p.placa.motor} (placa ${p.placa.tag})` : ds ? "Cat (dato de ficha: cargue la placa del grupo)" : "Cummins";
   const marcaPlaca = p.placa ? `placa ${p.placa.tag}` : "S";
 
   const elementos: Elemento[] = [
@@ -266,7 +270,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
             "Arranca el motor, sincroniza el grupo con la barra y reparte kW/kVAr con los demás por MSC.",
             "Con barra muerta cierra el primero que llega; los demás se sincronizan con él.",
             "Lee el ECM Cat por J1939 (presión de aceite, temperatura, rpm).",
-            ...(p.placa ? [`En campo, el grupo ${p.placa.tag} trae un ${p.placa.controlador} en la puerta: confirme qué controlador hace el sincronismo en el tablero de barra.`] : []),
+            ...(p.placa ? [`El ${p.placa.controlador} de la cabina manda el motor; este DSE le da arranque remoto y polarización de velocidad y tensión (vea la pestaña Cableado).`] : []),
           ]
           : [
             "Controla motor y alternador del grupo; recibe del DMC 8000 las órdenes de arranque, sincronización y carga.",

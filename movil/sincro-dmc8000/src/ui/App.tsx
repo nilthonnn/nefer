@@ -13,9 +13,10 @@ import type { MedidasSincronismo } from "../domain/sincronismo";
 import { PantallaDiagnostico } from "./PantallaDiagnostico";
 import { PantallaHistorial } from "./PantallaHistorial";
 import { PantallaUnifilar } from "./PantallaUnifilar";
+import { PantallaCableado } from "./PantallaCableado";
 import { PantallaAprender } from "./PantallaAprender";
 
-const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Modbus", "Unifilar", "Aprender", "Diagnóstico", "Historial"] as const;
+const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Modbus", "Unifilar", "Cableado", "Aprender", "Diagnóstico", "Historial"] as const;
 type Pestana = (typeof PESTANAS)[number];
 const CLAVE = "sincro-sistema";
 
@@ -47,13 +48,13 @@ export function App() {
         <div className="sistemas" role="radiogroup" aria-label="Sistema de control">
           {Object.values(SISTEMAS).map((s) => (
             <button key={s.id} role="radio" aria-checked={s.id === sistema} className={s.id === sistema ? "activo" : ""}
-              onClick={() => { setSistema(s.id); if (s.id !== "deepsea" && pestana === "Modbus") setPestana("Sincronismo"); }}>{s.nombre}</button>
+              onClick={() => { setSistema(s.id); if (s.id !== "deepsea" && (pestana === "Modbus" || pestana === "Cableado")) setPestana("Sincronismo"); }}>{s.nombre}</button>
           ))}
         </div>
         <p>{SISTEMAS[sistema].resumen} Funciona sin conexión.</p>
       </header>
       <nav role="tablist">
-        {PESTANAS.filter((p) => p !== "Modbus" || sistema === "deepsea").map((p) => (
+        {PESTANAS.filter((p) => (p !== "Modbus" && p !== "Cableado") || sistema === "deepsea").map((p) => (
           <button key={p} role="tab" aria-selected={p === pestana} onClick={() => setPestana(p)}>{p}</button>
         ))}
       </nav>
@@ -71,6 +72,7 @@ export function App() {
         {pestana === "Diagnóstico" && (
           <PantallaDiagnostico sintomas={sistema === "deepsea" ? SINTOMAS_DEEPSEA : SINTOMAS} nota={NOTA_DIAG[sistema]} />
         )}
+        {pestana === "Cableado" && <PantallaCableado alVerTermino={(id) => { setFoco((x) => ({ id, n: (x?.n ?? 0) + 1 })); setPestana("Aprender"); }} />}
         {pestana === "Unifilar" && (
           <PantallaUnifilar key={sistema} sistema={sistema} alVerTermino={(id) => { setFoco((x) => ({ id, n: (x?.n ?? 0) + 1 })); setPestana("Aprender"); }} />
         )}

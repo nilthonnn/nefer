@@ -54,3 +54,11 @@ describe("sin nombres de cliente ni de sede", () => {
     expect(texto).not.toMatch(/S\.?A\.?C|S\.A\.|minera|planta /i);
   });
 });
+
+describe("datos por defecto = placa EG088", () => {
+  it("el unifilar DeepSea arranca con la placa real", () => {
+    const d = PARAMETROS_INICIALES.deepsea;
+    expect(d).toMatchObject({ kWGrupo: EG.kW, fpGrupo: EG.fp, tensionV: EG.tensionV, xdSubtransitoria: EG.xdSub });
+    expect(d.placa).toEqual(parametrosDesdePlaca(EG, d, d.grupos).placa);
+  });
+});

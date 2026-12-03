@@ -1,5 +1,5 @@
 /**
- * Central de N grupos iguales en paralelo con la red (p. ej. CAT 800 kW con DSE8610 MKII).
+ * Central de N grupos iguales en paralelo con la red (p. ej. CAT C32 910 kW con DSE8610 MKII).
  * Reparto de carga igual entre grupos en marcha y arranque/parada por demanda.
  */
 import type { Comprobacion } from "./sincronismo";

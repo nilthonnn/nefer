@@ -1,0 +1,244 @@
+/**
+ * Interconexión de un grupo CAT (EMCP 4.4 en la cabina) con su DSE8610 MKII en el
+ * tablero de sincronismo: componentes, cables, conductores, colores y códigos.
+ *
+ * Colores: IEC 60445 (fases, neutro, tierra) e IEC 60204-1 §13.2 (circuitos de
+ * control); bus J1939 según SAE J1939/11. Lo que depende del tablero instalado o
+ * de la configuración (bornes, rangos, secciones) va marcado como supuesto (S) o
+ * como dato que falta: los números de borne se toman del manual de cada equipo y
+ * se confirman en sitio, no se adivinan.
+ */
+import type { PlacaGrupo } from "./placa";
+import { corrienteNominal, entero, relacionTC } from "./unifilar";
+
+export type Color =
+  | "marrón" | "negro" | "gris" | "azul claro" | "verde/amarillo"
+  | "rojo" | "azul oscuro" | "naranja" | "amarillo" | "verde" | "blanco" | "malla";
+
+/** Color de dibujo de cada color de conductor (en pantalla). */
+export const COLOR_CSS: Record<Color, string> = {
+  "marrón": "#8b5a2b", "negro": "#1f1f1f", "gris": "#8a8a8a", "azul claro": "#5aa9e6", "verde/amarillo": "#3f9b3f",
+  "rojo": "#d23a2f", "azul oscuro": "#1d3f9a", "naranja": "#e07b00", "amarillo": "#e3c100", "verde": "#2e8b57",
+  "blanco": "#f2f2f2", "malla": "#b0a890",
+};
+
+export type Clase = "potencia" | "pe" | "medida" | "tc" | "cc" | "externo" | "analogica" | "bus";
+
+export const CLASES: Record<Clase, { nombre: string; colores: string; norma: string; trazo: Color }> = {
+  potencia: { nombre: "Fuerza 480 V", colores: "L1 marrón, L2 negro, L3 gris, N azul claro", norma: "IEC 60445", trazo: "marrón" },
+  pe: { nombre: "Tierra de protección", colores: "verde/amarillo, solo para PE", norma: "IEC 60445, IEC 60204-1 §13.2.2", trazo: "verde/amarillo" },
+  medida: { nombre: "Medición de tensión", colores: "como la fase de la que sale (marrón, negro, gris, azul claro)", norma: "IEC 60445", trazo: "gris" },
+  tc: { nombre: "Secundario de TC", colores: "negro con marcador en cada punta (S: práctica de tablero)", norma: "IEC 61869-2 (marcas S1/S2)", trazo: "negro" },
+  cc: { nombre: "Control 24 Vcc", colores: "azul oscuro", norma: "IEC 60204-1 §13.2.4", trazo: "azul oscuro" },
+  externo: { nombre: "Control que viene de otra fuente", colores: "naranja: sigue con tensión aunque se abra el seccionador del tablero", norma: "IEC 60204-1 §13.2.4", trazo: "naranja" },
+  analogica: { nombre: "Señal analógica", colores: "par trenzado apantallado; colores del par anotados en el plano (S)", norma: "Manual del fabricante", trazo: "blanco" },
+  bus: { nombre: "Bus de datos", colores: "J1939: CAN-H amarillo, CAN-L verde. MSC y RS485: par de 120 Ω, colores del fabricante del cable", norma: "SAE J1939/11, ISO 11898", trazo: "amarillo" },
+};
+
+export type Lugar = "grupo" | "tablero";
+
+export interface Componente { id: string; nombre: string; lugar: Lugar; detalle: string[]; terminos: string[] }
+
+export interface Conductor { codigo: string; senal: string; color: Color; desde: string; hasta: string }
+
+export interface Cable {
+  id: string; clase: Clase; titulo: string; desde: string; hasta: string;
+  tipo: string; conductores: Conductor[]; notas: string[]; terminos: string[];
+}
+
+export interface Cableado { tag: string; grupo: string; componentes: Componente[]; cables: Cable[] }
+
+/** Borne que no se publica aquí: se copia del manual del equipo y se confirma en sitio. */
+export const BORNE_POR_CONFIRMAR = "borne según manual (confirmar en sitio)";
+
+/**
+ * Arma la interconexión del grupo `grupo` (p. ej. "G3") con su placa.
+ * `vecinos` son los grupos con los que comparte el enlace MSC.
+ */
+export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonly string[]): Cableado {
+  if (!/^G\d+$/.test(grupo)) throw new RangeError("El grupo se escribe G y un número, p. ej. G3");
+  const g = grupo;
+  const inA = corrienteNominal(placa.kVA, placa.tensionV);
+  const rtc = relacionTC(inA) ?? "por definir";
+  const fases = [["L1", "marrón"], ["L2", "negro"], ["L3", "gris"]] as const;
+  const conFases = (pre: string, senal: string, desde: string, hasta: string, neutro: boolean): Conductor[] => [
+    ...fases.map(([f, c]) => ({ codigo: `${g}-${pre}-${f}`, senal: `${senal} ${f}`, color: c as Color, desde, hasta })),
+    ...(neutro ? [{ codigo: `${g}-${pre}-N`, senal: `${senal} N`, color: "azul claro" as Color, desde, hasta }] : []),
+  ];
+
+  const componentes: Componente[] = [
+    { id: "alt", lugar: "grupo", nombre: `Alternador ${placa.alternador}`, terminos: ["avr", "kva"], detalle: [
+      `${entero(placa.kVA)} kVA, ${placa.tensionV} V, ${entero(placa.corrienteA)} A, ${placa.conexion.toLowerCase()}.`,
+      "Bornes T1, T2, T3 = fases; T4-T5-T6 unidos forman el neutro (6 terminales en estrella, NEMA MG 1).",
+      "Regulador de tensión Cat (CDVR) en la caja de bornes (S: confirme el modelo en la placa del regulador).",
+      `Excitación de placa ${placa.excitacion.tensionV} V / ${placa.excitacion.corrienteA} A.`,
+    ] },
+    { id: "ecm", lugar: "grupo", nombre: `Motor ${placa.motor} y su ECM`, terminos: ["gobernador", "j1939"], detalle: [
+      `${placa.rpm} rpm. El ECM (módulo electrónico del motor) dosifica el combustible: es el gobernador.`,
+      "Habla con el EMCP 4.4 por J1939. Familia del ECM (ADEM) por confirmar en su etiqueta (S).",
+    ] },
+    { id: "emcp", lugar: "grupo", nombre: placa.controlador, terminos: ["emcp", "j1939"], detalle: [
+      "Arranca, para y protege motor y alternador. Muestra lo que lee del ECM por J1939.",
+      "Recibe del DSE el arranque remoto y las polarizaciones de velocidad y tensión; le devuelve estado y alarma.",
+      "Modo de control en AUTO para que obedezca el arranque remoto.",
+    ] },
+    { id: "bat", lugar: "grupo", nombre: "Baterías 24 Vcc", terminos: [], detalle: [
+      "Alimentan EMCP 4.4 y DSE8610 MKII. Lectura del EMCP con el grupo en marcha: 27.1 V.",
+      "Fusible a la salida del borne + antes de llevar el cable al tablero.",
+    ] },
+    { id: "52g", lugar: "tablero", nombre: "Interruptor 52G motorizado", terminos: ["interruptor", "tiempo-cierre"], detalle: [
+      `In del grupo ${entero(inA)} A: calibre y poder de corte en la pestaña Unifilar (S).`,
+      "Bobina de cierre, bobina de disparo, motor de carga del resorte y contactos auxiliares 52a/52b.",
+    ] },
+    { id: "tc", lugar: "tablero", nombre: `TC ${rtc} × 3`, terminos: ["tc", "potencia-inversa"], detalle: [
+      `Relación con primario ≥ In (${entero(inA)} A) (S: confirme la placa del TC instalado).`,
+      "P1 hacia el grupo, P2 hacia la barra; S1/S2 al DSE. S2 a tierra en un solo punto.",
+    ] },
+    { id: "fus", lugar: "tablero", nombre: "Fusibles de medición F1–F6 y bornera X1", terminos: [], detalle: [
+      "F1–F3: tensión del grupo (lado grupo del 52G). F4–F6: tensión de barra.",
+      "Calibre de fusible según el manual del DSE (S). Bornera seccionable para medir sin desconectar.",
+    ] },
+    { id: "k", lugar: "tablero", nombre: "Relés de interposición K1 (cerrar) y K2 (abrir)", terminos: ["interruptor"], detalle: [
+      "Las salidas del DSE no mueven la bobina del interruptor directamente: mueven K1 y K2 a 24 Vcc (S: según la corriente de la bobina).",
+    ] },
+    { id: "dse", lugar: "tablero", nombre: "DSE8610 MKII", terminos: ["sincronismo", "msc", "check-sync"], detalle: [
+      "Mide tensión del grupo y de la barra y la corriente por los TC.",
+      "Sincroniza moviendo la velocidad y la tensión del grupo a través del EMCP, y cierra el 52G dentro de la ventana.",
+      "Reparte kW y kVAr con los demás DSE por el enlace MSC.",
+    ] },
+    { id: "barra", lugar: "tablero", nombre: `Barra ${placa.tensionV} V y barra de tierra PE`, terminos: ["barra"], detalle: [
+      `Grupos en esta barra: ${[g, ...vecinos].join(", ")}.`,
+    ] },
+    { id: "otros", lugar: "tablero", nombre: `DSE8610 MKII de ${vecinos.join(", ") || "los otros grupos"}`, terminos: ["msc", "reparto"], detalle: [
+      "Enlazados en cadena por MSC; resistencias de 120 Ω solo en los dos extremos de la cadena.",
+    ] },
+  ];
+
+  const cables: Cable[] = [
+    { id: "W01", clase: "potencia", titulo: "Fuerza: alternador → 52G", desde: "alt", hasta: "52g",
+      tipo: `Cable de fuerza 0.6/1 kV, conductores en paralelo por fase para ${entero(inA)} A (sección: falta la memoria de cálculo)`,
+      conductores: [
+        ...fases.map(([f, c], k) => ({ codigo: `${g}-PW-${f}`, senal: `Fase ${f}`, color: c as Color, desde: `T${k + 1}`, hasta: `52G lado grupo ${f}` })),
+        { codigo: `${g}-PW-N`, senal: "Neutro", color: "azul claro", desde: "T4-T5-T6", hasta: "Barra de neutro" },
+      ],
+      notas: ["Cada conductor en paralelo lleva el mismo código y un sufijo /1, /2… (S).", "Rotación L1-L2-L3 igual en el grupo y en la barra: compruébela antes del primer cierre."],
+      terminos: ["rotacion", "interruptor"] },
+    { id: "W02", clase: "pe", titulo: "Tierra: bastidor del grupo → barra PE", desde: "alt", hasta: "barra",
+      tipo: "Conductor de protección (sección según memoria de cálculo)",
+      conductores: [{ codigo: `${g}-PE`, senal: "Tierra de protección", color: "verde/amarillo", desde: "Bastidor del grupo", hasta: "Barra PE" }],
+      notas: ["El neutro se une a tierra en un solo punto del sistema (S: confirme el esquema de conexión a tierra)."], terminos: [] },
+    { id: "W03", clase: "medida", titulo: "Tensión del grupo → DSE", desde: "fus", hasta: "dse",
+      tipo: "Cable de control 1.5 mm² (S)", conductores: conFases("VG", "Tensión grupo", "F1–F3 / X1", `DSE entrada tensión generador (${BORNE_POR_CONFIRMAR})`, true),
+      notas: ["Se toma del lado grupo del 52G, antes de los fusibles F1–F3."], terminos: ["tension", "sincronismo"] },
+    { id: "W04", clase: "medida", titulo: "Tensión de barra → DSE", desde: "fus", hasta: "dse",
+      tipo: "Cable de control 1.5 mm² (S)", conductores: conFases("VB", "Tensión barra", "F4–F6 / X1", `DSE entrada tensión barra (${BORNE_POR_CONFIRMAR})`, true),
+      notas: ["Un error de fase aquí da un cierre a 120° con el sincronoscopio diciendo 0°: verifique con barra energizada y grupo parado."],
+      terminos: ["barra", "check-sync"] },
+    { id: "W05", clase: "tc", titulo: `TC ${rtc} → DSE`, desde: "tc", hasta: "dse",
+      tipo: "Cable de control 2.5 mm² (S)",
+      conductores: [
+        ...fases.map(([f]) => ({ codigo: `${g}-CT-${f}`, senal: `TC ${f} S1`, color: "negro" as Color, desde: `TC ${f} S1`, hasta: `DSE entrada CT ${f} (${BORNE_POR_CONFIRMAR})` })),
+        { codigo: `${g}-CT-S2`, senal: "Común S2", color: "negro", desde: "S2 de los tres TC", hasta: `DSE común CT (${BORNE_POR_CONFIRMAR})` },
+      ],
+      notas: ["Nunca abra un secundario de TC con corriente: cortocircuite S1–S2 en la bornera antes de desconectar.", "Polaridad invertida = potencia inversa (32) falsa y reparto al revés."],
+      terminos: ["tc", "potencia-inversa"] },
+    { id: "W06", clase: "cc", titulo: "Alimentación 24 Vcc → EMCP y DSE", desde: "bat", hasta: "dse",
+      tipo: "Cable 2.5 mm² (S)",
+      conductores: [
+        { codigo: `${g}-DC+`, senal: "+24 Vcc", color: "azul oscuro", desde: "Batería + (con fusible)", hasta: `DSE + y EMCP + (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-DC0`, senal: "0 V", color: "azul oscuro", desde: "Batería −", hasta: `DSE − y EMCP − (${BORNE_POR_CONFIRMAR})` },
+      ],
+      notas: ["Los dos conductores son azul oscuro: los distingue el código del marcador (S: si el tablero usa otro color para 0 V, anótelo)."], terminos: [] },
+    { id: "W07", clase: "externo", titulo: "Lazo de paro de emergencia", desde: "emcp", hasta: "dse",
+      tipo: "Cable de control 1.5 mm² (S)",
+      conductores: [
+        { codigo: `${g}-ES-1`, senal: "Paro de emergencia, ida", color: "naranja", desde: "Seta del grupo (NC)", hasta: "Seta del tablero (NC)" },
+        { codigo: `${g}-ES-2`, senal: "Paro de emergencia, retorno", color: "naranja", desde: "Seta del tablero (NC)", hasta: `EMCP y DSE entrada paro (${BORNE_POR_CONFIRMAR})` },
+      ],
+      notas: ["Contactos normalmente cerrados en serie: un cable cortado para el grupo (falla segura)."], terminos: [] },
+    { id: "W08", clase: "externo", titulo: "Arranque remoto: DSE → EMCP", desde: "dse", hasta: "emcp",
+      tipo: "Cable de control 1.5 mm² (S)",
+      conductores: [
+        { codigo: `${g}-RS-1`, senal: "Arranque remoto", color: "naranja", desde: `DSE salida configurable (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP entrada de arranque remoto (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-RS-2`, senal: "Común del arranque", color: "naranja", desde: `DSE común (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP común (${BORNE_POR_CONFIRMAR})` },
+      ],
+      notas: ["El EMCP debe estar en AUTO; en manual ignora esta orden."], terminos: ["emcp"] },
+    { id: "W09", clase: "externo", titulo: "Estado y alarma: EMCP → DSE", desde: "emcp", hasta: "dse",
+      tipo: "Cable de control 1.5 mm² (S)",
+      conductores: [
+        { codigo: `${g}-RUN`, senal: "Grupo listo para tomar carga", color: "naranja", desde: `EMCP salida de relé (${BORNE_POR_CONFIRMAR})`, hasta: `DSE entrada digital (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-SD`, senal: "Falla con paro del EMCP", color: "naranja", desde: `EMCP salida de relé (${BORNE_POR_CONFIRMAR})`, hasta: `DSE entrada digital → abre 52G (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-COM`, senal: "Común de las salidas", color: "naranja", desde: `EMCP común (${BORNE_POR_CONFIRMAR})`, hasta: `DSE común (${BORNE_POR_CONFIRMAR})` },
+      ],
+      notas: ["Si el EMCP para el motor por una protección, el DSE debe abrir el 52G antes de que el grupo pase a motor (32)."], terminos: ["potencia-inversa"] },
+    { id: "W10", clase: "analogica", titulo: "Polarización de velocidad: DSE → EMCP → ECM", desde: "dse", hasta: "emcp",
+      tipo: "Par trenzado apantallado 0.75 mm² (S)",
+      conductores: [
+        { codigo: `${g}-SB+`, senal: "Bias de velocidad +", color: "blanco", desde: `DSE salida gobernador + (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP entrada de bias de velocidad + (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-SB−`, senal: "Bias de velocidad −", color: "negro", desde: `DSE salida gobernador − (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP entrada de bias de velocidad − (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-SB-SH`, senal: "Pantalla", color: "malla", desde: "Tierra del DSE (solo este extremo)", hasta: "Sin conectar en el EMCP" },
+      ],
+      notas: [
+        "Rango y sentido (± V, ganancia) iguales en la configuración del DSE y en la del EMCP (S: dato de configuración).",
+        "Ruta supuesta (S). La otra posibilidad es el DSE hablando J1939 directo al ECM: una sola de las dos debe mandar la velocidad.",
+      ],
+      terminos: ["gobernador", "deslizamiento", "reparto"] },
+    { id: "W11", clase: "analogica", titulo: "Polarización de tensión: DSE → regulador", desde: "dse", hasta: "alt",
+      tipo: "Par trenzado apantallado 0.75 mm² (S)",
+      conductores: [
+        { codigo: `${g}-VR+`, senal: "Bias de tensión +", color: "blanco", desde: `DSE salida AVR + (${BORNE_POR_CONFIRMAR})`, hasta: `Entrada de ajuste de tensión del regulador o del EMCP + (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-VR−`, senal: "Bias de tensión −", color: "negro", desde: `DSE salida AVR − (${BORNE_POR_CONFIRMAR})`, hasta: `Entrada de ajuste de tensión − (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-VR-SH`, senal: "Pantalla", color: "malla", desde: "Tierra del DSE (solo este extremo)", hasta: "Sin conectar" },
+      ],
+      notas: ["Con este par el DSE iguala la tensión para el cierre y reparte kVAr. Ruta supuesta (S): regulador directo o a través del EMCP."],
+      terminos: ["avr", "kvar"] },
+    { id: "W12", clase: "cc", titulo: "Mando y estado del 52G", desde: "dse", hasta: "52g",
+      tipo: "Cable de control 1.5 mm² (S)",
+      conductores: [
+        { codigo: `${g}-52C`, senal: "Orden de cierre", color: "azul oscuro", desde: `DSE salida cerrar (${BORNE_POR_CONFIRMAR})`, hasta: "Bobina de K1 → bobina de cierre 52G" },
+        { codigo: `${g}-52T`, senal: "Orden de apertura", color: "azul oscuro", desde: `DSE salida abrir (${BORNE_POR_CONFIRMAR})`, hasta: "Bobina de K2 → bobina de disparo 52G" },
+        { codigo: `${g}-52A`, senal: "Interruptor cerrado (52a)", color: "azul oscuro", desde: "Contacto auxiliar 52a", hasta: `DSE entrada estado del interruptor (${BORNE_POR_CONFIRMAR})` },
+        { codigo: `${g}-52-0V`, senal: "0 V del mando", color: "azul oscuro", desde: "Bobinas K1/K2", hasta: `${g}-DC0` },
+      ],
+      notas: ["El DSE solo da la orden de cierre dentro de la ventana de sincronismo; el tiempo de cierre del 52G se suma al ángulo de adelanto."],
+      terminos: ["tiempo-cierre", "angulo-adelanto", "check-sync"] },
+    { id: "W13", clase: "bus", titulo: "J1939: ECM ↔ EMCP", desde: "ecm", hasta: "emcp",
+      tipo: "Par trenzado apantallado de 120 Ω (SAE J1939/11), cableado de fábrica",
+      conductores: [
+        { codigo: `${g}-J1939-H`, senal: "CAN-H", color: "amarillo", desde: "ECM", hasta: "EMCP" },
+        { codigo: `${g}-J1939-L`, senal: "CAN-L", color: "verde", desde: "ECM", hasta: "EMCP" },
+        { codigo: `${g}-J1939-SH`, senal: "Pantalla", color: "malla", desde: "ECM", hasta: "EMCP" },
+      ],
+      notas: ["120 Ω en cada extremo del bus: entre CAN-H y CAN-L medido con todo apagado da unos 60 Ω."], terminos: ["j1939"] },
+    { id: "W14", clase: "bus", titulo: `MSC: DSE ${g} ↔ ${vecinos.join(", ") || "otros grupos"}`, desde: "dse", hasta: "otros",
+      tipo: "Par trenzado apantallado de 120 Ω (S: el que indique el manual del DSE)",
+      conductores: [
+        { codigo: "MSC-H", senal: "MSC H", color: "blanco", desde: `DSE ${g} MSC H (${BORNE_POR_CONFIRMAR})`, hasta: "DSE siguiente MSC H" },
+        { codigo: "MSC-L", senal: "MSC L", color: "azul oscuro", desde: `DSE ${g} MSC L (${BORNE_POR_CONFIRMAR})`, hasta: "DSE siguiente MSC L" },
+        { codigo: "MSC-SH", senal: "Pantalla", color: "malla", desde: `DSE ${g}`, hasta: "DSE siguiente" },
+      ],
+      notas: ["Colores del par según el cable usado (S): anótelos en el plano.", "En cadena, sin derivaciones en estrella; 120 Ω solo en los dos extremos."],
+      terminos: ["msc", "reparto"] },
+  ];
+
+  return { tag: placa.tag, grupo: g, componentes, cables };
+}
+
+/** Problemas de coherencia del cableado; lista vacía = coherente. */
+export function revisarCableado(c: Cableado): string[] {
+  const out: string[] = [];
+  const ids = new Set(c.componentes.map((x) => x.id));
+  const codigos = new Map<string, string>();
+  for (const w of c.cables) {
+    if (!ids.has(w.desde) || !ids.has(w.hasta)) out.push(`${w.id}: extremo inexistente`);
+    if (w.conductores.length === 0) out.push(`${w.id}: sin conductores`);
+    for (const k of w.conductores) {
+      const previo = codigos.get(k.codigo);
+      if (previo) out.push(`Código ${k.codigo} repetido en ${previo} y ${w.id}`);
+      codigos.set(k.codigo, w.id);
+      if (k.color === "verde/amarillo" && w.clase !== "pe") out.push(`${k.codigo}: verde/amarillo es solo para tierra`);
+    }
+  }
+  if (!c.cables.some((w) => w.clase === "pe")) out.push("Falta el conductor de tierra de protección");
+  return out;
+}

@@ -1,12 +1,12 @@
 /**
  * Glosario para aprender desde lo básico. Cada ejemplo se calcula con las mismas
- * funciones que usa la app sobre el caso real de la pantalla DeepSea + CAT 800 kW,
+ * funciones que usa la app sobre el caso real de la pantalla DeepSea + CAT C32 910 kW,
  * así que el ejemplo y el veredicto de la app no pueden contradecirse.
  * «En pantalla» es la palabra en inglés que muestran los controladores.
  */
 import { evaluarCierre, fmt, ventanaIEEE1547 } from "./sincronismo";
 import { SISTEMAS } from "./sistemas";
-import { aporteCortocircuitoKA, corrienteNominal, entero, kVAde, rpmSincrona } from "./unifilar";
+import { aporteCortocircuitoKA, corrienteNominal, entero, rpmSincrona } from "./unifilar";
 import { REFERENCIA_IEEE1547 } from "./red";
 import { KPA_POR_PSI, LECTURA_EG088, PLACAS, alturaDesdePresion, consumoMedio } from "./placa";
 
@@ -32,12 +32,12 @@ export interface Termino {
   relacionados: string[];
 }
 
-/* El caso real de la app: grupo CAT 800 kW, 480 V, contra barra a 480 V. */
+/* El caso real de la app: grupo CAT C32 (placa EG088), 480 V, contra barra a 480 V. */
 const CASO = SISTEMAS.deepsea.medidasIniciales;
 const R = evaluarCierre(CASO);
-const KW = 800;
-const FP = 0.8;
-const KVA = kVAde(KW, FP);
+const KW = PLACAS.EG088!.kW;
+const FP = PLACAS.EG088!.fp;
+const KVA = PLACAS.EG088!.kVA;
 const IN = corrienteNominal(KVA, CASO.vRedV);
 const V = ventanaIEEE1547(KVA);
 const DF = Math.abs(CASO.fGenHz - CASO.fRedHz);
@@ -181,7 +181,7 @@ export const GLOSARIO: readonly Termino[] = [
     id: "carga", nivel: 2, termino: "Carga", enPantalla: "Load",
     definicion: "Todo lo que consume energía en la planta: motores, iluminación, equipos.",
     porQue: "La carga no espera: si se pierde la red y los grupos no alcanzan, hay que desconectar cargas por prioridad.",
-    ejemplo: "Planta de 1500 kW con dos grupos de 800 kW: con un grupo fuera, hay que soltar al menos 700 kW.",
+    ejemplo: `Planta de 1500 kW con dos grupos de ${KW} kW: con un grupo fuera, hay que soltar al menos ${n0(1500 - KW)} kW.`,
     relacionados: ["kw", "reparto"],
   },
   {
@@ -262,7 +262,7 @@ export const GLOSARIO: readonly Termino[] = [
     id: "reparto", nivel: 4, termino: "Reparto de carga", enPantalla: "Load share (kW / kVAr)",
     definicion: "Que cada grupo entregue la misma fracción de su capacidad.",
     porQue: "Un grupo que se carga más que otro se sobrecalienta o dispara por sobrecarga mientras el otro va en vacío.",
-    ejemplo: "Dos grupos de 800 kW con 1000 kW de carga: 500 kW cada uno (62,5 %).",
+    ejemplo: `Dos grupos de ${KW} kW con 1000 kW de carga: 500 kW cada uno (${Math.round((500 / KW) * 1000) / 10} %).`,
     relacionados: ["droop", "isocrono", "msc"],
   },
   {

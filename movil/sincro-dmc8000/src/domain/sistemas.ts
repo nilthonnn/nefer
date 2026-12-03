@@ -19,9 +19,9 @@ export const SISTEMAS: Record<Sistema, DescripcionSistema> = {
   },
   deepsea: {
     id: "deepsea",
-    nombre: "DeepSea + CAT 800 kW",
-    resumen: "Un DSE8610 MKII por grupo CAT, enlazados por MSC, y un DSE8660 MKII en la acometida de red.",
-    medidasIniciales: { kVA: 1000, vGenV: 482, vRedV: 480, fGenHz: 60.05, fRedHz: 60, faseDeg: 0, rotacionCorrecta: true, tCierreMs: 60 },
+    nombre: "DeepSea + CAT C32 910 kW",
+    resumen: "Cada grupo CAT C32 trae su EMCP 4.4 (motor y protecciones); un DSE8610 MKII por grupo en el tablero de barra sincroniza y reparte por MSC, y un DSE8660 MKII va en la acometida de red.",
+    medidasIniciales: { kVA: 1137, vGenV: 482, vRedV: 480, fGenHz: 60.05, fRedHz: 60, faseDeg: 0, rotacionCorrecta: true, tCierreMs: 60 },
   },
 };
 

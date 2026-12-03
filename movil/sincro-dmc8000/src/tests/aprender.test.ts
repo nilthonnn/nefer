@@ -17,8 +17,8 @@ describe("glosario", () => {
 
   it("los ejemplos salen calculados (sin NaN ni huecos)", () => {
     for (const t of GLOSARIO) { sinBasura(t.ejemplo); sinBasura(t.definicion); sinBasura(t.porQue); }
-    expect(termino("kva")!.ejemplo).toContain("1000 kVA"); // el caso CAT: 800 kW / 0,8
-    expect(termino("kva")!.ejemplo).toContain("1203 A");
+    expect(termino("kva")!.ejemplo).toContain("1137 kVA"); // placa EG088: 910 kW / 0,8
+    expect(termino("kva")!.ejemplo).toContain("1368 A");
     expect(termino("angulo-adelanto")!.ejemplo).toContain("1.08°");
     expect(termino("deslizamiento")!.ejemplo).toContain("20.0 s");
   });
@@ -48,12 +48,13 @@ describe("cálculos del unifilar (a mano)", () => {
     expect(() => corrienteNominal(0, 480)).toThrow();
   });
 
-  it("cortocircuito en barra del caso DeepSea: 41,8 + 2 × 8,0 ≈ 57,9 kA → 65 kA", () => {
+  it("cortocircuito en barra del caso DeepSea (3 × C32): 41,8 + 3 × 9,55 ≈ 70,5 kA → 85 kA", () => {
     expect(aporteCortocircuitoKA(corrienteNominal(2000, 480), 0.0575)).toBeCloseTo(41.84, 1);
     const u = armarUnifilar("deepsea", PARAMETROS_INICIALES.deepsea);
-    expect(u.iccBarraKA).toBeCloseTo(57.9, 1);
-    expect(poderDeCorte(u.iccBarraKA)).toBe(65);
-    expect(u.inBarraA).toBeCloseTo(2405.6, 1);
+    expect(aporteCortocircuitoKA(corrienteNominal(1137.5, 480), 0.1432)).toBeCloseTo(9.55, 2);
+    expect(u.iccBarraKA).toBeCloseTo(70.5, 1);
+    expect(poderDeCorte(u.iccBarraKA)).toBe(85);
+    expect(u.inBarraA).toBeCloseTo(4104.6, 1);
   });
 });
 

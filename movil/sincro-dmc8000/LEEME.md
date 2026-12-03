@@ -43,6 +43,17 @@ con el enlace MSC en DeepSea. Al tocar cada elemento se ven sus valores calculad
 para repasar. Lo marcado (S) es supuesto; no reemplaza el estudio IEC 60909 ni la firma de un
 ingeniero colegiado.
 
+## Cableado (DeepSea)
+
+Interconexión del grupo G3 (placa EG088, CAT C32 con EMCP 4.4 en la cabina) con su DSE8610 MKII en el
+tablero de barra: 11 componentes y 14 cables (W01–W14) con cada conductor, su señal, su color y su código
+(`grupo-circuito-hilo`, p. ej. `G3-SB+`). Colores según IEC 60445 (fuerza y tierra), IEC 60204-1 §13.2
+(control: azul oscuro 24 Vcc, naranja si viene de otra fuente) y SAE J1939/11 (CAN-H amarillo, CAN-L verde).
+Los bornes del DSE y del EMCP no se escriben de memoria: figuran como «borne ?» hasta copiarlos del manual
+y confirmarlos en sitio. Lo demás que depende del tablero (secciones, rangos de polarización, ruta de la
+polarización de velocidad) va marcado (S). `src/domain/cableado.ts` arma los datos y `revisarCableado`
+comprueba extremos, códigos únicos y que el verde/amarillo sea solo tierra.
+
 ## Aprender
 48 términos en 6 niveles (lo básico → sincronizar → paralelo con red → proteger → comunicar), cada uno
 con la palabra que muestra el controlador en inglés, por qué importa y un ejemplo real calculado con

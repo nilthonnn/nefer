@@ -3,7 +3,7 @@ import { evaluarCentral, type DatosCentral, type ModoCentral } from "../domain/c
 import { Campo, Comprobaciones } from "./comun";
 
 const INICIAL: DatosCentral = {
-  gruposInstalados: 3, kWporGrupo: 800, kVAporGrupo: 1000, cargaSitioKW: 2000,
+  gruposInstalados: 3, kWporGrupo: 910, kVAporGrupo: 1137, cargaSitioKW: 2000,
   modo: "recorte-punta", consignaTotalKW: 1600, limiteImportKW: 600, fp: 0.9,
   umbralArranquePct: 80, exportacionPermitida: false,
 };
@@ -15,7 +15,7 @@ export function PantallaCentral() {
 
   return (
     <section>
-      <p className="nota">Central de grupos CAT con DSE8610 MKII (reparto por enlace MSC) en paralelo con la red a través del DSE8660 MKII.</p>
+      <p className="nota">Central de grupos CAT C32 (EMCP 4.4 en cada grupo) con DSE8610 MKII (reparto por enlace MSC) en paralelo con la red a través del DSE8660 MKII.</p>
       <div className="modo" role="radiogroup" aria-label="Modo de operación">
         {([["recorte-punta", "Recorte de punta"], ["carga-base", "Carga base"]] as Array<[ModoCentral, string]>).map(([v, t]) => (
           <button key={v} role="radio" aria-checked={d.modo === v} className={d.modo === v ? "activo" : ""} onClick={() => set("modo")(v)}>{t}</button>
