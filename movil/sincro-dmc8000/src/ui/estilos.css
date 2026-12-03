@@ -66,3 +66,32 @@ p.aviso { color:var(--aviso); font-weight:600; }
 .controles-mapa select { width:auto; min-height:0; padding:6px; }
 .boton-archivo { display:inline-flex; align-items:center; padding:8px 12px; border:1px solid var(--borde); border-radius:4px; background:var(--panel); min-height:40px; cursor:pointer; }
 .boton-archivo input { display:none; }
+/* Unifilar */
+.unifilar-marco { overflow-x:auto; background:var(--panel); border:1px solid var(--borde); border-radius:6px; margin:12px 0; }
+.unifilar { display:block; width:100%; min-width:320px; height:auto; font-family:var(--rotulo); }
+.unifilar .cond { stroke:var(--texto); stroke-width:2; }
+.unifilar .barra-linea { stroke:var(--texto); stroke-width:6; stroke-linecap:round; }
+.unifilar .senal { fill:none; stroke:var(--suave); stroke-width:1; stroke-dasharray:3 3; }
+.unifilar .senal.msc { stroke:var(--acento); }
+.unifilar .punta { fill:var(--texto); }
+.unifilar .cuerpo { fill:var(--panel); stroke:var(--texto); stroke-width:2; }
+.unifilar .aro { fill:none; stroke:var(--texto); stroke-width:2; }
+.unifilar .caja { fill:var(--fondo); stroke:var(--suave); stroke-width:1; }
+.unifilar .zona { fill:transparent; }
+.unifilar .onda { fill:none; stroke:var(--texto); stroke-width:1.5; }
+.unifilar .rot { fill:var(--texto); font-size:10px; } .unifilar .rot.chico { font-size:8.5px; } .unifilar .rot.fuerte { font-weight:700; font-size:12px; }
+.unifilar .el { cursor:pointer; outline:none; }
+.unifilar .el:focus-visible .cuerpo, .unifilar .el:focus-visible .aro, .unifilar .el:focus-visible .caja { stroke:var(--acento); stroke-width:3; }
+.unifilar .el.sel .cuerpo, .unifilar .el.sel .aro, .unifilar .el.sel .caja { stroke:var(--acento); stroke-width:3; }
+.unifilar .el.sel .zona { fill:color-mix(in srgb, var(--acento) 25%, transparent); }
+.unifilar .el.sel .rot { fill:var(--acento); font-weight:700; }
+.detalle-unifilar header { margin-bottom:4px; } .detalle-unifilar ul { margin:6px 0; padding-left:20px; } .detalle-unifilar li { margin:4px 0; }
+.chip { font-size:.78rem; border:1px solid var(--borde); border-radius:3px; padding:1px 6px; color:var(--suave); font-variant-numeric:tabular-nums; }
+.fila-terminos { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; } .fila-terminos button { min-height:36px; padding:4px 10px; }
+/* Aprender */
+.nivel-titulo { font:700 1.1rem/1.2 var(--rotulo); margin:18px 0 2px; }
+.ficha summary { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.ficha .en-pantalla { font-weight:400; color:var(--suave); font-family:var(--rotulo); }
+.ficha p { margin:6px 0; max-width:68ch; }
+.ejemplo { border-left:4px solid var(--acento); background:var(--fondo); padding:6px 10px; margin:8px 0; }
+.ficha h3 { font-size:1rem; margin:10px 0 4px; } .ejemplo h3 { margin:2px 0; }

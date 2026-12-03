@@ -140,5 +140,5 @@ export function evaluarCierre(m: MedidasSincronismo): ResultadoSincronismo {
 }
 
 export function fmt(n: number, dec: number): string {
-  return n.toLocaleString("es-PE", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return n.toLocaleString("es-PE", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: false });
 }

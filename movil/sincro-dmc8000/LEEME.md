@@ -34,6 +34,21 @@ admite borrar ni editar, solo anular una vez. Migración en
 `supabase/migrations/`; la reversión en `supabase/reversion/` es destructiva y no
 se aplica sin aprobación explícita. Sin esas variables la app sigue 100 % local.
 
+## Unifilar
+Diagrama unifilar interactivo del sistema elegido (DeepSea + CAT o DMC 8000) con 1 a 4 grupos: red de
+media tensión, medición, transformador, TC, protección de interconexión (25, 27/59, 81, 81R, 78, 32),
+interruptor de red 52-R, barra común, alimentadores y, por grupo, 52-G, TC, alternador y controlador,
+con el enlace MSC en DeepSea. Al tocar cada elemento se ven sus valores calculados desde la placa
+(In, calibre ≥ 1,25 × In, relación de TC, aporte a cortocircuito In ÷ x″d e In ÷ z) y los términos
+para repasar. Lo marcado (S) es supuesto; no reemplaza el estudio IEC 60909 ni la firma de un
+ingeniero colegiado.
+
+## Aprender
+48 términos en 6 niveles (lo básico → sincronizar → paralelo con red → proteger → comunicar), cada uno
+con la palabra que muestra el controlador en inglés, por qué importa y un ejemplo real calculado con
+las mismas funciones del veredicto (caso CAT 800 kW, 480 V). Buscador sin tildes y enlaces entre
+términos; desde el unifilar se salta al término.
+
 ## CLI para agentes y técnicos (`sincro`)
 Mismo dominio que la app, por terminal y con `--json` (método CLI-Anything).
 ```

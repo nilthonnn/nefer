@@ -12,8 +12,10 @@ import { PantallaModbus } from "./PantallaModbus";
 import type { MedidasSincronismo } from "../domain/sincronismo";
 import { PantallaDiagnostico } from "./PantallaDiagnostico";
 import { PantallaHistorial } from "./PantallaHistorial";
+import { PantallaUnifilar } from "./PantallaUnifilar";
+import { PantallaAprender } from "./PantallaAprender";
 
-const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Modbus", "Diagnóstico", "Historial"] as const;
+const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Modbus", "Unifilar", "Aprender", "Diagnóstico", "Historial"] as const;
 type Pestana = (typeof PESTANAS)[number];
 const CLAVE = "sincro-sistema";
 
@@ -32,6 +34,7 @@ export function App() {
   const [db, setDb] = useState<Db | null>(null);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
+  const [foco, setFoco] = useState<{ id: string; n: number } | null>(null);
   const [precarga, setPrecarga] = useState<{ n: number; m: Partial<MedidasSincronismo> }>({ n: 0, m: {} });
 
   useEffect(() => { abrirDb().then(setDb, (e: Error) => setError(`Sin almacenamiento local: ${e.message}`)); }, []);
@@ -68,6 +71,10 @@ export function App() {
         {pestana === "Diagnóstico" && (
           <PantallaDiagnostico sintomas={sistema === "deepsea" ? SINTOMAS_DEEPSEA : SINTOMAS} nota={NOTA_DIAG[sistema]} />
         )}
+        {pestana === "Unifilar" && (
+          <PantallaUnifilar key={sistema} sistema={sistema} alVerTermino={(id) => { setFoco((x) => ({ id, n: (x?.n ?? 0) + 1 })); setPestana("Aprender"); }} />
+        )}
+        {pestana === "Aprender" && <PantallaAprender foco={foco} />}
         {pestana === "Historial" && <PantallaHistorial db={db} version={version} sistema={sistema} />}
       </main>
     </>
