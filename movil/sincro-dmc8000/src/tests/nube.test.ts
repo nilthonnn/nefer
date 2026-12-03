@@ -39,8 +39,12 @@ function supabaseFalso() {
       }
       return new Response(null, { status: 201 });
     }
-    const desde = url.searchParams.get("actualizado")?.replace("gt.", "");
-    return json([...tabla.values()].filter((f) => f.owner === auth && (!desde || (f.actualizado ?? "") > desde)).map(({ owner: _o, ...f }) => f));
+    // Cursor (actualizado, id) como lo arma ClienteNube.bajar, en orden actualizado, id.
+    const m = /^\(actualizado\.gt\."([^"]+)",and\(actualizado\.eq\."([^"]+)",id\.gt\."([^"]*)"\)\)$/.exec(url.searchParams.get("or") ?? "");
+    const despues = (f: FilaNube) => !m || (f.actualizado ?? "") > m[1]! || ((f.actualizado ?? "") === m[2]! && f.id > m[3]!);
+    const orden = (a: FilaNube, b: FilaNube) => (a.actualizado ?? "").localeCompare(b.actualizado ?? "") || a.id.localeCompare(b.id);
+    const limite = Number(url.searchParams.get("limit") ?? 500);
+    return json([...tabla.values()].filter((f) => f.owner === auth && despues(f)).sort(orden).slice(0, limite).map(({ owner: _o, ...f }) => f));
   }) as typeof fetch;
   return { fetchFn, tabla, llamadas, caer: (v: boolean) => { caido = v; } };
 }
@@ -106,6 +110,40 @@ describe("sincronización con Supabase simulado", () => {
     sb.caer(false);
     await sincronizar(db, cliente);
     expect((await leerEstadoSync(db)).pendientes).toEqual([]);
+  });
+  it("no pierde filas con la misma marca en el borde de la página", async () => {
+    const sb = supabaseFalso();
+    const cliente = new ClienteNube({ url: URL_SB, anonKey: "anon" }, sb.fetchFn);
+    const db = await abrirDb(`t-${Math.random()}`);
+    await escribirEstadoSync(db, { sesion: await cliente.verificarCodigo("a@b.pe", "123456", Date.now()) });
+    const misma = "2026-02-01T00:00:00.000Z";
+    for (let i = 0; i < 503; i++) {
+      const p = crearPrueba({ sistema: "deepsea", tag: `CAT-${i}`, medidas }, new Date("2026-01-01T00:00:00Z"), `id-${String(i).padStart(3, "0")}`);
+      sb.tabla.set(p.id, { ...aFila(p), owner: "a@b.pe", actualizado: misma });
+    }
+    expect(await sincronizar(db, cliente)).toMatchObject({ bajadas: 503 });
+    expect((await listarPruebas(db)).length).toBe(503);
+    expect(await sincronizar(db, cliente)).toMatchObject({ bajadas: 0 });
+  });
+  it("una anulación hecha mientras se sube queda en cola y viaja después", async () => {
+    const sb = supabaseFalso();
+    const db = await abrirDb(`t-${Math.random()}`);
+    let anularAMedioEnvio = true;
+    const fetchFn = (async (entrada: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "POST" && String(entrada).includes("/rest/") && anularAMedioEnvio) {
+        anularAMedioEnvio = false;
+        await anular(db, "x", "Grupo equivocado", new Date());
+      }
+      return sb.fetchFn(entrada, init);
+    }) as typeof fetch;
+    const cliente = new ClienteNube({ url: URL_SB, anonKey: "anon" }, fetchFn);
+    await escribirEstadoSync(db, { sesion: await cliente.verificarCodigo("a@b.pe", "123456", Date.now()) });
+    await guardarPrueba(db, crearPrueba({ sistema: "deepsea", tag: "CAT-01", medidas }, new Date(), "x"));
+    await sincronizar(db, cliente);
+    expect((await leerEstadoSync(db)).pendientes).toEqual(["x"]);
+    await sincronizar(db, cliente);
+    expect((await leerEstadoSync(db)).pendientes).toEqual([]);
+    expect(sb.tabla.get("x")?.anulada?.motivo).toBe("Grupo equivocado");
   });
   it("renueva la sesión por vencer y exige sesión", async () => {
     const sb = supabaseFalso();

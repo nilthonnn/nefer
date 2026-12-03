@@ -135,6 +135,10 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
   const iccBarraKA = C_MAX_BT * (iccTrafo + p.grupos * iccGrupo);
   const icu = poderDeCorte(iccBarraKA);
   const avisos: string[] = [];
+  const kVAGeneracion = p.grupos * kVAGrupo;
+  if (kVAGeneracion > p.kVATrafo) {
+    avisos.push(`Los ${p.grupos} grupos suman ${n0(kVAGeneracion)} kVA y el transformador es de ${n0(p.kVATrafo)} kVA: a plena carga quedaría al ${n0((kVAGeneracion / p.kVATrafo) * 100)} %. Limite la exportación o confirme la placa del transformador.`);
+  }
   const cal = (i: number) => { const c = calibreInterruptor(i, p.tensionV); if (c === null) avisos.push(`No hay calibre normalizado para ${n0(i)} A: divida la barra o suba la tensión.`); return c; };
   const icuTxt = icu === null ? `más de ${ICU_KA.at(-1)} kA: fuera de los interruptores comunes, revise el diseño` : `${icu} kA`;
   const sens = ds

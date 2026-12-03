@@ -19,7 +19,7 @@ export function SimulacionCierre() {
   const r = useMemo(() => simularSincronismo(esc.e), [esc]);
   const v = ventanaIEEE1547(esc.e.kVA);
   const traza = r.cerro ? r.traza : r.traza.filter((p) => p.t <= 30);
-  const tMax = traza[traza.length - 1]?.t ?? 1;
+  const tMax = Math.max(traza[traza.length - 1]?.t ?? 0, 1); // al menos 1 s: evita dividir por cero si cierra en t = 0
 
   return (
     <section aria-labelledby="sim-titulo">

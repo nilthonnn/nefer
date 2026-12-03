@@ -8,11 +8,13 @@ export interface EstadoSync {
   pendientes: string[];
   /** Marca «actualizado» de la última fila bajada. */
   ultimaBajada: string | null;
+  /** Id de esa última fila: junto con `ultimaBajada` es el cursor de la descarga. */
+  ultimaBajadaId: string | null;
   sesion: SesionNube | null;
   ultimaSync: string | null;
 }
 
-export const ESTADO_SYNC_INICIAL: EstadoSync = { pendientes: [], ultimaBajada: null, sesion: null, ultimaSync: null };
+export const ESTADO_SYNC_INICIAL: EstadoSync = { pendientes: [], ultimaBajada: null, ultimaBajadaId: null, sesion: null, ultimaSync: null };
 
 interface Esquema extends DBSchema {
   pruebas: { key: string; value: PruebaSincronismo; indexes: { "por-tag": string } };

@@ -26,7 +26,7 @@ describe("cableado EMCP 4.4 ↔ DSE8610 MKII", () => {
   });
 
   it("códigos con el grupo delante, TC desde la In de placa", () => {
-    for (const k of todos) expect(k.codigo).toMatch(/^(G3-|MSC-)/);
+    for (const k of todos) expect(k.codigo).toMatch(/^G3-/);
     expect(C.cables.find((w) => w.id === "W05")!.titulo).toContain("1500/5 A");
   });
 
@@ -67,7 +67,7 @@ describe("bornes de la hoja de datos DSE8610 MKII (8610-02) y del CDVR", () => {
   const hilo = (c: string) => todos.find((k) => k.codigo === c)!;
   it("cada señal del DSE va a su bloque oficial", () => {
     expect(hilo("G3-CAN2-H").desde).toContain("bornes 26–28");
-    expect(hilo("MSC-H").desde).toContain("bornes 32–34");
+    expect(hilo("G3-MSC-H").desde).toContain("bornes 32–34");
     expect(hilo("G3-VR+").desde).toContain("bornes 38–39");
     expect(hilo("G3-VG-L1").hasta).toContain("bornes 44–47");
     expect(hilo("G3-VB-L1").hasta).toContain("bornes 48–51");

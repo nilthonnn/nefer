@@ -85,10 +85,15 @@ export class ClienteNube {
     });
   }
 
-  /** Filas cambiadas después de `desde` (ISO), en orden; de a 500. */
-  async bajar(s: SesionNube, desde: string | null): Promise<FilaNube[]> {
-    const filtro = desde ? `&actualizado=gt.${encodeURIComponent(desde)}` : "";
-    const r = await this.pedir(`/rest/v1/${TABLA}?select=*&order=actualizado.asc&limit=500${filtro}`, { token: s.accessToken });
+  /**
+   * Filas posteriores al cursor (actualizado, id), en ese orden; de a 500. El id desempata las filas con la
+   * misma marca: sin él, las que quedaran en el borde de una página se perderían.
+   */
+  async bajar(s: SesionNube, desde: { actualizado: string; id: string } | null): Promise<FilaNube[]> {
+    const filtro = desde
+      ? `&or=${encodeURIComponent(`(actualizado.gt."${desde.actualizado}",and(actualizado.eq."${desde.actualizado}",id.gt."${desde.id}"))`)}`
+      : "";
+    const r = await this.pedir(`/rest/v1/${TABLA}?select=*&order=actualizado.asc,id.asc&limit=500${filtro}`, { token: s.accessToken });
     const j: unknown = await r.json();
     if (!Array.isArray(j)) throw new ErrorNube("Respuesta inesperada al bajar pruebas", 500);
     return j as FilaNube[];

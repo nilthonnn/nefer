@@ -25,29 +25,41 @@ export async function sincronizar(db: Db, cliente: ClienteNube, ahora: () => num
   // 1. Subir: solo se quitan de la cola los que la nube aceptó.
   const { pendientes } = await leerEstadoSync(db);
   const pruebas = (await Promise.all(pendientes.map((id) => db.get("pruebas", id)))).filter((p) => p !== undefined);
-  if (pruebas.length) await cliente.subir(sesion, pruebas.map(aFila));
-  const subidos = new Set(pendientes);
-  const tx = db.transaction("sync", "readwrite");
-  const estado = await tx.store.get("estado");
-  if (estado) await tx.store.put({ ...estado, pendientes: estado.pendientes.filter((id) => !subidos.has(id)) }, "estado");
+  const aSubir = pruebas.map(aFila);
+  const enviadas = new Map(aSubir.map((f) => [f.id, JSON.stringify(f)]));
+  if (aSubir.length) await cliente.subir(sesion, aSubir);
+  // Sigue en la cola lo que entró o cambió mientras se subía (p. ej. una prueba anulada a medio envío).
+  const leidos = new Set(pendientes);
+  const tx = db.transaction(["sync", "pruebas"], "readwrite");
+  const estado = await tx.objectStore("sync").get("estado");
+  if (estado) {
+    const quedan: string[] = [];
+    for (const id of estado.pendientes) {
+      if (!leidos.has(id)) { quedan.push(id); continue; }
+      const enviada = enviadas.get(id);
+      const actual = await tx.objectStore("pruebas").get(id);
+      if (enviada !== undefined && actual && JSON.stringify(aFila(actual)) !== enviada) quedan.push(id);
+    }
+    await tx.objectStore("sync").put({ ...estado, pendientes: quedan }, "estado");
+  }
   await tx.done;
 
   // 2. Bajar cambios de otros dispositivos.
-  let { ultimaBajada } = await leerEstadoSync(db);
+  let { ultimaBajada, ultimaBajadaId } = await leerEstadoSync(db);
   let bajadas = 0;
   const rechazadas: string[] = [];
   for (;;) {
-    const filas = await cliente.bajar(sesion, ultimaBajada);
+    const filas = await cliente.bajar(sesion, ultimaBajada ? { actualizado: ultimaBajada, id: ultimaBajadaId ?? "" } : null);
     for (const f of filas) {
       try {
         const remota = deFila(f);
         const cambio = fusionar(await db.get("pruebas", remota.id), remota);
         if (cambio) { await db.put("pruebas", cambio); bajadas++; }
       } catch { rechazadas.push(String(f.id)); }
-      if (f.actualizado) ultimaBajada = f.actualizado;
+      if (f.actualizado) { ultimaBajada = f.actualizado; ultimaBajadaId = String(f.id); }
     }
     if (filas.length < 500) break;
   }
-  await escribirEstadoSync(db, { ultimaBajada, ultimaSync: new Date(ahora()).toISOString() });
+  await escribirEstadoSync(db, { ultimaBajada, ultimaBajadaId, ultimaSync: new Date(ahora()).toISOString() });
   return { subidas: pruebas.length, bajadas, rechazadas };
 }

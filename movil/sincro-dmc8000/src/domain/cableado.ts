@@ -239,9 +239,9 @@ export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonl
     { id: "W14", clase: "bus", titulo: `MSC: DSE ${g} ↔ ${vecinos.join(", ") || "otros grupos"}`, desde: "dse", hasta: "otros",
       tipo: "Par trenzado apantallado de 120 Ω (S: el que indique el manual del DSE)",
       conductores: [
-        { codigo: "MSC-H", senal: "MSC H", color: "blanco", desde: `DSE ${g} MSC H (${dse("msc")})`, hasta: "DSE siguiente MSC H" },
-        { codigo: "MSC-L", senal: "MSC L", color: "azul oscuro", desde: `DSE ${g} MSC L (${dse("msc")})`, hasta: "DSE siguiente MSC L" },
-        { codigo: "MSC-SH", senal: "Pantalla", color: "malla", desde: `DSE ${g}`, hasta: "DSE siguiente" },
+        { codigo: `${g}-MSC-H`, senal: "MSC H", color: "blanco", desde: `DSE ${g} MSC H (${dse("msc")})`, hasta: "DSE siguiente MSC H" },
+        { codigo: `${g}-MSC-L`, senal: "MSC L", color: "azul oscuro", desde: `DSE ${g} MSC L (${dse("msc")})`, hasta: "DSE siguiente MSC L" },
+        { codigo: `${g}-MSC-SH`, senal: "Pantalla", color: "malla", desde: `DSE ${g}`, hasta: "DSE siguiente" },
       ],
       notas: ["Colores del par según el cable usado (S): anótelos en el plano.", "En cadena, sin derivaciones en estrella; 120 Ω solo en los dos extremos."],
       terminos: ["msc", "reparto"] },

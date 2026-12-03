@@ -160,7 +160,9 @@ function Parametros({ p, set, setP, sistema }: { p: ParametrosUnifilar; set: (k:
             onClick={() => setP((x) => parametrosDesdePlaca(pl, x, GRUPOS_BARRA_EG088))}>Placa {pl.tag} ({pl.motor})</button>
         </div>
       ))}
-      {p.placa && <button onClick={() => setP(() => PARAMETROS_INICIALES[sistema])}>Volver a la ficha</button>}
+      {JSON.stringify(p) !== JSON.stringify(PARAMETROS_INICIALES[sistema]) && (
+        <button onClick={() => setP(() => PARAMETROS_INICIALES[sistema])}>Restablecer valores iniciales</button>
+      )}
       {placa && <FichaPlaca pl={placa} />}
       <div className="modo" role="radiogroup" aria-label="Número de grupos">
         {Array.from({ length: MAX_GRUPOS }, (_, k) => k + 1).map((n) => (

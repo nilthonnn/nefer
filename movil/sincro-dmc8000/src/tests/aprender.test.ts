@@ -57,6 +57,9 @@ describe("cálculos del unifilar (a mano)", () => {
     expect(Math.abs(u.iccBarraKA - 76.3) / 76.3).toBeLessThan(0.02);
     expect(poderDeCorte(u.iccBarraKA)).toBe(85);
     expect(u.inBarraA).toBeCloseTo(4104.6, 1);
+    // 3 × 1137.5 kVA contra un transformador supuesto de 2000 kVA: la app lo advierte.
+    expect(u.avisos.some((a) => a.includes("3413 kVA") && a.includes("171 %"))).toBe(true);
+    expect(armarUnifilar("deepsea", { ...PARAMETROS_INICIALES.deepsea, kVATrafo: 3500 }).avisos.some((a) => a.includes("transformador es de"))).toBe(false);
   });
 });
 
@@ -70,7 +73,10 @@ describe("unifilar", () => {
         for (const id of e.terminos) expect(termino(id), `${e.id} → ${id}`).toBeDefined();
         e.detalle.forEach(sinBasura); sinBasura(e.titulo); sinBasura(e.rotulo);
       }
-      expect(u.avisos).toEqual([]);
+      // Sin avisos de calibre; el de transformador sobrecargado depende de cuántos grupos haya.
+      expect(u.avisos.filter((x) => !x.includes("transformador es de"))).toEqual([]);
+      const sobra = n * u.kVAGrupo > PARAMETROS_INICIALES[s].kVATrafo;
+      expect(u.avisos.some((x) => x.includes("transformador es de"))).toBe(sobra);
     }
   });
 

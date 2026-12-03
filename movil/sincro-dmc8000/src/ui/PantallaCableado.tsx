@@ -163,7 +163,7 @@ function Rotulo({ x, y, ancho, texto }: { x: number; y: number; ancho: number; t
     if (u !== undefined && (u + " " + p).length <= porLinea) lineas[lineas.length - 1] = u + " " + p;
     else lineas.push(p);
   }
-  return <text x={x} y={y} className="rot">{lineas.slice(0, 2).map((l, i) => <tspan key={i} x={x} dy={i ? 11 : 0}>{l}</tspan>)}</text>;
+  return <text x={x} y={y} className="rot">{lineas.slice(0, 2).map((l, i, todas) => <tspan key={i} x={x} dy={i ? 11 : 0}>{i < todas.length - 1 ? `${l} ` : l}</tspan>)}</text>;
 }
 
 const MARCA = ` (${BORNE_POR_CONFIRMAR})`;
