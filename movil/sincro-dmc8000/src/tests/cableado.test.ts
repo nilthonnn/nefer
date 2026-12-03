@@ -46,3 +46,19 @@ describe("cableado EMCP 4.4 ↔ DSE8610 MKII", () => {
     expect(revisarCableado(malo).some((p) => p.includes("repetido"))).toBe(true);
   });
 });
+
+describe("velocidad por J1939 directo al ECM", () => {
+  it("no hay polarización analógica de velocidad; W10 es bus J1939 del DSE al ECM", () => {
+    expect(todos.some((k) => k.codigo.includes("-SB"))).toBe(false);
+    const w10 = C.cables.find((w) => w.id === "W10")!;
+    expect(w10).toMatchObject({ clase: "bus", desde: "dse", hasta: "ecm" });
+    expect(w10.conductores.map((k) => k.color)).toEqual(["amarillo", "verde", "malla"]);
+    expect(w10.notas.join(" ")).toContain("TSC1");
+  });
+  it("el bus tiene dos tramos con códigos distintos", () => {
+    expect(todos.filter((k) => /CAN\d-H$/.test(k.codigo)).map((k) => k.codigo)).toEqual(["G3-CAN2-H", "G3-CAN1-H"]);
+  });
+  it("el glosario y el unifilar lo dicen", () => {
+    expect(termino("j1939")!.definicion).toContain("TSC1");
+  });
+});

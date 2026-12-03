@@ -36,10 +36,10 @@ const PUERTOS: Array<[number, number, string, "start" | "end"]> = [
   [210, 88, "T1·T2·T3 + N", "end"], [210, 116, "Ajuste de tensión", "end"],
   [30, 240, "J1939 (ECM)", "start"],
   [210, 303, "Paro de emergencia", "end"], [210, 323, "Arranque remoto", "end"], [210, 343, "Listo / falla", "end"],
-  [210, 363, "Bias de velocidad", "end"], [210, 433, "+24 V / 0 V", "end"],
+  [210, 363, "J1939: DSE ↔ ECM (bus)", "end"], [210, 433, "+24 V / 0 V", "end"],
   [430, 233, "Tensión barra", "start"], [430, 248, "Tensión grupo", "start"], [430, 263, "TC S1 / S2", "start"],
   [430, 278, "Bias AVR", "start"], [430, 303, "Paro", "start"], [430, 323, "Arranque remoto", "start"],
-  [430, 343, "Listo / falla", "start"], [430, 363, "Bias gobernador", "start"], [430, 388, "+24 V / 0 V", "start"],
+  [430, 343, "Listo / falla", "start"], [430, 363, "J1939 (ECU)", "start"], [430, 388, "+24 V / 0 V", "start"],
   [574, 233, "Cerrar / abrir 52G", "end"], [574, 388, "MSC", "end"],
 ];
 const ANCHO: Record<Cable["clase"], number> = { potencia: 5, pe: 3, medida: 2, tc: 2, cc: 2, externo: 2, analogica: 2, bus: 2.5 };
@@ -120,7 +120,7 @@ export function PantallaCableado({ alVerTermino }: Props) {
       </div>
 
       <h2 className="nivel-titulo">Lista de cables</h2>
-      <p className="nota">Código de conductor = grupo − circuito − hilo (p. ej. {GRUPO}-SB+). Marcador con el mismo código en las dos puntas.</p>
+      <p className="nota">Código de conductor = grupo − circuito − hilo (p. ej. {GRUPO}-VR+). Marcador con el mismo código en las dos puntas.</p>
       <div className="tabla-marco">
         <table className="tabla">
           <thead><tr><th>Cable</th><th>Desde → hasta</th><th>Tipo</th><th>Hilos</th></tr></thead>
@@ -138,7 +138,7 @@ export function PantallaCableado({ alVerTermino }: Props) {
       </div>
 
       <p className="nota">Esquema de referencia para revisar e identificar el cableado, no un plano de construcción. Secciones, calibres de
-        fusible, rangos de las polarizaciones y bornes salen de la memoria de cálculo y de los manuales (DSE 057-254, guía de aplicación del
+        fusible, rango de la polarización de tensión y bornes salen de la memoria de cálculo y de los manuales (DSE 057-254, guía de aplicación del
         EMCP 4.4), y el plano final lo revisa y firma un ingeniero colegiado. Colores según IEC 60445 e IEC 60204-1; confirme lo que exija el CNE
         y el estándar del tablero.</p>
     </section>

@@ -270,7 +270,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
             "Arranca el motor, sincroniza el grupo con la barra y reparte kW/kVAr con los demás por MSC.",
             "Con barra muerta cierra el primero que llega; los demás se sincronizan con él.",
             "Lee el ECM Cat por J1939 (presión de aceite, temperatura, rpm).",
-            ...(p.placa ? [`El ${p.placa.controlador} de la cabina manda el motor; este DSE le da arranque remoto y polarización de velocidad y tensión (vea la pestaña Cableado).`] : []),
+            ...(p.placa ? [`El ${p.placa.controlador} de la cabina manda el motor; este DSE le da el arranque remoto, manda la velocidad por J1939 directo al ECM y la tensión por el regulador (vea la pestaña Cableado).`] : []),
           ]
           : [
             "Controla motor y alternador del grupo; recibe del DMC 8000 las órdenes de arranque, sincronización y carga.",

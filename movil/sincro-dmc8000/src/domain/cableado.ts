@@ -75,11 +75,11 @@ export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonl
     ] },
     { id: "ecm", lugar: "grupo", nombre: `Motor ${placa.motor} y su ECM`, terminos: ["gobernador", "j1939"], detalle: [
       `${placa.rpm} rpm. El ECM (módulo electrónico del motor) dosifica el combustible: es el gobernador.`,
-      "Habla con el EMCP 4.4 por J1939. Familia del ECM (ADEM) por confirmar en su etiqueta (S).",
+      "En el bus J1939 con el EMCP 4.4 y el DSE: recibe del DSE la orden de velocidad (TSC1). Familia del ECM (ADEM) por confirmar en su etiqueta (S).",
     ] },
     { id: "emcp", lugar: "grupo", nombre: placa.controlador, terminos: ["emcp", "j1939"], detalle: [
       "Arranca, para y protege motor y alternador. Muestra lo que lee del ECM por J1939.",
-      "Recibe del DSE el arranque remoto y las polarizaciones de velocidad y tensión; le devuelve estado y alarma.",
+      "Recibe del DSE el arranque remoto y le devuelve estado y alarma. La velocidad no pasa por el EMCP: el DSE la manda al ECM por J1939.",
       "Modo de control en AUTO para que obedezca el arranque remoto.",
     ] },
     { id: "bat", lugar: "grupo", nombre: "Baterías 24 Vcc", terminos: [], detalle: [
@@ -103,7 +103,7 @@ export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonl
     ] },
     { id: "dse", lugar: "tablero", nombre: "DSE8610 MKII", terminos: ["sincronismo", "msc", "check-sync"], detalle: [
       "Mide tensión del grupo y de la barra y la corriente por los TC.",
-      "Sincroniza moviendo la velocidad y la tensión del grupo a través del EMCP, y cierra el 52G dentro de la ventana.",
+      "Sincroniza moviendo la velocidad por J1939 directo al ECM y la tensión por el regulador, y cierra el 52G dentro de la ventana.",
       "Reparte kW y kVAr con los demás DSE por el enlace MSC.",
     ] },
     { id: "barra", lugar: "tablero", nombre: `Barra ${placa.tensionV} V y barra de tierra PE`, terminos: ["barra"], detalle: [
@@ -171,18 +171,21 @@ export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonl
         { codigo: `${g}-COM`, senal: "Común de las salidas", color: "naranja", desde: `EMCP común (${BORNE_POR_CONFIRMAR})`, hasta: `DSE común (${BORNE_POR_CONFIRMAR})` },
       ],
       notas: ["Si el EMCP para el motor por una protección, el DSE debe abrir el 52G antes de que el grupo pase a motor (32)."], terminos: ["potencia-inversa"] },
-    { id: "W10", clase: "analogica", titulo: "Polarización de velocidad: DSE → EMCP → ECM", desde: "dse", hasta: "emcp",
-      tipo: "Par trenzado apantallado 0.75 mm² (S)",
+    { id: "W10", clase: "bus", titulo: "J1939: DSE → ECM (velocidad)", desde: "dse", hasta: "ecm",
+      tipo: "Par trenzado apantallado de 120 Ω (SAE J1939/11)",
       conductores: [
-        { codigo: `${g}-SB+`, senal: "Bias de velocidad +", color: "blanco", desde: `DSE salida gobernador + (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP entrada de bias de velocidad + (${BORNE_POR_CONFIRMAR})` },
-        { codigo: `${g}-SB−`, senal: "Bias de velocidad −", color: "negro", desde: `DSE salida gobernador − (${BORNE_POR_CONFIRMAR})`, hasta: `EMCP entrada de bias de velocidad − (${BORNE_POR_CONFIRMAR})` },
-        { codigo: `${g}-SB-SH`, senal: "Pantalla", color: "malla", desde: "Tierra del DSE (solo este extremo)", hasta: "Sin conectar en el EMCP" },
+        { codigo: `${g}-CAN2-H`, senal: "CAN-H", color: "amarillo", desde: `DSE puerto ECU J1939 H (${BORNE_POR_CONFIRMAR})`, hasta: "Bus J1939 del motor, en el EMCP (sigue al ECM)" },
+        { codigo: `${g}-CAN2-L`, senal: "CAN-L", color: "verde", desde: `DSE puerto ECU J1939 L (${BORNE_POR_CONFIRMAR})`, hasta: "Bus J1939 del motor, en el EMCP (sigue al ECM)" },
+        { codigo: `${g}-CAN2-SH`, senal: "Pantalla", color: "malla", desde: `DSE pantalla del puerto ECU (${BORNE_POR_CONFIRMAR})`, hasta: "Continuidad de pantalla del bus" },
       ],
       notas: [
-        "Rango y sentido (± V, ganancia) iguales en la configuración del DSE y en la del EMCP (S: dato de configuración).",
-        "Ruta supuesta (S). La otra posibilidad es el DSE hablando J1939 directo al ECM: una sola de las dos debe mandar la velocidad.",
+        "El DSE manda la velocidad al ECM con el mensaje TSC1 de J1939 (control de velocidad y par). Es un bus: aunque el cable pase por la bornera del EMCP, la orden va directo al ECM.",
+        "Solo el DSE manda la velocidad: el EMCP no debe tener activa otra fuente de ajuste de velocidad (S: confirme el parámetro en el EMCP).",
+        "En el DSE, el tipo de motor debe ser el ECU Cat que corresponda al ECM del C32 (S: elija el de la lista del DSE según la etiqueta del ECM).",
+        "El ECM debe aceptar TSC1 de la dirección del DSE; si no la acepta, el grupo no sigue el sincronizador y la frecuencia no se mueve.",
+        "120 Ω solo en los dos extremos físicos del bus (ECM y DSE). Si antes el EMCP era el extremo, su resistencia se retira.",
       ],
-      terminos: ["gobernador", "deslizamiento", "reparto"] },
+      terminos: ["j1939", "gobernador", "deslizamiento", "reparto"] },
     { id: "W11", clase: "analogica", titulo: "Polarización de tensión: DSE → regulador", desde: "dse", hasta: "alt",
       tipo: "Par trenzado apantallado 0.75 mm² (S)",
       conductores: [
@@ -202,14 +205,17 @@ export function armarCableado(placa: PlacaGrupo, grupo: string, vecinos: readonl
       ],
       notas: ["El DSE solo da la orden de cierre dentro de la ventana de sincronismo; el tiempo de cierre del 52G se suma al ángulo de adelanto."],
       terminos: ["tiempo-cierre", "angulo-adelanto", "check-sync"] },
-    { id: "W13", clase: "bus", titulo: "J1939: ECM ↔ EMCP", desde: "ecm", hasta: "emcp",
+    { id: "W13", clase: "bus", titulo: "J1939: ECM ↔ EMCP (tramo 1)", desde: "ecm", hasta: "emcp",
       tipo: "Par trenzado apantallado de 120 Ω (SAE J1939/11), cableado de fábrica",
       conductores: [
-        { codigo: `${g}-J1939-H`, senal: "CAN-H", color: "amarillo", desde: "ECM", hasta: "EMCP" },
-        { codigo: `${g}-J1939-L`, senal: "CAN-L", color: "verde", desde: "ECM", hasta: "EMCP" },
-        { codigo: `${g}-J1939-SH`, senal: "Pantalla", color: "malla", desde: "ECM", hasta: "EMCP" },
+        { codigo: `${g}-CAN1-H`, senal: "CAN-H", color: "amarillo", desde: "ECM", hasta: "EMCP" },
+        { codigo: `${g}-CAN1-L`, senal: "CAN-L", color: "verde", desde: "ECM", hasta: "EMCP" },
+        { codigo: `${g}-CAN1-SH`, senal: "Pantalla", color: "malla", desde: "ECM", hasta: "EMCP" },
       ],
-      notas: ["120 Ω en cada extremo del bus: entre CAN-H y CAN-L medido con todo apagado da unos 60 Ω."], terminos: ["j1939"] },
+      notas: [
+        "Bus J1939 en línea: ECM — EMCP — DSE (tramo 2 = W10). 120 Ω en el ECM y en el DSE.",
+        "Prueba con todo apagado: entre CAN-H y CAN-L deben medirse unos 60 Ω. 120 Ω = falta una resistencia; 40 Ω = sobra una.",
+      ], terminos: ["j1939"] },
     { id: "W14", clase: "bus", titulo: `MSC: DSE ${g} ↔ ${vecinos.join(", ") || "otros grupos"}`, desde: "dse", hasta: "otros",
       tipo: "Par trenzado apantallado de 120 Ω (S: el que indique el manual del DSE)",
       conductores: [

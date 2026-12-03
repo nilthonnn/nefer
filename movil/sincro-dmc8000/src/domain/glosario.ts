@@ -397,9 +397,9 @@ export const GLOSARIO: readonly Termino[] = [
   },
   {
     id: "j1939", nivel: 6, termino: "J1939 (CAN del motor)", enPantalla: "J1939, ECU / ECM",
-    definicion: "Bus CAN por el que el ECM del motor CAT informa al controlador presión, temperatura, rpm y códigos de falla.",
-    porQue: "Una alarma de motor que aparece en el DSE suele venir por aquí con un código SPN/FMI.",
-    ejemplo: "El DSE8610 MKII muestra la falla del ECM CAT como SPN y FMI.",
+    definicion: "Bus CAN por el que el ECM del motor CAT informa presión, temperatura, rpm y códigos de falla, y por el que recibe la orden de velocidad (mensaje TSC1).",
+    porQue: "En esta planta el DSE mueve la velocidad del grupo por J1939: si el bus falla, el sincronizador no puede igualar la frecuencia ni repartir kW. Una alarma de motor llega al DSE por aquí como SPN/FMI.",
+    ejemplo: `Bus del ${EG.tag}: ECM del ${EG.motor} — ${EG.controlador} — DSE8610 MKII, con 120 Ω en el ECM y en el DSE. Apagado, entre CAN-H y CAN-L se miden unos 60 Ω.`,
     relacionados: ["modbus", "grupo", "emcp"],
   },
   {
