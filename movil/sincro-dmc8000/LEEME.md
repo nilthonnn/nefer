@@ -103,3 +103,7 @@ npm install
 npm run typecheck && npm test && npm run test:cli && npm run build
 npm run dev
 ```
+
+## Entrega 1.0.0
+
+Instalación y uso del paquete descargable: [INSTALAR.md](INSTALAR.md). Revisión previa a la entrega: [INFORME-CALIDAD.md](INFORME-CALIDAD.md).
