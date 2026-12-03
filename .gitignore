@@ -27,3 +27,6 @@ local.properties
 
 # El manual de LadderLab se publica como descarga
 !docs/ladder/descargas/*.pdf
+
+# Grafo de Graphify: se regenera en cada sesión (graphify extract . --code-only)
+graphify-out/
