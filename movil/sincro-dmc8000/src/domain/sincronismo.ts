@@ -70,6 +70,10 @@ function validar(m: MedidasSincronismo): void {
   if (!Number.isFinite(m.tCierreMs) || m.tCierreMs < 0) throw new RangeError("Valor no válido: tiempo de cierre");
 }
 
+/** Tolerancia para comparar contra los límites: un valor justo en el límite cuenta como dentro. */
+const TOL = 1e-9;
+const dentro = (valor: number, limite: number) => Math.abs(valor) <= limite + TOL;
+
 export function evaluarCierre(m: MedidasSincronismo): ResultadoSincronismo {
   validar(m);
   const ventana = ventanaIEEE1547(m.kVA);
@@ -88,17 +92,17 @@ export function evaluarCierre(m: MedidasSincronismo): ResultadoSincronismo {
   c.push({
     id: "tension",
     texto: `ΔV ${fmt(dVPct, 1)} % (máx. ±${ventana.dVPct} %)`,
-    nivel: Math.abs(dVPct) <= ventana.dVPct ? "ok" : "bloquea",
+    nivel: dentro(dVPct, ventana.dVPct) ? "ok" : "bloquea",
   });
   c.push({
     id: "frecuencia",
     texto: `Δf ${fmt(dfHz, 3)} Hz (máx. ±${ventana.dfHz} Hz)`,
-    nivel: slip <= ventana.dfHz ? "ok" : "bloquea",
+    nivel: dentro(slip, ventana.dfHz) ? "ok" : "bloquea",
   });
   c.push({
     id: "fase",
     texto: `Δφ ${fmt(dPhiDeg, 1)}° (máx. ±${ventana.dPhiDeg}°)`,
-    nivel: Math.abs(dPhiDeg) <= ventana.dPhiDeg ? "ok" : "bloquea",
+    nivel: dentro(dPhiDeg, ventana.dPhiDeg) ? "ok" : "bloquea",
   });
   if (dfHz < 0) {
     c.push({
@@ -125,7 +129,7 @@ export function evaluarCierre(m: MedidasSincronismo): ResultadoSincronismo {
     c.push({
       id: "avance",
       texto: `Durante el cierre la fase gira ${fmt(anguloAvanceDeg, 1)}°: la orden debe darse ese ángulo antes del 0°.`,
-      nivel: anguloAvanceDeg > ventana.dPhiDeg ? "bloquea" : "ok",
+      nivel: dentro(anguloAvanceDeg, ventana.dPhiDeg) ? "ok" : "bloquea",
     });
   }
   return {

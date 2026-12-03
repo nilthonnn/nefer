@@ -53,11 +53,14 @@ export function PantallaModbus({ db, alUsar }: Props) {
     finally { ocupado.current = false; }
   }
 
+  // La última versión de leer() (con el mapa y el esclavo actuales) para el temporizador.
+  const leerActual = useRef(leer);
+  leerActual.current = leer;
   useEffect(() => {
     if (!continua) return;
-    const t = setInterval(() => void leer(), 1000);
+    const t = setInterval(() => void leerActual.current(), 1000);
     return () => clearInterval(t);
-  });
+  }, [continua]);
 
   const cambiarFila = (i: number, cambio: Partial<Registro>) =>
     setMapa((m) => m.map((r, j) => (j === i ? { ...r, ...cambio } : r)));

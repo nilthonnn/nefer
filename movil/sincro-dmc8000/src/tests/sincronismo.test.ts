@@ -42,6 +42,12 @@ describe("evaluarCierre", () => {
     const r = evaluarCierre({ ...base, kVA: 400, fGenHz: 60.29, tCierreMs: 500 });
     expect(r.comprobaciones.find((c) => c.id === "permanencia")?.nivel).toBe("bloquea");
   });
+  it("un valor justo en el límite está dentro (sin errores de coma flotante)", () => {
+    const r = evaluarCierre({ ...base, kVA: 1000, fGenHz: 60.2, vGenV: 4160 * 1.05, faseDeg: 15, tCierreMs: 0 });
+    expect(r.dfHz).not.toBe(0.2); // 60,2 − 60 no da 0,2 exacto en binario
+    expect(r.permiteCierre).toBe(true);
+    expect(evaluarCierre({ ...base, kVA: 1000, fGenHz: 60.21 }).permiteCierre).toBe(false);
+  });
   it("rechaza medidas no válidas", () => {
     expect(() => evaluarCierre({ ...base, vRedV: 0 })).toThrow();
     expect(() => evaluarCierre({ ...base, faseDeg: Number.NaN })).toThrow();
