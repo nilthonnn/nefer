@@ -17,6 +17,8 @@ export interface ParametrosUnifilar {
   xdSubtransitoria: number;
   /** Impedancia de cortocircuito del transformador, en por unidad (S). */
   zTrafo: number;
+  /** Placa confirmada en campo de la que salen kW, fp, tensión y x″d (sin ella, esos valores son de ficha). */
+  placa?: { tag: string; motor: string; controlador: string };
 }
 
 export const PARAMETROS_INICIALES: Record<Sistema, ParametrosUnifilar> = {
@@ -130,7 +132,8 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
 
   const controladorGrupo = ds ? "DSE8610 MKII" : "PowerCommand del grupo (confirme el modelo instalado)";
   const controladorRed = ds ? "DSE8660 MKII" : "DMC 8000";
-  const motor = ds ? "Cat (C27 o DE800S GC: 800 ekW a 1800 rpm según ficha Cat)" : "Cummins";
+  const motor = p.placa ? `${p.placa.motor} (placa ${p.placa.tag})` : ds ? "Cat (C27 o DE800S GC: 800 ekW a 1800 rpm según ficha Cat)" : "Cummins";
+  const marcaPlaca = p.placa ? `placa ${p.placa.tag}` : "S";
 
   const elementos: Elemento[] = [
     {
@@ -249,9 +252,9 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
       {
         id: `g${i}`, tipo: "grupo", rotulo: `G${i}`, titulo: `Grupo ${i}: ${n0(p.kWGrupo)} kW`,
         detalle: [
-          `Motor ${motor}. ${n0(p.kWGrupo)} kW a fp ${p.fpGrupo} = ${n0(kVAGrupo)} kVA (S: fp de placa 0,8 habitual; confirme en la ficha).`,
+          `Motor ${motor}. ${n0(p.kWGrupo)} kW a fp ${p.fpGrupo} = ${n0(kVAGrupo)} kVA (${p.placa ? `placa ${p.placa.tag}` : "S: fp de placa 0,8 habitual; confirme en la ficha"}).`,
           `${kV(p.tensionV)}, 60 Hz, 4 polos → ${rpmSincrona(60, 4)} rpm. In = ${n0(inGrupoA)} A.`,
-          `Aporte a una falla en barra ≈ ${n1(iccGrupo)} kA (In / x″d, x″d = ${p.xdSubtransitoria} S).`,
+          `Aporte a una falla en barra ≈ ${n1(iccGrupo)} kA (In / x″d, x″d = ${p.xdSubtransitoria} ${marcaPlaca}).`,
           "Cargar por encima de ~30 % evita el apilamiento de combustible (wet stacking).",
         ],
         ansi: ["32", "40", "46", "50/51", "59/27", "81"], terminos: ["grupo", "kw", "kva", "rpm", "wet-stacking"],
@@ -263,6 +266,7 @@ export function armarUnifilar(sistema: Sistema, p: ParametrosUnifilar): Unifilar
             "Arranca el motor, sincroniza el grupo con la barra y reparte kW/kVAr con los demás por MSC.",
             "Con barra muerta cierra el primero que llega; los demás se sincronizan con él.",
             "Lee el ECM Cat por J1939 (presión de aceite, temperatura, rpm).",
+            ...(p.placa ? [`En campo, el grupo ${p.placa.tag} trae un ${p.placa.controlador} en la puerta: confirme qué controlador hace el sincronismo en el tablero de barra.`] : []),
           ]
           : [
             "Controla motor y alternador del grupo; recibe del DMC 8000 las órdenes de arranque, sincronización y carga.",

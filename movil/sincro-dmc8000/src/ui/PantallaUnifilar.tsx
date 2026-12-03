@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { Sistema } from "../domain/sistemas";
 import { MAX_GRUPOS, PARAMETROS_INICIALES, armarUnifilar, entero, unDecimal, type Elemento, type ParametrosUnifilar } from "../domain/unifilar";
 import { termino } from "../domain/glosario";
+import { CAMPOS_DE_PLACA, PLACAS, parametrosDesdePlaca, verificarPlaca, type PlacaGrupo } from "../domain/placa";
 import { Campo } from "./comun";
 
 const n0 = entero;
@@ -20,10 +21,14 @@ export function PantallaUnifilar({ sistema, alVerTermino }: Props) {
   const [p, setP] = useState<ParametrosUnifilar>(PARAMETROS_INICIALES[sistema]);
   const [sel, setSel] = useState("52r");
   const u = useMemo(() => { try { return armarUnifilar(sistema, p); } catch (e) { return e as Error; } }, [sistema, p]);
-  const set = (k: keyof ParametrosUnifilar) => (v: number) => setP((x) => ({ ...x, [k]: v }));
+  const set = (k: keyof ParametrosUnifilar) => (v: number) => setP((x) => {
+    const y = { ...x, [k]: v };
+    if ((CAMPOS_DE_PLACA as readonly string[]).includes(k)) delete y.placa;
+    return y;
+  });
 
   if (u instanceof Error) {
-    return <section><Parametros p={p} set={set} setP={setP} /><p className="error">{u.message}</p></section>;
+    return <section><Parametros p={p} set={set} setP={setP} sistema={sistema} /><p className="error">{u.message}</p></section>;
   }
   const W = 270 + p.grupos * PASO;
   const H = 460;
@@ -117,7 +122,7 @@ export function PantallaUnifilar({ sistema, alVerTermino }: Props) {
       {elegido && <Detalle e={elegido} alVerTermino={alVerTermino} />}
       {u.avisos.map((a) => <p key={a} className="aviso">{a}</p>)}
 
-      <Parametros p={p} set={set} setP={setP} />
+      <Parametros p={p} set={set} setP={setP} sistema={sistema} />
       <p className="nota">Esquema de referencia para entender y revisar la instalación, no un plano de construcción. Calibres con
         regla de 1,25 × In (S), TC con primario ≥ In, cortocircuito simplificado (In ÷ x″d e In ÷ z con red infinita). El diseño final
         requiere estudio de cortocircuito y coordinación (IEC 60909), los requisitos de la distribuidora y el CNE, y la revisión y firma de un
@@ -141,10 +146,22 @@ function Detalle({ e, alVerTermino }: { e: Elemento; alVerTermino: (id: string) 
   );
 }
 
-function Parametros({ p, set, setP }: { p: ParametrosUnifilar; set: (k: keyof ParametrosUnifilar) => (v: number) => void; setP: (f: (x: ParametrosUnifilar) => ParametrosUnifilar) => void }) {
+/** El EG088 (G3) va en una barra de tres grupos (G3, G4, G5); se supone que los otros dos tienen la misma placa hasta confirmarlas. */
+const GRUPOS_BARRA_EG088 = 3;
+
+function Parametros({ p, set, setP, sistema }: { p: ParametrosUnifilar; set: (k: keyof ParametrosUnifilar) => (v: number) => void; setP: (f: (x: ParametrosUnifilar) => ParametrosUnifilar) => void; sistema: Sistema }) {
+  const placa = p.placa ? PLACAS[p.placa.tag] : undefined;
   return (
-    <details>
+    <details open={p.placa !== undefined}>
       <summary>Datos de placa del diagrama</summary>
+      {sistema === "deepsea" && Object.values(PLACAS).map((pl) => (
+        <div key={pl.tag} className="fila-terminos">
+          <button aria-pressed={p.placa?.tag === pl.tag}
+            onClick={() => setP((x) => parametrosDesdePlaca(pl, x, GRUPOS_BARRA_EG088))}>Placa {pl.tag} ({pl.motor})</button>
+        </div>
+      ))}
+      {p.placa && <button onClick={() => setP(() => PARAMETROS_INICIALES[sistema])}>Volver a la ficha</button>}
+      {placa && <FichaPlaca pl={placa} />}
       <div className="modo" role="radiogroup" aria-label="Número de grupos">
         {Array.from({ length: MAX_GRUPOS }, (_, k) => k + 1).map((n) => (
           <button key={n} role="radio" aria-checked={p.grupos === n} className={p.grupos === n ? "activo" : ""}
@@ -157,9 +174,27 @@ function Parametros({ p, set, setP }: { p: ParametrosUnifilar; set: (k: keyof Pa
         <Campo etiqueta="Tensión de barra" unidad="V" valor={p.tensionV} onChange={set("tensionV")} />
         <Campo etiqueta="Transformador de red" unidad="kVA" valor={p.kVATrafo} onChange={set("kVATrafo")} />
         <Campo etiqueta="Media tensión de la red" unidad="kV" valor={p.tensionMTkV} paso={0.1} onChange={set("tensionMTkV")} />
-        <Campo etiqueta="x″d del alternador (S)" unidad="pu" valor={p.xdSubtransitoria} paso={0.01} onChange={set("xdSubtransitoria")} />
+        <Campo etiqueta={`x″d del alternador (${p.placa ? "placa" : "S"})`} unidad="pu" valor={p.xdSubtransitoria} paso={0.01} onChange={set("xdSubtransitoria")} />
         <Campo etiqueta="Impedancia del transformador (S)" unidad="pu" valor={p.zTrafo} paso={0.0025} onChange={set("zTrafo")} />
       </div>
     </details>
+  );
+}
+
+function FichaPlaca({ pl }: { pl: PlacaGrupo }) {
+  return (
+    <article className="tarjeta">
+      <header><b>{pl.tag} · {pl.tagsAlternos.join(" · ")}</b></header>
+      <ul>
+        <li>{pl.motor}, alternador {pl.alternador}. Serie grupo {pl.serieGrupo}, alternador {pl.serieAlternador}, fabricado {pl.fabricado}.</li>
+        <li>{pl.regimen === "prime" ? "Prime" : "Standby"} {n0(pl.kVA)} kVA / {n0(pl.kW)} kW, fp {pl.fp}, {pl.tensionV} V, {n0(pl.corrienteA)} A, {pl.rpm} rpm, {pl.conexion}, {pl.aislamiento}.</li>
+        <li>x″d {pl.xdSub} · x′d {pl.xdTrans} · xd {pl.xd} · x0 {pl.x0} pu. Excitación {pl.excitacion.tensionV} V / {pl.excitacion.corrienteA} A.</li>
+        <li>Potencia de placa válida hasta {n0(pl.alturaPlacaM)} m y {pl.ambientePlacaC} °C. Controlador en el grupo: {pl.controlador}.</li>
+        {verificarPlaca(pl).map((c) => (
+          <li key={c.que}>{c.ok ? "✔" : "✘"} {c.que}: {n1(c.calculado)} calculado, {n0(c.placa)} en placa.</li>
+        ))}
+      </ul>
+      <p className="nota">El transformador elevador y su impedancia no están en la placa del grupo: siguen como supuesto (S).</p>
+    </article>
   );
 }

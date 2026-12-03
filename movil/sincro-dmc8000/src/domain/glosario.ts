@@ -8,6 +8,7 @@ import { evaluarCierre, fmt, ventanaIEEE1547 } from "./sincronismo";
 import { SISTEMAS } from "./sistemas";
 import { aporteCortocircuitoKA, corrienteNominal, entero, kVAde, rpmSincrona } from "./unifilar";
 import { REFERENCIA_IEEE1547 } from "./red";
+import { KPA_POR_PSI, LECTURA_EG088, PLACAS, alturaDesdePresion, consumoMedio } from "./placa";
 
 export type Nivel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -42,6 +43,9 @@ const V = ventanaIEEE1547(KVA);
 const DF = Math.abs(CASO.fGenHz - CASO.fRedHz);
 const UF1 = REFERENCIA_IEEE1547.uf1;
 const n0 = entero;
+const EG = PLACAS.EG088!;
+const LE = LECTURA_EG088;
+const ALTURA_SITIO = Math.round(alturaDesdePresion(LE.presionAtmPsi * KPA_POR_PSI) / 100) * 100;
 
 export const GLOSARIO: readonly Termino[] = [
   /* ---------- 1. Lo básico ---------- */
@@ -114,15 +118,15 @@ export const GLOSARIO: readonly Termino[] = [
     id: "grupo", nivel: 2, termino: "Grupo electrógeno", enPantalla: "Generator set, Genset",
     definicion: "Motor diésel + alternador + controlador, montados juntos. El motor da los kW; el alternador da la tensión.",
     porQue: "En paralelo, cada grupo debe poder sincronizar, repartir carga y protegerse a sí mismo.",
-    ejemplo: `CAT 800 ekW a 1800 rpm, 60 Hz (ficha Cat C27 / DE800S GC) con un DSE8610 MKII.`,
+    ejemplo: `Placa real del ${EG.tag}: ${EG.motor} con alternador ${EG.alternador}, ${EG.regimen} ${n0(EG.kVA)} kVA / ${n0(EG.kW)} kW, ${EG.tensionV} V, ${n0(EG.corrienteA)} A, ${EG.rpm} rpm, controlador ${EG.controlador}.`,
     relacionados: ["gobernador", "avr", "standby-prime"],
   },
   {
     id: "standby-prime", nivel: 2, termino: "Régimen standby y prime", enPantalla: "Standby / Prime rating",
     definicion: "Standby: potencia máxima solo para emergencias, horas limitadas al año. Prime: potencia para operar de forma continua con carga variable (ISO 8528-1).",
     porQue: "En paralelo con la red por muchas horas (recorte de punta, carga base) se usa el valor prime, que es menor.",
-    ejemplo: "Un mismo grupo puede figurar como 800 ekW standby y un valor prime menor en la ficha: para operar en paralelo continuo se usa el prime.",
-    relacionados: ["grupo", "base-load"],
+    ejemplo: `La placa del ${EG.tag} dice ${EG.regimen.toUpperCase()} ${n0(EG.kW)} kW: ese es el valor para operar en paralelo muchas horas, y vale hasta ${n0(EG.alturaPlacaM)} m.`,
+    relacionados: ["grupo", "base-load", "derrateo-altura"],
   },
   {
     id: "gobernador", nivel: 2, termino: "Gobernador de velocidad", enPantalla: "Governor, Speed control",
@@ -184,8 +188,15 @@ export const GLOSARIO: readonly Termino[] = [
     id: "wet-stacking", nivel: 2, termino: "Apilamiento de combustible", enPantalla: "Wet stacking",
     definicion: "Combustible sin quemar que se acumula en el escape cuando el motor diésel trabaja con poca carga mucho tiempo.",
     porQue: "Por eso no conviene tener grupos en paralelo casi en vacío: el arranque por demanda los apaga cuando sobran.",
-    ejemplo: `Bajo ~30 % de ${KW} kW (unos ${n0(0.3 * KW)} kW) por muchas horas.`,
+    ejemplo: `Bajo ~30 % de ${KW} kW (unos ${n0(0.3 * KW)} kW) por muchas horas. Lectura real del ${EG.tag}: ${LE.kW} kW y ${LE.consumoLh} l/h quemando combustible sin entregar nada.`,
     relacionados: ["grupo", "reparto"],
+  },
+  {
+    id: "derrateo-altura", nivel: 2, termino: "Derrateo por altura", enPantalla: "Derate, Site rating, Atmospheric pressure",
+    definicion: "Con la altura el aire es menos denso: el motor quema menos combustible por ciclo y entrega menos kW que en la placa. La placa dice hasta qué altura y temperatura vale su potencia.",
+    porQue: "En paralelo, el reparto y la potencia inversa se ajustan sobre los kW que el grupo de verdad puede dar en el sitio, no sobre los de placa.",
+    ejemplo: `El EMCP del ${EG.tag} marca ${LE.presionAtmPsi} psi de presión atmosférica (${Math.round(LE.presionAtmPsi * KPA_POR_PSI * 10) / 10} kPa): unos ${n0(ALTURA_SITIO)} m, frente a ${n0(EG.alturaPlacaM)} m de la placa. Los ${n0(EG.kW)} kW se corrigen con la hoja de clasificación Cat para esa altura; no se adivinan.`,
+    relacionados: ["standby-prime", "kw", "emcp"],
   },
 
   /* ---------- 3. Sincronizar ---------- */
@@ -389,7 +400,14 @@ export const GLOSARIO: readonly Termino[] = [
     definicion: "Bus CAN por el que el ECM del motor CAT informa al controlador presión, temperatura, rpm y códigos de falla.",
     porQue: "Una alarma de motor que aparece en el DSE suele venir por aquí con un código SPN/FMI.",
     ejemplo: "El DSE8610 MKII muestra la falla del ECM CAT como SPN y FMI.",
-    relacionados: ["modbus", "grupo"],
+    relacionados: ["modbus", "grupo", "emcp"],
+  },
+  {
+    id: "emcp", nivel: 6, termino: "EMCP 4.4 (controlador Cat)", enPantalla: "EMCP 4.4, AC Overview, Engine Overview",
+    definicion: "Controlador de grupo de Caterpillar: arranca y para el motor, protege motor y alternador y muestra lo que lee del ECM por J1939.",
+    porQue: "Si el grupo trae EMCP y el sincronismo lo hace otro controlador en el tablero de barra, hay que saber cuál de los dos manda el cierre.",
+    ejemplo: `Pantallas reales del ${EG.tag}: ${LE.tensionV} V, ${LE.corrienteA} A, ${LE.frecuenciaHz} Hz, ${LE.rpm} rpm, aceite ${LE.presionAceitePsi} psi, refrigerante ${LE.refrigeranteC} °C, batería ${LE.bateriaV} V, ${n0(Math.floor(LE.horas))} h. Promedio de vida: ${n0(LE.combustibleTotalL)} l ÷ ${n0(Math.floor(LE.horas))} h ≈ ${Math.round(consumoMedio(LE.combustibleTotalL, LE.horas) * 10) / 10} l/h.`,
+    relacionados: ["j1939", "grupo", "derrateo-altura"],
   },
 ];
 

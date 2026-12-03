@@ -25,7 +25,7 @@ export function PantallaAprender({ foco }: Props) {
   return (
     <section>
       <p className="nota">Del nivel 1 al 6, cada término trae qué es, por qué importa al sincronizar y un ejemplo con números del caso
-        real de la app (grupo CAT 800 kW a 480 V). Los ejemplos se calculan con las mismas fórmulas que dan el veredicto.</p>
+        real de la app (grupo CAT a 480 V y la placa y pantallas del EG088). Los ejemplos se calculan con las mismas fórmulas que dan el veredicto.</p>
       <label className="campo"><span>Buscar término o palabra que ve en el controlador</span>
         <input name="buscar-termino" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="slip, droop, 32, barra muerta…" />
       </label>
