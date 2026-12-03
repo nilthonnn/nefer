@@ -53,3 +53,12 @@ summary { cursor:pointer; font-weight:600; } h4 { margin:10px 0 4px; }
 .fila-d input { font:inherit; width:100%; min-width:0; padding:6px; border:1px solid var(--borde); border-radius:6px; background:var(--fondo); color:var(--texto); }
 .fila-d small { color:var(--suave); font-size:.75rem; }
 .fila-d small.ok { color:var(--ok); } .fila-d small.bloquea { color:var(--mal); } .fila-d small.aviso { color:var(--aviso); }
+select { font:inherit; color:var(--texto); background:var(--panel); border:1px solid var(--borde); border-radius:8px; padding:8px; width:100%; min-height:40px; }
+p.aviso { color:var(--aviso); font-weight:600; }
+.fila-mapa { display:grid; gap:4px; padding:10px 0; border-top:1px solid var(--borde); }
+.controles-mapa { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.85rem; color:var(--suave); }
+.controles-mapa label { display:flex; align-items:center; gap:4px; }
+.controles-mapa input[type=number] { width:72px; font:inherit; padding:6px; border:1px solid var(--borde); border-radius:6px; background:var(--fondo); color:var(--texto); }
+.controles-mapa select { width:auto; min-height:0; padding:6px; }
+.boton-archivo { display:inline-flex; align-items:center; padding:8px 12px; border:1px solid var(--borde); border-radius:8px; background:var(--panel); min-height:40px; cursor:pointer; }
+.boton-archivo input { display:none; }

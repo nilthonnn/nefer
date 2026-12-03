@@ -8,10 +8,10 @@ import type { Db } from "../storage/db";
 import { Campo, Comprobaciones } from "./comun";
 import { Sincronoscopio } from "./Sincronoscopio";
 
-interface Props { db: Db | null; sistema: Sistema; checklist: readonly ItemChecklist[]; alGuardar: () => void }
+interface Props { db: Db | null; sistema: Sistema; precarga?: Partial<MedidasSincronismo>; checklist: readonly ItemChecklist[]; alGuardar: () => void }
 
-export function PantallaSincronismo({ db, sistema, checklist, alGuardar }: Props) {
-  const [m, setM] = useState<MedidasSincronismo>(SISTEMAS[sistema].medidasIniciales);
+export function PantallaSincronismo({ db, sistema, precarga, checklist, alGuardar }: Props) {
+  const [m, setM] = useState<MedidasSincronismo>(() => ({ ...SISTEMAS[sistema].medidasIniciales, ...precarga }));
   const [tag, setTag] = useState("");
   const [obs, setObs] = useState("");
   const [lista, setLista] = useState<Record<string, Respuesta>>({});

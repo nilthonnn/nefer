@@ -8,10 +8,12 @@ import { PantallaSincronismo } from "./PantallaSincronismo";
 import { PantallaReparto } from "./PantallaReparto";
 import { PantallaCentral } from "./PantallaCentral";
 import { PantallaRed } from "./PantallaRed";
+import { PantallaModbus } from "./PantallaModbus";
+import type { MedidasSincronismo } from "../domain/sincronismo";
 import { PantallaDiagnostico } from "./PantallaDiagnostico";
 import { PantallaHistorial } from "./PantallaHistorial";
 
-const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Diagnóstico", "Historial"] as const;
+const PESTANAS = ["Sincronismo", "Paralelo con red", "Red comercial", "Modbus", "Diagnóstico", "Historial"] as const;
 type Pestana = (typeof PESTANAS)[number];
 const CLAVE = "sincro-sistema";
 
@@ -30,6 +32,7 @@ export function App() {
   const [db, setDb] = useState<Db | null>(null);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
+  const [precarga, setPrecarga] = useState<{ n: number; m: Partial<MedidasSincronismo> }>({ n: 0, m: {} });
 
   useEffect(() => { abrirDb().then(setDb, (e: Error) => setError(`Sin almacenamiento local: ${e.message}`)); }, []);
   useEffect(() => { try { localStorage.setItem(CLAVE, sistema); } catch { /* sin almacenamiento: no se recuerda */ } }, [sistema]);
@@ -41,24 +44,27 @@ export function App() {
         <div className="sistemas" role="radiogroup" aria-label="Sistema de control">
           {Object.values(SISTEMAS).map((s) => (
             <button key={s.id} role="radio" aria-checked={s.id === sistema} className={s.id === sistema ? "activo" : ""}
-              onClick={() => setSistema(s.id)}>{s.nombre}</button>
+              onClick={() => { setSistema(s.id); if (s.id !== "deepsea" && pestana === "Modbus") setPestana("Sincronismo"); }}>{s.nombre}</button>
           ))}
         </div>
         <p>{SISTEMAS[sistema].resumen} Funciona sin conexión.</p>
       </header>
       <nav role="tablist">
-        {PESTANAS.map((p) => (
+        {PESTANAS.filter((p) => p !== "Modbus" || sistema === "deepsea").map((p) => (
           <button key={p} role="tab" aria-selected={p === pestana} onClick={() => setPestana(p)}>{p}</button>
         ))}
       </nav>
       {error && <p className="error">{error}</p>}
       <main>
         {pestana === "Sincronismo" && (
-          <PantallaSincronismo key={sistema} db={db} sistema={sistema}
+          <PantallaSincronismo key={`${sistema}-${precarga.n}`} db={db} sistema={sistema} precarga={precarga.m}
             checklist={sistema === "deepsea" ? CHECKLIST_DEEPSEA : CHECKLIST} alGuardar={() => setVersion((v) => v + 1)} />
         )}
         {pestana === "Paralelo con red" && (sistema === "deepsea" ? <PantallaCentral /> : <PantallaReparto />)}
         {pestana === "Red comercial" && <PantallaRed sistema={sistema} />}
+        {pestana === "Modbus" && sistema === "deepsea" && (
+          <PantallaModbus db={db} alUsar={(m) => { setPrecarga((x) => ({ n: x.n + 1, m })); setPestana("Sincronismo"); }} />
+        )}
         {pestana === "Diagnóstico" && (
           <PantallaDiagnostico sintomas={sistema === "deepsea" ? SINTOMAS_DEEPSEA : SINTOMAS} nota={NOTA_DIAG[sistema]} />
         )}
