@@ -1,6 +1,6 @@
 # Anatomía del tablero de grupo con DSE8610 MKII
 
-Documento **ANAT-DSE-001 · Rev. F · para revisión**. PDF imprimible en `export/ANAT-DSE-001-revB.pdf` (A4, generado con la hoja de impresión de la página).
+Documento **ANAT-DSE-001 · Rev. G · para revisión**. PDF imprimible en `export/ANAT-DSE-001-revB.pdf` (A4, generado con la hoja de impresión de la página).
 
 Página didáctica de un solo archivo (`index.html`) para formación en puesta en marcha de
 grupos electrógenos en paralelo. Abre sin servidor; la vista 3D carga Three.js r147 desde
@@ -45,6 +45,7 @@ supuestos declarados: confirmar con el manual del fabricante, el estudio de coor
 |---|---|
 | B | Entregable profesional: unifilar IEC 60617, conexiones, supuestos, firmas, PDF. |
 | D | Grupo C32 + SR5 + EMCP 4.4 según placa; DSE8610 MKII a escala; regleta de bornes; cableado a borne W01–W14; configuración de los controladores. |
+| G | «Cómo cablear y conectar»: orden de trabajo, reglas, instructivo por cable W01–W17 con esquema, material, pasos, prueba y errores; hoja punto a punto por tablero (G1–G4 y principal DSE8660). |
 | F | Nivel 5 «Armado del cableado»: fuerza, control con elección de borne (TC 52–56, tensión 44–47, barra 48–51, AVR 38–39), J1939 26–28, MSC 32–34 hasta el DSE8660, red y 52R, Ethernet y prueba punto a punto; los cables crecen en 3D. Realismo: relieve y rugosidad procedurales, desgaste, sombras de contacto, malla romboidal, pasto, detalles de tablero y grupo. |
 | E | Realismo 3D: mapa de ambiente por hora del día, sombras 4096, cantos redondeados, losa, silenciador con soportes, zanja con rejilla, 4 cables por fase, bandeja portacables, frente de celdas, cerco del transformador, señalética y extintores, halos de luminarias. |
 | C | Modo misión 3D con 4 niveles; cielo con degradé y estrellas, texturas de pasto, asfalto y concreto, árboles, portón, humo de escape, luces de poste y modos día / atardecer / noche. |

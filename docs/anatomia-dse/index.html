@@ -160,7 +160,20 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 @media(hover:hover) and (pointer:fine){.gjoy,.gE{display:none}}
 .gquiz,.gend>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#111a2e;color:#fff;padding:16px 18px;border-radius:10px;width:min(440px,92%);pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .gquiz button,.gend button{display:block;width:100%;margin-top:8px;text-align:left;background:#1c2742;color:#fff;border-color:#3a4766}.gend{position:absolute;inset:0;background:rgba(8,10,18,.45);pointer-events:auto}.gend .stars{font-size:36px;color:#ffd23f;letter-spacing:4px}.gend .prog{color:#aab3c5}
-.rleg{columns:3 240px;list-style:none;padding:0;margin:8px 0;font-size:13.5px}.rleg li{break-inside:avoid;margin:2px 0}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--rule)}.ctabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ctabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}#rgl{min-width:760px;width:100%;height:auto}#bgSel{font:inherit;padding:2px 6px}
+.rleg{columns:3 240px;list-style:none;padding:0;margin:8px 0;font-size:13.5px}.rleg li{break-inside:avoid;margin:2px 0}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--rule)}.ctabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#conexionado h4{margin:12px 0 4px;font-size:17px}
+.cxorder{padding-left:22px;margin:8px 0 16px}.cxorder li{margin:5px 0}
+.cxrules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0 18px}
+.cxrules>div{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--bg)}.cxrules p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+#cxTabs button{font-size:13px;padding:6px 9px}
+.cxbox{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--bg);margin-bottom:18px}
+.cxsvg svg{display:block;width:100%;min-width:560px;height:auto}
+.cxcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.cxcols{grid-template-columns:1fr}}
+#cxTxt ol,#cxTxt ul{margin:4px 0 12px;padding-left:22px}#cxTxt li{margin:3px 0}
+.p2pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.p2pbar i{flex:1;min-width:120px;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}.p2pbar b{display:block;height:100%;width:0;background:var(--ok)}
+#p2p input{width:20px;height:20px;accent-color:var(--ok)}
+#p2pSel{font:inherit;font-size:15px}
+.ctabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}#rgl{min-width:760px;width:100%;height:auto}#bgSel{font:inherit;padding:2px 6px}
 .gvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.28) 100%)}.gvig.dusk{background:radial-gradient(ellipse at center,transparent 55%,rgba(60,20,40,.35) 100%)}.gvig.night{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,10,.55) 100%)}
 .gtimer{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(120,70,0,.9);padding:6px 14px;border-radius:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.gtimer.bad{background:rgba(170,25,20,.92);animation:gpulse .8s infinite alternate}@keyframes gpulse{to{transform:translateX(-50%) scale(1.06)}}
 .gquiz code{display:block;background:#0a1a3a;border:2px solid #22305a;border-radius:6px;padding:8px 10px;margin:6px 0;font:600 14px/1.35 ui-monospace,monospace;color:#cfe0ff}
@@ -174,7 +187,7 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 <header class="strip pad"><div class="wrap">
 <h1>Anatomía del tablero de grupo con DSE8610 MKII</h1>
 <p>El tablero en 3D, pieza por pieza, y funcionando: arranque, sincronismo, cierre del 52G y reparto de carga, con fallas que se pueden provocar. Cada pieza cuenta qué hace, cómo se compra, cómo se prueba y qué falla.</p>
-<div class="meta doc"><span>Documento <b>ANAT-DSE-001</b></span><span>Rev. <b>F</b> · 2026-12-05</span><span>Estado: <b>para revisión</b></span><span>Disciplina: eléctrica / control</span></div>
+<div class="meta doc"><span>Documento <b>ANAT-DSE-001</b></span><span>Rev. <b>G</b> · 2026-12-05</span><span>Estado: <b>para revisión</b></span><span>Disciplina: eléctrica / control</span></div>
 <div class="meta"><span>Grupo de referencia: 1137 kVA · 480 V · 60 Hz · 1368 A</span><span>Barra común con 4 grupos y enlace a red</span><span>(S) = supuesto declarado, confirmar con manual y plano as-built</span></div>
 </div></header>
 
@@ -1171,7 +1184,31 @@ setState(current);assemble();
 <p class="note">Colores: fases IEC 60445 (L1 marrón, L2 negro, L3 gris, N azul claro, PE verde/amarillo); control IEC 60204-1 §13.2 (24 Vcc azul oscuro, circuitos con tensión externa naranja); J1939 según SAE J1939/11 (CAN-H amarillo, CAN-L verde). Secciones de control marcadas (S).</p>
 </div></section>
 
-<section class="band pad" id="config"><div class="wrap">
+<section class="band pad" id="conexionado"><div class="wrap">
+<h2>Cómo cablear y conectar, paso a paso</h2>
+<p>El cuadro anterior dice <b>qué</b> va a cada borne. Esta sección dice <b>cómo</b> se tiende, se prepara, se conecta y se prueba cada cable de los 4 tableros de grupo (DSE8610 MKII) y del tablero principal (DSE8660 MKII). Valores marcados <span class="S">(S)</span>: práctica usual de tablero o dato del fabricante que se confirma en su manual antes de usarlo.</p>
+<div class="warnbox">Todo el conexionado se hace con bloqueo y etiquetado aplicado: 52R y los cuatro 52G abiertos y bloqueados, grupos en OFF, baterías desconectadas y ausencia de tensión verificada con un detector probado antes y después. Ningún paso de esta sección se hace con tensión.</div>
+
+<h3>Orden de trabajo en los 5 tableros</h3>
+<ol class="cxorder" id="cxOrder"></ol>
+
+<h3>Reglas para todos los cables</h3>
+<div class="cxrules" id="cxRules"></div>
+
+<h3>Instructivo por cable</h3>
+<div class="ctabs" role="tablist" id="cxTabs" aria-label="Cable"></div>
+<div class="cxbox">
+ <div class="cxsvg scroll"><svg id="cxSvg" role="img" aria-label="Esquema de conexión del cable"></svg></div>
+ <div id="cxTxt"></div>
+</div>
+
+<h3>Hoja punto a punto <select id="p2pSel" aria-label="Tablero"><option>G1</option><option>G2</option><option>G3</option><option>G4</option><option value="P">Principal DSE8660</option></select></h3>
+<p class="note">Marque cada conductor cuando esté tendido, conectado en los dos extremos y probado. Las marcas se guardan en este navegador. Imprima la hoja para el dossier con las firmas.</p>
+<div class="p2pbar"><span id="p2pPct">0 %</span><i><b id="p2pFill"></b></i><button id="p2pPrint">Imprimir</button><button id="p2pClr">Borrar marcas de este tablero</button></div>
+<div class="scroll"><table class="stack" id="p2p"><thead><tr><th>Cable</th><th>Código</th><th>Desde</th><th>Hasta</th><th>Tendido</th><th>Extremo A</th><th>Extremo B</th><th>Prueba</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band zone pad" id="config"><div class="wrap">
 <h2>Configuración de los controladores</h2>
 <p>Lo que se carga con el software de configuración del fabricante en cada equipo, agrupado por página. Columna «Fuente»: <b>placa</b> = placa EG088; <b>IEEE 1547</b> = IEEE 1547-2018; <b>hoja</b> = hoja de datos del módulo; <span class="S">(S)</span> = supuesto a confirmar. Un ajuste de protección no se carga sin el estudio de coordinación firmado.</p>
 <div class="ctabs" role="tablist" id="cTabs"><button role="tab" aria-selected="true" data-c="8610">DSE8610 MKII · G1–G4</button><button role="tab" aria-selected="false" data-c="8660">DSE8660 MKII · red</button><button role="tab" aria-selected="false" data-c="emcp">EMCP 4.4 y ECM</button><button role="tab" aria-selected="false" data-c="red">Red de datos</button></div>
@@ -1216,6 +1253,7 @@ setState(current);assemble();
 <tr><td>A</td><td>2026-12-05</td><td>Anatomía del tablero, BOM, SCADA, pruebas, fallas y juego.</td></tr>
 <tr><td>B</td><td>2026-12-05</td><td>Vista 3D, planta de 4 grupos, simulación, recorrido, unifilar, lista de conexiones y registro de supuestos.</td></tr>
 <tr><td>C</td><td>2026-12-05</td><td>Modo misión 3D con 4 niveles (montaje, pruebas previas, fallas, apagón nocturno); cielo, texturas, árboles, humo y modos día/atardecer/noche.</td></tr>
+<tr><td>G</td><td>2026-12-05</td><td>Sección «Cómo cablear y conectar»: orden de trabajo en los 5 tableros, reglas generales (colores, marquillas, punteras, apriete, separación, pantallas), instructivo por cable W01–W17 con esquema de conexión, material, herramienta, pasos, prueba y errores típicos (incluye DSE8660: tensión de red/barra y mando del 52R) y hoja punto a punto con casillas por tablero.</td></tr>
 <tr><td>F</td><td>2026-12-05</td><td>Nivel 5 «Armado del cableado» (libre): fuerza T1–T3 → 52G → barra con 4 cables por fase, manguera de control al DSE8610 con elección de borne (TC 52–56, tensión del grupo 44–47, barra 48–51, bias AVR 38–39), J1939 26–28, MSC 32–34 en cadena hasta el DSE8660, tensión de red y mando del 52R, Ethernet y prueba punto a punto; cada cable crece en 3D por su ruta. Realismo: relieve y rugosidad procedurales en concreto y pintura, suciedad y desgaste, sombras de contacto, malla romboidal en los cercos, matas de pasto, bisagras, rejillas y cáncamos en los tableros, pernos y mazo de cables en el grupo.</td></tr>
 <tr><td>E</td><td>2026-12-05</td><td>Realismo 3D: reflejos del entorno según la hora (mapa de ambiente), sombras de mayor resolución, cantos redondeados, losa de cada grupo, silenciador con soportes y tubo de cola, zanja de cables con rejilla, 4 cables por fase, bandeja portacables con postes, celdas con frente de sección, cerco del transformador, señalética de riesgo eléctrico y extintor por tablero, halos en luminarias y baliza.</td></tr>
 <tr><td>D</td><td>2026-12-05</td><td>Grupo C32 + SR5 + EMCP 4.4 según placa EG088; tablero con DSE8610 MKII a escala (245 × 184 mm); regleta de bornes por bloques (hoja 8610-02); cableado a borne W01–W14; configuración de DSE8610, DSE8660, EMCP/ECM y red de datos.</td></tr>
@@ -3275,6 +3313,171 @@ $("#wl tbody").innerHTML=WL.map(r=>`<tr>${["ID","Desde → hasta","Señal","Cabl
   return R;};
  const draw=()=>{const g=$("#bgSel").value;$("#bwl tbody").innerHTML=cab(g).map(r=>`<tr><td data-l="Cable"><span><b>${r[0]}</b> ${esc(r[1])}</span></td><td data-l="Código"><span><code>${esc(r[2])}</code></span></td><td data-l="Señal"><span>${esc(r[3])}</span></td><td data-l="Color"><span><i class="sw" style="background:${SW[r[4]]}"></i>${esc(r[4])}</span></td><td data-l="Desde"><span>${esc(r[5])}</span></td><td data-l="Hasta"><span>${esc(r[6])}</span></td></tr>`).join("");};
  $("#bgSel").onchange=draw;draw();
+ window.__CAB=cab;
+/* ---------- Cómo cablear y conectar: orden, reglas, instructivo por cable y hoja punto a punto ---------- */
+{
+ const S='<span class="S">(S)</span>';
+ const SWc={"marrón":"#8b5a2b","negro":"#1f1f1f","gris":"#8a8a8a","azul claro":"#5aa9e6","verde/amarillo":"#3f9b3f","rojo":"#d23a2f","azul oscuro":"#1d3f9a","naranja":"#e07b00","amarillo":"#e3c100","verde":"#2e8b57","blanco":"#f2f2f2","malla":"#b0a890","cat6":"#2e8b57"};
+ const ORDER=[
+  "Revisar planos, lista de cables y material. Imprimir las marquillas de todos los conductores antes de tender.",
+  "Bloqueo y etiquetado: 52R y 52G abiertos y bloqueados, grupos en OFF, baterías desconectadas, ausencia de tensión verificada.",
+  "Tierras primero (W02): bastidor de cada grupo y cada tablero a la barra PE, antes que cualquier otro cable.",
+  "Fuerza (W01) en los 4 grupos: tender, cortar a igual largo, prensar, apretar con torquímetro y marcar con pintura.",
+  "Medición (W03, W04) y TC (W05), con los puentes de cortocircuito de los TC puestos en la bornera X3.",
+  "Control 24 Vcc: alimentación, paro de emergencia, arranque remoto, estado y mando del 52G (W06–W09, W12).",
+  "Señales y buses: J1939 (W10; revisar el tramo de fábrica W13), bias del regulador (W11) y MSC en cadena G1 → G2 → G3 → G4 → DSE8660 (W14).",
+  "Tablero principal DSE8660: tensión de red, tensión de barra y mando del 52R (W16, W17).",
+  "Ethernet de los 5 controladores y del SCADA al switch N1 (W15).",
+  "Prueba punto a punto (hoja de abajo); megado de fuerza con los conectores de los DSE retirados; 60 Ω en J1939 y en MSC con todo apagado.",
+  "Fotos de cada regleta, lista firmada, reconectar baterías, retirar el bloqueo y pasar a pruebas previas (nivel 2 del modo misión)."];
+ $("#cxOrder").innerHTML=ORDER.map(t=>`<li>${t}</li>`).join("");
+ const RULES=[
+  ["Colores","Fases L1 marrón, L2 negro, L3 gris, N azul claro, PE verde/amarillo (IEC 60445). 24 Vcc azul oscuro; circuitos con tensión externa naranja (IEC 60204-1 §13.2). J1939: CAN-H amarillo, CAN-L verde."],
+  ["Marquillas","Código en los dos extremos (p. ej. G1-CT-L1), leíble desde el frente sin girar el cable. Conductores en paralelo con sufijo /1, /2, /3, /4 "+S+"."],
+  ["Punteras y terminales","Puntera aislada en todo conductor flexible que entra a un borne de tornillo o resorte. Terminal de ojo de compresión en pernos y en los TC. Dos conductores en un borne: puntera doble."],
+  ["Apriete","Par del manual de cada equipo "+S+", con destornillador o llave dinamométrica. En fuerza, marca de pintura tras el apriete. Tirón de prueba en cada conductor de control."],
+  ["Separación","Fuerza, control y datos por recorridos separados: ≥ 200 mm o separador metálico "+S+". Si se cruzan, a 90°."],
+  ["Pantallas","Malla continua de punta a punta. A tierra en un solo punto (el que indica el manual) "+S+": nunca en los dos extremos de una señal analógica."],
+  ["Curvas y reserva","Radio de curvatura ≥ 8 × diámetro en control y ≥ 12 × diámetro en fuerza "+S+". Reserva de 0,3 m en cada tablero "+S+"."],
+  ["Registro","Foto de cada regleta terminada, lista punto a punto firmada y cambios en rojo sobre el plano (as-built)."]];
+ $("#cxRules").innerHTML=RULES.map(([h,t])=>`<div><b>${h}</b><p>${t}</p></div>`).join("");
+
+ /* procedimientos comunes */
+ const CTL=["Tender por la bandeja de control, separado de la fuerza.","Dejar 0,3 m de reserva en el tablero "+S+".","Pelar el largo de la puntera (≈ 10 mm en 1,5 mm²) "+S+" sin cortar hilos.","Crimpar puntera aislada de la sección con alicate de trinquete.","Marquilla con el código en los dos extremos.","Conectar en el borne indicado, apretar al par del manual "+S+" y dar un tirón de prueba.","Peinar y amarrar cada 30 cm "+S+"; que no tape otros bornes."];
+ const BUS=["Par trenzado apantallado de 120 Ω, de un solo tramo, sin empalmes.","Tender lejos de la fuerza; cruzarla a 90° si no hay otra opción.","Conservar el trenzado hasta 25 mm del borne "+S+".","Puntera en cada conductor; malla con su propio conductor de drenaje y termocontraíble.","Marquilla con el código en los dos extremos."];
+ const MATC=["Cable de control flexible de la sección indicada","Punteras aisladas de la sección","Marquillas impresas","Amarras y bases adhesivas"], HERC=["Pelacables automático","Alicate de crimpar de trinquete","Destornillador dinamométrico","Multímetro"];
+ const G="G#";
+ const C=[
+ {id:"W01",tab:"W01 Fuerza",t:"Fuerza: alternador → 52G → barra",A:{n:"Caja de bornes SR5",t:["T1","T2","T3","T4-T5-T6"]},B:{n:"52G lado grupo",t:["L1","L2","L3","Barra N"]},
+  w:[[0,0,"marrón","PW-L1"],[1,1,"negro","PW-L2"],[2,2,"gris","PW-L3"],[3,3,"azul claro","PW-N"]],x:{mult:"× 4 conductores por fase"},
+  dat:"Cable 0.6/1 kV, 4 conductores en paralelo por fase para 1368 A; sección: según la memoria de cálculo (falta).",
+  mat:["Cable de fuerza 0.6/1 kV de la sección de la memoria","Terminales de compresión de cobre, barril largo, del perno del borne","Pernos, arandela plana y de presión de la medida del borne "+S,"Termocontraíble de color de fase y marquillas /1–/4"],
+  her:["Prensa hidráulica con la matriz de la sección","Cuchilla pelacables de fuerza","Torquímetro","Megóhmetro 500 V y secuencímetro"],
+  pasos:["Comprobar bloqueo y ausencia de tensión en la caja de bornes y en el 52G.","Tender por la zanja en grupos L1-L2-L3-N (un conductor de cada fase por grupo) para que los paralelos repartan igual.","Cortar todos los paralelos de una fase al mismo largo.","Pelar el largo del barril del terminal; no cortar hilos.","Prensar con la matriz que indica el terminal y el número de prensadas del fabricante.","Termocontraíble de color y marquilla G#-PW-L1/1 … /4 en cada punta.","Conectar T1, T2, T3 en el alternador y L1, L2, L3 en el 52G: terminal plano contra pletina, arandela plana, arandela de presión y tuerca.","Neutro: T4-T5-T6 unidos en la caja de bornes → barra de neutro.","Apretar con torquímetro al par del fabricante "+S+" y marcar cada perno con pintura.","Sujetar con abrazaderas para que el peso no cuelgue de los bornes."],
+  prueba:["Aislamiento a 500 V c.c., 1 min, entre fases y a tierra: ≥ 1 MΩ (mínimo para circuitos hasta 500 V "+S+"). Con los conectores de medición del DSE retirados.","Continuidad de cada paralelo de punta a punta.","Secuencia L1-L2-L3 igual a la de la barra (en pruebas previas)."],
+  err:["Paralelos de distinto largo: reparten mal y uno se calienta.","Cruzar fases entre la caja de bornes y el 52G.","Apretar sin torquímetro o sin marca de pintura.","Terminal de aluminio sobre conductor de cobre."]},
+ {id:"W02",tab:"W02 Tierra",t:"Tierra: bastidor del grupo → barra PE",A:{n:"Bastidor del grupo",t:["Perno de tierra"]},B:{n:"Tablero G#",t:["Barra PE"]},w:[[0,0,"verde/amarillo","PE"]],x:{},
+  dat:"Conductor de protección verde/amarillo; sección según la memoria de cálculo.",mat:["Conductor verde/amarillo","Terminales de compresión","Arandela dentada y grasa antioxidante "+S],her:["Prensa","Lija o cepillo","Torquímetro","Óhmetro de baja resistencia"],
+  pasos:["Raspar la pintura del punto de contacto hasta ver metal.","Prensar terminales en las dos puntas.","Montar con arandela dentada, apretar al par y proteger con grasa antioxidante "+S+".","Llevar el conductor continuo, sin seccionadores ni empalmes.","Marquilla G#-PE."],
+  prueba:["Continuidad bastidor ↔ barra PE con óhmetro de baja resistencia: valor bajo y estable (≤ 0,1 Ω "+S+")."],err:["Terminal sobre pintura.","Usar la tierra como neutro o el neutro como tierra.","Unir neutro y tierra en más de un punto del sistema."]},
+ {id:"W03",tab:"W03 V grupo",t:"Tensión del grupo → DSE8610 (44–47)",A:{n:"Lado grupo del 52G",t:["L1","L2","L3","N"]},B:{n:"DSE8610 · 44–47",t:["V grupo L1","V grupo L2","V grupo L3","V grupo N"]},
+  w:[[0,0,"marrón","VG-L1"],[1,1,"negro","VG-L2"],[2,2,"gris","VG-L3"],[3,3,"azul claro","VG-N"]],x:{fuse:["F1","F2","F3",null]},
+  dat:"Cable de control 1.5 mm² "+S+", mismos colores que la fase de la que sale. Orden dentro del bloque 44–47: instrucciones 053-182.",mat:[...MATC,"Fusibles F1–F3 y bornera seccionable X1","Terminales de ojo para la pletina"],her:HERC,
+  pasos:["Derivar de la pletina del lado grupo del 52G, en un agujero propio, con terminal de ojo.","Fusibles F1–F3 lo más cerca posible de la derivación (protegen el cable).","Pasar por la bornera seccionable X1 (permite medir y aislar sin soltar cables).",...CTL],
+  prueba:["Continuidad conductor por conductor de la pletina al borne del DSE.","Aislamiento a 500 V con el conector del DSE retirado.","En pruebas previas: el DSE lee la misma tensión que el multímetro en X1."],err:["Megar con el DSE conectado: daña las entradas de medida.","Fusible después de la bornera: el cable queda sin protección.","Intercambiar L2 y L3: el DSE no sincroniza o cierra mal."]},
+ {id:"W04",tab:"W04 V barra",t:"Tensión de barra → DSE8610 (48–51)",A:{n:"Barra común (lado barra 52G)",t:["L1","L2","L3","N"]},B:{n:"DSE8610 · 48–51",t:["V barra L1","V barra L2","V barra L3","V barra N"]},
+  w:[[0,0,"marrón","VB-L1"],[1,1,"negro","VB-L2"],[2,2,"gris","VB-L3"],[3,3,"azul claro","VB-N"]],x:{fuse:["F4","F5","F6",null]},
+  dat:"Igual que W03, tomada del lado barra del 52G.",mat:[...MATC,"Fusibles F4–F6"],her:HERC,
+  pasos:["Derivar del lado barra del 52G con terminal de ojo.","Fusibles F4–F6 junto a la derivación y bornera seccionable X1.",...CTL],
+  prueba:["Continuidad y aislamiento como W03.","Con barra energizada y grupo parado: el DSE lee la barra en las 3 fases y el sincronoscopio marca la misma secuencia."],err:["Una fase de barra cambiada: el sincronoscopio dice 0° y el cierre sale a 120°.","Tomar la tensión de barra del lado grupo."]},
+ {id:"W05",tab:"W05 TC",t:"TC 1500/5 A → DSE8610 (52–56)",A:{n:"TC del 52G (P1 al grupo)",t:["TC L1 S1","TC L2 S1","TC L3 S1","S2 común"]},B:{n:"X3 → DSE8610 · 52–56",t:["I L1","I L2","I L3","Común"]},
+  w:[[0,0,"negro","CT-L1"],[1,1,"negro","CT-L2"],[2,2,"negro","CT-L3"],[3,3,"negro","CT-S2"]],x:{short:true,earth:3},
+  dat:"Cable de control 2.5 mm² "+S+". S2 de los tres TC a tierra en un solo punto.",mat:["Cable 2.5 mm²","Terminales de ojo (en el TC) y punteras (en el DSE)","Bornera de TC seccionable con puentes de cortocircuito X3","Marquillas"],her:HERC,
+  pasos:["Confirmar que P1 de cada TC mira al grupo (flecha o placa) antes de cablear.","Poner los puentes de cortocircuito de X3 antes de conectar nada.","S1 de cada TC a su borne de X3 con terminal de ojo.","Unir los S2 en X3 y llevar ese común a tierra en un solo punto.","De X3 al DSE: L1, L2, L3 y común, con puntera.",...CTL.slice(4),"Los puentes de cortocircuito se retiran recién al terminar todo el lazo y antes de energizar."],
+  prueba:["Continuidad del lazo de cada fase TC → X3 → DSE → común.","Aislamiento a 500 V con la tierra de S2 suelta un momento; reponerla después.","Polaridad: en la puesta en servicio, kW positivos y parecidos en las tres fases."],
+  err:["Secundario abierto con corriente: tensión peligrosa y TC dañado.","Tierra de S2 en dos puntos.","P1 al revés: potencia inversa falsa y reparto al revés."]},
+ {id:"W06",tab:"W06 24 Vcc",t:"Alimentación 24 Vcc → DSE8610 (1–2) y EMCP",A:{n:"Batería del grupo",t:["+ (con fusible)","−"]},B:{n:"DSE8610 · 1–2 y EMCP",t:["+24 Vcc","0 V"]},
+  w:[[0,0,"azul oscuro","DC+"],[1,1,"azul oscuro","DC0"]],x:{fuse:["F7",null]},dat:"Cable 2.5 mm² "+S+"; los dos azul oscuro: los distingue la marquilla. DSE: 8–35 Vcc, 1 A máx. (8610-02).",
+  mat:[...MATC,"Portafusible y fusible junto al borne + de la batería "+S],her:HERC,
+  pasos:["Montar el fusible lo más cerca posible del borne + de la batería.","Tender + y 0 V juntos por la bandeja de control.",...CTL,"Conectar la batería al final, con el conector del DSE retirado."],
+  prueba:["Antes de enchufar el DSE: polaridad y 24–28 V en el conector, medidos con multímetro.","Enchufar el conector: el DSE enciende."],err:["Polaridad invertida.","Fusible lejos de la batería: el tramo previo queda sin protección."]},
+ {id:"W07",tab:"W07 Paro",t:"Lazo de paro de emergencia (borne 3)",A:{n:"Seta del grupo (NC)",t:["11","12"]},B:{n:"Seta del tablero (NC) → DSE 3 y EMCP",t:["11","12 → DSE 3 / EMCP"]},
+  w:[[0,0,"naranja","ES-1"],[1,1,"naranja","ES-2"]],x:{},dat:"Cable de control 1.5 mm² "+S+", naranja: el lazo trae tensión del grupo.",mat:MATC,her:HERC,
+  pasos:["Contactos NC de las dos setas en serie.","Ida (ES-1) de la seta del grupo a la del tablero; retorno (ES-2) al borne 3 del DSE y a la entrada de paro del EMCP.",...CTL],
+  prueba:["Pulsar cada seta: DSE y EMCP muestran paro de emergencia.","Soltar un cable del lazo: también para (falla segura)."],err:["Usar contactos NA: un cable cortado no para el grupo."]},
+ {id:"W08",tab:"W08 Arranque",t:"Arranque remoto: DSE8610 (42–43) → EMCP",A:{n:"DSE8610 · 42–43 (NA)",t:["NA","Común"]},B:{n:"EMCP 4.4",t:["Arranque remoto","Común"]},
+  w:[[0,0,"naranja","RS-1"],[1,1,"naranja","RS-2"]],x:{},dat:"Contacto libre de potencial del DSE; bornes del EMCP según su manual "+S+".",mat:MATC,her:HERC,pasos:CTL,
+  prueba:["Continuidad.","En la puesta en servicio: EMCP en AUTO; el DSE cierra la salida y el grupo arranca."],err:["EMCP en manual: ignora la orden."]},
+ {id:"W09",tab:"W09 Estado",t:"Estado y alarma: EMCP → DSE8610 (59–70)",A:{n:"EMCP 4.4 · relés",t:["Listo","Paro por falla","Común"]},B:{n:"DSE8610 · 59–70",t:["Entrada B","Entrada C","Común"]},
+  w:[[0,0,"naranja","RUN"],[1,1,"naranja","SD"],[2,2,"naranja","COM"]],x:{},dat:"Entradas digitales del DSE configuradas en «Configuración» "+S+".",mat:MATC,her:HERC,pasos:CTL,
+  prueba:["Continuidad.","Simular cada salida del EMCP y ver la entrada activa en la pantalla del DSE."],err:["Entrada configurada con la lógica al revés."]},
+ {id:"W10",tab:"W10 J1939",t:"J1939: DSE8610 (26–28) → EMCP → ECM",A:{n:"DSE8610 · 26–28 (ECU)",t:["CAN-H","CAN-L","Pantalla"]},B:{n:"Bus J1939 en el EMCP → ECM",t:["CAN-H","CAN-L","Pantalla"]},
+  w:[[0,0,"amarillo","CAN2-H"],[1,1,"verde","CAN2-L"],[2,2,"malla","CAN2-SH"]],x:{res:"A",shield:true},
+  dat:"Par trenzado apantallado 120 Ω, SAE J1939/11. Orden dentro de 26–28: 053-182.",mat:["Cable J1939 (SAE J1939/11)","Resistencia de terminación 120 Ω","Punteras, marquillas"],her:HERC,
+  pasos:[...BUS,"120 Ω en el DSE (extremo) y en el ECM (otro extremo). Si el EMCP era extremo, retirar su resistencia."],
+  prueba:["Todo apagado: entre CAN-H y CAN-L ≈ 60 Ω. 120 Ω = falta una terminación; 40 Ω = sobra una.","Con tensión: el DSE lee rpm y temperatura del ECM."],err:["Terminación en los tres equipos.","Derivaciones largas (stubs) fuera del bus."]},
+ {id:"W11",tab:"W11 Bias AVR",t:"Bias de tensión: DSE8610 (38–39) → CDVR",A:{n:"DSE8610 · 38–39 (AVR)",t:["AVR +","AVR −","Tierra DSE"]},B:{n:"Regulador CDVR",t:["P12-6 (A, +)","P12-3 (B, −)","sin conectar"]},
+  w:[[0,0,"blanco","VR+"],[1,1,"negro","VR−"],[2,2,"malla","VR-SH"]],x:{shield:true,earthA:2},
+  dat:"Par trenzado apantallado 0.75 mm² "+S+". 1 V = 1 % de la consigna en modo AVR.",mat:["Par apantallado 0.75 mm²","Punteras, marquillas"],her:HERC,
+  pasos:[...BUS.slice(1,4),"Malla a tierra solo en el DSE; en el CDVR se corta y se aísla con termocontraíble.","+ a P12-6 y − a P12-3.","Limitar en el DSE la salida a lo que necesita la sincronización (p. ej. ±5 V)."],
+  prueba:["Continuidad y que la malla no toque tierra en el CDVR.","En pruebas: con el grupo solo, retirar el par del CDVR; si la tensión cambia, revisar el bias."],err:["Malla a tierra en los dos extremos: lazo de tierra y tensión inestable.","Polaridad invertida: al pedir más tensión, baja."]},
+ {id:"W12",tab:"W12 Mando 52G",t:"Mando y estado del 52G (7–14, 59–70)",A:{n:"DSE8610",t:["Salida E (cerrar)","Salida F (abrir)","Entrada A (52a)"]},B:{n:"52G",t:["K1 → bobina cierre","K2 → bobina disparo","Contacto 52a"]},
+  w:[[0,0,"azul oscuro","52C"],[1,1,"azul oscuro","52T"],[2,2,"azul oscuro","52A"]],x:{relay:[0,1]},dat:"Salidas CC del DSE de 2 A: mueven relés de interposición K1 y K2, no la bobina del interruptor.",mat:[...MATC,"Relés K1, K2 de 24 Vcc con diodo de rueda libre "+S],her:HERC,
+  pasos:["Montar K1 y K2 en riel y cablear sus contactos a las bobinas de cierre y disparo del 52G.","Salida E del DSE → bobina de K1; salida F → bobina de K2; 0 V común (G#-DC0).","Contacto 52a → entrada A del DSE.",...CTL],
+  prueba:["Con el 52G en posición de prueba (test): desde el DSE en manual, cerrar y abrir; el DSE muestra el estado correcto."],err:["Bobina del 52G directo a la salida del DSE (más de 2 A).","Usar el 52b en vez del 52a: estado al revés."]},
+ {id:"W13",tab:"W13 J1939 fábrica",t:"J1939 de fábrica: ECM ↔ EMCP (solo revisar)",A:{n:"ECM del C32",t:["CAN-H","CAN-L","Pantalla"]},B:{n:"EMCP 4.4",t:["CAN-H","CAN-L","Pantalla"]},
+  w:[[0,0,"amarillo","CAN1-H"],[1,1,"verde","CAN1-L"],[2,2,"malla","CAN1-SH"]],x:{res:"A",shield:true},dat:"Viene armado de fábrica; no se rehace.",mat:["Ninguno"],her:["Multímetro"],
+  pasos:["Revisar conectores y que no haya cables pelados.","Confirmar dónde están las terminaciones: deben quedar solo en el ECM y en el DSE (W10)."],prueba:["60 Ω entre CAN-H y CAN-L con todo apagado (con W10 ya conectado)."],err:["Dejar la terminación del EMCP al pasar a ser punto intermedio."]},
+ {id:"W14",tab:"W14 MSC",t:"MSC en cadena: G1 → G2 → G3 → G4 → DSE8660 (32–34)",A:{n:"DSE8610 G# · 32–34",t:["MSC H","MSC L","Pantalla"]},B:{n:"DSE siguiente · MSC",t:["MSC H","MSC L","Pantalla"]},
+  w:[[0,0,"blanco","MSC-H"],[1,1,"azul oscuro","MSC-L"],[2,2,"malla","MSC-SH"]],x:{res:"A",shield:true,note:"120 Ω solo en G1 y en el DSE8660"},
+  dat:"Par trenzado apantallado de 120 Ω "+S+". Una sola cadena, sin derivaciones en estrella.",mat:["Cable de bus 120 Ω","Resistencias 120 Ω (2)","Punteras dobles para los tableros intermedios"],her:HERC,
+  pasos:[...BUS,"En G2, G3 y G4 llegan y salen dos cables al mismo borne: usar puntera doble.","Terminación de 120 Ω solo en G1 (inicio) y en el DSE8660 (fin).","Malla continua por toda la cadena."],
+  prueba:["Todo apagado, en cualquier tablero: MSC H–L ≈ 60 Ω.","Con tensión: cada DSE ve a los otros 4 controladores en la lista MSC."],err:["Terminación en un tablero intermedio (40 Ω).","Conexión en estrella desde un tablero."]},
+ {id:"W15",tab:"W15 Ethernet",t:"Ethernet: cada DSE y el SCADA → switch N1",A:{n:"DSE (puerto Ethernet)",t:["RJ45"]},B:{n:"Switch N1",t:["Puerto 1–6"]},w:[[0,0,"cat6","ETH"]],x:{},
+  dat:"Cable Cat 6 apantallado, conectores RJ45 blindados, norma T568B en las dos puntas "+S+"; máximo 100 m.",mat:["Cable Cat 6 S/FTP","Conectores RJ45 blindados","Marquillas"],her:["Crimpadora RJ45","Probador de cable"],
+  pasos:["Tender por la bandeja de datos, lejos de la fuerza.","Armar las dos puntas en T568B "+S+".","Marquilla con el equipo y el puerto del switch.","Anotar la IP fija de cada equipo (ver «Red de datos» en la configuración)."],
+  prueba:["Probador de cable: 8 hilos y malla en orden.","Ping desde el SCADA a cada controlador."],err:["Una punta en T568A y otra en T568B sin querer.","Dos equipos con la misma IP."]},
+ {id:"W16",tab:"W16 Red → 8660",t:"Tablero principal: tensión de red y de barra → DSE8660",A:{n:"Lado red del 52R y barra",t:["Red L1","Red L2","Red L3","Red N"]},B:{n:"DSE8660 · entradas de red",t:["L1","L2","L3","N"]},
+  w:[[0,0,"marrón","VR-L1"],[1,1,"negro","VR-L2"],[2,2,"gris","VR-L3"],[3,3,"azul claro","VR-N"]],x:{fuse:["F11","F12","F13",null]},
+  dat:"Igual que W03/W04. Bornes del DSE8660: tomarlos de su manual "+S+"; no se publican aquí.",mat:[...MATC,"Fusibles F11–F13 y F14–F16 (barra)"],her:HERC,
+  pasos:["Tensión de red del lado red del 52R (transformador) con fusibles F11–F13.","Tensión de barra del lado barra del 52R con fusibles F14–F16, al bloque de barra del DSE8660.",...CTL],
+  prueba:["Continuidad y aislamiento con el conector del DSE8660 retirado.","En pruebas previas: el DSE8660 lee red y barra con la misma secuencia."],err:["Tomar la «red» del lado barra: el DSE8660 nunca ve diferencia y cierra mal."]},
+ {id:"W17",tab:"W17 Mando 52R",t:"Mando y estado del 52R → DSE8660",A:{n:"DSE8660",t:["Salida cerrar","Salida abrir","Entrada 52R cerrado"]},B:{n:"52R",t:["K11 → bobina cierre","K12 → bobina disparo","Contacto 52a"]},
+  w:[[0,0,"azul oscuro","52RC"],[1,1,"azul oscuro","52RT"],[2,2,"azul oscuro","52RA"]],x:{relay:[0,1]},dat:"Como W12, con relés K11/K12. Bornes del DSE8660 según su manual "+S+".",mat:[...MATC,"Relés K11, K12 con diodo "+S],her:HERC,
+  pasos:["Igual que W12, en la celda del 52R.",...CTL],prueba:["52R en posición de prueba: cerrar y abrir desde el DSE8660 en manual."],err:["Cablear el 52R sin el permisivo de la protección de red."]}];
+
+ /* esquema de conexión */
+ const svgEl=$("#cxSvg");
+ function esq(c){
+  const n=Math.max(c.A.t.length,c.B.t.length),Y=(k)=>64+k*44,H=Y(n-1)+60,xa=200,xb=480;let s="";
+  const tx=(x,y,t,a="start",sz=12,w=400,fill="var(--ink)")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="${fill}">${esc(t)}</text>`;
+  const gnd=(x,y)=>`<path d="M${x} ${y}v10M${x-9} ${y+10}h18M${x-6} ${y+14}h12M${x-3} ${y+18}h6" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`;
+  s+=`<rect x="10" y="30" width="${xa-10}" height="${H-46}" rx="8" fill="var(--zone)" stroke="var(--rule)"/><rect x="${xb}" y="30" width="${670-xb}" height="${H-46}" rx="8" fill="var(--zone)" stroke="var(--rule)"/>`;
+  s+=tx(xa/2+5,22,c.A.n.replace("G#",""+G),"middle",12.5,700)+tx((xb+670)/2,22,c.B.n.replace("G#",G),"middle",12.5,700);
+  c.A.t.forEach((t,k)=>{s+=tx(xa-14,Y(k)+4,t,"end",12)+`<circle cx="${xa}" cy="${Y(k)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;});
+  c.B.t.forEach((t,k)=>{s+=tx(xb+14,Y(k)+4,t,"start",12)+`<circle cx="${xb}" cy="${Y(k)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`;});
+  c.w.forEach(([a,b,col,code],k)=>{const y1=Y(a),y2=Y(b),cc=SWc[col];
+   const d=`M${xa+6} ${y1}H${xa+40}C${xa+90} ${y1} ${xb-90} ${y2} ${xb-40} ${y2}H${xb-6}`;
+   s+=`<path d="${d}" stroke="var(--ink)" stroke-width="6.5" fill="none" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="${cc}" stroke-width="4.2" fill="none" stroke-linecap="round" ${col==="malla"?'stroke-dasharray="3 3"':""}/>`;
+   if(col==="verde/amarillo")s+=`<path d="${d}" stroke="#e3c100" stroke-width="4.2" fill="none" stroke-dasharray="7 7"/>`;
+   const lab=(G+"-"+code);for(const [x,y] of [[xa+46,y1],[xb-46,y2]]){const w=lab.length*6.6+10;s+=`<rect x="${x-w/2}" y="${y-19}" width="${w}" height="14" rx="3" fill="var(--bg)" stroke="var(--mute)" stroke-width=".8"/>`+tx(x,y-8.5,lab,"middle",10,600);}
+   const f=c.x.fuse&&c.x.fuse[k];if(f){s+=`<rect x="300" y="${(y1+y2)/2-7}" width="34" height="14" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><line x1="300" y1="${(y1+y2)/2}" x2="334" y2="${(y1+y2)/2}" stroke="var(--ink)"/>`+tx(317,(y1+y2)/2-11,f,"middle",10.5,700);}
+   if(c.x.relay&&c.x.relay.includes(k)){s+=`<rect x="352" y="${y2-15}" width="40" height="30" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><path d="M357 ${y2+10}L387 ${y2-10}" stroke="var(--ink)" stroke-width="1.2"/>`+tx(372,y2+28,(c.id==="W17"?"K1":"K")+(k+1),"middle",10.5,700);}
+  });
+  if(c.x.short){const x=395,y0=Y(0),y3=Y(n-1);s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y3}" stroke="var(--red)" stroke-width="3"/>`;for(let k=0;k<n;k++)s+=`<circle cx="${x}" cy="${Y(k)}" r="3.5" fill="var(--red)"/>`;s+=tx(xb-6,y3+44,"puentes de cortocircuito X3 (puestos al cablear)","end",10.5,700,"var(--red)");}
+  if(c.x.earth!==undefined){s+=`<line x1="290" y1="${Y(c.x.earth)}" x2="290" y2="${Y(c.x.earth)+12}" stroke="var(--ink)" stroke-width="1.6"/>`+gnd(290,Y(c.x.earth)+12)+tx(302,Y(c.x.earth)+28,"S2 a tierra en un solo punto","start",10.5);}
+  if(c.x.res){const x=c.x.res==="A"?xa+13:xb-13,y0=Y(0),y1=Y(1);let z=`M${x} ${y0}v6`;for(let k=0;k<6;k++)z+=`l${k%2?-6:6} ${(y1-y0-12)/6}`;z+=`L${x} ${y1}`;s+=`<path d="${z}" stroke="var(--cob)" stroke-width="1.8" fill="none"/>`+tx(c.x.res==="A"?xa-12:xb+12,(y0+y1)/2+4,"120 Ω",c.x.res==="A"?"end":"start",11,700,"var(--cob)");}
+  if(c.x.shield){const ys=Y(0)-14,ye=Y(Math.min(1,n-1))+14;s+=`<ellipse cx="340" cy="${(ys+ye)/2}" rx="24" ry="${(ye-ys)/2+4}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>`+tx(340,ys-8,"malla","middle",10.5,600,"var(--mute)");}
+  if(c.x.earthA!==undefined){s+=gnd(xa+20,Y(c.x.earthA)+6)+tx(xa+34,Y(c.x.earthA)+26,"malla a tierra solo aquí","start",10.5);}
+  if(c.x.mult)s+=tx(340,Y(n-1)+38,c.x.mult,"middle",12,700);
+  if(c.x.note)s+=tx(340,Y(n-1)+38,c.x.note,"middle",11.5,700,"var(--cob)");
+  svgEl.setAttribute("viewBox",`0 0 680 ${H+(c.x.short?40:c.x.mult||c.x.note?26:0)}`);svgEl.innerHTML=s;
+ }
+ const ul=(a,tag="ul")=>`<${tag}>${a.map(x=>`<li>${x}</li>`).join("")}</${tag}>`;
+ function show(i){const c=C[i];$("#cxTabs").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-selected",k===i));esq(c);
+  $("#cxTxt").innerHTML=`<h4>${c.id} · ${esc(c.t)}</h4><p class="note">${c.dat} Códigos con el prefijo del grupo (G1–G4) en vez de G#.</p>
+   <div class="cxcols"><div><b>Material</b>${ul(c.mat)}</div><div><b>Herramienta</b>${ul(c.her)}</div></div>
+   <b>Pasos</b>${ul(c.pasos,"ol")}<div class="cxcols"><div><b>Prueba</b>${ul(c.prueba)}</div><div><b>Errores típicos</b>${ul(c.err)}</div></div>`;}
+ $("#cxTabs").innerHTML=C.map((c,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}">${c.tab}</button>`).join("");
+ $("#cxTabs").onclick=(e)=>{const b=e.target.closest("button");if(b)show(+b.dataset.i);};show(0);
+
+ /* hoja punto a punto */
+ const KEY="anat-p2p-v1";let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+ const ROWS86=[["W14","MSC llegada de G4 + 120 Ω","P-MSC-H/L","DSE8610 G4 · 32–34","DSE8660 MSC "+"(S)"],["W16","Tensión de red L1-L2-L3-N","P-VR-L1…N","Lado red del 52R, F11–F13","DSE8660 red (S)"],["W16","Tensión de barra L1-L2-L3-N","P-VB-L1…N","Lado barra del 52R, F14–F16","DSE8660 barra (S)"],
+  ["W17","Orden de cierre 52R","P-52RC","DSE8660 salida","K11 → bobina de cierre"],["W17","Orden de apertura 52R","P-52RT","DSE8660 salida","K12 → bobina de disparo"],["W17","52R cerrado (52a)","P-52RA","Contacto 52a","DSE8660 entrada"],
+  ["W06","+24 Vcc y 0 V","P-DC+/0","Fuente 24 Vcc del tablero, con fusible","DSE8660 alimentación (S)"],["W02","Tierra del tablero","P-PE","Estructura del tablero","Barra PE"],["W15","Ethernet","P-ETH","DSE8660 RJ45","Switch N1 puerto 5"]];
+ function rows(g){if(g==="P")return ROWS86;const R=(window.__CAB?window.__CAB(g):[]).map(r=>[r[0],r[1]+" · "+r[3],r[2],r[5],r[6]]);R.push(["W15","Ethernet",g+"-ETH",`DSE8610 ${g} RJ45`,`Switch N1 puerto ${g[1]}`]);return R;}
+ const COLS=["t","a","b","p"];
+ function drawP(){const g=$("#p2pSel").value,R=rows(g);let done=0;
+  $("#p2p tbody").innerHTML=R.map((r,i)=>`<tr><td data-l="Cable"><span><b>${r[0]}</b> ${esc(r[1])}</span></td><td data-l="Código"><span><code>${esc(r[2])}</code></span></td><td data-l="Desde"><span>${esc(r[3])}</span></td><td data-l="Hasta"><span>${esc(r[4])}</span></td>${COLS.map(c=>{const k=g+"|"+r[2]+"|"+i+"|"+c,on=!!P[k];if(on)done++;return `<td data-l="${{t:"Tendido",a:"Extremo A",b:"Extremo B",p:"Prueba"}[c]}"><span><input type="checkbox" data-k="${esc(k)}" ${on?"checked":""} aria-label="${{t:"Tendido",a:"Extremo A conectado",b:"Extremo B conectado",p:"Probado"}[c]} ${esc(r[2])}"></span></td>`}).join("")}</tr>`).join("");
+  const pct=R.length?Math.round(done/(R.length*4)*100):0;$("#p2pPct").textContent=`${g==="P"?"Principal":g}: ${pct} %`;$("#p2pFill").style.width=pct+"%";}
+ $("#p2p").onchange=(e)=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)P[k]=1;else delete P[k];save();drawP();};
+ $("#p2pSel").onchange=drawP;$("#p2pPrint").onclick=()=>print();
+ $("#p2pClr").onclick=()=>{const g=$("#p2pSel").value;Object.keys(P).forEach(k=>{if(k.startsWith(g+"|"))delete P[k];});save();drawP();};
+ drawP();
+}
+
 
  /* configuración por equipo */
  const S='<span class="S">(S)</span>';
