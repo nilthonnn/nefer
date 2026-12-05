@@ -161,6 +161,34 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 .gquiz,.gend>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#111a2e;color:#fff;padding:16px 18px;border-radius:10px;width:min(440px,92%);pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .gquiz button,.gend button{display:block;width:100%;margin-top:8px;text-align:left;background:#1c2742;color:#fff;border-color:#3a4766}.gend{position:absolute;inset:0;background:rgba(8,10,18,.45);pointer-events:auto}.gend .stars{font-size:36px;color:#ffd23f;letter-spacing:4px}.gend .prog{color:#aab3c5}
 .rleg{columns:3 240px;list-style:none;padding:0;margin:8px 0;font-size:13.5px}.rleg li{break-inside:avoid;margin:2px 0}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid var(--rule)}.ctabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#curso .cubar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.cubar i{flex:1;min-width:140px;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}.cubar i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--cob));transition:width .4s}
+.cumods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:12px 0}
+.cumods button{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.cumods button[aria-selected=true]{border-color:var(--cob);box-shadow:0 0 0 2px color-mix(in srgb,var(--cob) 35%,transparent)}.cumods button.lock{opacity:.55}
+.cumods .n{font-size:20px;width:30px;text-align:center}.cumods b{display:block;font-size:14px}.cumods small{color:var(--warn);letter-spacing:1px}
+.cupanel{position:relative;border:1px solid var(--rule);border-radius:12px;background:var(--bg);padding:14px}
+.cuhd{display:flex;align-items:center;gap:12px}.cuhd h3{margin:0}.cuhd small{color:var(--mute)}.cuico{font-size:30px}.custars{margin-left:auto;color:var(--warn);font-size:22px;letter-spacing:2px}
+.cuidea{border-left:3px solid var(--cob);padding:6px 12px;background:var(--zone);border-radius:0 8px 8px 0}
+.cusim{border:1px dashed var(--rule);border-radius:10px;padding:10px 12px;margin:10px 0}.cutask{margin:0 0 8px}.cust{min-height:1.4em;margin:8px 0 0;font-weight:500}
+.cusvg{overflow-x:auto}.cusvg svg{width:100%;min-width:520px;height:auto;display:block}@media(max-width:640px){.cumods{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.cumods button{flex:0 0 200px;scroll-snap-align:start}}.cusim svg text{pointer-events:none;user-select:none}
+.cusig{font-size:18px;font-weight:700;padding:10px 12px;border-radius:8px;background:var(--zone);margin:6px 0 10px}.cusig.ok{color:var(--ok)}
+.cublk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.cublk button{display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.cublk button span{font-size:12px;color:var(--mute)}.cublk button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.cumeter{display:inline-flex;flex-direction:column;padding:8px 16px;border-radius:10px;background:#1b1f14;color:#c8f08a;font-family:ui-monospace,monospace;margin-top:6px}.cumeter b{font-size:30px}.cumeter span{font-size:11px;color:#9fb07a}
+.cusync{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:14px;align-items:start}@media(max-width:560px){.cusync{grid-template-columns:1fr}.cuscope{max-width:220px;margin:auto}}
+.cuscope{width:100%;aspect-ratio:1}.cuwin{display:grid;gap:4px;margin-bottom:8px}.cuwin div{display:grid;grid-template-columns:60px 1fr 24px;padding:4px 8px;border-radius:6px;background:var(--zone)}.cuwin .ok i{color:var(--ok)}.cuwin .bad i{color:var(--red)}.cuwin i{font-style:normal;font-weight:700}
+.cuctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.cuctl span{font-size:13px;color:var(--mute)}.cuctl input[type=range]{width:min(260px,60vw)}
+.cubars{display:grid;gap:6px;margin-top:8px}.cub{display:grid;grid-template-columns:30px 1fr 140px;gap:8px;align-items:center}.cub i{height:16px;border-radius:4px;background:var(--rule);overflow:hidden}.cub i b{display:block;height:100%;transition:width .3s}.cub em{font-style:normal;font-size:13px}.cub.f{grid-template-columns:30px 1fr}@media(max-width:480px){.cub{grid-template-columns:28px 1fr 110px}}
+.cufault{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}@media(max-width:560px){.cufault{grid-template-columns:1fr}}
+.cuscr{background:#173a8f;color:#fff;font-family:ui-monospace,monospace;padding:10px;border-radius:6px;border:6px solid #16181b;font-size:14px}
+.cuops{display:grid;gap:6px;margin-top:8px}.cuops button,.cuqi button{text-align:left;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.cuops button:disabled{opacity:.45}
+.cuseq{padding-left:0;list-style:none;margin:6px 0}.cuseq li{padding:4px 8px;border-left:3px solid var(--ok);margin:3px 0;background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.cuqi{margin:8px 0}.cuqi p{margin:4px 0 6px;font-weight:600}.cuqi button{display:block;width:100%;margin:4px 0}.cuqi button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}.cuqi button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.cufoot{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cugo{display:inline-block;padding:6px 10px;border:1px solid var(--cob);border-radius:8px;color:var(--cob);background:var(--bg);font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.cunav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}.cures{color:var(--warn);font-weight:700}
+.cutoast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;width:max-content;max-width:min(520px,calc(100vw - 32px));padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}.cutoast.show{opacity:1}.cutoast.ok{background:var(--ok);color:#fff}.cutoast.bad{background:var(--red);color:#fff}
+.cucert{border:3px double var(--cob);border-radius:12px;padding:22px;text-align:center;background:var(--bg)}.cucert h3{font-size:28px;margin:6px 0}.cucert p{max-width:none;margin-left:auto;margin-right:auto}
+.cuach{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}.cuach div{border:1px solid var(--rule);border-radius:8px;padding:8px;opacity:.55}.cuach div.on{opacity:1;border-color:var(--warn)}.cuach small{display:block;color:var(--mute)}
+@media print{body.printcert *{visibility:hidden}body.printcert #cuCert,body.printcert #cuCert *{visibility:visible}body.printcert #cuCert{position:absolute;left:0;top:0;width:100%}}
 #conexionado h4{margin:12px 0 4px;font-size:17px}
 .cxorder{padding-left:22px;margin:8px 0 16px}.cxorder li{margin:5px 0}
 .cxrules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0 18px}
@@ -187,7 +215,7 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 <header class="strip pad"><div class="wrap">
 <h1>Anatomía del tablero de grupo con DSE8610 MKII</h1>
 <p>El tablero en 3D, pieza por pieza, y funcionando: arranque, sincronismo, cierre del 52G y reparto de carga, con fallas que se pueden provocar. Cada pieza cuenta qué hace, cómo se compra, cómo se prueba y qué falla.</p>
-<div class="meta doc"><span>Documento <b>ANAT-DSE-001</b></span><span>Rev. <b>G</b> · 2026-12-05</span><span>Estado: <b>para revisión</b></span><span>Disciplina: eléctrica / control</span></div>
+<div class="meta doc"><span>Documento <b>ANAT-DSE-001</b></span><span>Rev. <b>H</b> · 2026-12-05</span><span>Estado: <b>para revisión</b></span><span>Disciplina: eléctrica / control</span></div>
 <div class="meta"><span>Grupo de referencia: 1137 kVA · 480 V · 60 Hz · 1368 A</span><span>Barra común con 4 grupos y enlace a red</span><span>(S) = supuesto declarado, confirmar con manual y plano as-built</span></div>
 </div></header>
 
@@ -1090,7 +1118,14 @@ setState(current);assemble();
 <li>Diagnosticar tres fallas de puesta en marcha: TC invertido, rotación de fases y MSC cortado.</li>
 <li>Separar lo que se prueba en precomisionamiento, en puesta en marcha y en operación.</li>
 </ol>
-<p class="prog">Orden sugerido: el «Recorrido» de 11 pasos, luego «Operar» con y sin fallas, y al final el juego de tres niveles.</p>
+<p class="prog">Orden sugerido: la <a href="#curso">simulación didáctica</a> de 8 misiones, el «Recorrido» de 11 pasos, «Operar» con y sin fallas y el modo misión 3D.</p>
+</div></section>
+<section class="band zone pad" id="curso"><div class="wrap">
+<h2>Simulación didáctica del proyecto completo</h2>
+<p>Un curso guiado en 8 módulos que recorre el proyecto de punta a punta: la planta, el cableado, las pruebas, el sincronismo, el reparto de carga, las protecciones de red, las fallas y el apagón. En cada módulo usted maneja una simulación, cumple una tarea y responde dos preguntas. Al final, una evaluación de 10 preguntas y un certificado imprimible. El avance se guarda en este navegador.</p>
+<div class="cubar"><span id="cuPct">0 de 8 módulos</span><i><b id="cuFill"></b></i></div>
+<div class="cumods" id="cuMods" role="tablist" aria-label="Módulos del curso"></div>
+<div class="cupanel" id="cuPanel" role="tabpanel"></div>
 </div></section>
 
 <section class="band pad" id="unifilar"><div class="wrap">
@@ -1253,6 +1288,7 @@ setState(current);assemble();
 <tr><td>A</td><td>2026-12-05</td><td>Anatomía del tablero, BOM, SCADA, pruebas, fallas y juego.</td></tr>
 <tr><td>B</td><td>2026-12-05</td><td>Vista 3D, planta de 4 grupos, simulación, recorrido, unifilar, lista de conexiones y registro de supuestos.</td></tr>
 <tr><td>C</td><td>2026-12-05</td><td>Modo misión 3D con 4 niveles (montaje, pruebas previas, fallas, apagón nocturno); cielo, texturas, árboles, humo y modos día/atardecer/noche.</td></tr>
+<tr><td>H</td><td>2026-12-05</td><td>Simulación didáctica del proyecto completo, tipo juego: 8 misiones que se desbloquean en orden (la planta, del motor al borne, medir antes de energizar, sincronizar a mano, reparto de carga con y sin MSC, protecciones de red IEEE 1547, diagnóstico de fallas, apagón y arranque en negro), cada una con simulación interactiva y 2 preguntas; estrellas, XP, rangos, logros, evaluación final de 10 preguntas y certificado imprimible.</td></tr>
 <tr><td>G</td><td>2026-12-05</td><td>Sección «Cómo cablear y conectar»: orden de trabajo en los 5 tableros, reglas generales (colores, marquillas, punteras, apriete, separación, pantallas), instructivo por cable W01–W17 con esquema de conexión, material, herramienta, pasos, prueba y errores típicos (incluye DSE8660: tensión de red/barra y mando del 52R) y hoja punto a punto con casillas por tablero.</td></tr>
 <tr><td>F</td><td>2026-12-05</td><td>Nivel 5 «Armado del cableado» (libre): fuerza T1–T3 → 52G → barra con 4 cables por fase, manguera de control al DSE8610 con elección de borne (TC 52–56, tensión del grupo 44–47, barra 48–51, bias AVR 38–39), J1939 26–28, MSC 32–34 en cadena hasta el DSE8660, tensión de red y mando del 52R, Ethernet y prueba punto a punto; cada cable crece en 3D por su ruta. Realismo: relieve y rugosidad procedurales en concreto y pintura, suciedad y desgaste, sombras de contacto, malla romboidal en los cercos, matas de pasto, bisagras, rejillas y cáncamos en los tableros, pernos y mazo de cables en el grupo.</td></tr>
 <tr><td>E</td><td>2026-12-05</td><td>Realismo 3D: reflejos del entorno según la hora (mapa de ambiente), sombras de mayor resolución, cantos redondeados, losa de cada grupo, silenciador con soportes y tubo de cola, zanja de cables con rejilla, 4 cables por fase, bandeja portacables con postes, celdas con frente de sección, cerco del transformador, señalética de riesgo eléctrico y extintor por tablero, halos en luminarias y baliza.</td></tr>
@@ -3314,6 +3350,245 @@ $("#wl tbody").innerHTML=WL.map(r=>`<tr>${["ID","Desde → hasta","Señal","Cabl
  const draw=()=>{const g=$("#bgSel").value;$("#bwl tbody").innerHTML=cab(g).map(r=>`<tr><td data-l="Cable"><span><b>${r[0]}</b> ${esc(r[1])}</span></td><td data-l="Código"><span><code>${esc(r[2])}</code></span></td><td data-l="Señal"><span>${esc(r[3])}</span></td><td data-l="Color"><span><i class="sw" style="background:${SW[r[4]]}"></i>${esc(r[4])}</span></td><td data-l="Desde"><span>${esc(r[5])}</span></td><td data-l="Hasta"><span>${esc(r[6])}</span></td></tr>`).join("");};
  $("#bgSel").onchange=draw;draw();
  window.__CAB=cab;
+/* ---------- Simulación didáctica del proyecto completo (tipo juego: misiones, XP, estrellas, rangos, logros) ---------- */
+{
+ const KEY="anat-curso-v1";let ST={m:{},name:"",exam:null};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}};
+ const RANKS=[[0,"Aprendiz"],[300,"Ayudante de tablero"],[700,"Técnico electricista"],[1200,"Técnico de sincronismo"],[1800,"Ingeniero de puesta en marcha"]];
+ const xp=()=>Object.values(ST.m).reduce((a,m)=>a+(m.xp||0),0)+(ST.exam&&ST.exam.ok?300:0);
+ const rank=()=>{const x=xp();let r=RANKS[0];for(const k of RANKS)if(x>=k[0])r=k;return r;};
+ const lvl=(n,lab)=>`<button class="cugo" data-lv="${n}">▶ Practicar en 3D: ${lab}</button>`;
+ const go=(href,lab)=>`<a class="cugo" href="${href}">${lab}</a>`;
+ const svgN=(w,h,body,lab)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${lab}">${body}</svg>`;
+ const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-size="${o.s||12}" font-weight="${o.w||500}" fill="${o.f||"var(--ink)"}">${t}</text>`;
+
+ /* ===== M1 · La planta: maniobrar interruptores ===== */
+ function simPlanta(el,ok){
+  const s={r52:true,g:[0,1,2,3].map(()=>({run:false,cb:false}))};
+  const draw=()=>{const on=s.g.filter(g=>g.cb).length,live=s.r52||on>0,isla=!s.r52&&on>0;
+   const LV="var(--og-Y)",DD="var(--mute)";let b="";
+   b+=`<rect x="20" y="12" width="120" height="34" rx="6" fill="var(--zone)" stroke="var(--rule)"/>`+T(80,34,"Red 10 kV / 480 V",{s:11,w:700});
+   b+=`<line x1="80" y1="46" x2="80" y2="70" stroke="${LV}" stroke-width="4"/><rect data-b="r" x="62" y="70" width="36" height="26" rx="4" fill="${s.r52?"var(--red)":"var(--ok)"}" style="cursor:pointer"/>`+T(80,88,"52R",{s:11,w:700,f:"#fff"});
+   b+=`<line x1="80" y1="96" x2="80" y2="120" stroke="${s.r52?LV:DD}" stroke-width="4"/>`+T(140,86,"DSE8660",{s:10.5,a:"start",f:"var(--mute)"});
+   b+=`<line x1="40" y1="120" x2="620" y2="120" stroke="${live?LV:DD}" stroke-width="8" stroke-linecap="round"/>`+T(330,112,"Barra común 480 V",{s:11,w:700});
+   b+=`<line x1="600" y1="120" x2="600" y2="150" stroke="${live?LV:DD}" stroke-width="4"/><rect x="560" y="150" width="80" height="34" rx="6" fill="var(--zone)" stroke="var(--rule)"/>`+T(600,172,"Carga 2730 kW",{s:10.5,w:700});
+   s.g.forEach((g,i)=>{const x=140+i*110;b+=`<line x1="${x}" y1="120" x2="${x}" y2="146" stroke="${live?LV:DD}" stroke-width="4"/><rect data-b="${i}" x="${x-18}" y="146" width="36" height="26" rx="4" fill="${g.cb?"var(--red)":"var(--ok)"}" style="cursor:pointer"/>`+T(x,164,"52G",{s:10.5,w:700,f:"#fff"});
+    b+=`<line x1="${x}" y1="172" x2="${x}" y2="196" stroke="${g.run?LV:DD}" stroke-width="4"/><circle data-g="${i}" cx="${x}" cy="224" r="30" fill="${g.run?"color-mix(in srgb,var(--ok) 25%,var(--bg))":"var(--bg)"}" stroke="var(--ink)" stroke-width="2" style="cursor:pointer"/>`+T(x,219,"G"+(i+1),{w:700})+T(x,236,g.run?"en marcha":"parado",{s:8.5,f:"var(--mute)"});});
+   const red=s.r52?"la red":"", st=!live?"Barra sin tensión: la carga está apagada.":isla?(on*910<2730?`Isla con ${on} grupo(s): ${on*910} kW no alcanzan para 2730 kW → sobrecarga.`:`Isla: ${on} grupos reparten 2730 kW por MSC (${Math.round(2730/on)} kW c/u, ${Math.round(2730/on/9.1)} %).`):on?`Paralelo con la red: ${on} grupo(s) + la red.`:"La red alimenta la carga.";
+   el.querySelector(".cusvg").innerHTML=svgN(660,266,b,"Unifilar maniobrable");el.querySelector(".cust").textContent=st;
+   if(!s.r52&&on===4)ok();};
+  el.innerHTML=`<p class="cutask"><b>Misión:</b> deje la planta en isla, con el 52R abierto y los 4 grupos en barra. Toque un grupo para arrancarlo y un interruptor para abrirlo o cerrarlo (rojo = cerrado, verde = abierto).</p><div class="cusvg"></div><p class="cust" aria-live="polite"></p>`;
+  el.onclick=(e)=>{const t=e.target.closest("[data-b],[data-g]");if(!t)return;
+   if(t.dataset.g!==undefined){const g=s.g[+t.dataset.g];if(g.cb&&g.run)return toastC("Abra primero el 52G: no se para un grupo con carga.");g.run=!g.run;}
+   else if(t.dataset.b==="r")s.r52=!s.r52;
+   else{const g=s.g[+t.dataset.b];if(!g.cb&&!g.run)return toastC("El 52G no cierra con el grupo parado: el DSE lo bloquea.");if(!g.cb&&(s.r52||s.g.some(x=>x.cb)))toastC(`G${+t.dataset.b+1}: el DSE sincroniza y cierra dentro de la ventana.`);g.cb=!g.cb;}
+   draw();};
+  draw();}
+
+ /* ===== M2 · Del motor al borne: armar la regleta ===== */
+ const BLK=[["1–2","Alimentación 24 Vcc"],["3","Paro de emergencia"],["7–14","Salidas CC"],["20–22","MSC redundante"],["26–28","ECU J1939"],["32–34","MSC"],["35–36","Gobernador analógico"],["38–39","AVR (bias)"],["42–43","Relé libre NA"],["44–47","Tensión del grupo"],["48–51","Tensión de barra"],["52–56","TC"],["59–70","Entradas digitales"],["71–76","RS485"]];
+ const SIG=[["Tensión del alternador L1-L2-L3-N","44–47"],["Tensión de la barra común","48–51"],["Secundarios de los TC 1500/5 A","52–56"],["Orden de velocidad al ECM (TSC1)","26–28"],["Reparto de carga con los otros DSE","32–34"],["Bias de tensión al regulador CDVR","38–39"],["+24 Vcc y 0 V de la batería","1–2"],["Lazo de paro de emergencia","3"],["Orden de arranque remoto al EMCP","42–43"],["Orden de cierre del 52G (vía K1)","7–14"]];
+ function simRegleta(el,ok,miss){let i=0;const done=[];
+  const draw=()=>{const s=SIG[i];
+   el.innerHTML=`<p class="cutask"><b>Misión:</b> lleve cada señal a su bloque de bornes del DSE8610 MKII (hoja de datos 8610-02). ${i<SIG.length?`Señal ${i+1} de ${SIG.length}:`:""}</p>
+   ${i<SIG.length?`<div class="cusig">${esc(s[0])}</div>`:`<div class="cusig ok">Regleta completa ✔</div>`}
+   <div class="cublk">${BLK.map(([b,n])=>`<button data-b="${b}" class="${done.includes(b)?"on":""}"><b>${b}</b><span>${n}</span></button>`).join("")}</div>`;};
+  el.onclick=(e)=>{const b=e.target.closest("[data-b]");if(!b||i>=SIG.length)return;
+   if(b.dataset.b===SIG[i][1]){done.push(b.dataset.b);toastC(`✔ ${SIG[i][0]} → bornes ${SIG[i][1]}`,"ok");i++;draw();if(i===SIG.length)ok();}
+   else{miss();toastC(`✖ No. Bornes ${b.dataset.b} = ${BLK.find(x=>x[0]===b.dataset.b)[1]}.`,"bad");}};
+  draw();}
+
+ /* ===== M3 · Medir antes de energizar: terminaciones MSC ===== */
+ function simMedir(el,ok){const N=["G1","G2","G3","G4","DSE8660"],t=[false,true,false,true,false];
+  const draw=()=>{const n=t.filter(Boolean).length,r=n?120/n:Infinity,rs=n?r.toFixed(0)+" Ω":"OL";
+   const msg=!n?"Circuito abierto: no hay ninguna terminación.":n===1?"≈ 120 Ω: falta una terminación.":n===2&&t[0]&&t[4]?"≈ 60 Ω: dos terminaciones en los extremos. Correcto.":n===2?"≈ 60 Ω, pero las terminaciones no están en los extremos: la cadena reflejará señales.":`≈ ${rs}: sobran terminaciones.`;
+   let b=`<line x1="40" y1="70" x2="620" y2="70" stroke="var(--bl-Y)" stroke-width="4"/><line x1="40" y1="96" x2="620" y2="96" stroke="var(--ink)" stroke-width="4"/>`+T(26,74,"H",{w:700})+T(26,100,"L",{w:700});
+   N.forEach((nm,k)=>{const x=60+k*135;b+=`<rect x="${x-34}" y="18" width="68" height="34" rx="6" fill="var(--zone)" stroke="var(--rule)"/>`+T(x,40,nm,{s:11,w:700})+`<line x1="${x}" y1="52" x2="${x}" y2="70" stroke="var(--mute)"/>`;
+    b+=`<g data-t="${k}" style="cursor:pointer"><rect x="${x-20}" y="108" width="40" height="40" rx="6" fill="${t[k]?"color-mix(in srgb,var(--cob) 22%,var(--bg))":"var(--bg)"}" stroke="${t[k]?"var(--cob)":"var(--rule)"}" stroke-width="2"/>`+T(x,126,t[k]?"120 Ω":"—",{s:11,w:700,f:t[k]?"var(--cob)":"var(--mute)"})+T(x,141,t[k]?"puesta":"sin",{s:9,f:"var(--mute)"})+`</g>`;});
+   el.querySelector(".cusvg").innerHTML=svgN(660,160,b,"Bus MSC con terminaciones");
+   el.querySelector(".cumeter").innerHTML=`<b>${rs}</b><span>multímetro entre MSC H y L · todo apagado</span>`;el.querySelector(".cust").textContent=msg;
+   if(n===2&&t[0]&&t[4])ok();};
+  el.innerHTML=`<p class="cutask"><b>Misión:</b> el electricista dejó terminaciones de 120 Ω donde no van. Toque cada cuadro para poner o quitar la resistencia hasta que la cadena MSC quede bien terminada.</p><div class="cusvg"></div><div class="cumeter"></div><p class="cust" aria-live="polite"></p>`;
+  el.onclick=(e)=>{const g=e.target.closest("[data-t]");if(!g)return;t[+g.dataset.t]=!t[+g.dataset.t];draw();};draw();}
+
+ /* ===== M4 · Sincronizar a mano ===== */
+ let syncRun=null;
+ function simSync(el,ok,miss){const s={f:59.4,v:456,ph:Math.random()*360,closed:false,auto:false};const TC=0.08;
+  el.innerHTML=`<p class="cutask"><b>Misión:</b> usted es el DSE. Lleve el grupo a la ventana (|Δf| ≤ 0,2 Hz, |ΔV| ≤ 5 %, |Δφ| ≤ 15°, IEEE 1547 para 500–1500 kVA) y cierre el 52G. El interruptor tarda ≈ 80 ms en cerrar ${S2}: ordene el cierre un poco antes de 0°.</p>
+  <div class="cusync"><svg viewBox="-110 -110 220 220" class="cuscope" role="img" aria-label="Sincronoscopio"></svg><div><div class="cuwin"></div>
+  <div class="cuctl"><span>Velocidad</span><button data-a="f-">− 0,05 Hz</button><button data-a="f+">+ 0,05 Hz</button><span>Tensión</span><button data-a="v-">− 2 V</button><button data-a="v+">+ 2 V</button></div>
+  <div class="cuctl"><button class="pri" data-a="close">Cerrar 52G</button><button data-a="auto">Que lo haga el DSE</button><button data-a="reset">Repetir</button></div></div></div><p class="cust" aria-live="polite">Barra: 60,00 Hz · 480 V.</p>`;
+  const scope=el.querySelector(".cuscope"),win=el.querySelector(".cuwin"),st=el.querySelector(".cust");
+  const dphi=()=>{let d=((s.ph%360)+360)%360;return d>180?d-360:d;};
+  const inW=()=>({f:Math.abs(s.f-60)<=0.2,v:Math.abs(s.v-480)/480<=0.05,p:Math.abs(dphi())<=15});
+  const render=()=>{const d=dphi(),a=(d-90)*Math.PI/180,w=inW();
+   scope.innerHTML=`<circle r="96" fill="var(--bg)" stroke="var(--rule)" stroke-width="3"/><path d="M0 0L${96*Math.cos((-105)*Math.PI/180)} ${96*Math.sin((-105)*Math.PI/180)}A96 96 0 0 1 ${96*Math.cos((-75)*Math.PI/180)} ${96*Math.sin((-75)*Math.PI/180)}Z" fill="color-mix(in srgb,var(--ok) 30%,transparent)"/>`+
+    [...Array(12)].map((_,k)=>{const q=k*Math.PI/6;return `<line x1="${84*Math.cos(q)}" y1="${84*Math.sin(q)}" x2="${94*Math.cos(q)}" y2="${94*Math.sin(q)}" stroke="var(--mute)"/>`}).join("")+
+    `<line x1="0" y1="0" x2="${82*Math.cos(a)}" y2="${82*Math.sin(a)}" stroke="${s.closed?"var(--ok)":"var(--red)"}" stroke-width="6" stroke-linecap="round"/><circle r="7" fill="var(--ink)"/>`+T(0,-100+18,"0°",{s:11,w:700})+T(0,40,`${d>=0?"+":""}${d.toFixed(0)}°`,{s:16,w:700})+T(0,58,s.f>60?"↻ grupo más rápido":"↺ grupo más lento",{s:10,f:"var(--mute)"});
+   const row=(lab,val,okk)=>`<div class="${okk?"ok":"bad"}"><span>${lab}</span><b>${val}</b><i>${okk?"✔":"✖"}</i></div>`;
+   win.innerHTML=row("Δf",`${(s.f-60>=0?"+":"")+(s.f-60).toFixed(2)} Hz`,w.f)+row("ΔV",`${((s.v-480)/4.8>=0?"+":"")+((s.v-480)/4.8).toFixed(1)} %`,w.v)+row("Δφ",`${d.toFixed(0)}°`,w.p)+row("Grupo",`${s.f.toFixed(2)} Hz · ${s.v} V`,true);};
+  const close=(who)=>{const d=dphi()+(s.f-60)*360*TC,dr=d*Math.PI/180,vg=s.v/480,dv=Math.hypot(vg*Math.cos(dr)-1,vg*Math.sin(dr)),I=dv/0.2;s.closed=true;
+   const w=inW(),good=w.f&&w.v&&Math.abs(d)<=15;
+   if(good){st.innerHTML=`<b>Cierre suave</b> a ${d.toFixed(1)}° reales: corriente de cierre ≈ ${(I*100).toFixed(0)} % de In ${S2}. ${s.f>60?"El grupo entra tomando un poco de carga: bien.":"Grupo más lento: entra absorbiendo potencia (riesgo de 32)."}`;if(who!=="auto")ok();else toastC("Así lo hace el DSE: ahora inténtelo usted.");}
+   else{st.innerHTML=`<b>Cierre fuera de ventana</b> (${d.toFixed(0)}°, Δf ${(s.f-60).toFixed(2)} Hz, ΔV ${((s.v-480)/4.8).toFixed(1)} %): golpe de par y corriente ≈ ${I.toFixed(1)} × In ${S2}. El check-sync del DSE habría bloqueado la orden.`;miss();}
+   render();};
+  el.onclick=(e)=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+   if(a==="reset"){Object.assign(s,{f:59.4,v:456,ph:Math.random()*360,closed:false,auto:false});st.textContent="Barra: 60,00 Hz · 480 V.";render();return;}
+   if(s.closed)return;if(a==="f-")s.f-=0.05;if(a==="f+")s.f+=0.05;if(a==="v-")s.v-=2;if(a==="v+")s.v+=2;s.f=Math.round(s.f*100)/100;
+   if(a==="close")close("me");if(a==="auto"){s.auto=true;st.textContent="El DSE ajusta velocidad por J1939 y tensión por el bias…";}render();};
+  let last=performance.now();cancelAnimationFrame(syncRun);
+  const loop=(now)=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+   if(!el.isConnected)return;
+   if(!s.closed){if(s.auto){s.f+=Math.sign(60.1-s.f)*Math.min(Math.abs(60.1-s.f),0.6*dt);s.v+=Math.sign(480-s.v)*Math.min(Math.abs(480-s.v),20*dt);const adv=-(s.f-60)*360*TC;if(Math.abs(s.f-60.1)<0.01&&Math.abs(s.v-480)<1&&Math.abs(dphi()-adv)<3){s.v=480;close("auto");}}
+    s.ph+=(s.f-60)*360*dt;render();}
+   syncRun=requestAnimationFrame(loop);};
+  syncRun=requestAnimationFrame(loop);render();}
+ const S2='<span class="S">(S)</span>';
+
+ /* ===== M5 · Reparto de carga con y sin MSC ===== */
+ function simReparto(el,ok){const s={load:1800,on:[true,true,true,true],msc:true};const F0=[61.35,61.2,61.05,61.25];
+  el.innerHTML=`<p class="cutask"><b>Misión:</b> deje 3 grupos en línea con 2730 kW y luego corte el MSC. Observe qué le pasa al reparto y a la frecuencia.</p>
+  <div class="cuctl"><label>Carga <input type="range" min="300" max="3640" step="10" value="${s.load}" data-a="load"> <b class="cul"></b></label></div>
+  <div class="cuctl">${[0,1,2,3].map(i=>`<label><input type="checkbox" checked data-g="${i}"> G${i+1}</label>`).join("")}<label><input type="checkbox" checked data-a="msc"> Enlace MSC</label></div>
+  <div class="cubars"></div><p class="cust" aria-live="polite"></p>`;
+  const draw=()=>{const idx=s.on.map((v,i)=>v?i:-1).filter(i=>i>=0),n=idx.length;el.querySelector(".cul").textContent=s.load+" kW";
+   let P=[0,0,0,0],f=60,msg="";
+   if(!n){msg="Ningún grupo en línea: la carga queda sin energía.";}
+   else if(s.msc){idx.forEach(i=>P[i]=s.load/n);msg=`Isócrono con MSC: ${n} grupos a ${(s.load/n).toFixed(0)} kW (${(s.load/n/9.1).toFixed(0)} %) y 60,00 Hz.`;}
+   else{f=(idx.reduce((a,i)=>a+F0[i],0)-s.load*2.4/910)/n;idx.forEach(i=>P[i]=Math.max(0,(F0[i]-f)/2.4*910));msg=`Sin MSC el DSE pasa a caída de velocidad (droop 4 % ${S2}): cada grupo toma carga según su consigna y la frecuencia cae a ${f.toFixed(2)} Hz.`;}
+   const over=P.some(p=>p>910);if(over)msg+=" ⚠ Un grupo pasa de 910 kW: sobrecarga.";else if(n&&s.load/n>0.9*910)msg+=" Sin reserva: conviene arrancar otro grupo.";
+   el.querySelector(".cubars").innerHTML=[0,1,2,3].map(i=>{const p=P[i],pc=Math.min(130,p/9.1);return `<div class="cub"><span>G${i+1}</span><i><b style="width:${pc/1.3}%;background:${p>910?"var(--red)":p>819?"var(--warn)":"var(--ok)"}"></b></i><em>${s.on[i]?p.toFixed(0)+" kW · "+(p/9.1).toFixed(0)+" %":"fuera"}</em></div>`}).join("")+`<div class="cub f"><span>f</span><b>${f.toFixed(2)} Hz</b></div>`;
+   el.querySelector(".cust").innerHTML=msg;
+   if(n===3&&Math.abs(s.load-2730)<=40&&!s.msc)ok();};
+  el.oninput=(e)=>{const t=e.target;if(t.dataset.a==="load")s.load=+t.value;if(t.dataset.a==="msc")s.msc=t.checked;if(t.dataset.g)s.on[+t.dataset.g]=t.checked;draw();};draw();}
+
+ /* ===== M6 · Protecciones de red IEEE 1547 ===== */
+ const PR=[["27-2","V",0.45,0.16,"<"],["27-1","V",0.70,10,"<"],["59-1","V",1.10,2,">"],["59-2","V",1.20,0.16,">"],["81U-2","f",56.5,0.16,"<"],["81U-1","f",58.5,300,"<"],["81O-1","f",61.2,300,">"],["81O-2","f",62.0,0.16,">"]];
+ function simProt(el,ok){const s={k:"V",m:0.9,t:1};const TS=[0.1,0.2,0.5,1,2,5,12,60,350];
+  el.innerHTML=`<p class="cutask"><b>Misión:</b> arme un evento de red que haga disparar la etapa 1 de subtensión (27-1) pero no la etapa 2 (27-2). Ajustes de referencia IEEE 1547-2018 del proyecto.</p>
+  <div class="cuctl"><label><input type="radio" name="cuk" value="V" checked> Tensión</label><label><input type="radio" name="cuk" value="f"> Frecuencia</label>
+  <label>Valor <input type="range" data-a="m" min="0" max="100" value="64"> <b class="cum"></b></label><label>Duración <select data-a="t">${TS.map(t=>`<option ${t===1?"selected":""}>${t}</option>`).join("")}</select> s</label></div>
+  <div class="cusvg"></div><p class="cust" aria-live="polite"></p>`;
+  const rng=()=>s.k==="V"?[0.2,1.3]:[55,63.5];
+  const draw=()=>{const [a,b]=rng(),W=640,H=230,X=(t)=>50+(Math.log10(t)+1.2)/(Math.log10(400)+1.2)*(W-70),Y=(v)=>H-30-(v-a)/(b-a)*(H-50);
+   el.querySelector(".cum").textContent=s.k==="V"?s.m.toFixed(2)+" pu":s.m.toFixed(1)+" Hz";
+   let g=`<rect x="50" y="20" width="${W-70}" height="${H-50}" fill="var(--bg)" stroke="var(--rule)"/>`;
+   PR.filter(p=>p[1]===s.k).forEach(([n,,v,t,op])=>{const y=Y(v),x=X(t);g+=op==="<"?`<rect x="${x}" y="${y}" width="${W-20-x}" height="${H-30-y}" fill="color-mix(in srgb,var(--red) 12%,transparent)" stroke="var(--red)" stroke-dasharray="3 3"/>`:`<rect x="${x}" y="20" width="${W-20-x}" height="${y-20}" fill="color-mix(in srgb,var(--red) 12%,transparent)" stroke="var(--red)" stroke-dasharray="3 3"/>`;g+=T(x+4,op==="<"?y+14:y-5,n,{a:"start",s:10.5,w:700,f:"var(--red)"});});
+   const nom=s.k==="V"?1:60;g+=`<line x1="50" y1="${Y(nom)}" x2="${W-20}" y2="${Y(nom)}" stroke="var(--ok)" stroke-dasharray="6 4"/>`+T(54,Y(nom)-4,s.k==="V"?"1,0 pu":"60 Hz",{a:"start",s:10,f:"var(--ok)"});
+   [0.1,1,10,100].forEach(t=>g+=T(X(t),H-14,t+" s",{s:10,f:"var(--mute)"}));
+   g+=`<line x1="${X(0.06)}" y1="${Y(s.m)}" x2="${X(s.t)}" y2="${Y(s.m)}" stroke="var(--cob)" stroke-width="4"/><circle cx="${X(s.t)}" cy="${Y(s.m)}" r="6" fill="var(--cob)"/>`;
+   el.querySelector(".cusvg").innerHTML=svgN(W,H,g,"Curvas de desconexión");
+   const tr=PR.filter(([n,k,v,t,op])=>k===s.k&&(op==="<"?s.m<v:s.m>v)&&s.t>=t).map(p=>p[0]);
+   el.querySelector(".cust").innerHTML=tr.length?`Disparan: <b>${tr.join(", ")}</b> → el DSE8660 abre el 52R y la planta queda en isla.`:"Ninguna función dispara: el 52R sigue cerrado (la planta soporta el evento).";
+   if(tr.includes("27-1")&&!tr.includes("27-2"))ok();};
+  el.oninput=(e)=>{const t=e.target;if(t.name==="cuk"){s.k=t.value;s.m=s.k==="V"?0.6:59;el.querySelector('[data-a="m"]').value=s.k==="V"?36:44;}
+   if(t.dataset.a==="m"){const [a,b]=rng();s.m=a+(b-a)*t.value/100;}if(t.dataset.a==="t")s.t=+t.value;draw();};
+  el.onchange=el.oninput;draw();}
+
+ /* ===== M7 · Diagnóstico de fallas ===== */
+ const CASES=[
+  [["G2 · PARALELO","kW −120 en L1","Δ kW fases ≠"],"G2 toma carga, pero una fase muestra kW negativos y los otros dos positivos.",["TC de L1 con P1/S1 invertido","MSC cortado","Falta terminación J1939","Bias AVR invertido"],0,"Una sola fase con kW negativo es la firma de un TC invertido: P1 al revés o S1/S2 cruzados en esa fase."],
+  [["G3 · SINCRONIZANDO","Rotación fases ≠","cierre bloqueado"],"El DSE de G3 no cierra nunca y muestra «rotación de fases».",["Dos fases cruzadas entre el alternador y el 52G","Tensión de barra sin fusibles","TC abierto","Batería baja"],0,"Grupo ABC y barra ACB: hay que intercambiar dos fases del lado del grupo (en la caja de bornes), con bloqueo."],
+  [["PLANTA","G1 85% G2 60%","f 59,3 Hz"],"Los grupos reparten distinto y la frecuencia baja cuando sube la carga.",["Enlace MSC cortado: los DSE pasaron a droop","TC invertido en G1","Falta combustible","Rotación de fases"],0,"Sin MSC cada DSE trabaja en caída de velocidad con su consigna: reparto desigual y frecuencia que cae con la carga."],
+  [["G4 · ALARMA","ECU data fail","rpm: --"],"El DSE de G4 no lee las rpm ni la temperatura del motor. Con todo apagado, CAN-H a CAN-L mide 120 Ω.",["Falta una terminación de 120 Ω en el bus J1939","Sobra una terminación MSC","Bias AVR abierto","Fusible F1 quemado"],0,"120 Ω = una sola terminación. El bus J1939 necesita 120 Ω en el ECM y en el DSE (≈ 60 Ω en paralelo)."],
+  [["G1 · PARALELO","kVAr G1 +400","kVAr G2 −150"],"Cuando el DSE pide subir la tensión de G1, la tensión baja, y los kVAr se reparten al revés.",["Bias al CDVR con polaridad invertida","TC invertido","Falta terminación MSC","Tensión de barra cruzada"],0,"El bias está al revés: + y − cruzados entre 38–39 y P12-6/P12-3."],
+  [["G2 · CERRADO","sincronoscopio 0°","golpe al cerrar"],"El sincronoscopio marca 0°, pero al cerrar el 52G hay un golpe fuerte y salta la protección.",["Una fase de la tensión de barra (48–51) conectada en otro borne","MSC cortado","Batería baja","Falta terminación J1939"],0,"Con una fase de barra cambiada, el DSE compara con un vector corrido 120°: el «0°» real es 120°."]];
+ function simFallas(el,ok,miss){let i=0;
+  const draw=()=>{if(i>=CASES.length){el.innerHTML=`<p class="cutask"><b>Misión cumplida:</b> diagnosticó las ${CASES.length} fallas.</p>`;ok();return;}
+   const [scr,sym,ops,,]=CASES[i],o=ops.map((t,k)=>[t,k]).sort(()=>Math.random()-0.5);
+   el.innerHTML=`<p class="cutask"><b>Misión:</b> diagnostique la falla ${i+1} de ${CASES.length} con lo que muestra la pantalla.</p>
+   <div class="cufault"><div class="cuscr">${scr.map(l=>`<div>${esc(l)}</div>`).join("")}</div><p>${esc(sym)}</p></div>
+   <div class="cuops">${o.map(([t,k])=>`<button data-k="${k}">${esc(t)}</button>`).join("")}</div><p class="cust" aria-live="polite"></p>`;};
+  el.onclick=(e)=>{const b=e.target.closest("[data-k]");if(!b)return;const c=CASES[i];
+   if(+b.dataset.k===c[3]){toastC("✔ "+c[4],"ok");i++;setTimeout(draw,400);}else{miss();b.disabled=true;el.querySelector(".cust").textContent="✖ No es eso. Vuelva a leer la pantalla.";}};
+  draw();}
+
+ /* ===== M8 · Apagón y arranque en negro ===== */
+ const SEQ=["Cae la red: el DSE8660 detecta subtensión (27) y abre el 52R","El DSE8660 pide el arranque de los 4 grupos por MSC","Los grupos llegan a 60 Hz y 480 V","Arbitraje de barra muerta: un solo grupo cierra su 52G","Los otros tres sincronizan contra la barra y cierran","Toman la carga y la reparten por MSC","Vuelve la red: el DSE8660 espera el tiempo de red estable","El DSE8660 sincroniza la barra con la red y cierra el 52R","La carga pasa a la red en rampa","Se abren los 52G y los grupos se enfrían y paran"];
+ const BAD=["Cerrar los 4 52G a la vez sobre la barra muerta","Cerrar el 52R apenas vuelve la red, sin sincronizar","Abrir los 52G con toda la carga encima","Esperar a que vuelva la red sin arrancar los grupos"];
+ function simApagon(el,ok,miss){let i=0;
+  const draw=()=>{const done=SEQ.slice(0,i).map((t,k)=>`<li class="ok">${k+1}. ${esc(t)}</li>`).join("");
+   if(i>=SEQ.length){el.innerHTML=`<p class="cutask"><b>Misión cumplida:</b> la planta pasó el apagón y devolvió la carga a la red.</p><ol class="cuseq">${done}</ol>`;ok();return;}
+   const opts=[[SEQ[i],1],...[...SEQ.slice(i+1,i+3),BAD[i%BAD.length]].map(t=>[t,0])].sort(()=>Math.random()-0.5);
+   el.innerHTML=`<p class="cutask"><b>Misión:</b> son las 2:10 a. m. y cae la red. Elija lo que pasa a continuación, paso ${i+1} de ${SEQ.length}.</p><ol class="cuseq">${done}</ol><div class="cuops">${opts.map(([t,k])=>`<button data-k="${k}">${esc(t)}</button>`).join("")}</div><p class="cust" aria-live="polite"></p>`;};
+  el.onclick=(e)=>{const b=e.target.closest("[data-k]");if(!b)return;if(b.dataset.k==="1"){i++;draw();}else{miss();b.disabled=true;el.querySelector(".cust").textContent=BAD.includes(b.textContent)?"✖ Eso es peligroso: piense por qué.":"✖ Eso viene después.";}};
+  draw();}
+
+ /* ===== módulos ===== */
+ const MODS=[
+  {t:"La planta",ico:"⚡",idea:"Cuatro grupos C32 de 910 kW con su DSE8610 MKII alimentan una barra común de 480 V. El DSE8660 MKII maneja el 52R hacia la red. Con el 52R abierto, la planta está en isla y los grupos reparten la carga por el enlace MSC.",sim:simPlanta,
+   q:[["Con el 52R abierto y 3 grupos en barra, ¿quién mantiene los 60 Hz?",[["Los 3 grupos, coordinados por MSC (isócrono)",1],["La red",0],["El DSE8660 solo",0]]],["¿Qué controlador maneja el interruptor hacia la red (52R)?",[["DSE8660 MKII",1],["DSE8610 MKII del G1",0],["EMCP 4.4",0]]]],
+   ver:go("#unifilar","Ver el unifilar")+lvl(1,"Nivel 1 · Montaje")},
+  {t:"Del motor al borne",ico:"🔌",idea:"El EMCP 4.4 arranca, para y protege el motor. El DSE8610 sincroniza y reparte: manda la velocidad al ECM por J1939 (TSC1) y la tensión al regulador CDVR por la salida analógica. Cada señal tiene su bloque de bornes en el DSE.",sim:simRegleta,
+   q:[["El DSE cambia la velocidad del motor por…",[["J1939, mensaje TSC1 al ECM",1],["La salida de gobernador 35–36",0],["El arranque remoto del EMCP",0]]],["¿Por qué no se abre un secundario de TC con carga?",[["Aparece una tensión peligrosa y se daña el TC",1],["Se pierde la medida de tensión",0],["El DSE se reinicia",0]]]],
+   ver:go("#bornes","Ver la regleta")+go("#conexionado","Cómo cablear")+lvl(5,"Nivel 5 · Armado del cableado")},
+  {t:"Medir antes de energizar",ico:"📏",idea:"Antes de dar tensión se mide todo en frío: aislamiento de la fuerza con el megóhmetro (con los conectores del DSE retirados), continuidad punto a punto y la resistencia de los buses. Un bus CAN bien terminado mide ≈ 60 Ω.",sim:simMedir,
+   q:[["El multímetro marca 40 Ω entre MSC H y L. ¿Qué pasa?",[["Sobra una terminación de 120 Ω",1],["Falta una terminación",0],["Está correcto",0]]],["¿Se puede megar la fuerza con el DSE conectado?",[["No: se retiran antes los conectores de medida del DSE",1],["Sí, el DSE lo soporta",0],["Sí, si el grupo está parado",0]]]],
+   ver:go("#conexionado","Hoja punto a punto")+lvl(2,"Nivel 2 · Pruebas previas")},
+  {t:"Sincronizar a mano",ico:"🎯",idea:"Para cerrar el 52G, el grupo debe igualar a la barra en frecuencia, tensión y ángulo. El DSE lleva el grupo un poco más rápido que la barra, ajusta la tensión y ordena el cierre antes de 0° para compensar el tiempo del interruptor.",sim:simSync,
+   q:[["¿Por qué se sincroniza con el grupo un poco más rápido que la barra?",[["Al cerrar toma algo de carga y no entra como motor (32)",1],["Para que el cierre sea más rápido",0],["Da igual el sentido",0]]],["Ventana IEEE 1547 para 500–1500 kVA:",[["0,2 Hz · 5 % · 15°",1],["0,5 Hz · 10 % · 20°",0],["0,1 Hz · 3 % · 10°",0]]]],
+   ver:go("#p3d","Ver «Operar» en el visor")+lvl(1,"Nivel 1 · Montaje")},
+  {t:"Reparto de carga",ico:"⚖️",idea:"Con MSC, los DSE trabajan en isócrono: la frecuencia queda en 60 Hz y la carga se reparte en partes iguales. Si el MSC se corta, cada DSE pasa a caída de velocidad: el reparto depende de la consigna de cada grupo y la frecuencia baja con la carga.",sim:simReparto,
+   q:[["4 grupos con MSC llevan 2730 kW. ¿Cuánto toma cada uno?",[["682,5 kW (75 %)",1],["910 kW",0],["Depende de cuál arrancó primero",0]]],["Si se corta el MSC con 3 grupos en barra…",[["Pasan a droop: reparto desigual y frecuencia más baja",1],["Se paran todos",0],["No cambia nada",0]]]],
+   ver:lvl(3,"Nivel 3 · Cacería de fallas")},
+  {t:"Protecciones de red",ico:"🛡️",idea:"El DSE8660 vigila la red con las funciones 27, 59 y 81 (IEEE 1547-2018). Si la tensión o la frecuencia salen de su curva por más del tiempo ajustado, abre el 52R y la planta sigue en isla alimentando su carga.",sim:simProt,
+   q:[["La tensión cae a 0,40 pu por 0,2 s. ¿Qué dispara?",[["27-2 (0,45 pu, 0,16 s)",1],["27-1 solamente",0],["Nada",0]]],["¿Qué hace el DSE8660 cuando dispara una protección de red?",[["Abre el 52R y la planta queda en isla",1],["Para los 4 grupos",0],["Abre los 4 52G",0]]]],
+   ver:go("#config","Ajustes de red")},
+  {t:"Diagnóstico de fallas",ico:"🔍",idea:"Las fallas de puesta en marcha tienen firma: kW negativos en una fase (TC invertido), bloqueo por rotación, reparto desigual sin MSC, bus J1939 mal terminado, bias invertido. Se diagnostica leyendo la pantalla antes de tocar un cable.",sim:simFallas,
+   q:[["Una sola fase de un grupo muestra kW negativos:",[["TC de esa fase invertido",1],["MSC cortado",0],["Rotación de fases",0]]],["El DSE deja de leer las rpm del motor:",[["Revisar el bus J1939 y sus terminaciones",1],["Revisar el TC",0],["Revisar el 52R",0]]]],
+   ver:lvl(3,"Nivel 3 · Cacería de fallas")},
+  {t:"Apagón y arranque en negro",ico:"🌙",idea:"Cuando cae la red, el DSE8660 abre el 52R y arranca los grupos. Sobre barra muerta, el arbitraje por MSC deja cerrar a un solo grupo; los demás sincronizan con él. Al volver la red estable, la barra se sincroniza con la red y la carga vuelve en rampa.",sim:simApagon,
+   q:[["Sobre la barra muerta, ¿cuántos 52G cierran primero?",[["Uno solo, elegido por el arbitraje MSC",1],["Los cuatro a la vez",0],["Ninguno hasta que vuelva la red",0]]],["Al volver la red, ¿cuándo se cierra el 52R?",[["Tras el tiempo de red estable, sincronizando barra y red",1],["En cuanto vuelve la tensión",0],["Después de parar los grupos",0]]]],
+   ver:lvl(4,"Nivel 4 · Apagón nocturno")}];
+ const ACH=[["first","Primera misión","Complete un módulo"],["sync","Mano firme","Sincronice a mano dentro de la ventana"],["perfect","Sin errores","Un módulo con 3 estrellas"],["half","Mitad del camino","4 módulos completos"],["all","Planta completa","Los 8 módulos"],["cert","Certificado","Apruebe la evaluación final"]];
+ const has=(k)=>{const m=Object.values(ST.m),done=m.filter(x=>x.done).length;return {first:done>=1,sync:!!(ST.m[3]&&ST.m[3].done),perfect:m.some(x=>x.stars===3),half:done>=4,all:done>=8,cert:!!(ST.exam&&ST.exam.ok)}[k];};
+
+ let cur=0,run=null;
+ const unlocked=(i)=>i===0||!!(ST.m[i-1]&&ST.m[i-1].done);
+ function toastC(m,k=""){const d=$("#cuToast");if(!d)return;d.textContent=m;d.className="cutoast show "+k;clearTimeout(d._t);d._t=setTimeout(()=>d.className="cutoast",3200);}
+ function head(){const done=Object.values(ST.m).filter(x=>x.done).length,x=xp(),r=rank(),nx=RANKS.find(k=>k[0]>x);
+  $("#cuPct").innerHTML=`<b>${r[1]}</b> · ${x} XP${nx?` · faltan ${nx[0]-x} para «${nx[1]}»`:""} · ${done} de 8 misiones`;$("#cuFill").style.width=(done/8*100)+"%";
+  $("#cuMods").innerHTML=MODS.map((m,i)=>{const s=ST.m[i]||{},lock=!unlocked(i);return `<button role="tab" aria-selected="${i===cur}" data-m="${i}" ${lock?'aria-disabled="true" class="lock"':""}><span class="n">${lock?"🔒":m.ico}</span><span><b>${i+1}. ${m.t}</b><small>${"★".repeat(s.stars||0)}${"☆".repeat(3-(s.stars||0))}</small></span></button>`}).join("")+
+   `<button role="tab" aria-selected="${cur===8}" data-m="8" ${done<8?'aria-disabled="true" class="lock"':""}><span class="n">${done<8?"🔒":"🎓"}</span><span><b>Evaluación final</b><small>${ST.exam&&ST.exam.ok?"aprobada":"10 preguntas"}</small></span></button>`;}
+ function open(i){cur=i;head();const P=$("#cuPanel");
+  if(i===8)return exam(P);
+  const m=MODS[i],s=ST.m[i]||(ST.m[i]={});run={miss:0,sim:!!s.done,q:[0,0],qmiss:0};
+  P.innerHTML=`<div class="cuhd"><span class="cuico">${m.ico}</span><div><small>Misión ${i+1} de 8</small><h3>${m.t}</h3></div><div class="custars" aria-label="Estrellas">${"★".repeat(s.stars||0)}${"☆".repeat(3-(s.stars||0))}</div></div>
+   <p class="cuidea">${m.idea}</p><div class="cusim"></div>
+   <h4>Compruebe lo aprendido</h4><div class="cuq"></div><div class="cufoot">${m.ver}</div>
+   <div class="cunav"><button data-n="-1" ${i===0?"disabled":""}>← Anterior</button><span class="cures" aria-live="polite"></span><button class="pri" data-n="1" ${!unlocked(i+1)?"disabled":""}>${i===7?"Evaluación final →":"Siguiente misión →"}</button></div><div id="cuToast" class="cutoast"></div>`;
+  m.sim(P.querySelector(".cusim"),()=>{if(run.simOk)return;run.simOk=true;toastC("🎯 ¡Misión de simulación cumplida! +100 XP","ok");check();},()=>run.miss++);
+  P.querySelector(".cuq").innerHTML=m.q.map(([qq,ops],k)=>`<div class="cuqi" data-q="${k}"><p>${k+1}. ${qq}</p>${ops.map(o=>o).sort(()=>Math.random()-0.5).map(([t,okk])=>`<button data-ok="${okk}">${t}</button>`).join("")}</div>`).join("");}
+ function check(){const i=cur,m=MODS[i],s=ST.m[i];if(!run.simOk||!run.q.every(Boolean))return;
+  const st=1+(run.qmiss===0?1:0)+(run.miss===0?1:0),gain=100+50*m.q.length+(st===3?100:0);
+  const first=!s.done;s.done=true;s.stars=Math.max(s.stars||0,st);s.xp=Math.max(s.xp||0,gain);save();
+  const before=ACH.filter(a=>has(a[0])).length;head();
+  $("#cuPanel .cures").innerHTML=`${"★".repeat(st)}${"☆".repeat(3-st)} · +${gain} XP${first&&i<7?" · ¡misión "+(i+2)+" desbloqueada!":""}`;
+  $("#cuPanel .custars").textContent="★".repeat(s.stars)+"☆".repeat(3-s.stars);$("#cuPanel [data-n='1']").disabled=false;
+  toastC(st===3?"🏆 ¡Misión perfecta! 3 estrellas":`Misión completa: ${st} estrella(s). Repítala sin errores para las 3.`,"ok");}
+ $("#cuPanel").addEventListener("click",(e)=>{const n=e.target.closest("[data-n]");if(n){const j=cur+ +n.dataset.n;if(j>=0&&j<=8&&(j<8?unlocked(j):Object.values(ST.m).filter(x=>x.done).length>=8))open(j);$("#curso").scrollIntoView({block:"start"});return;}
+  const lv=e.target.closest("[data-lv]");if(lv&&window.__game){try{setVista("planta");}catch(err){}window.__game.enter(+lv.dataset.lv);$("#p3d").scrollIntoView({block:"nearest"});return;}
+  const b=e.target.closest(".cuqi button");if(b&&cur<8){const box=b.closest(".cuqi"),k=+box.dataset.q;if(run.q[k])return;
+   if(b.dataset.ok==="1"){run.q[k]=1;b.classList.add("ok");box.querySelectorAll("button").forEach(x=>x.disabled=true);check();}else{run.qmiss++;b.classList.add("bad");b.disabled=true;}}});
+ $("#cuMods").addEventListener("click",(e)=>{const b=e.target.closest("[data-m]");if(!b)return;const i=+b.dataset.m;if(b.classList.contains("lock"))return toastC(i===8?"Complete las 8 misiones para la evaluación final.":"Complete la misión anterior para desbloquear esta.");open(i);});
+
+ /* evaluación final y certificado */
+ function exam(P){const pool=MODS.flatMap(m=>m.q).concat(CASES.slice(0,2).map(c=>[c[1],c[2].map((t,k)=>[t,k===c[3]?1:0])]));const Q=pool.sort(()=>Math.random()-0.5).slice(0,10);let k=0,score=0;
+  const cert=()=>{const d=new Date().toLocaleDateString("es");P.innerHTML=`<div id="cuCert" class="cucert"><small>Certificado de aprendizaje</small><h3>${esc(ST.name||"Participante")}</h3><p>completó la <b>simulación didáctica del proyecto de 4 grupos C32 con DSE8610 MKII y DSE8660 MKII</b>: planta, cableado, pruebas, sincronismo, reparto de carga, protecciones de red, diagnóstico de fallas y arranque en negro.</p><p>Evaluación final: <b>${ST.exam.score}/10</b> · ${xp()} XP · rango <b>${rank()[1]}</b> · ${d}</p><p class="note">Documento ANAT-DSE-001. Material de aprendizaje: no reemplaza la capacitación del fabricante ni la habilitación del trabajador.</p></div>
+   <div class="cunav"><label>Nombre <input id="cuName" value="${esc(ST.name||"")}" maxlength="60"></label><button id="cuPrint" class="pri">Imprimir certificado</button><button id="cuAgain">Repetir la evaluación</button></div><div class="cuach">${ACH.map(([a,t,d])=>`<div class="${has(a)?"on":""}"><b>${has(a)?"🏅":"🔒"} ${t}</b><small>${d}</small></div>`).join("")}</div>`;
+   P.querySelector("#cuName").oninput=(e)=>{ST.name=e.target.value;save();P.querySelector("#cuCert h3").textContent=ST.name||"Participante";};
+   P.querySelector("#cuPrint").onclick=()=>{document.body.classList.add("printcert");print();};P.querySelector("#cuAgain").onclick=()=>{ST.exam=null;save();open(8);};};
+  if(ST.exam&&ST.exam.ok)return cert();
+  const q=()=>{if(k>=10){const okk=score>=8;ST.exam={score,ok:okk};save();head();if(okk){toastC("🎓 ¡Aprobado! +300 XP","ok");return cert();}
+    P.innerHTML=`<h3>Evaluación final</h3><p>Resultado: <b>${score}/10</b>. Se aprueba con 8. Repase las misiones y vuelva a intentarlo.</p><button class="pri" id="cuAgain">Intentar de nuevo</button>`;P.querySelector("#cuAgain").onclick=()=>open(8);return;}
+   const [qq,ops]=Q[k];P.innerHTML=`<h3>Evaluación final · pregunta ${k+1} de 10</h3><div class="cubar"><span>${score} correctas</span><i><b style="width:${k*10}%"></b></i></div><div class="cuqi"><p>${qq}</p>${[...ops].sort(()=>Math.random()-0.5).map(([t,o])=>`<button data-ok="${o}">${esc(t)}</button>`).join("")}</div>`;
+   P.querySelector(".cuqi").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ok==="1"){score++;b.classList.add("ok");}else b.classList.add("bad");P.querySelectorAll(".cuqi button").forEach(x=>x.disabled=true);setTimeout(()=>{k++;q();},700);};};
+  P.innerHTML=`<h3>Evaluación final</h3><p>10 preguntas al azar de todas las misiones. Se aprueba con 8 correctas. Sin pistas.</p><button class="pri" id="cuStart">Empezar</button><div id="cuToast" class="cutoast"></div>`;P.querySelector("#cuStart").onclick=q;}
+ addEventListener("afterprint",()=>document.body.classList.remove("printcert"));
+ const first=MODS.findIndex((m,i)=>!(ST.m[i]&&ST.m[i].done));open(first<0?0:first);
+ window.__curso={open,reset(){ST={m:{},name:"",exam:null};save();open(0);}};
+}
+
 /* ---------- Cómo cablear y conectar: orden, reglas, instructivo por cable y hoja punto a punto ---------- */
 {
  const S='<span class="S">(S)</span>';
