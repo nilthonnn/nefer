@@ -127,15 +127,31 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 .dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)}.dots i.on{background:var(--cob)}.dots i.ok{background:var(--ok)}
 .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 26px;padding-left:1.2em;margin:.6rem 0}
 [hidden]{display:none!important}
+#wl td:first-child,#sup td:first-child{white-space:nowrap}
 .plabel{position:absolute;left:0;top:0;font-size:12px;line-height:1.3;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);border-radius:4px;padding:3px 7px;pointer-events:none;white-space:nowrap;color:var(--ink)}
 .plabel span{color:var(--mute);font-variant-numeric:tabular-nums}.plabel span.w{color:var(--warn);font-weight:600}.plabel i{font-style:normal;color:var(--cob)}.plabel.small{font-size:11px;color:var(--mute)}
 @media(max-width:600px){.plabel{font-size:10.5px;padding:2px 5px}.plabel span,.plabel.small{display:none}}
 .lg i{display:inline-block;width:14px;height:3px;background:var(--c);vertical-align:middle;margin:0 4px 0 8px}
+.strip .meta.doc{margin-top:14px;color:#fff}.strip .meta.doc b{font-weight:600}
+.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:22px}.sign div{display:flex;flex-direction:column;gap:6px}.sign span{font:600 14px "Space Grotesk",sans-serif}.sign i{display:block;height:46px;border-bottom:1px solid var(--ink)}.sign em{font-style:normal;font-size:13px;color:var(--mute)}
+#sld text{font-size:13px;fill:var(--ink)}#sld .m{fill:var(--mute);font-size:11.5px}#sld .w{stroke:var(--mute);stroke-width:3;fill:none}#sld .live{stroke:#c8834d}#sld .bus{stroke-width:8}#sld .ctl{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 3;fill:none}#sld .msc{stroke:#3e63dd;stroke-width:2;stroke-dasharray:7 4;fill:none}#sld .msc.bad{stroke:var(--red)}
+#sld .dev{fill:var(--bg);stroke:var(--ink);stroke-width:1.3}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{font-size:11pt;background:#fff;color:#000}
+ .strip{background:#fff;color:#000;border-bottom:2px solid #000}.strip p,.strip .meta,.strip .meta.doc{color:#000}
+ .vbar,#v3d,#p3d,.states,#atabs,#p-operar,#p-recorrido,#juego,#redraw,button,.log,#v3note{display:none!important}
+ #isoWrap,#isoWrap[hidden]{display:block!important}#p-ficha,#p-ficha[hidden]{display:flex!important}
+ .first{grid-template-columns:1fr}.band{break-inside:auto;border-top:1px solid #999}h2{break-after:avoid}table,tr{break-inside:avoid}
+ #unifilar,#conexiones,#supuestos{break-before:page}
+ .pad{padding-left:0!important;padding-right:0!important}.wrap{max-width:none}p{max-width:none}#sld{max-width:100%}.zone{background:#fff}.scroll{overflow:visible}#sld{min-width:0!important}
+}
 </style>
 
 <header class="strip pad"><div class="wrap">
 <h1>Anatomía del tablero de grupo con DSE8610 MKII</h1>
 <p>El tablero en 3D, pieza por pieza, y funcionando: arranque, sincronismo, cierre del 52G y reparto de carga, con fallas que se pueden provocar. Cada pieza cuenta qué hace, cómo se compra, cómo se prueba y qué falla.</p>
+<div class="meta doc"><span>Documento <b>ANAT-DSE-001</b></span><span>Rev. <b>B</b> · 2026-12-05</span><span>Estado: <b>para revisión</b></span><span>Disciplina: eléctrica / control</span></div>
 <div class="meta"><span>Grupo de referencia: 1137 kVA · 480 V · 60 Hz · 1368 A</span><span>Barra común con 4 grupos y enlace a red</span><span>(S) = supuesto declarado, confirmar con manual y plano as-built</span></div>
 </div></header>
 
@@ -1041,6 +1057,13 @@ setState(current);assemble();
 <p class="prog">Orden sugerido: el «Recorrido» de 11 pasos, luego «Operar» con y sin fallas, y al final el juego de tres niveles.</p>
 </div></section>
 
+<section class="band pad" id="unifilar"><div class="wrap">
+<h2>Diagrama unifilar de la planta</h2>
+<p>Cuatro grupos de 1137 kVA en barra común de 480 V, con enlace a la red por el 52R que maneja el DSE8660 MKII. Se actualiza con la simulación de la pestaña «Operar»: interruptor <span class="ok">verde = abierto</span>, <span class="bad">rojo = cerrado</span>, amarillo = disparado y bloqueado; conductor en cobre = con tensión.</p>
+<div class="scroll"><svg id="sld" viewBox="0 0 1000 560" role="img" aria-label="Diagrama unifilar de la planta" style="width:100%;min-width:680px;height:auto"></svg></div>
+<p class="prog">Símbolos según IEC 60617. Secciones de cable y ajustes en la lista de conexiones y el registro de supuestos. Documento de referencia: ANAT-DSE-001, hoja 2.</p>
+</div></section>
+
 <section class="band zone pad"><div class="wrap">
 <h2>Qué modelo DSE va en cada punto</h2>
 <p>Tres controladores, tres funciones. Mezclarlos es el error de ingeniería más caro: un DSE7320 no reparte carga, y un DSE8610 no maneja el interruptor de red.</p>
@@ -1106,7 +1129,13 @@ setState(current);assemble();
 </div>
 </div></section>
 
-<section class="band pad"><div class="wrap">
+<section class="band pad" id="conexiones"><div class="wrap">
+<h2>Lista de conexiones</h2>
+<p>Cada enlace de la planta con su origen, destino, cable y regla de instalación. «Cant.» es por planta. Las secciones de fuerza son de referencia (S): se fijan con la memoria de cálculo (ampacidad, caída de tensión y cortocircuito según el CNE) y la ruta real.</p>
+<div class="scroll"><table class="stack" id="wl"><thead><tr><th>ID</th><th>Desde → hasta</th><th>Señal</th><th>Cable</th><th class="n">Cant.</th><th>Regla de instalación</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band zone pad"><div class="wrap">
 <h2>Precomisionamiento, puesta en marcha y entrega</h2>
 <p>Tres fases separadas. No se pasa a la siguiente con un punto abierto de criticidad A. El avance se guarda solo en este navegador.</p>
 <div class="warnbox">Antes del megado: desconecte los conectores del DSE, la fuente 24 Vcc, los módulos de expansión y los supresores. 500 o 1000 V de megóhmetro destruyen la electrónica. Bloqueo, etiquetado y prueba de ausencia de tensión antes de tocar.</div>
@@ -1132,6 +1161,18 @@ setState(current);assemble();
   <div class="log" id="glog"></div>
  </div>
 </div>
+</div></section>
+
+<section class="band pad" id="supuestos"><div class="wrap">
+<h2>Registro de supuestos</h2>
+<p>Todo valor marcado (S) en este documento sale de esta tabla. Un supuesto se cierra cuando se reemplaza por el dato del sitio y se anota la fuente.</p>
+<div class="scroll"><table class="stack" id="sup"><thead><tr><th>ID</th><th>Supuesto</th><th>Valor usado</th><th>Cómo se confirma</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+<h3>Control de revisiones</h3>
+<div class="scroll"><table><thead><tr><th>Rev.</th><th>Fecha</th><th>Descripción</th></tr></thead><tbody>
+<tr><td>A</td><td>2026-12-05</td><td>Anatomía del tablero, BOM, SCADA, pruebas, fallas y juego.</td></tr>
+<tr><td>B</td><td>2026-12-05</td><td>Vista 3D, planta de 4 grupos, simulación, recorrido, unifilar, lista de conexiones y registro de supuestos.</td></tr>
+</tbody></table></div>
+<div class="sign"><div><span>Elaboró</span><i></i><em>Nombre · CIP · fecha</em></div><div><span>Revisó</span><i></i><em>Nombre · CIP · fecha</em></div><div><span>Aprobó</span><i></i><em>Nombre · CIP · fecha</em></div></div>
 </div></section>
 
 <footer class="band pad"><div class="wrap">
@@ -1501,7 +1542,7 @@ window.Planta3D = function (host, opts = {}) {
 
   /* grupos */
   const G = XS.map((x, i) => {
-    const g = new T.Group(); g.position.set(x, 0, ZG); scene.add(g);
+    const g = new T.Group(); g.name = `G${i + 1}_GRUPO`; g.position.set(x, 0, ZG); scene.add(g);
     box(5.2, 0.3, 1.9, M(0x2b2e33), 0, 0, 0, g); // bastidor
     const eng = box(2.5, 1.5, 1.4, M(0xd9a520, { roughness: 0.45 }), -0.7, 0.3, 0, g); // motor
     box(2.3, 0.35, 1.2, M(0x3a3d42), -0.7, 1.8, 0, g); // tapa de válvulas
@@ -1511,7 +1552,7 @@ window.Planta3D = function (host, opts = {}) {
     box(0.5, 0.5, 0.35, M(0x1f2226), 0.6, 0.75, 0.86, g); // caja de bornes del alternador
     const ecu = box(0.4, 0.3, 0.12, M(0x1f2226), -1.2, 1.2, 0.76, g); // ECU
     // tablero del grupo
-    const p = new T.Group(); p.position.set(x, 0, ZP); scene.add(p);
+    const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p);
     box(1.0, 2.1, 0.6, M(0xe9eaec), 0, 0, 0, p);
     const face = dseFace(); const fm = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: face.tx, toneMapped: false }));
     fm.position.set(-0.15, 1.55, 0.305); p.add(fm);
@@ -1531,13 +1572,13 @@ window.Planta3D = function (host, opts = {}) {
   const busMat = M(0xc8834d, { metalness: 0.75, roughness: 0.3, emissive: 0x000000 });
   const busbars = [0, 1, 2].map((k) => box(BX1 - BX0 - 0.4, 0.08, 0.06, busMat, (BX0 + BX1) / 2, 2.25 + k * 0.14, ZB));
   label("<b>Barra común</b> 480 V · 60 Hz", [(BX0 + BX1) / 2 - 6, 2.9, ZB], "wide");
-  const m8660 = new T.Group(); m8660.position.set(X86, 0, ZB); scene.add(m8660);
+  const m8660 = new T.Group(); m8660.name = "DSE8660_52R"; m8660.position.set(X86, 0, ZB); scene.add(m8660);
   box(1.4, 2.2, 1.2, M(0xe9eaec), 0, 0, 0, m8660);
   const f86 = dseFace(); const f86m = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: f86.tx, toneMapped: false })); f86m.position.set(-0.3, 1.6, 0.61); m8660.add(f86m);
   const win52R = new T.Mesh(new T.PlaneGeometry(0.16, 0.12), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win52R.position.set(0.3, 0.8, 0.61); m8660.add(win52R);
   label("<b>DSE8660 MKII</b> · 52R a la red<br><span>abierto · isla</span>", [X86, 2.9, ZB]);
   tube([[BX1 - 0.2, 1.8, ZB], [X86 - 0.7, 1.8, ZB]], 0.08, M(0xc8834d, { metalness: 0.7 }));
-  const tr = new T.Group(); tr.position.set(X86, 0, ZT); scene.add(tr);
+  const tr = new T.Group(); tr.name = "T01_TRANSFORMADOR"; tr.position.set(X86, 0, ZT); scene.add(tr);
   box(1.8, 1.9, 1.4, M(0x5f7a64), 0, 0, 0, tr); for (let k = -3; k <= 3; k++) box(0.05, 1.4, 1.6, M(0x4f6854), k * 0.22, 0.2, 0, tr);
   [-0.5, 0, 0.5].forEach((dx) => { const b = new T.Mesh(new T.CylinderGeometry(0.07, 0.1, 0.5, 12), M(0x8a5a3a)); b.position.set(dx, 2.15, 0); tr.add(b); });
   label("<b>Red</b> 10 kV / 480 V (S)", [X86, 2.9, ZT]);
@@ -1546,7 +1587,7 @@ window.Planta3D = function (host, opts = {}) {
   const load = box(2.2, 1.6, 1.4, M(0xb9c2cf), XL, 0, ZB); label("<b>Carga</b> 2730 kW · FP 0.958", [XL, 2.3, ZB]);
   tube([[BX0 + 0.2, 1.4, ZB], [XL + 1.1, 1.4, ZB]], 0.1, M(0xc8834d, { metalness: 0.7 }));
   // SCADA y switch
-  const desk = new T.Group(); desk.position.set(XD, 0, ZD); scene.add(desk);
+  const desk = new T.Group(); desk.name = "SCADA"; desk.position.set(XD, 0, ZD); scene.add(desk);
   box(1.8, 0.75, 0.8, M(0x8a8f98), 0, 0, 0, desk); box(0.9, 0.6, 0.06, M(0x111315), 0, 0.85, -0.2, desk);
   const scr = new T.Mesh(new T.PlaneGeometry(0.84, 0.52), new T.MeshBasicMaterial({ color: 0x1240e0, toneMapped: false })); scr.position.set(0, 1.15, -0.165); desk.add(scr);
   label("<b>SCADA</b> Modbus TCP", [XD, 2.1, ZD]);
@@ -1627,7 +1668,7 @@ window.Planta3D = function (host, opts = {}) {
   requestAnimationFrame(frame);
   new IntersectionObserver((en) => (visible = en[en.length - 1].isIntersecting)).observe(host);
   new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(host);
-  return { update, view };
+  return { update, view, scene };
 };
 
 </script>
@@ -2069,7 +2110,7 @@ function plantState(v,s){const trip=s.alarmas.some(a=>a.nivel==="disparo"),k1=s.
  for(let i=0;i<3;i++)sets.push({rpm:1800,g52:1,kw:oth,b:"run",warn:oth>=0.9*910,scr:[k1>0?"PARALELO 4/4":"PARALELO 3/4",`${Math.round(oth)}kW`,"isócrono · MSC"],txt:`En barra · ${Math.round(oth)} kW (${Math.round(oth/910*100)} %)${oth>=0.9*910?" · sin reserva":""}`});
  return {sets,total:LOAD,mscFail:s.falla==="msc"}}
 function pushSim(){const v=gs.view(),s=gs.state,n=v.num;
- v3d&&v3d.setState(v);window.tablero&&window.tablero.setState(v);pl3&&pl3.update(plantState(v,s));
+ const ps=plantState(v,s);v3d&&v3d.setState(v);window.tablero&&window.tablero.setState(v);pl3&&pl3.update(ps);drawSLD(ps);
  $("#sPhase").textContent=v.n;$("#sClock").textContent="t "+s.t.toFixed(1)+" s";
  const ci=ORDER.indexOf(s.fase),bad=["disparo","emergencia"].includes(s.fase);
  $("#sSeq").querySelectorAll("li").forEach((li,i)=>{li.className=bad&&i===ci?"bad":i===ci?"now":ci>0&&i<ci&&i>0?"done":"";});
@@ -2091,6 +2132,73 @@ function pushSim(){const v=gs.view(),s=gs.state,n=v.num;
   $("#sLog").innerHTML=L.slice(-7).reverse().map(l=>`<p class="${l.nivel}"><b>${l.t.toFixed(1)} s</b> ${esc(l.txt)}</p>`).join("");}
  $("#sStart").disabled=s.fase!=="reposo";$("#sStop").disabled=["reposo","parando","emergencia","disparo"].includes(s.fase);
  $("#sAck").disabled=!s.alarmas.some(x=>x.nivel==="disparo");}
+
+/* ---------- Unifilar en vivo ---------- */
+const XG=[250,420,590,760];
+function drawSLD(ps){
+ const brk=(x,y,st)=>{const c=["var(--ok)","var(--red)","var(--warn)"][st];return `<rect x="${x-12}" y="${y-12}" width="24" height="24" fill="${st?c:"var(--bg)"}" stroke="${c}" stroke-width="2.5"/>`+(st===0?`<line x1="${x-8}" y1="${y+8}" x2="${x+8}" y2="${y-8}" stroke="${c}" stroke-width="2"/>`:"")};
+ const L=(x1,y1,x2,y2,on,cls="")=>`<line class="w ${on?"live":""} ${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+ let g="";
+ const busOn=ps.sets.some(t=>t.g52===1);
+ // red y 52R
+ g+=L(850,72,850,89,true)+`<circle cx="850" cy="50" r="22" class="dev"/><text x="850" y="55" text-anchor="middle">≈</text><text x="880" y="46">Red 10 kV (S)</text><text class="m" x="880" y="62">distribuidora</text>`;
+ g+=`<circle cx="850" cy="105" r="16" class="dev"/><circle cx="850" cy="127" r="16" class="dev"/><text x="876" y="112">T-01</text><text class="m" x="876" y="128">10/0.48 kV · Dyn11 (S)</text>`;
+ g+=L(850,143,850,168,true)+brk(850,180,0)+L(850,192,850,250,busOn)+`<text x="820" y="184" text-anchor="end">52R</text>`;
+ g+=`<rect x="890" y="196" width="92" height="30" class="dev"/><text x="936" y="215" text-anchor="middle" font-size="12">DSE8660</text><path class="ctl" d="M890 211H870V184H862"/>`;
+ // barra
+ g+=`<line class="w bus ${busOn?"live":""}" x1="70" y1="250" x2="930" y2="250"/><text x="272" y="240">Barra común 480 V · 60 Hz · 3F+N</text><text class="m" x="74" y="272">${busOn?"con tensión":"sin tensión"} · ${ps.total} kW</text>`;
+ // carga
+ g+=L(130,250,130,170,busOn)+brk(130,200,busOn?1:0)+`<path d="M118 150h24l-12 20z" class="dev"/><text x="150" y="160">Carga</text><text class="m" x="150" y="176">${ps.total} kW · FP 0.958</text><text x="104" y="204" text-anchor="end">52C</text>`;
+ // grupos
+ ps.sets.forEach((t,i)=>{const x=XG[i],on=t.rpm>300,cl=t.g52===1;
+  g+=L(x,250,x,298,busOn)+brk(x,310,t.g52)+L(x,322,x,432,on)+`<circle cx="${x}" cy="370" r="7" class="dev"/><circle cx="${x}" cy="380" r="7" class="dev"/>`;
+  g+=`<text x="${x-16}" y="314" text-anchor="end">52G${i+1}</text><text class="m" x="${x-14}" y="380" text-anchor="end">T 1500/5</text>`;
+  g+=`<circle cx="${x}" cy="460" r="28" class="dev" style="stroke:${on?"#c8834d":"var(--ink)"};stroke-width:${on?3:1.3}"/><text x="${x}" y="456" text-anchor="middle" font-weight="600">G${i+1}</text><text x="${x}" y="472" text-anchor="middle">~</text>`;
+  g+=`<text class="m" x="${x}" y="506" text-anchor="middle">1137 kVA · ${Math.round(t.kw)} kW</text>`;
+  g+=`<rect x="${x+30}" y="352" width="70" height="26" class="dev"/><text x="${x+65}" y="369" text-anchor="middle" font-size="11.5">DSE8610</text><path class="ctl" d="M${x+30} 365H${x+8}M${x+65} 352V310H${x+12}"/>`;});
+ // MSC en cadena
+ const mscBad=ps.mscFail;
+ for(let i=0;i<4;i++){const a=XG[i]+65,b=i<3?XG[i+1]+65:936;g+=`<path class="msc ${i===0&&mscBad?"bad":""}" d="M${a} 378V${530}H${b}${i===3?"V226":"V378"}"/>`}
+ g+=`<text x="${XG[0]+70}" y="548" fill="#3e63dd" font-size="12">MSC en cadena · 120 Ω en G1 y en DSE8660${mscBad?" · TRAMO G1–G2 CORTADO":""}</text>`;
+ $("#sld").innerHTML=g;}
+
+/* ---------- Lista de conexiones ---------- */
+const WL=[
+ ["W-G#-1","Alternador G# → 52G# (tablero G#)","Fuerza 480 V, 1368 A","4 × (3 × 1C 240 mm²) Cu XLPE 0.6/1 kV + N 4 × 240 mm² (S)","4","Ternas agrupadas por fase en bandeja; misma longitud en paralelos; torque y termografía en carga"],
+ ["W-G#-2","52G# → barra común","Fuerza 480 V, 1368 A","Igual a W-G#-1 o ducto de barras 1600 A (S)","4","Secuencia L1-L2-L3 verificada con secuencímetro antes de cerrar"],
+ ["W-R-1","T-01 → 52R → barra común","Fuerza 480 V, 3430 A","Ducto de barras 4000 A (S)","1","Capacidad definida por la transferencia cerrada; coordinar con la distribuidora"],
+ ["W-PE","Tablero G#, celda de barra, T-01 → malla","Tierra de protección","1C 120 mm² Cu verde-amarillo (S)","6","Continuidad < 0.1 Ω; neutro a tierra en un solo punto (S)"],
+ ["C-TC-#","T1–T3 → X3 → DSE8610 G#","Corriente 5 A","4 mm² Cu, 6 hilos (S)","4","Puente de cortocircuito en X3; S2 a tierra en un solo punto; carga dentro de la clase"],
+ ["C-VG-#","Bornes del alternador → F1–F3 → X2","Tensión de grupo 480 V","2.5 mm² Cu, 4 hilos","4","Fusibles 2 A cerca de la toma; secuencia de fases en X2"],
+ ["C-VB-#","Barra común → F4–F6 → X2","Tensión de barra 480 V","2.5 mm² Cu, 4 hilos","4","Misma referencia de fase que el grupo; sin esto no hay sincronismo"],
+ ["C-52-#","K1/K2 → bobinas de cierre y apertura 52G#; 52a/52b → DSE2130","Control 24 Vcc","1.5 mm² Cu con puntera y marcador","4","Diodo en bobinas de relé; tiempo de cierre medido y cargado en el DSE"],
+ ["C-ES-#","S1 → solenoide de combustible y bobina de apertura 52G#","Paro de emergencia","1.5 mm² Cu, lazo normalmente cerrado","4","Corta por cableado sin depender del DSE; prueba real en la puesta en marcha"],
+ ["D-J1939-#","ECU del motor G# → DSE8610 G#","CAN J1939, 250 kb/s","Par trenzado apantallado 120 Ω (SAE J1939-11)","4","120 Ω en ECU y DSE; ≈ 60 Ω medido con todo apagado; malla a un extremo"],
+ ["D-MSC","DSE8610 G1 → G2 → G3 → G4 → DSE8660","MSC, reparto de carga","Par trenzado apantallado 120 Ω","4 tramos","Cadena sin derivaciones; 120 Ω solo en G1 y DSE8660; ID MSC único por equipo"],
+ ["D-NET-#","DSE8610 G# → DSE2130 / DSE2157 / DSE2548","DSENet","Par trenzado apantallado 120 Ω","4","ID DSENet distinto por módulo; 120 Ω en el último módulo"],
+ ["D-ETH-#","DSE8610 G# y DSE8660 → switch N1","Modbus TCP","Cat 6 F/UTP, ≤ 90 m","5","IP fija documentada; sin bucles; switch alimentado con 24 Vcc respaldado"],
+ ["D-ETH-S","Switch N1 → SCADA","Modbus TCP","Cat 6 F/UTP o fibra multimodo si > 90 m o hay otra malla de tierra (S)","1","Sondeo 1 s; datos viejos tras 3 sondeos sin respuesta (S)"],
+ ["D-485","N2 → PLC o SCADA (opción)","Modbus RTU RS485","Par trenzado apantallado 120 Ω + común","1","120 Ω solo en extremos; malla a tierra en un solo punto"],
+];
+$("#wl tbody").innerHTML=WL.map(r=>`<tr>${["ID","Desde → hasta","Señal","Cable","Cant.","Regla"].map((l,i)=>`<td data-l="${l}"${i===4?' class="n"':""}><span>${i===0?"<b>"+esc(r[i])+"</b>":esc(r[i])}</span></td>`).join("")}</tr>`).join("");
+
+/* ---------- Registro de supuestos ---------- */
+const SUP=[
+ ["S-01","Grupo de 1137 kVA, 480 V, 60 Hz, FP 0.8","910 kW eléctricos por grupo","Placa del alternador y del motor","abierto"],
+ ["S-02","Carga de la barra y FP","2730 kW · FP 0.958","Medición de 7 días o cuadro de cargas","abierto"],
+ ["S-03","Relación y clase de TC","1500/5 A · cl. 0.5 / 5P10","Placa del TC y prueba de relación","abierto"],
+ ["S-04","Tiempo de cierre del 52G","80 ms","Medido con registrador en la puesta en marcha","abierto"],
+ ["S-05","Ventana de sincronismo","Δf ≤ 0.1 Hz · ΔV ≤ 3 % · Δφ ≤ 10°","IEEE 1547 y exigencia de la distribuidora","abierto"],
+ ["S-06","Protección 32 (potencia inversa)","−8 % de 910 kW durante 2 s","Dato del fabricante del motor y estudio de coordinación","abierto"],
+ ["S-07","Secciones de cable de fuerza","4 × 240 mm² por fase por grupo","Memoria de cálculo según CNE (ampacidad, caída, cortocircuito)","abierto"],
+ ["S-08","Transformador de red","10/0.48 kV · Dyn11","Estudio de conexión de la distribuidora","abierto"],
+ ["S-09","Solape en transferencia cerrada","≤ 100 ms","Contrato o norma de la distribuidora","abierto"],
+ ["S-10","Calentamiento y enfriamiento","1–5 min y 3–5 min (comprimidos en la simulación)","Manual del motor","abierto"],
+ ["S-11","Reparto con MSC caído","Droop, el grupo afectado toma 88 %","Configuración real del DSE (acción ante falla MSC)","abierto"],
+ ["S-12","Datos viejos en SCADA","3 sondeos sin respuesta","Especificación del SCADA","abierto"],
+];
+$("#sup tbody").innerHTML=SUP.map(r=>`<tr>${["ID","Supuesto","Valor","Confirmación","Estado"].map((l,i)=>`<td data-l="${l}"><span>${i===0?"<b>"+r[i]+"</b>":i===4?'<span class="S">'+r[i]+"</span>":esc(r[i])}</span></td>`).join("")}</tr>`).join("");
+
 pushSim();simOn=false;v3d&&v3d.setState("par");window.tablero&&window.tablero.setState("par");
 
 /* ---------- Recorrido guiado ---------- */

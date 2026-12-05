@@ -36,7 +36,7 @@ window.Planta3D = function (host, opts = {}) {
 
   /* grupos */
   const G = XS.map((x, i) => {
-    const g = new T.Group(); g.position.set(x, 0, ZG); scene.add(g);
+    const g = new T.Group(); g.name = `G${i + 1}_GRUPO`; g.position.set(x, 0, ZG); scene.add(g);
     box(5.2, 0.3, 1.9, M(0x2b2e33), 0, 0, 0, g); // bastidor
     const eng = box(2.5, 1.5, 1.4, M(0xd9a520, { roughness: 0.45 }), -0.7, 0.3, 0, g); // motor
     box(2.3, 0.35, 1.2, M(0x3a3d42), -0.7, 1.8, 0, g); // tapa de válvulas
@@ -46,7 +46,7 @@ window.Planta3D = function (host, opts = {}) {
     box(0.5, 0.5, 0.35, M(0x1f2226), 0.6, 0.75, 0.86, g); // caja de bornes del alternador
     const ecu = box(0.4, 0.3, 0.12, M(0x1f2226), -1.2, 1.2, 0.76, g); // ECU
     // tablero del grupo
-    const p = new T.Group(); p.position.set(x, 0, ZP); scene.add(p);
+    const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p);
     box(1.0, 2.1, 0.6, M(0xe9eaec), 0, 0, 0, p);
     const face = dseFace(); const fm = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: face.tx, toneMapped: false }));
     fm.position.set(-0.15, 1.55, 0.305); p.add(fm);
@@ -66,13 +66,13 @@ window.Planta3D = function (host, opts = {}) {
   const busMat = M(0xc8834d, { metalness: 0.75, roughness: 0.3, emissive: 0x000000 });
   const busbars = [0, 1, 2].map((k) => box(BX1 - BX0 - 0.4, 0.08, 0.06, busMat, (BX0 + BX1) / 2, 2.25 + k * 0.14, ZB));
   label("<b>Barra común</b> 480 V · 60 Hz", [(BX0 + BX1) / 2 - 6, 2.9, ZB], "wide");
-  const m8660 = new T.Group(); m8660.position.set(X86, 0, ZB); scene.add(m8660);
+  const m8660 = new T.Group(); m8660.name = "DSE8660_52R"; m8660.position.set(X86, 0, ZB); scene.add(m8660);
   box(1.4, 2.2, 1.2, M(0xe9eaec), 0, 0, 0, m8660);
   const f86 = dseFace(); const f86m = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: f86.tx, toneMapped: false })); f86m.position.set(-0.3, 1.6, 0.61); m8660.add(f86m);
   const win52R = new T.Mesh(new T.PlaneGeometry(0.16, 0.12), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win52R.position.set(0.3, 0.8, 0.61); m8660.add(win52R);
   label("<b>DSE8660 MKII</b> · 52R a la red<br><span>abierto · isla</span>", [X86, 2.9, ZB]);
   tube([[BX1 - 0.2, 1.8, ZB], [X86 - 0.7, 1.8, ZB]], 0.08, M(0xc8834d, { metalness: 0.7 }));
-  const tr = new T.Group(); tr.position.set(X86, 0, ZT); scene.add(tr);
+  const tr = new T.Group(); tr.name = "T01_TRANSFORMADOR"; tr.position.set(X86, 0, ZT); scene.add(tr);
   box(1.8, 1.9, 1.4, M(0x5f7a64), 0, 0, 0, tr); for (let k = -3; k <= 3; k++) box(0.05, 1.4, 1.6, M(0x4f6854), k * 0.22, 0.2, 0, tr);
   [-0.5, 0, 0.5].forEach((dx) => { const b = new T.Mesh(new T.CylinderGeometry(0.07, 0.1, 0.5, 12), M(0x8a5a3a)); b.position.set(dx, 2.15, 0); tr.add(b); });
   label("<b>Red</b> 10 kV / 480 V (S)", [X86, 2.9, ZT]);
@@ -81,7 +81,7 @@ window.Planta3D = function (host, opts = {}) {
   const load = box(2.2, 1.6, 1.4, M(0xb9c2cf), XL, 0, ZB); label("<b>Carga</b> 2730 kW · FP 0.958", [XL, 2.3, ZB]);
   tube([[BX0 + 0.2, 1.4, ZB], [XL + 1.1, 1.4, ZB]], 0.1, M(0xc8834d, { metalness: 0.7 }));
   // SCADA y switch
-  const desk = new T.Group(); desk.position.set(XD, 0, ZD); scene.add(desk);
+  const desk = new T.Group(); desk.name = "SCADA"; desk.position.set(XD, 0, ZD); scene.add(desk);
   box(1.8, 0.75, 0.8, M(0x8a8f98), 0, 0, 0, desk); box(0.9, 0.6, 0.06, M(0x111315), 0, 0.85, -0.2, desk);
   const scr = new T.Mesh(new T.PlaneGeometry(0.84, 0.52), new T.MeshBasicMaterial({ color: 0x1240e0, toneMapped: false })); scr.position.set(0, 1.15, -0.165); desk.add(scr);
   label("<b>SCADA</b> Modbus TCP", [XD, 2.1, ZD]);
@@ -162,5 +162,5 @@ window.Planta3D = function (host, opts = {}) {
   requestAnimationFrame(frame);
   new IntersectionObserver((en) => (visible = en[en.length - 1].isIntersecting)).observe(host);
   new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(host);
-  return { update, view };
+  return { update, view, scene };
 };
