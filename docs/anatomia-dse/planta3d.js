@@ -88,41 +88,163 @@ window.Planta3D = function (host, opts = {}) {
   const labels = [];
   const label = (html, pos, cls = "") => { const d = document.createElement("div"); d.className = "plabel " + cls; d.innerHTML = html; host.appendChild(d); labels.push({ d, p: new T.Vector3(...pos) }); return d; };
 
-  /* textura del frente del DSE (pequeña) */
-  function dseFace() {
-    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 200; const c = cv.getContext("2d");
-    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding;
-    return { tx, draw(lines, bg) { c.fillStyle = "#16181b"; c.fillRect(0, 0, 256, 200); c.fillStyle = bg; c.fillRect(18, 18, 160, 100);
-      c.fillStyle = "#f4f6ff"; c.font = "600 24px monospace"; lines.forEach((l, i) => c.fillText(l, 26, 50 + i * 30));
-      for (let i = 0; i < 8; i++) { c.fillStyle = i === 0 ? "#d33a2f" : i === 5 ? "#2fbf71" : "#2b3038"; c.fillRect(18 + i * 28, 150, 22, 22); }
-      c.fillStyle = "#2b3038"; c.fillRect(196, 40, 40, 60); tx.needsUpdate = true; } };
+  /* ---------- frentes dibujados en lienzo (réplicas aproximadas, sin planos del fabricante) ---------- */
+  // DSE8610 MKII / DSE8660 MKII: caja 245 × 184 mm (hoja de datos); 2 px por mm. Pantalla a color arriba a la izquierda,
+  // navegación a la derecha, fila inferior de modos y de mando del interruptor. Posiciones exactas: aproximadas (S).
+  function dseFace(kind = "8610") {
+    const cv = document.createElement("canvas"); cv.width = 490; cv.height = 368; const c = cv.getContext("2d");
+    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
+    const rr = (x, y, w, h, r, f) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fillStyle = f; c.fill(); };
+    const key = (x, y, w, h, sym, col = "#d9dde3") => { rr(x, y, w, h, 7, "#2a2e35"); rr(x + 2, y + 2, w - 4, h - 5, 6, "#353a43"); c.fillStyle = col; c.font = "700 20px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(sym, x + w / 2, y + h / 2); c.textAlign = "left"; c.textBaseline = "alphabetic"; };
+    return { tx, draw(lines, bg, leds = {}) {
+      rr(0, 0, 490, 368, 18, "#101215"); rr(8, 8, 474, 352, 14, "#1b1e23");
+      c.fillStyle = "#8b93a0"; c.font = "600 15px sans-serif"; c.fillText(`DSE${kind} MKII`, 24, 34);
+      // pantalla (≈ 4.3 in)
+      rr(22, 46, 300, 178, 6, "#05070a"); rr(28, 52, 288, 166, 3, bg);
+      c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(28, 52, 288, 26); c.fillStyle = "#f4f6ff"; c.font = "600 15px sans-serif"; c.fillText(kind === "8610" ? "Generador" : "Red / barra", 36, 70);
+      c.font = "700 27px ui-monospace,monospace"; lines.forEach((l, i) => c.fillText(String(l).slice(0, 16), 36, 112 + i * 36));
+      // LED de estado a la derecha de la pantalla
+      [["Alarma", leds.alarm ? "#ff3b30" : "#3a1512"], ["Disponible", leds.ok ? "#30d27c" : "#123a22"], [kind === "8610" ? "52G cerrado" : "52R cerrado", leds.cb ? "#ff3b30" : "#3a1512"]].forEach(([t, col], i) => {
+        c.beginPath(); c.arc(346, 70 + i * 34, 8, 0, 7); c.fillStyle = col; c.fill(); c.fillStyle = "#8b93a0"; c.font = "500 13px sans-serif"; c.fillText(t, 360, 75 + i * 34); });
+      // cruz de navegación
+      key(384, 170, 44, 34, "▲"); key(338, 206, 44, 34, "◀"); key(384, 206, 44, 34, "✓"); key(430, 206, 44, 34, "▶"); key(384, 242, 44, 34, "▼");
+      // fila inferior: parar/rearmar, manual, auto, arrancar, abrir y cerrar interruptor, silenciar/prueba de lámparas
+      const row = [["O", "#ff5a4d"], ["✋"], ["AUTO"], ["I", "#3fdc8a"], ["○—", "#ffb22e"], ["●—", "#3fdc8a"], ["🔇"]];
+      row.forEach(([s, col], i) => key(22 + i * 64, 298, 56, 46, s, col));
+      tx.needsUpdate = true; } };
+  }
+  // EMCP 4.4 en la caja de bornes del alternador: pantalla monocroma y teclado (réplica aproximada)
+  function emcpFace() {
+    const cv = document.createElement("canvas"); cv.width = 300; cv.height = 230; const c = cv.getContext("2d");
+    c.fillStyle = "#1c1d20"; c.fillRect(0, 0, 300, 230); c.fillStyle = "#c9a400"; c.fillRect(0, 0, 300, 8);
+    c.fillStyle = "#99a36a"; c.fillRect(20, 24, 170, 100); c.fillStyle = "#1c2410"; c.font = "700 17px monospace"; ["1800 RPM", "480 V 60.0Hz", "AUTO  RUN"].forEach((l, i) => c.fillText(l, 28, 52 + i * 26));
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) { c.fillStyle = "#3a3d44"; c.fillRect(204 + k * 30, 28 + r * 32, 24, 24); }
+    [["#d33a2f", "STOP"], ["#3b3f46", "MAN"], ["#2fbf71", "AUTO"]].forEach(([col, t], i) => { c.fillStyle = col; c.fillRect(22 + i * 62, 150, 52, 40); c.fillStyle = "#fff"; c.font = "600 12px sans-serif"; c.fillText(t, 28 + i * 62, 175); });
+    c.fillStyle = "#c33"; c.beginPath(); c.arc(258, 172, 26, 0, 7); c.fill(); c.fillStyle = "#e8c000"; c.beginPath(); c.arc(258, 172, 32, 0, 7); c.lineWidth = 6; c.strokeStyle = "#e8c000"; c.stroke();
+    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; return tx;
+  }
+  // placa del grupo (datos de la placa EG088 del repositorio: C32 · SR5 armazón 1402)
+  function plateTx() {
+    const cv = document.createElement("canvas"); cv.width = 320; cv.height = 180; const c = cv.getContext("2d");
+    c.fillStyle = "#d8d9d4"; c.fillRect(0, 0, 320, 180); c.strokeStyle = "#555"; c.lineWidth = 4; c.strokeRect(4, 4, 312, 172);
+    c.fillStyle = "#222"; c.font = "700 20px sans-serif"; c.fillText("GENERATOR SET", 16, 32);
+    c.font = "500 15px monospace"; ["Motor C32 · 1800 rpm", "Alternador SR5 · 1402", "Prime 910 kW · 1137 kVA", "480 V · 1368 A · 60 Hz", "FP 0.8 · 4 polos · clase H"].forEach((l, i) => c.fillText(l, 16, 58 + i * 23));
+    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; return tx;
+  }
+  const finTx = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#2b2e32"; c.fillRect(0, 0, 128, 128); c.fillStyle = "#16181b"; for (let x = 0; x < 128; x += 4) c.fillRect(x, 0, 2, 128); c.fillStyle = "rgba(0,0,0,.5)"; for (let y = 0; y < 128; y += 16) c.fillRect(0, y, 128, 2); const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6, 6); return t; })();
+  const louvTx = (() => { const cv = document.createElement("canvas"); cv.width = 64; cv.height = 128; const c = cv.getContext("2d"); c.fillStyle = "#e9ad00"; c.fillRect(0, 0, 64, 128); c.fillStyle = "#1a1b1d"; for (let y = 8; y < 128; y += 14) c.fillRect(6, y, 52, 6); const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.repeat.set(10, 1); return t; })();
+
+  /* ---------- grupo electrógeno: motor C32 (V12) + alternador SR5 + EMCP 4.4, sobre bastidor ----------
+     Dimensiones de la ficha comercial del grupo abierto C32 60 Hz: largo 4166–4387 mm, ancho 1684–2228 mm, alto 2162–2194 mm,
+     peso seco 6668–7600 kg. Disposición: radiador al frente, motor, volante, alternador; turbos y filtros de aire hacia el alternador. */
+  const CATY = M(0xf0b000, { roughness: 0.42, metalness: 0.15 }), BLK = M(0x1c1e21, { roughness: 0.55 }), STEEL = M(0x9aa0a8, { metalness: 0.75, roughness: 0.32 }),
+    HOT = M(0x6d6158, { metalness: 0.6, roughness: 0.5 }), ALU = M(0xc4c8cc, { metalness: 0.8, roughness: 0.28 }), RUB = M(0x111214, { roughness: 0.9 });
+  const cyl = (r, l, mat, x, y, z, axis, parent, seg = 20) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, l, seg), mat); if (axis === "x") m.rotation.z = Math.PI / 2; if (axis === "z") m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const hose = (pts, r, mat, parent) => { const cu = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))); const m = new T.Mesh(new T.TubeGeometry(cu, 24, r, 8, false), mat); m.castShadow = true; parent.add(m); return m; };
+  function genset(g) {
+    // bastidor (dos largueros en C y travesaños) y aisladores
+    for (const z of [-0.82, 0.82]) { box(4.3, 0.28, 0.14, BLK, 0, 0, z, g); box(4.3, 0.04, 0.3, BLK, 0, 0.24, z - Math.sign(z) * 0.08, g); for (let k = -3; k <= 3; k++) cyl(0.05, 0.16, M(0x050505), k * 0.6, 0.14, z * 1.09, "z", g, 10); }
+    for (let k = -1; k <= 1; k++) box(0.12, 0.2, 1.6, BLK, k * 1.6, 0.04, 0, g);
+    box(4.1, 0.03, 1.5, M(0x2a2c30), 0, 0.2, 0, g);
+    // radiador con marco amarillo, panal y tanque superior; protección del ventilador
+    const rad = new T.Group(); rad.position.set(-1.98, 0.28, 0); g.add(rad);
+    box(0.26, 1.86, 1.9, CATY, 0, 0, 0, rad);
+    const core = new T.Mesh(new T.PlaneGeometry(1.7, 1.6), new T.MeshStandardMaterial({ map: finTx, roughness: 0.8 })); core.rotation.y = -Math.PI / 2; core.position.set(-0.135, 0.94, 0); rad.add(core);
+    box(0.3, 0.16, 1.4, CATY, 0.02, 1.86, 0, rad); cyl(0.06, 0.08, BLK, 0.05, 2.06, 0.5, null, rad);
+    cyl(0.78, 0.18, BLK, 0.26, 0.98, 0, "x", rad, 28); cyl(0.7, 0.2, M(0x2a2c2f, { wireframe: true }), 0.3, 0.98, 0, "x", rad, 18);
+    hose([[0.2, 1.75, -0.45], [0.55, 1.75, -0.4], [0.7, 1.55, -0.3]], 0.06, RUB, rad); hose([[0.2, 0.35, 0.5], [0.55, 0.35, 0.45], [0.7, 0.55, 0.35]], 0.065, RUB, rad);
+    // motor C32: cárter, bloque, dos bancadas en V con tapas de balancines, múltiple de admisión con posenfriador
+    const eng = new T.Group(); g.add(eng);
+    box(1.95, 0.36, 0.95, CATY, -0.45, 0.28, 0, eng);             // cárter de aceite
+    box(2.0, 0.72, 1.0, CATY, -0.45, 0.64, 0, eng);               // bloque
+    box(0.25, 1.0, 1.15, CATY, -1.55, 0.5, 0, eng);               // tapa delantera / bomba de agua
+    cyl(0.17, 0.12, STEEL, -1.72, 0.85, 0, "x", eng, 24);          // amortiguador de vibración
+    for (const s of [-1, 1]) {
+      const bank = new T.Group(); bank.position.set(-0.45, 1.36, s * 0.27); bank.rotation.x = -s * 0.52; eng.add(bank);
+      box(1.9, 0.38, 0.46, CATY, 0, 0, 0, bank);                // culatas
+      box(1.86, 0.12, 0.4, CATY, 0, 0.38, 0, bank);              // tapas de balancines
+      for (let k = 0; k < 6; k++) cyl(0.025, 0.05, BLK, -0.78 + k * 0.31, 0.53, 0, null, bank, 8);
+      hose([[-1.0, 1.25, s * 0.66], [-0.2, 1.3, s * 0.7], [0.55, 1.4, s * 0.62], [0.85, 1.75, s * 0.38]], 0.075, HOT, eng); // múltiple de escape
+      for (let k = 0; k < 6; k++) cyl(0.04, 0.14, HOT, -1.2 + k * 0.31, 1.28, s * 0.6, "z", eng, 8);
+      // filtros de combustible y aceite del lado de servicio
+    }
+    box(1.7, 0.2, 0.34, ALU, -0.5, 1.78, 0, eng);                 // múltiple de admisión / posenfriador
+    for (const z of [0.5, 0.62]) cyl(0.055, 0.22, M(0xd8d8d0), -0.1 + (z - 0.5) * 2, 0.95, z, null, eng, 14); // filtros de combustible
+    for (const x of [-1.0, -0.8]) cyl(0.07, 0.26, M(0xe8e3d4), x, 0.72, 0.6, null, eng, 14);                     // filtros de aceite
+    cyl(0.09, 0.32, BLK, 0.42, 0.72, -0.5, "x", eng, 14);            // motor de arranque
+    const ecm = box(0.4, 0.3, 0.07, BLK, -1.2, 0.98, 0.56, eng); for (let k = 0; k < 6; k++) box(0.36, 0.02, 0.02, M(0x34373c), -1.2, 1.0 + k * 0.045, 0.6, eng); // ECM ADEM (aletas)
+    box(0.12, 0.06, 0.05, M(0x30343a), -1.2, 1.3, 0.56, eng);       // conector J1939 del ECM
+    // turbos (2) y filtros de aire (2) hacia el alternador
+    for (const s of [-1, 1]) {
+      const tb = new T.Group(); tb.position.set(0.82, 1.82, s * 0.34); eng.add(tb);
+      const tur = new T.Mesh(new T.TorusGeometry(0.13, 0.07, 10, 20), HOT); tur.rotation.y = Math.PI / 2; tur.position.x = -0.08; tb.add(tur);
+      const cmp = new T.Mesh(new T.TorusGeometry(0.12, 0.06, 10, 20), ALU); cmp.rotation.y = Math.PI / 2; cmp.position.x = 0.12; tb.add(cmp);
+      cyl(0.09, 0.3, STEEL, 0.02, 0, 0, "x", tb, 14);
+      cyl(0.12, 0.28, HOT, -0.08, 0.2, 0, null, tb, 14);           // codo de salida de escape
+      box(0.32, 0.03, 0.32, STEEL, -0.08, 0.33, 0, tb);            // brida de salida
+      cyl(0.22, 0.6, BLK, 1.05, 1.98, s * 0.58, "z", g, 22);         // filtro de aire
+      cyl(0.235, 0.06, M(0x3a3d42), 1.05, 1.98, s * 0.9, "z", g, 22);
+      hose([[1.05, 1.98, s * 0.3], [0.95, 1.9, s * 0.25], [0.94, 1.82, s * 0.34]], 0.07, BLK, g);
+    }
+    // carcasa del volante y alternador SR5 (rejillas, patas, caja de bornes con EMCP 4.4 y placa)
+    cyl(0.64, 0.26, CATY, 0.72, 1.04, 0, "x", g, 30);
+    const alt = cyl(0.72, 1.3, new T.MeshStandardMaterial({ map: louvTx, roughness: 0.45, metalness: 0.1 }), 1.5, 1.04, 0, "x", g, 32);
+    cyl(0.74, 0.08, CATY, 0.88, 1.04, 0, "x", g, 32); cyl(0.74, 0.08, CATY, 2.12, 1.04, 0, "x", g, 32); cyl(0.5, 0.06, BLK, 2.16, 1.04, 0, "x", g, 24);
+    for (const x of [1.05, 1.95]) for (const z of [-0.55, 0.55]) box(0.18, 0.3, 0.2, CATY, x, 0.26, z, g);
+    const tbx = box(0.72, 0.62, 0.62, CATY, 1.52, 1.55, 0.48, g);  // caja de bornes T1–T6 y CDVR
+    const emcp = new T.Mesh(new T.PlaneGeometry(0.3, 0.23), new T.MeshBasicMaterial({ map: emcpFace(), toneMapped: false })); emcp.position.set(1.5, 1.9, 0.795); g.add(emcp);
+    const plate = new T.Mesh(new T.PlaneGeometry(0.2, 0.11), new T.MeshStandardMaterial({ map: plateTx(), roughness: 0.4, metalness: 0.4 })); plate.position.set(1.3, 0.62, 0.62); plate.rotation.x = -0.9; g.add(plate);
+    box(0.2, 0.2, 0.18, BLK, 1.52, 1.28, 0.86, g);                 // salida de cables al canal
+    // baterías 24 V (2 × 12 V) en el bastidor, junto al radiador
+    for (const z of [-0.55, -0.2]) { box(0.5, 0.25, 0.22, M(0x16171a), -1.45, 0.24, z, g); cyl(0.025, 0.04, M(0xc0392b), -1.6, 0.51, z, null, g, 8); cyl(0.025, 0.04, M(0x222222), -1.3, 0.51, z, null, g, 8); }
+    // tanque de combustible en la base (S): indicador de nivel y tapa de llenado del lado de servicio
+    box(0.16, 0.2, 0.04, M(0xe8e8e8), 1.95, 0.05, 0.9, g); box(0.1, 0.1, 0.02, M(0x30a46c), 1.95, 0.1, 0.93, g); cyl(0.06, 0.08, BLK, 2.08, 0.3, 0.75, null, g, 12);
+    // escape de la instalación: fuelle y tubo con sombrerete (S)
+    const outs = [];
+    for (const s of [-1, 1]) { const x = 0.74, z = s * 0.34; cyl(0.11, 0.25, M(0x8e9298, { metalness: 0.8, roughness: 0.4, wireframe: false }), x, 2.36, z, null, g, 16); cyl(0.12, 1.0, STEEL, x, 2.98, z, null, g, 16);
+      const capm = new T.Mesh(new T.CylinderGeometry(0.02, 0.17, 0.08, 16), STEEL); capm.position.set(x, 3.52, z); capm.rotation.z = 0.5; g.add(capm); outs.push([x, 3.5, z]); }
+    return { eng, ecm, alt, tbx, outs };
+  }
+  // tablero del grupo: sección de control (DSE8610 MKII, lámparas, selector, seta) + sección del 52G (2000 A, extraíble)
+  function panel(p, i) {
+    box(1.3, 0.1, 0.62, BLK, 0, 0, 0, p);                                  // zócalo
+    const enc = M(0xdcdfe2, { roughness: 0.5 });
+    box(1.3, 2.0, 0.6, enc, 0, 0.1, 0, p);
+    box(0.012, 1.94, 0.01, M(0x8a8f96), -0.05, 0.13, 0.305, p);             // junta entre puertas
+    for (const x of [-0.08, 0.6]) box(0.03, 0.16, 0.04, M(0x30343a, { metalness: 0.5 }), x, 1.0, 0.32, p);   // manijas
+    const cut = new T.Mesh(new T.PlaneGeometry(0.222, 0.162), M(0x050505)); cut.position.set(-0.36, 1.58, 0.302); p.add(cut);   // recorte 220 × 160 mm (S)
+    const face = dseFace("8610"); const fm = new T.Mesh(new T.PlaneGeometry(0.245, 0.184), new T.MeshBasicMaterial({ map: face.tx, toneMapped: false })); fm.position.set(-0.36, 1.58, 0.312); p.add(fm);
+    const lampM = (c) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.15, toneMapped: false });
+    const lamps = [0x30a46c, 0xe5484d, 0xf2c40f].map((c, k) => { const l = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.03, 16), lampM(c)); l.rotation.x = Math.PI / 2; l.position.set(-0.48 + k * 0.08, 1.3, 0.315); p.add(l); return l; });
+    const sel = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.03, 16), M(0x1c1e21)); sel.rotation.x = Math.PI / 2; sel.position.set(-0.22, 1.3, 0.315); p.add(sel); box(0.012, 0.05, 0.012, M(0xeeeeee), -0.22, 1.28, 0.33, p);
+    const es = new T.Mesh(new T.CylinderGeometry(0.045, 0.035, 0.05, 20), M(0xd1281f, { roughness: 0.3 })); es.rotation.x = Math.PI / 2; es.position.set(-0.36, 1.1, 0.33); p.add(es);
+    const esb = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.012, 20), M(0xf2c40f)); esb.rotation.x = Math.PI / 2; esb.position.set(-0.36, 1.1, 0.307); p.add(esb);
+    // frente del interruptor 52G (ACB) visto por la ventana de la puerta derecha
+    box(0.5, 0.42, 0.04, M(0x2b2e33), 0.3, 0.75, 0.29, p);
+    const win = new T.Mesh(new T.PlaneGeometry(0.1, 0.07), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win.position.set(0.2, 1.0, 0.315); p.add(win);
+    for (const [x, c] of [[0.36, 0x2fbf71], [0.44, 0xd33a2f]]) { const b = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.02, 14), M(c)); b.rotation.x = Math.PI / 2; b.position.set(x, 1.0, 0.315); p.add(b); }
+    box(0.36, 0.08, 0.02, M(0x111315), 0.3, 0.8, 0.312, p);                // manija de carga del resorte
+    // placa de identificación
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const c = cv.getContext("2d"); c.fillStyle = "#f4f4f0"; c.fillRect(0, 0, 256, 64); c.fillStyle = "#111"; c.font = "700 30px sans-serif"; c.fillText(`+G${i + 1}  -A1`, 14, 30); c.font = "500 16px sans-serif"; c.fillText("Control y 52G 2000 A · 480 V", 14, 54);
+    const nt = new T.CanvasTexture(cv); nt.encoding = T.sRGBEncoding; const np = new T.Mesh(new T.PlaneGeometry(0.3, 0.075), new T.MeshBasicMaterial({ map: nt, toneMapped: false })); np.position.set(-0.3, 1.88, 0.31); p.add(np);
+    return { face, fm, win, lamps };
   }
 
   /* grupos */
   const G = XS.map((x, i) => {
-    const g = new T.Group(); g.name = `G${i + 1}_GRUPO`; g.position.set(x, 0, ZG); scene.add(g);
-    box(5.2, 0.3, 1.9, M(0x2b2e33), 0, 0, 0, g); // bastidor
-    const eng = box(2.5, 1.5, 1.4, M(0xd9a520, { roughness: 0.45 }), -0.7, 0.3, 0, g); // motor
-    box(2.3, 0.35, 1.2, M(0x3a3d42), -0.7, 1.8, 0, g); // tapa de válvulas
-    const alt = new T.Mesh(new T.CylinderGeometry(0.72, 0.72, 1.4, 32), M(0x4b5563, { metalness: 0.4 })); alt.rotation.z = Math.PI / 2; alt.position.set(1.3, 1.1, 0); alt.castShadow = true; g.add(alt);
-    box(0.35, 2.0, 1.8, M(0x30343a), -2.3, 0.3, 0, g); // radiador
-    const stack = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 1.2, 16), M(0x8b8f96, { metalness: 0.6 })); stack.position.set(-0.4, 2.7, 0.3); g.add(stack);
-    const puffs = []; for (let k = 0; k < 14; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTx, color: 0x8d9095, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = k / 14; s.visible = false; scene.add(s); puffs.push(s); }
-    box(0.5, 0.5, 0.35, M(0x1f2226), 0.6, 0.75, 0.86, g); // caja de bornes del alternador
-    const ecu = box(0.4, 0.3, 0.12, M(0x1f2226), -1.2, 1.2, 0.76, g); // ECU
-    // tablero del grupo
+    const g = new T.Group(); g.name = `G${i + 1}_GRUPO_C32`; g.position.set(x, 0, ZG); scene.add(g);
+    const gs = genset(g), eng = gs.eng;
     const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p);
-    box(1.0, 2.1, 0.6, M(0xe9eaec), 0, 0, 0, p);
-    const face = dseFace(); const fm = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: face.tx, toneMapped: false }));
-    fm.position.set(-0.15, 1.55, 0.305); p.add(fm);
-    const beacon = new T.Mesh(new T.SphereGeometry(0.1, 16, 10), new T.MeshStandardMaterial({ color: 0x777777, emissive: 0, toneMapped: false })); beacon.position.set(0.3, 2.18, 0.1); p.add(beacon);
-    const win = new T.Mesh(new T.PlaneGeometry(0.14, 0.1), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win.position.set(0.25, 0.8, 0.305); p.add(win);
-    // conexiones de este grupo
-    const pw = tube([[x + 1.3, 0.05, ZG + 0.9], [x + 1.3, 0.05, ZP - 0.4], [x + 0.2, 0.05, ZP - 0.4], [x + 0.2, 0.4, ZP - 0.3]], 0.07, M(0x1b1d21)); // alternador → 52G (cable en canal)
-    const pb = tube([[x + 0.2, 0.05, ZP + 0.3], [x + 0.2, 0.05, ZB - 0.6], [x + 0.2, 0.5, ZB - 0.45]], 0.07, M(0x1b1d21)); // 52G → barra común
-    const j = tube([[x - 1.2, 1.35, ZG + 0.85], [x - 1.2, 0.12, ZG + 1.1], [x - 0.35, 0.12, ZP - 0.3], [x - 0.35, 0.6, ZP - 0.3]], 0.035, M(0xe57610, { emissive: 0, roughness: 0.5 })); // J1939
-    const lab = label(`<b>G${i + 1}</b> · DSE8610 MKII<br><span>—</span>`, [x, 3.0, ZP]);
-    return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false, puffs };
+    const pn = panel(p, i), face = pn.face, fm = pn.fm, win = pn.win;
+    const beacon = new T.Mesh(new T.SphereGeometry(0.09, 16, 10), new T.MeshStandardMaterial({ color: 0x777777, emissive: 0, toneMapped: false })); beacon.position.set(0.5, 2.2, 0.1); p.add(beacon);
+    box(0.06, 0.12, 0.06, M(0x30343a), 0.5, 2.1, 0.1, p);
+    const puffs = []; for (let k = 0; k < 14; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTx, color: 0x8d9095, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = k / 14; s.userData.o = gs.outs[k % 2]; s.visible = false; scene.add(s); puffs.push(s); }
+    // conexiones de este grupo: fuerza desde la caja de bornes al canal y al 52G; 52G a barra; J1939 ECM → EMCP → DSE
+    const pw = tube([[x + 1.52, 1.2, ZG + 0.95], [x + 1.52, 0.05, ZG + 1.05], [x + 1.52, 0.05, ZP - 0.45], [x + 0.3, 0.05, ZP - 0.45], [x + 0.3, 0.4, ZP - 0.32]], 0.07, M(0x1b1d21));
+    const pb = tube([[x + 0.3, 0.05, ZP + 0.32], [x + 0.3, 0.05, ZB - 0.6], [x + 0.3, 0.5, ZB - 0.45]], 0.07, M(0x1b1d21));
+    const j = tube([[x - 1.2, 0.92, ZG + 0.62], [x - 1.2, 0.34, ZG + 0.92], [x + 1.25, 0.34, ZG + 0.92], [x + 1.25, 1.8, ZG + 0.84], [x + 1.36, 1.8, ZG + 0.84], [x + 1.36, 0.12, ZG + 1.05], [x - 0.4, 0.12, ZP - 0.45], [x - 0.4, 1.3, ZP - 0.3]], 0.03, M(0xe57610, { emissive: 0, roughness: 0.5 }));
+    const lab = label(`<b>G${i + 1}</b> · C32 · DSE8610 MKII<br><span>—</span>`, [x, 3.0, ZP]);
+    return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false, puffs, lamps: pn.lamps };
   });
 
   /* barra común (celdas) con DSE8660 y red */
@@ -133,7 +255,7 @@ window.Planta3D = function (host, opts = {}) {
   label("<b>Barra común</b> 480 V · 60 Hz", [(BX0 + BX1) / 2 - 6, 2.9, ZB], "wide");
   const m8660 = new T.Group(); m8660.name = "DSE8660_52R"; m8660.position.set(X86, 0, ZB); scene.add(m8660);
   box(1.4, 2.2, 1.2, M(0xe9eaec), 0, 0, 0, m8660);
-  const f86 = dseFace(); const f86m = new T.Mesh(new T.PlaneGeometry(0.44, 0.34), new T.MeshBasicMaterial({ map: f86.tx, toneMapped: false })); f86m.position.set(-0.3, 1.6, 0.61); m8660.add(f86m);
+  const f86 = dseFace("8660"); const f86m = new T.Mesh(new T.PlaneGeometry(0.245, 0.184), new T.MeshBasicMaterial({ map: f86.tx, toneMapped: false })); f86m.position.set(-0.3, 1.6, 0.61); m8660.add(f86m);
   const win52R = new T.Mesh(new T.PlaneGeometry(0.16, 0.12), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win52R.position.set(0.3, 0.8, 0.61); m8660.add(win52R);
   label("<b>DSE8660 MKII</b> · 52R a la red<br><span>abierto · isla</span>", [X86, 2.9, ZB]);
   tube([[BX1 - 0.2, 1.8, ZB], [X86 - 0.7, 1.8, ZB]], 0.08, M(0xc8834d, { metalness: 0.7 }));
@@ -180,11 +302,12 @@ window.Planta3D = function (host, opts = {}) {
       g.win.material.color.set([0x30a46c, 0xe5484d, 0xf2c40f][s.g52]);
       g.run = s.rpm > 300; g.kw = s.kw; g.g52 = s.g52;
       g.j.material.emissive.set(g.run ? 0xe57610 : 0); g.j.material.emissiveIntensity = g.run ? 0.6 : 0;
-      g.lab.innerHTML = `<b>G${i + 1}</b> · DSE8610 MKII${i === 0 ? " · <i>simulado</i>" : ""}<br><span class="${s.warn ? "w" : ""}">${s.txt}</span>`;
-      g.face.draw(s.scr, s.b === "trip" ? "#5a1714" : "#173a8f");
+      g.lab.innerHTML = `<b>G${i + 1}</b> · C32 · DSE8610 MKII${i === 0 ? " · <i>simulado</i>" : ""}<br><span class="${s.warn ? "w" : ""}">${s.txt}</span>`;
+      g.face.draw(s.scr, s.b === "trip" ? "#5a1714" : "#173a8f", { alarm: s.b === "trip" || s.warn, ok: s.rpm > 300, cb: s.g52 === 1 });
+      [s.g52 !== 1, s.g52 === 1, s.b === "trip" || !!s.warn].forEach((on, k) => (g.lamps[k].material.emissiveIntensity = on ? 1.3 : 0.08));
     });
     msc.forEach((m, i) => { const ok = !(i === 0 && state.mscFail); m.material.color.set(ok ? 0x3e63dd : 0xff4a3d); m.userData.ok = ok; });
-    f86.draw(state.f86 || ["BARRA OK", `${state.total.toFixed(0)} kW`, "52R abierto"], state.f86bg || "#173a8f");
+    f86.draw(state.f86 || ["BARRA OK", `${state.total.toFixed(0)} kW`, "52R abierto"], state.f86bg || "#173a8f", { cb: !!state.r52, ok: true, alarm: state.f86bg === "#5a1714" });
     win52R.material.color.set(state.r52 ? 0xe5484d : 0x30a46c);
   }
 
@@ -234,12 +357,12 @@ window.Planta3D = function (host, opts = {}) {
     if (fly && api.orbit) { const k = Math.min(1, (now - fly.t0) / fly.ms), e = 1 - (1 - k) ** 3; camera.position.lerpVectors(fly.a, fly.b, e); controls.target.lerpVectors(fly.ta, fly.tb, e); if (k >= 1) fly = null; }
     const t = now / 1000;
     G.forEach((g, i) => {
-      g.eng.position.y = 0.3 + 0.75 + (g.run ? Math.sin(t * 90 + i) * 0.006 : 0);
+      g.eng.position.y = g.run ? Math.sin(t * 90 + i) * 0.004 : 0;
       const on = g.g52 === 1 && g.kw > 1, sp = 0.15 + (g.kw / 910) * 0.5;
       parts[i].forEach((s, k) => { s.visible = on; if (!on) return; const u = (t * sp + k / 6) % 1; const c = u < 0.62 ? g.pw.userData.curve : g.pb.userData.curve; s.position.copy(c.getPointAt(u < 0.62 ? u / 0.62 : (u - 0.62) / 0.38)); });
     });
     G.forEach((g, i) => g.puffs.forEach((s) => { const u = (s.userData.life += dt * 0.35) % 1; s.userData.life = u; s.visible = g.run;
-      if (!g.run) return; s.position.set(g.x - 0.4 + u * 1.6 + Math.sin(t + i) * 0.1, 3.35 + u * 3.2, ZG + 0.3 + u * 0.5); s.scale.setScalar(0.35 + u * 2.2); s.material.opacity = 0.32 * (1 - u) * Math.min(1, u * 8); }));
+      if (!g.run) return; s.position.set(g.x + s.userData.o[0] + u * 1.6 + Math.sin(t + i) * 0.1, s.userData.o[1] + u * 3.2, ZG + s.userData.o[2] + u * 0.5); s.scale.setScalar(0.35 + u * 2.2); s.material.opacity = 0.32 * (1 - u) * Math.min(1, u * 8); }));
     loadParts.forEach((s, k) => { s.visible = S.total > 1; s.position.copy(loadCurve.getPointAt((t * 0.35 + k / 8) % 1)); });
     busMat.emissive.set(S.total > 1 ? 0xff8a1e : 0); busMat.emissiveIntensity = 0.15 + 0.1 * Math.sin(t * 3);
     msc.forEach((m) => { m.material.emissive.set(m.userData.ok ? 0x3e63dd : 0xff4a3d); m.material.emissiveIntensity = m.userData.ok ? 0.4 + 0.4 * Math.sin(t * 6) : 0.8 * (Math.sin(t * 8) > 0); });

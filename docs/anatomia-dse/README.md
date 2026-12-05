@@ -1,6 +1,6 @@
 # Anatomía del tablero de grupo con DSE8610 MKII
 
-Documento **ANAT-DSE-001 · Rev. B · para revisión**. PDF imprimible en `export/ANAT-DSE-001-revB.pdf` (A4, generado con la hoja de impresión de la página).
+Documento **ANAT-DSE-001 · Rev. D · para revisión**. PDF imprimible en `export/ANAT-DSE-001-revB.pdf` (A4, generado con la hoja de impresión de la página).
 
 Página didáctica de un solo archivo (`index.html`) para formación en puesta en marcha de
 grupos electrógenos en paralelo. Abre sin servidor; la vista 3D carga Three.js r147 desde
@@ -17,6 +17,9 @@ jsdelivr y, si no hay WebGL, muestra el dibujo isométrico.
 | **Operar** | Simulación en tiempo real (`sim.js`): arranque → subida → calentamiento → sincronismo → cierre 52G → toma de carga → paralelo → descarga → enfriamiento. Fallas: TC invertido (disparo 32), rotación de fases (cierre bloqueado), MSC cortado (droop), paro de emergencia. |
 | **Recorrido** | 11 pasos con resaltado de piezas, error típico de campo y pregunta con explicación. |
 | **Unifilar** | Planta completa (G1–G4, 52G, TC, barra, 52R, T-01, carga, DSE8610/DSE8660, MSC) en IEC 60617, con estado en vivo desde la simulación. |
+| **Grupo C32 en 3D** | Motor C32 V12 con cárter, bancadas en V, posenfriador, 2 turbos, 2 filtros de aire, ECM con conector J1939, baterías 24 V; alternador SR5 con rejillas, caja de bornes T1–T6, EMCP 4.4 y placa (datos de la placa EG088: 1137 kVA prime, 480 V, 1368 A). Medidas de la ficha comercial del grupo abierto 60 Hz: largo 4166–4387 mm, ancho 1684–2228 mm, alto 2162–2194 mm. Tablero de cada grupo con DSE8610 MKII a escala (245 × 184 mm), lámparas, selector, seta y frente del 52G. |
+| **Cableado a borne** | Regleta trasera del DSE8610 MKII por bloques (hoja de datos 8610-02: 1–2 alimentación, 3 paro, 7–14 salidas E–L, 20–22 MSC redundante, 26–28 ECU J1939, 32–34 MSC, 35–36 gobernador, 38–39 AVR, 40–43 relés libres, 44–47 tensión grupo, 48–51 tensión barra, 52–56 TC, 59–70 entradas, 71–76 RS485) y cables W01–W14 por grupo con código, color y bornes. Arquitectura: ECM → EMCP 4.4 → DSE por J1939 (TSC1), bias de tensión al CDVR. El orden dentro de cada bloque se toma de 053-182. |
+| **Configuración** | Parámetros por página para DSE8610 MKII (G1–G4), DSE8660 MKII (red, transferencia, desacople IEEE 1547-2018 cat. II), EMCP 4.4 / ECM / CDVR y plan de red de datos, con su fuente o (S). |
 | **Lista de conexiones** | 15 enlaces: fuerza, PE, TC, tensiones, control 52G, paro de emergencia, J1939, MSC, DSENet, Ethernet, RS485, con cable y regla de instalación. |
 | **Registro de supuestos** | S-01…S-12 con valor usado, cómo se confirma y estado; control de revisiones y bloque de firmas. |
 | Comparativa, BOM, SCADA (GenComm), listas de pre/puesta en marcha, fallas y juego de 3 niveles | Ingeniería del tablero, separada por etapa. |
@@ -41,6 +44,7 @@ supuestos declarados: confirmar con el manual del fabricante, el estudio de coor
 | Rev. | Cambio |
 |---|---|
 | B | Entregable profesional: unifilar IEC 60617, conexiones, supuestos, firmas, PDF. |
+| D | Grupo C32 + SR5 + EMCP 4.4 según placa; DSE8610 MKII a escala; regleta de bornes; cableado a borne W01–W14; configuración de los controladores. |
 | C | Modo misión 3D con 4 niveles; cielo con degradé y estrellas, texturas de pasto, asfalto y concreto, árboles, portón, humo de escape, luces de poste y modos día / atardecer / noche. |
 
 Todo entregable queda sujeto a revisión y firma de un ingeniero colegiado.

@@ -102,7 +102,7 @@ window.Juego3D = function (pl, opts = {}) {
 
   /* ---------- obstáculos (caja x0,x1,z0,z1,alto) ---------- */
   const OB = [];
-  L.XS.forEach((x) => { OB.push([x - 2.7, x + 2.7, L.ZG - 1.05, L.ZG + 1.05, 2.9]); OB.push([x - 0.55, x + 0.55, L.ZP - 0.35, L.ZP + 0.35, 2.3]); });
+  L.XS.forEach((x) => { OB.push([x - 2.25, x + 2.25, L.ZG - 1.0, L.ZG + 1.0, 2.4]); OB.push([x - 0.67, x + 0.67, L.ZP - 0.33, L.ZP + 0.36, 2.3]); });
   OB.push([L.BX0, L.BX1, L.ZB - 0.65, L.ZB + 0.65, 2.6], [L.X86 - 0.75, L.X86 + 0.75, L.ZB - 0.65, L.ZB + 0.65, 2.3], [L.X86 - 1.0, L.X86 + 1.0, L.ZT - 0.85, L.ZT + 0.85, 2.4],
     [L.XL - 1.15, L.XL + 1.15, L.ZB - 0.75, L.ZB + 0.75, 1.7], [L.XD - 0.95, L.XD + 0.95, L.ZD - 0.45, L.ZD + 0.45, 1.5], [PAL.x - 1.15, PAL.x + 1.15, PAL.z - 0.65, PAL.z + 0.65, 0.9],
     [CART.x - 0.75, CART.x + 0.75, CART.z - 0.4, CART.z + 0.4, 1.0], [DRUM.x - 0.7, DRUM.x + 0.7, DRUM.z - 0.55, DRUM.z + 0.75, 1.0]);
@@ -117,12 +117,12 @@ window.Juego3D = function (pl, opts = {}) {
 
   /* ---------- puntos de trabajo ---------- */
   const V = (x, z) => new T.Vector3(x, 0, z);
-  const panelSpot = (i) => V(L.XS[i] - 0.15, L.ZP + 0.95);   // frente del tablero
+  const panelSpot = (i) => V(L.XS[i] - 0.36, L.ZP + 0.95);   // frente del tablero
   const backSpot = (i) => V(L.XS[i] - 0.35, L.ZP - 0.95);    // detrás del tablero: TC y salida de fuerza
   const ecuSpot = (i) => V(L.XS[i] - 1.2, L.ZG + 1.55);      // ECU del motor
-  const termSpot = (i) => V(L.XS[i] + 0.6, L.ZG + 1.55);     // caja de bornes del alternador
+  const termSpot = (i) => V(L.XS[i] + 1.5, L.ZG + 1.5);      // caja de bornes del alternador (T1–T6)
   const radSpot = (i) => V(L.XS[i] - 2.2, L.ZG + 1.55);      // radiador
-  const fuelSpot = (i) => V(L.XS[i] + 2.1, L.ZG + 1.55);     // tanque diario en la base
+  const fuelSpot = (i) => V(L.XS[i] + 2.0, L.ZG + 1.5);      // indicador y tapa del tanque de la base (S)
   const s86 = V(L.X86 + 1.25, L.ZB + 0.2);
   const SRC = { dse: PAL, msc: PAL, j1939: PAL, eth: PAL, meg: CART, rot: CART, mm: CART, fuel: DRUM };
 
