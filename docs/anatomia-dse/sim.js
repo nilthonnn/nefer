@@ -38,9 +38,11 @@
     const lag = (x, target, tau, dt) => x + (target - x) * (1 - Math.exp(-dt / tau));
     const bloqueada = () => s.alarmas.some((a) => a.nivel === "disparo");
 
+    const s0 = JSON.parse(JSON.stringify(s));
     const api = {
       FASES,
       state: s,
+      reset() { Object.assign(s, JSON.parse(JSON.stringify(s0))); },
       arrancar() {
         if (s.estop) return log("Paro de emergencia activo: libérelo y reconozca antes de arrancar.", "aviso");
         if (bloqueada()) return log("Hay un disparo sin reconocer: pulse Reconocer.", "aviso");

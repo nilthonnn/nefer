@@ -15,8 +15,23 @@ window.Planta3D = function (host, opts = {}) {
   scene.add(new T.HemisphereLight(0xf4f6ff, 0x9a9488, 0.8));
   const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(-14, 26, 18); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); scene.add(sun);
-  const floor = new T.Mesh(new T.PlaneGeometry(80, 60), new T.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.95 }));
+  const floor = new T.Mesh(new T.PlaneGeometry(140, 110), new T.MeshStandardMaterial({ color: 0x5d6066, roughness: 0.97 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  /* losa de concreto, demarcación de pasillos, cerco y postes de luz */
+  const slab = new T.Mesh(new T.BoxGeometry(36, 0.12, 24), new T.MeshStandardMaterial({ color: 0xbfc2c6, roughness: 0.92 }));
+  slab.position.set(0.5, -0.04, 3.5); slab.receiveShadow = true; scene.add(slab);
+  const paint = new T.MeshStandardMaterial({ color: 0xf2c40f, roughness: 0.7 });
+  for (const [x0, x1, z] of [[-12.5, 12, -1.75], [-12.5, 12, 2.45], [-15, 15, 7.25], [-15, 15, 9.1]]) { const l = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.012, 0.1), paint); l.position.set((x0 + x1) / 2, 0.03, z); l.receiveShadow = true; scene.add(l); }
+  const fenceMat = new T.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.5, roughness: 0.4 });
+  const FX0 = -17.5, FX1 = 18.5, FZ0 = -8.3, FZ1 = 15.3;
+  for (let x = FX0; x <= FX1 + 0.01; x += 3) for (const z of [FZ0, FZ1]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
+  for (let z = FZ0; z <= FZ1 + 0.01; z += 3) for (const x of [FX0, FX1]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
+  const meshMat = new T.MeshStandardMaterial({ color: 0x9aa1a8, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false });
+  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [FX1 - FX0, (FX0 + FX1) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 2.1), meshMat); f.position.set(x, 1.05, z); f.rotation.y = ry; scene.add(f); }
+  for (const [x, z] of [[FX0 + 0.6, FZ0 + 0.6], [FX1 - 0.6, FZ0 + 0.6], [FX0 + 0.6, FZ1 - 0.6], [FX1 - 0.6, FZ1 - 0.6]]) {
+    const pole = new T.Mesh(new T.CylinderGeometry(0.08, 0.11, 7, 10), fenceMat); pole.position.set(x, 3.5, z); pole.castShadow = true; scene.add(pole);
+    const lamp = new T.Mesh(new T.BoxGeometry(0.7, 0.15, 0.35), new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 0.6 })); lamp.position.set(x, 7, z); scene.add(lamp);
+  }
   const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...o });
   const box = (w, h, d, mat, x, y, z, parent = scene) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const tube = (pts, r, mat) => { const c = new T.CurvePath(); for (let i = 1; i < pts.length; i++) c.add(new T.LineCurve3(new T.Vector3(...pts[i - 1]), new T.Vector3(...pts[i]))); const m = new T.Mesh(new T.TubeGeometry(c, 8 * pts.length, r, 8, false), mat); scene.add(m); m.userData.curve = c; return m; };
@@ -57,7 +72,7 @@ window.Planta3D = function (host, opts = {}) {
     const pb = tube([[x + 0.2, 0.05, ZP + 0.3], [x + 0.2, 0.05, ZB - 0.6], [x + 0.2, 0.5, ZB - 0.45]], 0.07, M(0x1b1d21)); // 52G → barra común
     const j = tube([[x - 1.2, 1.35, ZG + 0.85], [x - 1.2, 0.12, ZG + 1.1], [x - 0.35, 0.12, ZP - 0.3], [x - 0.35, 0.6, ZP - 0.3]], 0.035, M(0xe57610, { emissive: 0, roughness: 0.5 })); // J1939
     const lab = label(`<b>G${i + 1}</b> · DSE8610 MKII<br><span>—</span>`, [x, 3.0, ZP]);
-    return { g, eng, beacon, win, face, pw, pb, j, lab, x, run: false };
+    return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false };
   });
 
   /* barra común (celdas) con DSE8660 y red */
@@ -132,7 +147,7 @@ window.Planta3D = function (host, opts = {}) {
   const ray = new T.Raycaster(), ptr = new T.Vector2(); let down = null;
   renderer.domElement.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
   renderer.domElement.addEventListener("pointerup", (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    if (!api.orbit || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
     const r = renderer.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(scene.children, true)[0]; if (!hit) return;
     let o = hit.object; while (o.parent && o.parent !== scene) o = o.parent;
@@ -140,11 +155,15 @@ window.Planta3D = function (host, opts = {}) {
     if (o === m8660 && opts.onPart) opts.onPart("8660");
   });
 
-  let visible = true;
+  let visible = true, prev = 0;
   const v = new T.Vector3();
+  const api = { update, view, scene, camera, controls, renderer, host, G, msc, eth, m8660, tr, desk, hook: null, orbit: true,
+    L: { XS, ZG, ZP, ZB, X86, ZT, XL, XD, ZD, XS1, BX0, BX1, FX0, FX1, FZ0, FZ1 } };
   function frame(now) {
-    requestAnimationFrame(frame); if (!visible || host.hidden || !S) return;
-    if (fly) { const k = Math.min(1, (now - fly.t0) / fly.ms), e = 1 - (1 - k) ** 3; camera.position.lerpVectors(fly.a, fly.b, e); controls.target.lerpVectors(fly.ta, fly.tb, e); if (k >= 1) fly = null; }
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - (prev || now)) / 1000); prev = now;
+    if (!visible || host.hidden || !S) return;
+    if (api.hook) api.hook(dt, now / 1000);
+    if (fly && api.orbit) { const k = Math.min(1, (now - fly.t0) / fly.ms), e = 1 - (1 - k) ** 3; camera.position.lerpVectors(fly.a, fly.b, e); controls.target.lerpVectors(fly.ta, fly.tb, e); if (k >= 1) fly = null; }
     const t = now / 1000;
     G.forEach((g, i) => {
       g.eng.position.y = 0.3 + 0.75 + (g.run ? Math.sin(t * 90 + i) * 0.006 : 0);
@@ -155,12 +174,12 @@ window.Planta3D = function (host, opts = {}) {
     busMat.emissive.set(S.total > 1 ? 0xff8a1e : 0); busMat.emissiveIntensity = 0.15 + 0.1 * Math.sin(t * 3);
     msc.forEach((m) => { m.material.emissive.set(m.userData.ok ? 0x3e63dd : 0xff4a3d); m.material.emissiveIntensity = m.userData.ok ? 0.4 + 0.4 * Math.sin(t * 6) : 0.8 * (Math.sin(t * 8) > 0); });
     eth.forEach((m, k) => { m.material.emissive.set(0x30a46c); m.material.emissiveIntensity = 0.3 + 0.3 * Math.sin(t * 4 + k); });
-    controls.update(); renderer.render(scene, camera);
+    if (api.orbit) controls.update(); renderer.render(scene, camera);
     const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
     for (const l of labels) { v.copy(l.p).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.d.style.display = vis ? "" : "none"; if (vis) l.d.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px,${(-v.y * 0.5 + 0.5) * h}px) translate(-50%,-100%)`; }
   }
   requestAnimationFrame(frame);
   new IntersectionObserver((en) => (visible = en[en.length - 1].isIntersecting)).observe(host);
   new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(host);
-  return { update, view, scene };
+  return api;
 };
