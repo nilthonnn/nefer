@@ -102,10 +102,11 @@ window.Juego3D = function (pl, opts = {}) {
 
   /* ---------- obstáculos (caja x0,x1,z0,z1,alto) ---------- */
   const OB = [];
-  L.XS.forEach((x) => { OB.push([x - 2.25, x + 2.25, L.ZG - 1.0, L.ZG + 1.0, 2.4]); OB.push([x - 0.67, x + 0.67, L.ZP - 0.33, L.ZP + 0.36, 2.3]); });
-  OB.push([L.BX0, L.BX1, L.ZB - 0.65, L.ZB + 0.65, 2.6], [L.X86 - 0.75, L.X86 + 0.75, L.ZB - 0.65, L.ZB + 0.65, 2.3], [L.X86 - 1.0, L.X86 + 1.0, L.ZT - 0.85, L.ZT + 0.85, 2.4],
+  L.XS.forEach((x) => { OB.push([x - 2.45, x + 2.45, L.ZG - 1.23, L.ZG + 1.23, 3.7]); OB.push([x - 0.67, x + 0.67, L.ZP - 0.33, L.ZP + 0.36, 2.3]); });
+  OB.push([L.BX0, L.BX1, L.ZB - 0.65, L.ZB + 0.65, 2.6], [L.X86 - 0.75, L.X86 + 0.75, L.ZB - 0.65, L.ZB + 0.65, 2.3], [L.X86 - 1.6, L.X86 + 1.6, L.ZT - 1.4, L.ZT + 1.4, 2.4],
     [L.XL - 1.15, L.XL + 1.15, L.ZB - 0.75, L.ZB + 0.75, 1.7], [L.XD - 0.95, L.XD + 0.95, L.ZD - 0.45, L.ZD + 0.45, 1.5], [PAL.x - 1.15, PAL.x + 1.15, PAL.z - 0.65, PAL.z + 0.65, 0.9],
     [CART.x - 0.75, CART.x + 0.75, CART.z - 0.4, CART.z + 0.4, 1.0], [DRUM.x - 0.7, DRUM.x + 0.7, DRUM.z - 0.55, DRUM.z + 0.75, 1.0]);
+  [L.XS[0] - 2.9, L.XS[1] - 3, L.XS[2] - 3, L.XS[3] - 3, L.XS[3] + 0.8].forEach((x) => OB.push([x - 0.06, x + 0.06, L.ZP - 0.18, L.ZP - 0.06, 2.4])); // postes de la bandeja
   const R = 0.32;
   function collide(p) {
     p.x = Math.max(L.FX0 + R, Math.min(L.FX1 - R, p.x)); p.z = Math.max(L.FZ0 + R, Math.min(L.FZ1 - R, p.z));
@@ -119,10 +120,10 @@ window.Juego3D = function (pl, opts = {}) {
   const V = (x, z) => new T.Vector3(x, 0, z);
   const panelSpot = (i) => V(L.XS[i] - 0.36, L.ZP + 0.95);   // frente del tablero
   const backSpot = (i) => V(L.XS[i] - 0.35, L.ZP - 0.95);    // detrás del tablero: TC y salida de fuerza
-  const ecuSpot = (i) => V(L.XS[i] - 1.2, L.ZG + 1.55);      // ECU del motor
-  const termSpot = (i) => V(L.XS[i] + 1.5, L.ZG + 1.5);      // caja de bornes del alternador (T1–T6)
-  const radSpot = (i) => V(L.XS[i] - 2.2, L.ZG + 1.55);      // radiador
-  const fuelSpot = (i) => V(L.XS[i] + 2.0, L.ZG + 1.5);      // indicador y tapa del tanque de la base (S)
+  const ecuSpot = (i) => V(L.XS[i] - 1.2, L.ZG + 1.6);      // ECU del motor
+  const termSpot = (i) => V(L.XS[i] + 1.5, L.ZG + 1.6);      // caja de bornes del alternador (T1–T6)
+  const radSpot = (i) => V(L.XS[i] - 2.2, L.ZG + 1.6);      // radiador
+  const fuelSpot = (i) => V(L.XS[i] + 2.0, L.ZG + 1.6);      // indicador y tapa del tanque de la base (S)
   const s86 = V(L.X86 + 1.25, L.ZB + 0.2);
   const SRC = { dse: PAL, msc: PAL, j1939: PAL, eth: PAL, meg: CART, rot: CART, mm: CART, fuel: DRUM };
 

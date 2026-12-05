@@ -14,7 +14,7 @@ window.Planta3D = function (host, opts = {}) {
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 6; controls.maxDistance = 70;
   const hemi = new T.HemisphereLight(0xf4f6ff, 0x9a9488, 0.8); scene.add(hemi);
   const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(-14, 26, 18); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); scene.add(sun);
+  sun.shadow.mapSize.set(matchMedia("(pointer:coarse)").matches ? 2048 : 4096, matchMedia("(pointer:coarse)").matches ? 2048 : 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); scene.add(sun);
   /* texturas de lienzo: pasto, asfalto y concreto con juntas (sin descargar imágenes) */
   const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(7);
   function tex(base, amp, rep, extra) {
@@ -48,11 +48,12 @@ window.Planta3D = function (host, opts = {}) {
   const stripe = (() => { const cv = document.createElement("canvas"); cv.width = 128; cv.height = 8; const c = cv.getContext("2d"); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#111" : "#f2c40f"; c.fillRect(i * 16, 0, 16, 8); } const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; return tx; })();
   const bar = new T.Mesh(new T.BoxGeometry(5.6, 0.1, 0.1), new T.MeshStandardMaterial({ map: stripe, roughness: 0.5 })); bar.position.set(-8.4 + Math.cos(1.35) * 2.8, 1.0 + Math.sin(1.35) * 2.8, FZ1); bar.rotation.z = 1.35; bar.castShadow = true; scene.add(bar);
   const gpost = new T.Mesh(new T.BoxGeometry(0.3, 1.1, 0.3), new T.MeshStandardMaterial({ color: 0xf2c40f, roughness: 0.5 })); gpost.position.set(-8.4, 0.55, FZ1); scene.add(gpost);
-  const lampMat = new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 0.6 }), poleLights = [];
+  const lampMat = new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 0.6 }), poleLights = [], lampGlows = [];
   for (const [x, z] of [[FX0 + 0.6, FZ0 + 0.6], [FX1 - 0.6, FZ0 + 0.6], [FX0 + 0.6, FZ1 - 0.6], [FX1 - 0.6, FZ1 - 0.6]]) {
     const pole = new T.Mesh(new T.CylinderGeometry(0.08, 0.11, 7, 10), fenceMat); pole.position.set(x, 3.5, z); pole.castShadow = true; scene.add(pole);
     const arm = new T.Mesh(new T.BoxGeometry(0.08, 0.08, 0.9), fenceMat); arm.position.set(x, 6.95, z - Math.sign(z - 3.5) * 0.4); scene.add(arm);
     const lamp = new T.Mesh(new T.BoxGeometry(0.7, 0.15, 0.35), lampMat); lamp.position.set(x, 7, z - Math.sign(z - 3.5) * 0.8); scene.add(lamp);
+    lampGlows.push(lamp);
     const sl = new T.SpotLight(0xffe6b8, 0, 40, 0.95, 0.55, 1.2); sl.position.copy(lamp.position); sl.target.position.set(x * 0.35, 0, 3.5 + (z - 3.5) * 0.25); scene.add(sl, sl.target); poleLights.push(sl);
   }
   /* árboles bajos alrededor del cerco y lomas lejanas (se pierden en la niebla) */
@@ -82,7 +83,15 @@ window.Planta3D = function (host, opts = {}) {
   /* humo del escape de cada grupo en marcha */
   const smokeTx = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"), g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
   const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...o });
-  const box = (w, h, d, mat, x, y, z, parent = scene) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  // aristas redondeadas (RoundedBoxGeometry): la luz marca los cantos como en una chapa doblada
+  const geoBox = (w, h, d) => { const r = Math.min(w, h, d); return T.RoundedBoxGeometry && r > 0.03 ? new T.RoundedBoxGeometry(w, h, d, 2, Math.min(0.022, r * 0.12)) : new T.BoxGeometry(w, h, d); };
+  const glowTx = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
+  const glow = (color, size, parent, x = 0, y = 0, z = 0) => { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTx, color, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })); s.scale.setScalar(size); s.position.set(x, y, z); parent.add(s); return s; };
+  const canvasTx = (w, h, draw) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4; return tx; };
+  const signTx = canvasTx(128, 112, (c) => { c.fillStyle = "#f2c40f"; c.beginPath(); c.moveTo(64, 6); c.lineTo(122, 106); c.lineTo(6, 106); c.closePath(); c.fill(); c.lineWidth = 7; c.strokeStyle = "#111"; c.stroke(); c.fillStyle = "#111"; c.beginPath(); c.moveTo(70, 34); c.lineTo(50, 72); c.lineTo(64, 72); c.lineTo(56, 96); c.lineTo(80, 60); c.lineTo(66, 60); c.lineTo(74, 34); c.fill(); });
+  const sign = (parent, x, y, z, ry = 0, s = 0.22) => { const m = new T.Mesh(new T.PlaneGeometry(s, s * 0.875), new T.MeshStandardMaterial({ map: signTx, transparent: true, alphaTest: 0.3, roughness: 0.5 })); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; };
+  lampGlows.forEach((l, k) => (lampGlows[k] = glow(0xfff0c8, 2.4, scene, l.position.x, l.position.y - 0.15, l.position.z)));
+  const box = (w, h, d, mat, x, y, z, parent = scene) => { const m = new T.Mesh(geoBox(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const tube = (pts, r, mat) => { const c = new T.CurvePath(); for (let i = 1; i < pts.length; i++) c.add(new T.LineCurve3(new T.Vector3(...pts[i - 1]), new T.Vector3(...pts[i]))); const m = new T.Mesh(new T.TubeGeometry(c, 8 * pts.length, r, 8, false), mat); scene.add(m); m.userData.curve = c; return m; };
   const XS = [-9, -3, 3, 9], ZG = -3, ZP = 3.2, ZB = 6.2;
   const labels = [];
@@ -192,17 +201,26 @@ window.Planta3D = function (host, opts = {}) {
     cyl(0.74, 0.08, CATY, 0.88, 1.04, 0, "x", g, 32); cyl(0.74, 0.08, CATY, 2.12, 1.04, 0, "x", g, 32); cyl(0.5, 0.06, BLK, 2.16, 1.04, 0, "x", g, 24);
     for (const x of [1.05, 1.95]) for (const z of [-0.55, 0.55]) box(0.18, 0.3, 0.2, CATY, x, 0.26, z, g);
     const tbx = box(0.72, 0.62, 0.62, CATY, 1.52, 1.55, 0.48, g);  // caja de bornes T1–T6 y CDVR
-    const emcp = new T.Mesh(new T.PlaneGeometry(0.3, 0.23), new T.MeshBasicMaterial({ map: emcpFace(), toneMapped: false })); emcp.position.set(1.5, 1.9, 0.795); g.add(emcp);
+    const emcp = new T.Mesh(new T.PlaneGeometry(0.3, 0.23), new T.MeshBasicMaterial({ map: emcpFace(), toneMapped: false })); emcp.position.set(1.5, 1.72, 0.795); g.add(emcp);
     const plate = new T.Mesh(new T.PlaneGeometry(0.2, 0.11), new T.MeshStandardMaterial({ map: plateTx(), roughness: 0.4, metalness: 0.4 })); plate.position.set(1.3, 0.62, 0.62); plate.rotation.x = -0.9; g.add(plate);
     box(0.2, 0.2, 0.18, BLK, 1.52, 1.28, 0.86, g);                 // salida de cables al canal
     // baterías 24 V (2 × 12 V) en el bastidor, junto al radiador
     for (const z of [-0.55, -0.2]) { box(0.5, 0.25, 0.22, M(0x16171a), -1.45, 0.24, z, g); cyl(0.025, 0.04, M(0xc0392b), -1.6, 0.51, z, null, g, 8); cyl(0.025, 0.04, M(0x222222), -1.3, 0.51, z, null, g, 8); }
     // tanque de combustible en la base (S): indicador de nivel y tapa de llenado del lado de servicio
     box(0.16, 0.2, 0.04, M(0xe8e8e8), 1.95, 0.05, 0.9, g); box(0.1, 0.1, 0.02, M(0x30a46c), 1.95, 0.1, 0.93, g); cyl(0.06, 0.08, BLK, 2.08, 0.3, 0.75, null, g, 12);
-    // escape de la instalación: fuelle y tubo con sombrerete (S)
-    const outs = [];
-    for (const s of [-1, 1]) { const x = 0.74, z = s * 0.34; cyl(0.11, 0.25, M(0x8e9298, { metalness: 0.8, roughness: 0.4, wireframe: false }), x, 2.36, z, null, g, 16); cyl(0.12, 1.0, STEEL, x, 2.98, z, null, g, 16);
-      const capm = new T.Mesh(new T.CylinderGeometry(0.02, 0.17, 0.08, 16), STEEL); capm.position.set(x, 3.52, z); capm.rotation.z = 0.5; g.add(capm); outs.push([x, 3.5, z]); }
+    // escape de la instalación (S): fuelles, colector, silenciador horizontal sobre soportes y cola con sombrerete
+    const outs = [], bel = M(0x8e9298, { metalness: 0.85, roughness: 0.38 });
+    for (const s of [-1, 1]) { const z = s * 0.34; for (let k = 0; k < 5; k++) cyl(0.125, 0.035, bel, 0.74, 2.3 + k * 0.05, z, null, g, 16); cyl(0.12, 0.55, STEEL, 0.74, 2.55, z, null, g, 16); }
+    hose([[0.74, 2.8, -0.34], [0.74, 3.05, -0.2], [0.6, 3.2, 0]], 0.12, STEEL, g); hose([[0.74, 2.8, 0.34], [0.74, 3.05, 0.2], [0.6, 3.2, 0]], 0.12, STEEL, g);
+    const sil = cyl(0.36, 2.3, M(0x5d6066, { metalness: 0.5, roughness: 0.55 }), 0.75, 3.35, 0, "x", g, 28);
+    for (const x of [-0.42, 1.92]) { const cn = new T.Mesh(new T.CylinderGeometry(0.36, 0.14, 0.2, 28), sil.material); cn.rotation.z = x < 0 ? Math.PI / 2 : -Math.PI / 2; cn.position.set(x - Math.sign(x) * -0.02, 3.35, 0); cn.castShadow = true; g.add(cn); }
+    for (const x of [0.1, 1.4]) { cyl(0.38, 0.05, STEEL, x, 3.35, 0, "x", g, 28); box(0.1, 3.52, 0.1, M(0x3d4249, { metalness: 0.4 }), x, -0.15, -1.12, g); box(0.08, 0.08, 1.12, M(0x3d4249, { metalness: 0.4 }), x, 2.95, -0.56, g); }
+    hose([[2.0, 3.35, 0], [2.15, 3.4, 0], [2.18, 3.6, 0], [2.18, 4.35, 0]], 0.13, STEEL, g);
+    const capm = new T.Mesh(new T.CylinderGeometry(0.02, 0.2, 0.1, 16), STEEL); capm.position.set(2.18, 4.42, 0.04); capm.rotation.x = 0.45; g.add(capm); outs.push([2.18, 4.5, 0], [2.18, 4.5, 0]);
+    // manchas de aceite bajo el motor (desgaste de servicio)
+    const stain = new T.Mesh(new T.CircleGeometry(0.5, 24), new T.MeshBasicMaterial({ map: smokeTx, color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false })); stain.rotation.x = -Math.PI / 2; stain.position.set(-0.6, 0.205, 0.35); stain.scale.set(1.4, 0.8, 1); g.add(stain);
+    // rótulo del grupo en la caja de bornes
+    const stn = new T.Mesh(new T.PlaneGeometry(0.34, 0.2), new T.MeshStandardMaterial({ map: canvasTx(128, 76, (c) => { c.fillStyle = "#111"; c.font = "900 70px sans-serif"; c.fillText(g.name.slice(0, 2), 14, 66); }), transparent: true, roughness: 0.5 })); stn.position.set(1.52, 2.0, 0.795); g.add(stn);
     return { eng, ecm, alt, tbx, outs };
   }
   // tablero del grupo: sección de control (DSE8610 MKII, lámparas, selector, seta) + sección del 52G (2000 A, extraíble)
@@ -227,29 +245,55 @@ window.Planta3D = function (host, opts = {}) {
     // placa de identificación
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const c = cv.getContext("2d"); c.fillStyle = "#f4f4f0"; c.fillRect(0, 0, 256, 64); c.fillStyle = "#111"; c.font = "700 30px sans-serif"; c.fillText(`+G${i + 1}  -A1`, 14, 30); c.font = "500 16px sans-serif"; c.fillText("Control y 52G 2000 A · 480 V", 14, 54);
     const nt = new T.CanvasTexture(cv); nt.encoding = T.sRGBEncoding; const np = new T.Mesh(new T.PlaneGeometry(0.3, 0.075), new T.MeshBasicMaterial({ map: nt, toneMapped: false })); np.position.set(-0.3, 1.88, 0.31); p.add(np);
+    sign(p, 0.3, 1.62, 0.312, 0, 0.16); sign(p, 0.652, 1.5, 0, Math.PI / 2, 0.2);
+    const ext = new T.Group(); ext.position.set(0.95, 0, 0.12); p.add(ext);
+    cyl(0.085, 0.5, M(0xc0141c, { roughness: 0.3 }), 0, 0.25, 0, null, ext, 18); cyl(0.04, 0.08, BLK, 0, 0.53, 0, null, ext, 10); box(0.1, 0.03, 0.03, BLK, 0.03, 0.57, 0, ext);
+    hose([[0.04, 0.55, 0], [0.1, 0.45, 0.06], [0.09, 0.2, 0.08]], 0.012, BLK, ext);
     return { face, fm, win, lamps };
   }
 
+  /* canaleta prefabricada: paredes de concreto, fondo oscuro y tapas de rejilla (una sí, una no, para ver los cables) */
+  const gratTx = canvasTx(64, 64, (c) => { c.clearRect(0, 0, 64, 64); c.fillStyle = "#7d838b"; for (let k = 0; k < 64; k += 8) { c.fillRect(k, 0, 3, 64); } c.fillRect(0, 0, 64, 4); c.fillRect(0, 30, 64, 4); });
+  gratTx.wrapS = gratTx.wrapT = T.RepeatWrapping;
+  const trenchWall = M(0x9fa2a5, { roughness: 0.95 }), trenchBot = M(0x1d1e20, { roughness: 1 }), gratM = new T.MeshStandardMaterial({ map: gratTx, transparent: true, alphaTest: 0.4, metalness: 0.6, roughness: 0.5, side: T.DoubleSide });
+  function trench(x0, z0, x1, z1) {
+    const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0), L = Math.abs(alongX ? x1 - x0 : z1 - z0) + 0.5, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = 0.5;
+    const b = new T.Mesh(new T.PlaneGeometry(alongX ? L : W, alongX ? W : L), trenchBot); b.rotation.x = -Math.PI / 2; b.position.set(cx, 0.026, cz); b.receiveShadow = true; scene.add(b);
+    for (const s of [-1, 1]) box(alongX ? L : 0.06, 0.1, alongX ? 0.06 : L, trenchWall, cx + (alongX ? 0 : s * (W / 2 + 0.03)), 0.02, cz + (alongX ? s * (W / 2 + 0.03) : 0));
+    for (let u = -L / 2 + 0.35; u < L / 2 - 0.3; u += 1.4) { const gm = new T.Mesh(new T.PlaneGeometry(alongX ? 0.7 : W + 0.1, alongX ? W + 0.1 : 0.7), gratM); gm.rotation.x = -Math.PI / 2; gm.position.set(cx + (alongX ? u : 0), 0.125, cz + (alongX ? 0 : u)); gm.material.map.repeat.set(alongX ? 6 : 4, alongX ? 4 : 6); scene.add(gm); }
+  }
   /* grupos */
   const G = XS.map((x, i) => {
-    const g = new T.Group(); g.name = `G${i + 1}_GRUPO_C32`; g.position.set(x, 0, ZG); scene.add(g);
+    box(4.9, 0.15, 2.45, M(0xa9abae, { roughness: 0.92 }), x, 0, ZG);   // losa del grupo
+    const g = new T.Group(); g.name = `G${i + 1}_GRUPO_C32`; g.position.set(x, 0.15, ZG); scene.add(g);
     const gs = genset(g), eng = gs.eng;
     const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p);
     const pn = panel(p, i), face = pn.face, fm = pn.fm, win = pn.win;
-    const beacon = new T.Mesh(new T.SphereGeometry(0.09, 16, 10), new T.MeshStandardMaterial({ color: 0x777777, emissive: 0, toneMapped: false })); beacon.position.set(0.5, 2.2, 0.1); p.add(beacon);
+    const beacon = new T.Mesh(new T.SphereGeometry(0.09, 16, 10), new T.MeshStandardMaterial({ color: 0x777777, emissive: 0, toneMapped: false, transparent: true, opacity: 0.92 })); beacon.position.set(0.5, 2.2, 0.1); p.add(beacon);
+    beacon.userData.glow = glow(0xffffff, 0.7, beacon);
     box(0.06, 0.12, 0.06, M(0x30343a), 0.5, 2.1, 0.1, p);
-    const puffs = []; for (let k = 0; k < 14; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTx, color: 0x8d9095, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = k / 14; s.userData.o = gs.outs[k % 2]; s.visible = false; scene.add(s); puffs.push(s); }
+    const puffs = []; for (let k = 0; k < 14; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTx, color: 0x8d9095, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = k / 14; s.userData.o = gs.outs[k % 2].map((v, n) => (n === 1 ? v + 0.15 : v)); s.visible = false; scene.add(s); puffs.push(s); }
     // conexiones de este grupo: fuerza desde la caja de bornes al canal y al 52G; 52G a barra; J1939 ECM → EMCP → DSE
-    const pw = tube([[x + 1.52, 1.2, ZG + 0.95], [x + 1.52, 0.05, ZG + 1.05], [x + 1.52, 0.05, ZP - 0.45], [x + 0.3, 0.05, ZP - 0.45], [x + 0.3, 0.4, ZP - 0.32]], 0.07, M(0x1b1d21));
-    const pb = tube([[x + 0.3, 0.05, ZP + 0.32], [x + 0.3, 0.05, ZB - 0.6], [x + 0.3, 0.5, ZB - 0.45]], 0.07, M(0x1b1d21));
-    const j = tube([[x - 1.2, 0.92, ZG + 0.62], [x - 1.2, 0.34, ZG + 0.92], [x + 1.25, 0.34, ZG + 0.92], [x + 1.25, 1.8, ZG + 0.84], [x + 1.36, 1.8, ZG + 0.84], [x + 1.36, 0.12, ZG + 1.05], [x - 0.4, 0.12, ZP - 0.45], [x - 0.4, 1.3, ZP - 0.3]], 0.03, M(0xe57610, { emissive: 0, roughness: 0.5 }));
+    // fuerza: 4 cables por fase en haz (S-07) por canaleta prefabricada con tapas de rejilla
+    const cabM = M(0x17181a, { roughness: 0.7 });
+    const bundle = (pts, n = 4) => { const main = tube(pts, 0.045, cabM); for (let k = 1; k < n; k++) { const o = [(k % 2 ? 1 : -1) * 0.07 * Math.ceil(k / 2), 0, 0]; tube(pts.map((q, m) => (m === 0 || m === pts.length - 1 ? q : [q[0] + (Math.abs(pts[m][0] - pts[m - 1][0]) > 0.01 ? 0 : o[0]), q[1] + (k > 1 ? 0.05 : 0), q[2] + (Math.abs(pts[m][2] - pts[m - 1][2]) > 0.01 ? 0 : o[0])])), 0.04, cabM); } return main; };
+    const pw = bundle([[x + 1.52, 1.35, ZG + 0.95], [x + 1.52, 0.07, ZG + 1.3], [x + 1.52, 0.07, ZP - 0.47], [x + 0.3, 0.07, ZP - 0.47], [x + 0.3, 0.4, ZP - 0.32]]);
+    const pb = bundle([[x + 0.3, 0.07, ZP + 0.34], [x + 0.3, 0.07, ZB - 0.62], [x + 0.3, 0.5, ZB - 0.6]]);
+    trench(x + 1.52, ZG + 1.25, x + 1.52, ZP - 0.47); trench(x - 0.45, ZP - 0.47, x + 1.75, ZP - 0.47); trench(x + 0.3, ZP + 0.34, x + 0.3, ZB - 0.62);
+    const j = tube([[x - 1.2, 1.07, ZG + 0.62], [x - 1.2, 0.49, ZG + 0.92], [x + 1.25, 0.49, ZG + 0.92], [x + 1.25, 1.95, ZG + 0.84], [x + 1.36, 1.95, ZG + 0.84], [x + 1.36, 0.06, ZG + 1.3], [x + 1.36, 0.06, ZP - 0.52], [x - 0.4, 0.06, ZP - 0.52], [x - 0.4, 1.3, ZP - 0.3]], 0.028, M(0xe57610, { emissive: 0, roughness: 0.5 }));
     const lab = label(`<b>G${i + 1}</b> · C32 · DSE8610 MKII<br><span>—</span>`, [x, 3.0, ZP]);
     return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false, puffs, lamps: pn.lamps };
   });
 
   /* barra común (celdas) con DSE8660 y red */
-  const BX0 = -11, BX1 = 11.4, X86 = 12.6, ZT = 11, XL = -12.9, XD = -4, ZD = 11.5, XS1 = -11.6;
-  box(BX1 - BX0, 2.2, 1.2, M(0xdfe1e4), (BX0 + BX1) / 2, 0, ZB);
+  const BLKZ = () => M(0x2a2c30); const BX0 = -11, BX1 = 11.4, X86 = 12.6, ZT = 11, XL = -12.9, XD = -4, ZD = 11.5, XS1 = -11.6;
+  const secTx = canvasTx(128, 256, (c) => { c.fillStyle = "#dfe1e4"; c.fillRect(0, 0, 128, 256); c.fillStyle = "#9da2a8"; c.fillRect(0, 0, 3, 256); c.fillRect(125, 0, 3, 256); c.fillRect(0, 128, 128, 2);
+    c.fillStyle = "#2e3238"; c.fillRect(104, 60, 8, 30); c.fillRect(104, 170, 8, 30); for (let y = 214; y < 248; y += 7) c.fillRect(20, y, 70, 3); c.fillStyle = "#f4f4f0"; c.fillRect(20, 12, 60, 14);
+    c.fillStyle = "#f2c40f"; c.beginPath(); c.moveTo(50, 36); c.lineTo(66, 64); c.lineTo(34, 64); c.closePath(); c.fill(); });
+  secTx.wrapS = T.RepeatWrapping; secTx.repeat.set(Math.round((BX1 - BX0) / 0.9), 1);
+  const swgM = M(0xdfe1e4, { roughness: 0.5 }), swgF = new T.MeshStandardMaterial({ map: secTx, roughness: 0.5 });
+  const swg = new T.Mesh(new T.BoxGeometry(BX1 - BX0, 2.2, 1.2), [swgM, swgM, swgM, swgM, swgF, swgF]); swg.position.set((BX0 + BX1) / 2, 1.1, ZB); swg.castShadow = swg.receiveShadow = true; scene.add(swg);
+  box(BX1 - BX0 + 0.04, 0.1, 1.24, BLKZ(), (BX0 + BX1) / 2, 0, ZB);
   const busMat = M(0xc8834d, { metalness: 0.75, roughness: 0.3, emissive: 0x000000 });
   const busbars = [0, 1, 2].map((k) => box(BX1 - BX0 - 0.4, 0.08, 0.06, busMat, (BX0 + BX1) / 2, 2.25 + k * 0.14, ZB));
   label("<b>Barra común</b> 480 V · 60 Hz", [(BX0 + BX1) / 2 - 6, 2.9, ZB], "wide");
@@ -263,6 +307,10 @@ window.Planta3D = function (host, opts = {}) {
   box(1.8, 1.9, 1.4, M(0x5f7a64), 0, 0, 0, tr); for (let k = -3; k <= 3; k++) box(0.05, 1.4, 1.6, M(0x4f6854), k * 0.22, 0.2, 0, tr);
   [-0.5, 0, 0.5].forEach((dx) => { const b = new T.Mesh(new T.CylinderGeometry(0.07, 0.1, 0.5, 12), M(0x8a5a3a)); b.position.set(dx, 2.15, 0); tr.add(b); });
   label("<b>Red</b> 10 kV / 480 V (S)", [X86, 2.9, ZT]);
+  { const cm = new T.MeshStandardMaterial({ color: 0x9aa1a8, transparent: true, opacity: 0.35, side: T.DoubleSide, depthWrite: false }), fx0 = X86 - 1.6, fx1 = X86 + 1.6, fz0 = ZT - 1.4, fz1 = ZT + 1.4;
+    for (const [w, x, z, ry] of [[fx1 - fx0, X86, fz0, 0], [fx1 - fx0, X86, fz1, 0], [fz1 - fz0, fx0, ZT, Math.PI / 2], [fz1 - fz0, fx1, ZT, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 1.8), cm); f.position.set(x, 0.9, z); f.rotation.y = ry; scene.add(f); }
+    for (const [x, z] of [[fx0, fz0], [fx1, fz0], [fx0, fz1], [fx1, fz1]]) cyl(0.04, 1.9, fenceMat, x, 0.95, z, null, scene, 8);
+    sign(scene, X86, 1.3, fz1 + 0.01, 0, 0.32); }
   tube([[X86, 0.6, ZB + 0.6], [X86, 0.06, ZB + 0.8], [X86, 0.06, ZT - 0.7], [X86, 0.6, ZT - 0.7]], 0.08, M(0x1b1d21));
   // carga
   const load = box(2.2, 1.6, 1.4, M(0xb9c2cf), XL, 0, ZB); label("<b>Carga</b> 2730 kW · FP 0.958", [XL, 2.3, ZB]);
@@ -273,6 +321,10 @@ window.Planta3D = function (host, opts = {}) {
   const scr = new T.Mesh(new T.PlaneGeometry(0.84, 0.52), new T.MeshBasicMaterial({ color: 0x1240e0, toneMapped: false })); scr.position.set(0, 1.15, -0.165); desk.add(scr);
   label("<b>SCADA</b> Modbus TCP", [XD, 2.1, ZD]);
   box(0.5, 0.3, 0.3, M(0x2a2e34), XS1, 2.3, ZP); label("switch N1", [XS1, 2.95, ZP], "small");
+  { const tm = M(0xb8bec5, { metalness: 0.7, roughness: 0.35 }), x0 = XS1 - 0.2, x1 = XS[3] + 0.9, y = 2.36, z = ZP - 0.12;
+    for (const s of [-1, 1]) box(x1 - x0, 0.08, 0.02, tm, (x0 + x1) / 2, y, z + s * 0.15);
+    for (let x = x0; x <= x1; x += 0.3) box(0.025, 0.02, 0.3, tm, x, y, z);
+    for (const x of [XS[0] - 2.9, XS[1] - 3, XS[2] - 3, XS[3] - 3, XS[3] + 3 - 2.2]) { box(0.06, y, 0.06, M(0x6c737b, { metalness: 0.5 }), x, 0, z); box(0.06, 0.06, 0.36, M(0x6c737b, { metalness: 0.5 }), x, y - 0.06, z); } }
   // MSC (cadena) y Ethernet (estrella)
   const mscMat = () => M(0x3e63dd, { emissive: 0, toneMapped: false });
   const msc = [];
@@ -298,7 +350,7 @@ window.Planta3D = function (host, opts = {}) {
     S = state;
     state.sets.forEach((s, i) => {
       const g = G[i];
-      g.beacon.material.color.set(COLB[s.b]); g.beacon.material.emissive.set(COLB[s.b]); g.beacon.material.emissiveIntensity = s.b === "off" ? 0 : 1;
+      g.beacon.material.color.set(COLB[s.b]); g.beacon.userData.glow.material.color.set(COLB[s.b]); g.beacon.userData.glow.material.opacity = s.b === "off" ? 0 : 0.85; g.beacon.material.emissive.set(COLB[s.b]); g.beacon.material.emissiveIntensity = s.b === "off" ? 0 : 1;
       g.win.material.color.set([0x30a46c, 0xe5484d, 0xf2c40f][s.g52]);
       g.run = s.rpm > 300; g.kw = s.kw; g.g52 = s.g52;
       g.j.material.emissive.set(g.run ? 0xe57610 : 0); g.j.material.emissiveIntensity = g.run ? 0.6 : 0;
@@ -333,21 +385,33 @@ window.Planta3D = function (host, opts = {}) {
   const v = new T.Vector3();
   /* ambiente: base (página), día, atardecer y noche */
   const ENV = {
-    base: { sky: 0, hemi: [0xf4f6ff, 0x9a9488, 0.8], sun: [0xffffff, 0.9, [-14, 26, 18]], fog: null, exp: 1 },
-    day: { sky: [0x4f86d0, 0xb9d4ef, 0xdfe8ee], hemi: [0xeaf2ff, 0x7a7462, 0.62], sun: [0xfff2dc, 1.0, [-14, 26, 18]], fog: [0xc5d8ea, 45, 150], exp: 0.72 },
-    dusk: { sky: [0x3a3f7a, 0xf09a62, 0xf6c48e], hemi: [0xffc89a, 0x3a3048, 0.42], sun: [0xff8a40, 1.1, [-30, 8, 6]], fog: [0xc98670, 35, 130], exp: 0.74 },
-    night: { sky: [0x02040b, 0x0b1430, 0x141c34], hemi: [0x5468a0, 0x101418, 0.12], sun: [0x9fb4ff, 0.16, [16, 30, -10]], fog: [0x0a1022, 22, 95], exp: 0.95 },
+    base: { sky: 0, hemi: [0xf4f6ff, 0x9a9488, 0.42], sun: [0xffffff, 0.9, [-14, 26, 18]], fog: null, exp: 1 },
+    day: { sky: [0x4f86d0, 0xb9d4ef, 0xdfe8ee], hemi: [0xeaf2ff, 0x7a7462, 0.32], sun: [0xfff2dc, 1.0, [-14, 26, 18]], fog: [0xc5d8ea, 45, 150], exp: 0.72 },
+    dusk: { sky: [0x3a3f7a, 0xf09a62, 0xf6c48e], hemi: [0xffc89a, 0x3a3048, 0.22], sun: [0xff8a40, 1.1, [-30, 8, 6]], fog: [0xc98670, 35, 130], exp: 0.74 },
+    night: { sky: [0x02040b, 0x0b1430, 0x141c34], hemi: [0x5468a0, 0x101418, 0.07], sun: [0x9fb4ff, 0.16, [16, 30, -10]], fog: [0x0a1022, 22, 95], exp: 0.95 },
   };
+  const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene();
+  envScene.add(new T.Mesh(new T.SphereGeometry(100, 32, 16), sky.material));
+  const sunDisc = new T.Mesh(new T.SphereGeometry(7, 16, 8), new T.MeshBasicMaterial({ color: 0xffffff })); envScene.add(sunDisc);
+  const groundE = new T.Mesh(new T.CircleGeometry(95, 32), new T.MeshBasicMaterial({ color: 0x6a6c66 })); groundE.rotation.x = -Math.PI / 2; groundE.position.y = -3; envScene.add(groundE);
+  let envRT = null;
+  function bake(e) {
+    const sk = e.sky || ENV.day.sky; skyU.top.value.set(sk[0]); skyU.mid.value.set(sk[1]); skyU.bot.value.set(sk[2]);
+    sunDisc.material.color.set(e.sun[0]).multiplyScalar(e.sun[1] * 4); sunDisc.position.set(...e.sun[2]).normalize().multiplyScalar(85);
+    groundE.material.color.set(0x7a7c78).multiplyScalar(Math.min(1, e.hemi[2] * 1.6));
+    try { const rt = pmrem.fromScene(envScene, 0.02, 0.1, 300); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; } catch (err) { scene.environment = null; }
+  }
   function env(n) {
     const e = ENV[n] || ENV.base; sky.visible = !!e.sky; stars.visible = n === "night";
     if (e.sky) { skyU.top.value.set(e.sky[0]); skyU.mid.value.set(e.sky[1]); skyU.bot.value.set(e.sky[2]); }
     hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2];
     sun.color.set(e.sun[0]); sun.intensity = e.sun[1]; sun.position.set(...e.sun[2]);
     scene.fog = e.fog ? new T.Fog(...e.fog) : null; scene.background = e.fog ? new T.Color(e.fog[0]) : null; renderer.toneMappingExposure = e.exp;
-    lights(n === "night");
+    lights(n === "night"); bake(e);
   }
-  function lights(on) { poleLights.forEach((l) => (l.intensity = on ? 2.6 : 0)); lampMat.emissiveIntensity = on ? 1.6 : n0(); }
+  function lights(on) { poleLights.forEach((l) => (l.intensity = on ? 2.6 : 0)); lampGlows.forEach((g) => (g.material.opacity = on ? 0.9 : 0)); lampMat.emissiveIntensity = on ? 1.6 : n0(); }
   const n0 = () => (sky.visible && stars.visible ? 0.03 : 0.6);
+  env("base");
   const api = { update, view, env, lights, scene, camera, controls, renderer, host, G, msc, eth, m8660, tr, desk, hook: null, orbit: true,
     L: { XS, ZG, ZP, ZB, X86, ZT, XL, XD, ZD, XS1, BX0, BX1, FX0, FX1, FZ0, FZ1 } };
   function frame(now) {
