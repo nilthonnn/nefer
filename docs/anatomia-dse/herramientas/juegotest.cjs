@@ -8,13 +8,13 @@ await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await
 await p.click('[data-v=planta]');await p.click('#gPlay');await p.waitForTimeout(1500);
 await p.locator('#p3d').screenshot({path:'/tmp/n0.png'});
 const now=()=>p.evaluate(()=>document.querySelector('#gList .now')?.textContent||'fin');
-for(const lv of [1,2,3,4]){
+for(const lv of (process.env.LV||"1,2,3,4,5").split(",").map(Number)){
  if(lv===1)await p.click('#gSel [data-n="1"]');else await p.evaluate(n=>window.__game.start(n),lv);
  await p.waitForTimeout(900);
  if(lv>1){await p.keyboard.down('w');await p.waitForTimeout(900);await p.keyboard.up('w');}
  await p.locator('#p3d').screenshot({path:`/tmp/n${lv}a.png`});
  let last='';for(let i=0;i<160;i++){await p.evaluate(()=>window.__game.auto());await p.waitForTimeout(lv===3||lv===4?250:110);const n=await now();if(n!==last){console.log(lv,i,n);last=n;}
-  if(i===14)await p.locator('#p3d').screenshot({path:`/tmp/n${lv}b.png`});
+  if(i===14||i===40||i===70)await p.locator('#p3d').screenshot({path:`/tmp/n${lv}b${i}.png`});
   if(await p.evaluate(()=>!document.querySelector('#gEnd').hidden))break;}
  await p.waitForTimeout(lv===1?10000:3000);
  await p.locator('#p3d').screenshot({path:`/tmp/n${lv}c.png`});

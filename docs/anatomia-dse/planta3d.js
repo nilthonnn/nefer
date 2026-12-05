@@ -17,6 +17,7 @@ window.Planta3D = function (host, opts = {}) {
   sun.shadow.mapSize.set(matchMedia("(pointer:coarse)").matches ? 2048 : 4096, matchMedia("(pointer:coarse)").matches ? 2048 : 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); scene.add(sun);
   /* texturas de lienzo: pasto, asfalto y concreto con juntas (sin descargar imágenes) */
   const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(7);
+  function canvasTx0(w, h, draw) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); return new T.CanvasTexture(cv); }
   function tex(base, amp, rep, extra) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
     c.fillStyle = base; c.fillRect(0, 0, 256, 256); const im = c.getImageData(0, 0, 256, 256), d = im.data;
@@ -24,17 +25,30 @@ window.Planta3D = function (host, opts = {}) {
     c.putImageData(im, 0, 0); extra && extra(c);
     const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(...rep); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4; return tx;
   }
+  // relieve: campo de alturas con ruido + manchas, convertido a mapa normal (canal lineal)
+  function hfield(n, blobs, grain, seed) { const r = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(seed), h = new Float32Array(n * n);
+    for (let i = 0; i < h.length; i++) h[i] = (r() - 0.5) * grain;
+    for (let k = 0; k < blobs; k++) { const cx = r() * n, cy = r() * n, rr = 1 + r() * n * 0.06, a = (r() - 0.6) * 1.4; for (let y = -rr * 2; y <= rr * 2; y++) for (let x = -rr * 2; x <= rr * 2; x++) { const d = (x * x + y * y) / (rr * rr); if (d < 4) { const X = (Math.floor(cx + x) + n) % n, Y = (Math.floor(cy + y) + n) % n; h[Y * n + X] += a * Math.exp(-d * 1.5); } } }
+    return h; }
+  function nrmTx(n, blobs, grain, seed, rep, k = 1) { const h = hfield(n, blobs, grain, seed), cv = document.createElement("canvas"); cv.width = cv.height = n; const c = cv.getContext("2d"), im = c.createImageData(n, n), d = im.data;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * k, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * k, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4;
+      d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255; }
+    c.putImageData(im, 0, 0); const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(...rep); tx.anisotropy = 4; return tx; }
+  const concN = nrmTx(128, 60, 0.35, 11, [12, 8], 1.2), paintN = nrmTx(64, 0, 0.5, 5, [3, 3], 0.6), stoneN = nrmTx(64, 30, 0.6, 3, [2, 1], 1.4);
+  // rugosidad de la losa: zonas pulidas por el tránsito y charcos secos que reflejan el cielo
+  const concR = canvasTx0(256, 256, (c) => { c.fillStyle = "#e6e6e6"; c.fillRect(0, 0, 256, 256); for (let k = 0; k < 26; k++) { const x = rnd() * 256, y = rnd() * 256, r = 8 + rnd() * 34, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(70,70,70,${0.4 + rnd() * 0.5})`); g.addColorStop(1, "rgba(70,70,70,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } });
+  concR.wrapS = concR.wrapT = T.RepeatWrapping; concR.repeat.set(3, 2);
   const grassTx = tex("#6a8646", 46, [34, 26], (c) => { for (let k = 0; k < 900; k++) { c.fillStyle = rnd() > 0.5 ? "rgba(40,70,25,.35)" : "rgba(150,170,90,.3)"; c.fillRect(rnd() * 256, rnd() * 256, 1.5, 4 + rnd() * 5); } });
   const floor = new T.Mesh(new T.PlaneGeometry(220, 180), new T.MeshStandardMaterial({ map: grassTx, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; floor.receiveShadow = true; scene.add(floor);
   const asphTx = tex("#4b4e53", 34, [2, 14], (c) => { for (let k = 0; k < 500; k++) { c.fillStyle = `rgba(200,200,200,${rnd() * 0.25})`; c.fillRect(rnd() * 256, rnd() * 256, 1, 1); } });
-  const road = new T.Mesh(new T.PlaneGeometry(7, 70), new T.MeshStandardMaterial({ map: asphTx, roughness: 0.95 }));
+  const road = new T.Mesh(new T.PlaneGeometry(7, 70), new T.MeshStandardMaterial({ map: asphTx, normalMap: stoneN, normalScale: new T.Vector2(0.5, 0.5), roughness: 0.95 }));
   road.rotation.x = -Math.PI / 2; road.position.set(-5.5, -0.005, 15.3 + 35); road.receiveShadow = true; scene.add(road);
   const ring = new T.Mesh(new T.PlaneGeometry(42, 30), new T.MeshStandardMaterial({ map: tex("#55585d", 30, [6, 4]), roughness: 0.95 }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(0.5, -0.01, 3.5); ring.receiveShadow = true; scene.add(ring);
   /* losa de concreto, demarcación de pasillos, cerco y postes de luz */
   const concTx = tex("#b3b5b8", 16, [12, 8], (c) => { c.strokeStyle = "rgba(90,92,96,.55)"; c.lineWidth = 2; c.strokeRect(1, 1, 254, 254); for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(120,110,95,${rnd() * 0.12})`; c.beginPath(); c.arc(rnd() * 256, rnd() * 256, 4 + rnd() * 18, 0, 7); c.fill(); } });
-  const slab = new T.Mesh(new T.BoxGeometry(36, 0.12, 24), new T.MeshStandardMaterial({ map: concTx, roughness: 0.9 }));
+  const slab = new T.Mesh(new T.BoxGeometry(36, 0.12, 24), new T.MeshStandardMaterial({ map: concTx, normalMap: concN, normalScale: new T.Vector2(0.6, 0.6), roughnessMap: concR, roughness: 0.95 }));
   slab.position.set(0.5, -0.04, 3.5); slab.receiveShadow = true; scene.add(slab);
   const paint = new T.MeshStandardMaterial({ color: 0xf2c40f, roughness: 0.7 });
   for (const [x0, x1, z] of [[-12.5, 12, -1.75], [-12.5, 12, 2.45], [-15, 15, 7.25], [-15, 15, 9.1]]) { const l = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.012, 0.1), paint); l.position.set((x0 + x1) / 2, 0.03, z); l.receiveShadow = true; scene.add(l); }
@@ -42,8 +56,13 @@ window.Planta3D = function (host, opts = {}) {
   const FX0 = -17.5, FX1 = 18.5, FZ0 = -8.3, FZ1 = 15.3;
   for (let x = FX0; x <= FX1 + 0.01; x += 3) for (const z of [FZ0, FZ1]) { if (z === FZ1 && x > -8.4 && x < -2.6) continue; const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
   for (let z = FZ0; z <= FZ1 + 0.01; z += 3) for (const x of [FX0, FX1]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
-  const meshMat = new T.MeshStandardMaterial({ color: 0x9aa1a8, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false });
-  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [-8.5 - FX0, (FX0 - 8.5) / 2, FZ1, 0], [FX1 + 2.5, (FX1 - 2.5) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 2.1), meshMat); f.position.set(x, 1.05, z); f.rotation.y = ry; scene.add(f); }
+  const linkTx = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"); c.strokeStyle = "rgba(205,210,215,1)"; c.lineWidth = 2.2;
+    for (let k = -64; k <= 128; k += 16) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + 64, 64); c.stroke(); c.beginPath(); c.moveTo(k, 64); c.lineTo(k + 64, 0); c.stroke(); }
+    const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; })();
+  const linkMat = (w, h) => { const m = new T.MeshStandardMaterial({ map: linkTx.clone(), color: 0xaab1b8, metalness: 0.6, roughness: 0.45, transparent: true, side: T.DoubleSide, depthWrite: false }); m.map.needsUpdate = true; m.map.repeat.set(w / 0.24, h / 0.24); return m; };
+  const meshMat = { isProxy: true };
+  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [-8.5 - FX0, (FX0 - 8.5) / 2, FZ1, 0], [FX1 + 2.5, (FX1 - 2.5) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const r = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, w, 8), fenceMat); r.rotation.z = Math.PI / 2; r.rotation.y = ry; r.position.set(x, 2.12, z); scene.add(r); }
+  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [-8.5 - FX0, (FX0 - 8.5) / 2, FZ1, 0], [FX1 + 2.5, (FX1 - 2.5) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 2.1), linkMat(w, 2.1)); f.position.set(x, 1.05, z); f.rotation.y = ry; scene.add(f); }
   // portón de acceso con barrera a franjas
   const stripe = (() => { const cv = document.createElement("canvas"); cv.width = 128; cv.height = 8; const c = cv.getContext("2d"); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#111" : "#f2c40f"; c.fillRect(i * 16, 0, 16, 8); } const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; return tx; })();
   const bar = new T.Mesh(new T.BoxGeometry(5.6, 0.1, 0.1), new T.MeshStandardMaterial({ map: stripe, roughness: 0.5 })); bar.position.set(-8.4 + Math.cos(1.35) * 2.8, 1.0 + Math.sin(1.35) * 2.8, FZ1); bar.rotation.z = 1.35; bar.castShadow = true; scene.add(bar);
@@ -69,6 +88,10 @@ window.Planta3D = function (host, opts = {}) {
     else { const c1 = new T.Mesh(coneG, lm); c1.position.y = 2.6; c1.castShadow = true; tg.add(c1); const c2 = new T.Mesh(coneG, lm); c2.position.y = 3.5; c2.scale.setScalar(0.7); tg.add(c2); }
     scene.add(tg);
   }
+  { const tg = new T.ConeGeometry(0.07, 0.32, 4); tg.translate(0, 0.14, 0); const n = matchMedia("(pointer:coarse)").matches ? 1200 : 3000, im = new T.InstancedMesh(tg, new T.MeshStandardMaterial({ roughness: 1, flatShading: true }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), col = new T.Color();
+    let k = 0; while (k < n) { const x = -40 + rnd() * 81, z = -30 + rnd() * 72; if (x > FX0 - 0.4 && x < FX1 + 0.4 && z > FZ0 - 0.4 && z < FZ1 + 0.4) continue; if (Math.abs(x + 5.5) < 3.8 && z > 14) continue;
+      const s = 0.6 + rnd() * 1.3; e.set((rnd() - 0.5) * 0.5, rnd() * 6, (rnd() - 0.5) * 0.5); q.setFromEuler(e); m4.compose(new T.Vector3(x, 0, z), q, new T.Vector3(s, s * (0.45 + rnd() * 0.5), s)); im.setMatrixAt(k, m4); im.setColorAt(k, col.setHSL(0.24 + rnd() * 0.05, 0.45 + rnd() * 0.15, 0.16 + rnd() * 0.1)); k++; }
+    im.receiveShadow = true; scene.add(im); }
   const hillM = new T.MeshStandardMaterial({ color: 0x6f8a5c, roughness: 1, flatShading: true });
   for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.3, h = new T.Mesh(new T.SphereGeometry(1, 9, 6), hillM); h.position.set(Math.cos(a) * 95, -4, 3.5 + Math.sin(a) * 80); h.scale.set(26 + rnd() * 20, 10 + rnd() * 9, 20); scene.add(h); }
   /* cielo con degradé y estrellas (solo en el modo misión) */
@@ -146,7 +169,10 @@ window.Planta3D = function (host, opts = {}) {
   /* ---------- grupo electrógeno: motor C32 (V12) + alternador SR5 + EMCP 4.4, sobre bastidor ----------
      Dimensiones de la ficha comercial del grupo abierto C32 60 Hz: largo 4166–4387 mm, ancho 1684–2228 mm, alto 2162–2194 mm,
      peso seco 6668–7600 kg. Disposición: radiador al frente, motor, volante, alternador; turbos y filtros de aire hacia el alternador. */
-  const CATY = M(0xf0b000, { roughness: 0.42, metalness: 0.15 }), BLK = M(0x1c1e21, { roughness: 0.55 }), STEEL = M(0x9aa0a8, { metalness: 0.75, roughness: 0.32 }),
+  const grimeTx = (tone) => canvasTx(128, 128, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 128, 128); const g = c.createLinearGradient(0, 128, 0, 60); g.addColorStop(0, `rgba(${tone},.4)`); g.addColorStop(1, `rgba(${tone},0)`); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    for (let k = 0; k < 18; k++) { const x = rnd() * 128, y = rnd() * 128, r = 4 + rnd() * 12, gg = c.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, `rgba(${tone},${0.04 + rnd() * 0.06})`); gg.addColorStop(1, `rgba(${tone},0)`); c.fillStyle = gg; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    c.strokeStyle = `rgba(${tone},.18)`; c.lineWidth = 3; c.strokeRect(0, 0, 128, 128); });
+  const CATY = M(0xf0b000, { roughness: 0.42, metalness: 0.15, map: grimeTx("70,52,20"), normalMap: paintN, normalScale: new T.Vector2(0.12, 0.12) }), BLK = M(0x1c1e21, { roughness: 0.55 }), STEEL = M(0x9aa0a8, { metalness: 0.75, roughness: 0.32 }),
     HOT = M(0x6d6158, { metalness: 0.6, roughness: 0.5 }), ALU = M(0xc4c8cc, { metalness: 0.8, roughness: 0.28 }), RUB = M(0x111214, { roughness: 0.9 });
   const cyl = (r, l, mat, x, y, z, axis, parent, seg = 20) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, l, seg), mat); if (axis === "x") m.rotation.z = Math.PI / 2; if (axis === "z") m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const hose = (pts, r, mat, parent) => { const cu = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))); const m = new T.Mesh(new T.TubeGeometry(cu, 24, r, 8, false), mat); m.castShadow = true; parent.add(m); return m; };
@@ -204,6 +230,11 @@ window.Planta3D = function (host, opts = {}) {
     const emcp = new T.Mesh(new T.PlaneGeometry(0.3, 0.23), new T.MeshBasicMaterial({ map: emcpFace(), toneMapped: false })); emcp.position.set(1.5, 1.72, 0.795); g.add(emcp);
     const plate = new T.Mesh(new T.PlaneGeometry(0.2, 0.11), new T.MeshStandardMaterial({ map: plateTx(), roughness: 0.4, metalness: 0.4 })); plate.position.set(1.3, 0.62, 0.62); plate.rotation.x = -0.9; g.add(plate);
     box(0.2, 0.2, 0.18, BLK, 1.52, 1.28, 0.86, g);                 // salida de cables al canal
+    for (const x of [-2.05, 2.05]) for (const z of [-0.82, 0.82]) { const ey = new T.Mesh(new T.TorusGeometry(0.07, 0.022, 8, 16), BLK); ey.position.set(x, 0.36, z); g.add(ey); }   // cáncamos de izaje del bastidor
+    for (const x of [0.86, 2.14]) for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; cyl(0.018, 0.03, STEEL, x + (x < 1 ? -0.05 : 0.05), 1.04 + Math.sin(a) * 0.69, Math.cos(a) * 0.69, "x", g, 6); }   // pernos de las tapas
+    cyl(0.012, 0.45, M(0xf2c40f), -0.7, 0.95, 0.52, null, g, 6); cyl(0.03, 0.03, M(0xf2c40f), -0.7, 1.19, 0.52, null, g, 10);   // varilla de nivel de aceite
+    hose([[-1.2, 1.1, 0.6], [-0.6, 1.2, 0.62], [0.2, 1.12, 0.58], [0.9, 1.3, 0.55], [1.3, 1.5, 0.5]], 0.022, M(0x101113, { roughness: 0.8 }), g);   // mazo de cables del motor
+    for (let k = 0; k < 4; k++) box(0.03, 0.04, 0.05, M(0x2a2c30), -0.9 + k * 0.6, 1.14 + (k === 2 ? -0.03 : 0.04), 0.6, g);   // abrazaderas
     // baterías 24 V (2 × 12 V) en el bastidor, junto al radiador
     for (const z of [-0.55, -0.2]) { box(0.5, 0.25, 0.22, M(0x16171a), -1.45, 0.24, z, g); cyl(0.025, 0.04, M(0xc0392b), -1.6, 0.51, z, null, g, 8); cyl(0.025, 0.04, M(0x222222), -1.3, 0.51, z, null, g, 8); }
     // tanque de combustible en la base (S): indicador de nivel y tapa de llenado del lado de servicio
@@ -224,16 +255,22 @@ window.Planta3D = function (host, opts = {}) {
     return { eng, ecm, alt, tbx, outs };
   }
   // tablero del grupo: sección de control (DSE8610 MKII, lámparas, selector, seta) + sección del 52G (2000 A, extraíble)
+  const encM = M(0xd3d6da, { roughness: 0.45, map: grimeTx("90,88,80"), normalMap: paintN, normalScale: new T.Vector2(0.1, 0.1) });
+  const ventTx = canvasTx(64, 64, (c) => { c.fillStyle = "#c9ccd0"; c.fillRect(0, 0, 64, 64); for (let y = 4; y < 64; y += 8) { c.fillStyle = "#24272b"; c.fillRect(4, y, 56, 4); c.fillStyle = "#eef0f2"; c.fillRect(4, y + 4, 56, 1); } });
   function panel(p, i) {
     box(1.3, 0.1, 0.62, BLK, 0, 0, 0, p);                                  // zócalo
-    const enc = M(0xdcdfe2, { roughness: 0.5 });
+    const enc = encM;
     box(1.3, 2.0, 0.6, enc, 0, 0.1, 0, p);
     box(0.012, 1.94, 0.01, M(0x8a8f96), -0.05, 0.13, 0.305, p);             // junta entre puertas
+    for (const x of [-0.645, 0.645]) for (const y of [0.35, 1.05, 1.8]) cyl(0.012, 0.1, STEEL, x, y, 0.3, null, p, 8);   // bisagras
+    for (const x of [-0.36, 0.3]) { const vt = new T.Mesh(new T.PlaneGeometry(0.34, 0.16), new T.MeshStandardMaterial({ map: ventTx, roughness: 0.6 })); vt.position.set(x, 0.32, 0.303); p.add(vt); }   // rejillas con filtro
+    box(1.36, 0.04, 0.68, enc, 0, 2.1, 0, p);                               // techo con alero
+    for (const x of [-0.55, 0.55]) { const ey = new T.Mesh(new T.TorusGeometry(0.035, 0.01, 6, 14), STEEL); ey.position.set(x, 2.18, 0); p.add(ey); }   // cáncamos
     for (const x of [-0.08, 0.6]) box(0.03, 0.16, 0.04, M(0x30343a, { metalness: 0.5 }), x, 1.0, 0.32, p);   // manijas
     const cut = new T.Mesh(new T.PlaneGeometry(0.222, 0.162), M(0x050505)); cut.position.set(-0.36, 1.58, 0.302); p.add(cut);   // recorte 220 × 160 mm (S)
     const face = dseFace("8610"); const fm = new T.Mesh(new T.PlaneGeometry(0.245, 0.184), new T.MeshBasicMaterial({ map: face.tx, toneMapped: false })); fm.position.set(-0.36, 1.58, 0.312); p.add(fm);
     const lampM = (c) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.15, toneMapped: false });
-    const lamps = [0x30a46c, 0xe5484d, 0xf2c40f].map((c, k) => { const l = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.03, 16), lampM(c)); l.rotation.x = Math.PI / 2; l.position.set(-0.48 + k * 0.08, 1.3, 0.315); p.add(l); return l; });
+    const lamps = [0x30a46c, 0xe5484d, 0xf2c40f].map((c, k) => { const l = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.03, 16), lampM(c)); l.rotation.x = Math.PI / 2; l.position.set(-0.48 + k * 0.08, 1.3, 0.315); p.add(l); l.userData.glow = glow(c, 0.075, p, l.position.x, 1.3, 0.34); cyl(0.03, 0.012, M(0x9aa0a8, { metalness: 0.8, roughness: 0.3 }), l.position.x, 1.3, 0.305, "z", p, 16); return l; });
     const sel = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.03, 16), M(0x1c1e21)); sel.rotation.x = Math.PI / 2; sel.position.set(-0.22, 1.3, 0.315); p.add(sel); box(0.012, 0.05, 0.012, M(0xeeeeee), -0.22, 1.28, 0.33, p);
     const es = new T.Mesh(new T.CylinderGeometry(0.045, 0.035, 0.05, 20), M(0xd1281f, { roughness: 0.3 })); es.rotation.x = Math.PI / 2; es.position.set(-0.36, 1.1, 0.33); p.add(es);
     const esb = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.012, 20), M(0xf2c40f)); esb.rotation.x = Math.PI / 2; esb.position.set(-0.36, 1.1, 0.307); p.add(esb);
@@ -262,12 +299,16 @@ window.Planta3D = function (host, opts = {}) {
     for (const s of [-1, 1]) box(alongX ? L : 0.06, 0.1, alongX ? 0.06 : L, trenchWall, cx + (alongX ? 0 : s * (W / 2 + 0.03)), 0.02, cz + (alongX ? s * (W / 2 + 0.03) : 0));
     for (let u = -L / 2 + 0.35; u < L / 2 - 0.3; u += 1.4) { const gm = new T.Mesh(new T.PlaneGeometry(alongX ? 0.7 : W + 0.1, alongX ? W + 0.1 : 0.7), gratM); gm.rotation.x = -Math.PI / 2; gm.position.set(cx + (alongX ? u : 0), 0.125, cz + (alongX ? 0 : u)); gm.material.map.repeat.set(alongX ? 6 : 4, alongX ? 4 : 6); scene.add(gm); }
   }
+  /* sombra de contacto: la luz del cielo no llega bajo los equipos; un degradé oscuro asienta cada pieza en el piso */
+  const aoTx = canvasTx0(128, 128, (c) => { c.filter = "blur(14px)"; c.fillStyle = "#000"; c.fillRect(26, 26, 76, 76); });
+  const ao = (w, d, x, z, y = 0.026, o = 0.55, parent = scene) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: aoTx, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; parent.add(m); return m; };
   /* grupos */
   const G = XS.map((x, i) => {
-    box(4.9, 0.15, 2.45, M(0xa9abae, { roughness: 0.92 }), x, 0, ZG);   // losa del grupo
+    box(4.9, 0.15, 2.45, M(0xa9abae, { roughness: 0.92, normalMap: concN, normalScale: new T.Vector2(0.5, 0.5) }), x, 0, ZG);   // losa del grupo
+    ao(6.4, 3.9, x, ZG, 0.025, 0.4);
     const g = new T.Group(); g.name = `G${i + 1}_GRUPO_C32`; g.position.set(x, 0.15, ZG); scene.add(g);
-    const gs = genset(g), eng = gs.eng;
-    const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p);
+    const gs = genset(g), eng = gs.eng; ao(5.6, 2.7, 0, 0, 0.004, 0.7, g);
+    const p = new T.Group(); p.name = `G${i + 1}_TABLERO_DSE8610`; p.position.set(x, 0, ZP); scene.add(p); ao(2.2, 1.4, 0, 0, 0.026, 0.6, p);
     const pn = panel(p, i), face = pn.face, fm = pn.fm, win = pn.win;
     const beacon = new T.Mesh(new T.SphereGeometry(0.09, 16, 10), new T.MeshStandardMaterial({ color: 0x777777, emissive: 0, toneMapped: false, transparent: true, opacity: 0.92 })); beacon.position.set(0.5, 2.2, 0.1); p.add(beacon);
     beacon.userData.glow = glow(0xffffff, 0.7, beacon);
@@ -276,7 +317,7 @@ window.Planta3D = function (host, opts = {}) {
     // conexiones de este grupo: fuerza desde la caja de bornes al canal y al 52G; 52G a barra; J1939 ECM → EMCP → DSE
     // fuerza: 4 cables por fase en haz (S-07) por canaleta prefabricada con tapas de rejilla
     const cabM = M(0x17181a, { roughness: 0.7 });
-    const bundle = (pts, n = 4) => { const main = tube(pts, 0.045, cabM); for (let k = 1; k < n; k++) { const o = [(k % 2 ? 1 : -1) * 0.07 * Math.ceil(k / 2), 0, 0]; tube(pts.map((q, m) => (m === 0 || m === pts.length - 1 ? q : [q[0] + (Math.abs(pts[m][0] - pts[m - 1][0]) > 0.01 ? 0 : o[0]), q[1] + (k > 1 ? 0.05 : 0), q[2] + (Math.abs(pts[m][2] - pts[m - 1][2]) > 0.01 ? 0 : o[0])])), 0.04, cabM); } return main; };
+    const bundle = (pts, n = 4) => { const main = tube(pts, 0.045, cabM); main.userData.sib = []; for (let k = 1; k < n; k++) { const o = [(k % 2 ? 1 : -1) * 0.07 * Math.ceil(k / 2), 0, 0]; main.userData.sib.push(tube(pts.map((q, m) => (m === 0 || m === pts.length - 1 ? q : [q[0] + (Math.abs(pts[m][0] - pts[m - 1][0]) > 0.01 ? 0 : o[0]), q[1] + (k > 1 ? 0.05 : 0), q[2] + (Math.abs(pts[m][2] - pts[m - 1][2]) > 0.01 ? 0 : o[0])])), 0.04, cabM)); } return main; };
     const pw = bundle([[x + 1.52, 1.35, ZG + 0.95], [x + 1.52, 0.07, ZG + 1.3], [x + 1.52, 0.07, ZP - 0.47], [x + 0.3, 0.07, ZP - 0.47], [x + 0.3, 0.4, ZP - 0.32]]);
     const pb = bundle([[x + 0.3, 0.07, ZP + 0.34], [x + 0.3, 0.07, ZB - 0.62], [x + 0.3, 0.5, ZB - 0.6]]);
     trench(x + 1.52, ZG + 1.25, x + 1.52, ZP - 0.47); trench(x - 0.45, ZP - 0.47, x + 1.75, ZP - 0.47); trench(x + 0.3, ZP + 0.34, x + 0.3, ZB - 0.62);
@@ -293,31 +334,32 @@ window.Planta3D = function (host, opts = {}) {
   secTx.wrapS = T.RepeatWrapping; secTx.repeat.set(Math.round((BX1 - BX0) / 0.9), 1);
   const swgM = M(0xdfe1e4, { roughness: 0.5 }), swgF = new T.MeshStandardMaterial({ map: secTx, roughness: 0.5 });
   const swg = new T.Mesh(new T.BoxGeometry(BX1 - BX0, 2.2, 1.2), [swgM, swgM, swgM, swgM, swgF, swgF]); swg.position.set((BX0 + BX1) / 2, 1.1, ZB); swg.castShadow = swg.receiveShadow = true; scene.add(swg);
-  box(BX1 - BX0 + 0.04, 0.1, 1.24, BLKZ(), (BX0 + BX1) / 2, 0, ZB);
+  box(BX1 - BX0 + 0.04, 0.1, 1.24, BLKZ(), (BX0 + BX1) / 2, 0, ZB); ao(BX1 - BX0 + 1.6, 2.4, (BX0 + BX1) / 2, ZB, 0.026, 0.55);
   const busMat = M(0xc8834d, { metalness: 0.75, roughness: 0.3, emissive: 0x000000 });
   const busbars = [0, 1, 2].map((k) => box(BX1 - BX0 - 0.4, 0.08, 0.06, busMat, (BX0 + BX1) / 2, 2.25 + k * 0.14, ZB));
   label("<b>Barra común</b> 480 V · 60 Hz", [(BX0 + BX1) / 2 - 6, 2.9, ZB], "wide");
   const m8660 = new T.Group(); m8660.name = "DSE8660_52R"; m8660.position.set(X86, 0, ZB); scene.add(m8660);
-  box(1.4, 2.2, 1.2, M(0xe9eaec), 0, 0, 0, m8660);
+  box(1.4, 2.2, 1.2, encM, 0, 0, 0, m8660); ao(2.2, 2, 0, 0, 0.026, 0.55, m8660);
   const f86 = dseFace("8660"); const f86m = new T.Mesh(new T.PlaneGeometry(0.245, 0.184), new T.MeshBasicMaterial({ map: f86.tx, toneMapped: false })); f86m.position.set(-0.3, 1.6, 0.61); m8660.add(f86m);
   const win52R = new T.Mesh(new T.PlaneGeometry(0.16, 0.12), new T.MeshBasicMaterial({ color: 0x30a46c, toneMapped: false })); win52R.position.set(0.3, 0.8, 0.61); m8660.add(win52R);
   label("<b>DSE8660 MKII</b> · 52R a la red<br><span>abierto · isla</span>", [X86, 2.9, ZB]);
   tube([[BX1 - 0.2, 1.8, ZB], [X86 - 0.7, 1.8, ZB]], 0.08, M(0xc8834d, { metalness: 0.7 }));
   const tr = new T.Group(); tr.name = "T01_TRANSFORMADOR"; tr.position.set(X86, 0, ZT); scene.add(tr);
-  box(1.8, 1.9, 1.4, M(0x5f7a64), 0, 0, 0, tr); for (let k = -3; k <= 3; k++) box(0.05, 1.4, 1.6, M(0x4f6854), k * 0.22, 0.2, 0, tr);
+  box(1.8, 1.9, 1.4, M(0x5f7a64, { map: grimeTx("40,40,30") }), 0, 0, 0, tr); ao(2.8, 2.4, 0, 0, 0.026, 0.6, tr);
+  box(2.2, 0.08, 1.8, M(0x8a8c8e, { normalMap: stoneN }), 0, -0.04, 0, tr);   // lecho de grava for (let k = -3; k <= 3; k++) box(0.05, 1.4, 1.6, M(0x4f6854), k * 0.22, 0.2, 0, tr);
   [-0.5, 0, 0.5].forEach((dx) => { const b = new T.Mesh(new T.CylinderGeometry(0.07, 0.1, 0.5, 12), M(0x8a5a3a)); b.position.set(dx, 2.15, 0); tr.add(b); });
   label("<b>Red</b> 10 kV / 480 V (S)", [X86, 2.9, ZT]);
-  { const cm = new T.MeshStandardMaterial({ color: 0x9aa1a8, transparent: true, opacity: 0.35, side: T.DoubleSide, depthWrite: false }), fx0 = X86 - 1.6, fx1 = X86 + 1.6, fz0 = ZT - 1.4, fz1 = ZT + 1.4;
-    for (const [w, x, z, ry] of [[fx1 - fx0, X86, fz0, 0], [fx1 - fx0, X86, fz1, 0], [fz1 - fz0, fx0, ZT, Math.PI / 2], [fz1 - fz0, fx1, ZT, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 1.8), cm); f.position.set(x, 0.9, z); f.rotation.y = ry; scene.add(f); }
+  { const cm = null, fx0 = X86 - 1.6, fx1 = X86 + 1.6, fz0 = ZT - 1.4, fz1 = ZT + 1.4;
+    for (const [w, x, z, ry] of [[fx1 - fx0, X86, fz0, 0], [fx1 - fx0, X86, fz1, 0], [fz1 - fz0, fx0, ZT, Math.PI / 2], [fz1 - fz0, fx1, ZT, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 1.8), linkMat(w, 1.8)); f.position.set(x, 0.9, z); f.rotation.y = ry; scene.add(f); }
     for (const [x, z] of [[fx0, fz0], [fx1, fz0], [fx0, fz1], [fx1, fz1]]) cyl(0.04, 1.9, fenceMat, x, 0.95, z, null, scene, 8);
     sign(scene, X86, 1.3, fz1 + 0.01, 0, 0.32); }
   tube([[X86, 0.6, ZB + 0.6], [X86, 0.06, ZB + 0.8], [X86, 0.06, ZT - 0.7], [X86, 0.6, ZT - 0.7]], 0.08, M(0x1b1d21));
   // carga
-  const load = box(2.2, 1.6, 1.4, M(0xb9c2cf), XL, 0, ZB); label("<b>Carga</b> 2730 kW · FP 0.958", [XL, 2.3, ZB]);
+  const load = box(2.2, 1.6, 1.4, M(0xb9c2cf, { map: grimeTx("80,80,80") }), XL, 0, ZB); ao(3, 2.2, XL, ZB); label("<b>Carga</b> 2730 kW · FP 0.958", [XL, 2.3, ZB]);
   tube([[BX0 + 0.2, 1.4, ZB], [XL + 1.1, 1.4, ZB]], 0.1, M(0xc8834d, { metalness: 0.7 }));
   // SCADA y switch
   const desk = new T.Group(); desk.name = "SCADA"; desk.position.set(XD, 0, ZD); scene.add(desk);
-  box(1.8, 0.75, 0.8, M(0x8a8f98), 0, 0, 0, desk); box(0.9, 0.6, 0.06, M(0x111315), 0, 0.85, -0.2, desk);
+  box(1.8, 0.75, 0.8, M(0x8a8f98), 0, 0, 0, desk); ao(2.4, 1.4, 0, 0, 0.026, 0.5, desk); box(0.9, 0.6, 0.06, M(0x111315), 0, 0.85, -0.2, desk);
   const scr = new T.Mesh(new T.PlaneGeometry(0.84, 0.52), new T.MeshBasicMaterial({ color: 0x1240e0, toneMapped: false })); scr.position.set(0, 1.15, -0.165); desk.add(scr);
   label("<b>SCADA</b> Modbus TCP", [XD, 2.1, ZD]);
   box(0.5, 0.3, 0.3, M(0x2a2e34), XS1, 2.3, ZP); label("switch N1", [XS1, 2.95, ZP], "small");
@@ -356,7 +398,7 @@ window.Planta3D = function (host, opts = {}) {
       g.j.material.emissive.set(g.run ? 0xe57610 : 0); g.j.material.emissiveIntensity = g.run ? 0.6 : 0;
       g.lab.innerHTML = `<b>G${i + 1}</b> · C32 · DSE8610 MKII${i === 0 ? " · <i>simulado</i>" : ""}<br><span class="${s.warn ? "w" : ""}">${s.txt}</span>`;
       g.face.draw(s.scr, s.b === "trip" ? "#5a1714" : "#173a8f", { alarm: s.b === "trip" || s.warn, ok: s.rpm > 300, cb: s.g52 === 1 });
-      [s.g52 !== 1, s.g52 === 1, s.b === "trip" || !!s.warn].forEach((on, k) => (g.lamps[k].material.emissiveIntensity = on ? 1.3 : 0.08));
+      [s.g52 !== 1, s.g52 === 1, s.b === "trip" || !!s.warn].forEach((on, k) => { g.lamps[k].material.emissiveIntensity = on ? 1.3 : 0.08; g.lamps[k].userData.glow.material.opacity = on ? 0.6 : 0; });
     });
     msc.forEach((m, i) => { const ok = !(i === 0 && state.mscFail); m.material.color.set(ok ? 0x3e63dd : 0xff4a3d); m.userData.ok = ok; });
     f86.draw(state.f86 || ["BARRA OK", `${state.total.toFixed(0)} kW`, "52R abierto"], state.f86bg || "#173a8f", { cb: !!state.r52, ok: true, alarm: state.f86bg === "#5a1714" });
@@ -385,7 +427,7 @@ window.Planta3D = function (host, opts = {}) {
   const v = new T.Vector3();
   /* ambiente: base (página), día, atardecer y noche */
   const ENV = {
-    base: { sky: 0, hemi: [0xf4f6ff, 0x9a9488, 0.42], sun: [0xffffff, 0.9, [-14, 26, 18]], fog: null, exp: 1 },
+    base: { sky: 0, hemi: [0xf4f6ff, 0x9a9488, 0.42], sun: [0xffffff, 0.9, [-14, 26, 18]], fog: null, exp: 0.9 },
     day: { sky: [0x4f86d0, 0xb9d4ef, 0xdfe8ee], hemi: [0xeaf2ff, 0x7a7462, 0.32], sun: [0xfff2dc, 1.0, [-14, 26, 18]], fog: [0xc5d8ea, 45, 150], exp: 0.72 },
     dusk: { sky: [0x3a3f7a, 0xf09a62, 0xf6c48e], hemi: [0xffc89a, 0x3a3048, 0.22], sun: [0xff8a40, 1.1, [-30, 8, 6]], fog: [0xc98670, 35, 130], exp: 0.74 },
     night: { sky: [0x02040b, 0x0b1430, 0x141c34], hemi: [0x5468a0, 0x101418, 0.07], sun: [0x9fb4ff, 0.16, [16, 30, -10]], fog: [0x0a1022, 22, 95], exp: 0.95 },

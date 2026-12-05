@@ -64,14 +64,14 @@ window.Juego3D = function (pl, opts = {}) {
   const reel = (c) => { const m = part(new T.CylinderGeometry(0.2, 0.2, 0.2, 20), Mt(c), 0, 0, 0, hand); m.rotation.x = Math.PI / 2; return m; };
   const carryMesh = {
     dse: part(new T.BoxGeometry(0.34, 0.26, 0.12), Mt(0x16181b), 0, 0, 0, hand),
-    msc: reel(0x3e63dd), j1939: reel(0xe57610), eth: reel(0x30a46c),
+    msc: reel(0x3e63dd), j1939: reel(0xe57610), eth: reel(0x30a46c), pow: reel(0x1a1b1d), ctl: reel(0x9aa0a8),
     meg: part(new T.BoxGeometry(0.3, 0.2, 0.22), Mt(0xf2c40f), 0, 0, 0, hand),
     rot: part(new T.BoxGeometry(0.18, 0.1, 0.26), Mt(0xe86a10), 0, 0, 0, hand),
     mm: part(new T.BoxGeometry(0.12, 0.05, 0.22), Mt(0xf0c020), 0, 0.03, 0, hand),
     fuel: part(new T.BoxGeometry(0.3, 0.38, 0.16), Mt(0xc8261c, { roughness: 0.4 }), 0, -0.05, 0, hand),
   };
   Object.values(carryMesh).forEach((m) => (m.visible = false));
-  const NAME = { dse: "DSE8610 MKII", msc: "carrete MSC (par 120 Ω)", j1939: "carrete J1939", eth: "carrete Cat 6", meg: "megóhmetro 500 V", rot: "secuencímetro de fases", mm: "multímetro", fuel: "bidón de combustible 20 L" };
+  const NAME = { dse: "DSE8610 MKII", msc: "carrete MSC (par 120 Ω)", j1939: "carrete J1939", eth: "carrete Cat 6", meg: "megóhmetro 500 V", rot: "secuencímetro de fases", mm: "multímetro", fuel: "bidón de combustible 20 L", pow: "carrete de fuerza (cable unipolar, 4 por fase)", ctl: "manguera de control multipar apantallada" };
 
   /* ---------- utilería: tarima, carro de herramientas, cilindros de combustible, bloqueo, baliza de red, marcadores ---------- */
   const PAL = new T.Vector3(-8, 0, 10.2), CART = new T.Vector3(1.2, 0, 10.4), DRUM = new T.Vector3(5.6, 0, 10.6), LOTO = new T.Vector3(-8.6, 0, L.ZB + 0.85), DESK = new T.Vector3(L.XD, 0, L.ZD - 0.9);
@@ -82,6 +82,10 @@ window.Juego3D = function (pl, opts = {}) {
   const stock = { dse: [] };
   for (let i = 0; i < 4; i++) stock.dse.push(part(new T.BoxGeometry(0.42, 0.32, 0.3), Mt(0xc9a86a, { roughness: 0.9 }), PAL.x - 0.8 + (i % 2) * 0.46, 0.31 + Math.floor(i / 2) * 0.33, PAL.z - 0.3, world));
   [["msc", 0x3e63dd, -0.2], ["j1939", 0xe57610, 0.35], ["eth", 0x30a46c, 0.85]].forEach(([k, c, dx]) => { const r = part(new T.CylinderGeometry(0.3, 0.3, 0.28, 24), Mt(c), PAL.x + dx, 0.45, PAL.z + 0.15, world); r.rotation.x = Math.PI / 2; part(new T.CylinderGeometry(0.1, 0.1, 0.3, 12), Mt(0xd8c7a0), 0, 0, 0, r); stock[k] = r; });
+  // tarima de cables del armado (nivel 5): carrete de fuerza y manguera de control
+  const PAL2 = new T.Vector3(-1.4, 0, 10.0);
+  for (const dz of [-0.3, 0.3]) part(new T.BoxGeometry(1.3, 0.05, 0.25), wood, PAL2.x, 0.1, PAL2.z + dz, world);
+  [["pow", 0x1a1b1d, -0.32, 0.42], ["ctl", 0x9aa0a8, 0.35, 0.32]].forEach(([k, c, dx, r0]) => { const r = part(new T.CylinderGeometry(r0, r0, 0.3, 24), Mt(c, { roughness: 0.7 }), PAL2.x + dx, 0.13 + r0, PAL2.z, world); r.rotation.x = Math.PI / 2; part(new T.CylinderGeometry(r0 + 0.04, r0 + 0.04, 0.04, 24), wood, 0, 0.16, 0, r); part(new T.CylinderGeometry(r0 + 0.04, r0 + 0.04, 0.04, 24), wood, 0, -0.16, 0, r); stock[k] = r; });
   const steel = Mt(0x8f969e, { metalness: 0.6, roughness: 0.35 });
   part(new T.BoxGeometry(1.4, 0.06, 0.7), Mt(0x3f6fb0, { metalness: 0.3 }), CART.x, 0.86, CART.z, world); part(new T.BoxGeometry(1.4, 0.04, 0.7), steel, CART.x, 0.35, CART.z, world);
   for (const [dx, dz] of [[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]]) { part(new T.CylinderGeometry(0.025, 0.025, 0.8, 8), steel, CART.x + dx, 0.48, CART.z + dz, world); part(new T.CylinderGeometry(0.06, 0.06, 0.04, 12), dark, CART.x + dx, 0.06, CART.z + dz, world).rotation.z = Math.PI / 2; }
@@ -105,7 +109,7 @@ window.Juego3D = function (pl, opts = {}) {
   L.XS.forEach((x) => { OB.push([x - 2.45, x + 2.45, L.ZG - 1.23, L.ZG + 1.23, 3.7]); OB.push([x - 0.67, x + 0.67, L.ZP - 0.33, L.ZP + 0.36, 2.3]); });
   OB.push([L.BX0, L.BX1, L.ZB - 0.65, L.ZB + 0.65, 2.6], [L.X86 - 0.75, L.X86 + 0.75, L.ZB - 0.65, L.ZB + 0.65, 2.3], [L.X86 - 1.6, L.X86 + 1.6, L.ZT - 1.4, L.ZT + 1.4, 2.4],
     [L.XL - 1.15, L.XL + 1.15, L.ZB - 0.75, L.ZB + 0.75, 1.7], [L.XD - 0.95, L.XD + 0.95, L.ZD - 0.45, L.ZD + 0.45, 1.5], [PAL.x - 1.15, PAL.x + 1.15, PAL.z - 0.65, PAL.z + 0.65, 0.9],
-    [CART.x - 0.75, CART.x + 0.75, CART.z - 0.4, CART.z + 0.4, 1.0], [DRUM.x - 0.7, DRUM.x + 0.7, DRUM.z - 0.55, DRUM.z + 0.75, 1.0]);
+    [CART.x - 0.75, CART.x + 0.75, CART.z - 0.4, CART.z + 0.4, 1.0], [PAL2.x - 0.75, PAL2.x + 0.75, PAL2.z - 0.5, PAL2.z + 0.5, 1.0], [DRUM.x - 0.7, DRUM.x + 0.7, DRUM.z - 0.55, DRUM.z + 0.75, 1.0]);
   [L.XS[0] - 2.9, L.XS[1] - 3, L.XS[2] - 3, L.XS[3] - 3, L.XS[3] + 0.8].forEach((x) => OB.push([x - 0.06, x + 0.06, L.ZP - 0.18, L.ZP - 0.06, 2.4])); // postes de la bandeja
   const R = 0.32;
   function collide(p) {
@@ -125,7 +129,17 @@ window.Juego3D = function (pl, opts = {}) {
   const radSpot = (i) => V(L.XS[i] - 2.2, L.ZG + 1.6);      // radiador
   const fuelSpot = (i) => V(L.XS[i] + 2.0, L.ZG + 1.6);      // indicador y tapa del tanque de la base (S)
   const s86 = V(L.X86 + 1.25, L.ZB + 0.2);
-  const SRC = { dse: PAL, msc: PAL, j1939: PAL, eth: PAL, meg: CART, rot: CART, mm: CART, fuel: DRUM };
+  const SRC = { dse: PAL, msc: PAL, j1939: PAL, eth: PAL, meg: CART, rot: CART, mm: CART, fuel: DRUM, pow: PAL2, ctl: PAL2 };
+  /* cables del armado que el juego dibuja: manguera de control grupo → tablero y señales del DSE8660 */
+  const cablePath = (pts, r, mat) => { const c = new T.CurvePath(); for (let i = 1; i < pts.length; i++) c.add(new T.LineCurve3(new T.Vector3(...pts[i - 1]), new T.Vector3(...pts[i]))); const m = new T.Mesh(new T.TubeGeometry(c, 10 * pts.length, r, 8, false), mat); m.castShadow = true; scene.add(m); return m; };
+  const ctlMat = Mt(0x8a9098, { roughness: 0.6 });
+  const ctl = L.XS.map((x) => cablePath([[x + 1.78, 1.45, L.ZG + 0.83], [x + 1.78, 0.09, L.ZG + 1.3], [x + 1.68, 0.09, L.ZP - 0.42], [x - 0.2, 0.09, L.ZP - 0.42], [x - 0.2, 1.0, L.ZP - 0.31]], 0.024, ctlMat));
+  const ctl86 = cablePath([[L.X86 - 0.2, 0.7, L.ZT - 0.72], [L.X86 - 0.2, 0.06, L.ZT - 0.9], [L.X86 - 0.2, 0.06, L.ZB + 0.75], [L.X86 - 0.2, 1.3, L.ZB + 0.61]], 0.026, ctlMat);
+  const powOf = (g) => [g.pw, ...(g.pw.userData.sib || []), g.pb, ...(g.pb.userData.sib || [])];
+  // crecimiento de un cable a lo largo de su ruta (rango de dibujo del tubo)
+  const growQ = [];
+  function grow(ms, ...meshes) { const t0 = performance.now(); meshes.forEach((m) => { m.visible = true; m.geometry.setDrawRange(0, 0); growQ.push({ m, t0, ms }); }); }
+  function growTick(now) { for (let k = growQ.length - 1; k >= 0; k--) { const g = growQ[k], u = Math.min(1, (now - g.t0) / g.ms), n = g.m.geometry.index.count; g.m.geometry.setDrawRange(0, u >= 1 ? Infinity : Math.floor((n * u) / 3) * 3); if (u >= 1) growQ.splice(k, 1); } }
 
   /* ---------- motor del juego ---------- */
   let st = null, LV = null, mode = "off";
@@ -168,7 +182,8 @@ window.Juego3D = function (pl, opts = {}) {
   const ST = (txt) => ({ rpm: 0, g52: 0, kw: 0, b: "trip", scr: ["DISPARO", "52G abierto", "rearme pendiente"], warn: true, txt });
   function plant(fn) { fn && fn(st); opts.onPlant && opts.onPlant(); }
   function share() { const on = st.sets.filter((s) => s.g52 === 1).length; if (!on) return; st.sets.forEach((s, i) => { if (s.g52 === 1 && s.b === "run") st.sets[i] = SP(2730 / on); }); }
-  function showAll(v) { G.forEach((g) => { g.fm.visible = v; g.j.visible = v; }); msc.forEach((m) => (m.visible = v)); eth.forEach((m) => (m.visible = v)); }
+  function showAll(v) { G.forEach((g) => { g.fm.visible = v; g.j.visible = v; }); msc.forEach((m) => (m.visible = v)); eth.forEach((m) => (m.visible = v));
+    if (v) { growQ.length = 0; [...G.flatMap(powOf), ...G.map((g) => g.j), ...msc, ...eth, ...ctl, ctl86].forEach((m) => { m.visible = true; m.geometry.setDrawRange(0, Infinity); }); } }
   const later = (ms, fn) => { const id = st.id; setTimeout(() => { if (st && st.id === id && mode === "play") fn(); }, ms); };
 
   /* ======================= NIVELES ======================= */
@@ -364,6 +379,102 @@ window.Juego3D = function (pl, opts = {}) {
     },
     tick(now) { const on = !st.grid; gridLamp.material.color.set(on ? 0xff3b30 : 0x30d27c); gridLamp.material.emissive.set(on ? 0xff3b30 : 0x30d27c); gridLight.color.set(on ? 0xff3b30 : 0x30d27c);
       const b = on ? (Math.sin(now * 0.01) > 0 ? 1 : 0.15) : 1; gridLamp.material.emissiveIntensity = b; gridLight.intensity = 2.2 * b; } },
+  /* ---------- 5 · Armado del cableado ---------- */
+  { n: 5, name: "Armado del cableado", env: "day", par: 420, free: true, desc: "Tienda y conecte a borne la fuerza, el control, J1939, MSC y Ethernet de los 4 grupos a sus DSE8610 y al tablero principal DSE8660.",
+    steps: [
+      { k: "loto", t: "Bloqueo y etiquetado: armado con todo desenergizado" },
+      { k: "pow", t: "Fuerza: bornes T1–T3 del alternador → 52G → barra, 4 cables por fase", n: 4 },
+      { k: "ctl", t: "Control: manguera de la caja de bornes al DSE8610 (TC, tensiones, AVR)", n: 4 },
+      { k: "j1939", t: "J1939: ECM → EMCP 4.4 → DSE8610 (bornes 26–28)", n: 4 },
+      { k: "msc", t: "MSC en cadena (bornes 32–34): G1 → G2 → G3 → G4 → DSE8660", n: 5 },
+      { k: "m86", t: "Tablero principal DSE8660: tensión de red y mando del 52R" },
+      { k: "eth", t: "Ethernet de los 5 controladores y del SCADA al switch N1", n: 6 },
+      { k: "p2p", t: "Prueba punto a punto y firma de la lista de cableado en el SCADA" },
+      { k: "unloto", t: "Retirar el bloqueo: tableros listos para energizar" }],
+    init() { showAll(false); growQ.length = 0; G.forEach((g) => { g.fm.visible = true; powOf(g).forEach((m) => (m.visible = false)); }); ctl.forEach((m) => (m.visible = false)); ctl86.visible = false;
+      st.pow = [0, 0, 0, 0]; st.ctl = [0, 0, 0, 0]; st.j = [0, 0, 0, 0]; st.eth = [0, 0, 0, 0, 0, 0];
+      st.sets = [0, 1, 2, 3].map(() => ({ ...S0("armado · LOTO"), scr: ["SIN TENSIÓN", "armado", "LOTO"] })); st.r52 = 0; st.f86 = ["SIN TENSIÓN", "armado", "52R abierto"]; },
+    want: (k) => ({ pow: "pow", ctl: "ctl", j1939: "j1939", msc: "msc", m86: "ctl", eth: "eth" })[k] || null,
+    canTake() { if (st.step === 0) { err("Primero el bloqueo: no se cablea un tablero con tensión"); return false; } return true; },
+    acts(k) {
+      const A = [srcAct(PAL, ["msc", "j1939", "eth"], "Tomar carrete de la tarima"), srcAct(PAL2, ["pow", "ctl"], "Tomar cable de la tarima de fuerza")];
+      if (k === "loto" || k === "unloto") A.push({ p: LOTO, txt: k === "loto" ? "Colocar candado y tarjeta (LOTO)" : "Retirar candado y tarjeta", go() {
+        if (k === "loto") { tag.visible = true; toast("Bloqueo aplicado: 52R y 52G abiertos, grupos en OFF, baterías desconectadas.", "ok"); next(); return; }
+        tag.visible = false; st.tEnd = performance.now(); plant((s) => { s.sets = [0, 1, 2, 3].map((i) => ({ ...S0("cableado · listo"), scr: ["PARADO", "auto · listo", `MSC ID ${i + 1}`] })); s.f86 = ["RED OK", "4 grupos MSC", "52R abierto"]; });
+        toast("Bloqueo retirado. Los 5 DSE encienden y ven a los demás por MSC.", "ok"); next(); later(2500, () => finish("Cableado completo", "Fuerza, control, J1939, MSC y Ethernet tendidos y conectados a borne en los 5 tableros. Siguiente: pruebas previas (nivel 2)."));
+      } });
+      const Q = [
+        ["TC 1500/5 A de las tres fases", "¿A qué bloque del DSE8610 van los secundarios de los TC?", [["Bornes 52–56: entradas de corriente", 1], ["Bornes 44–47: tensión del grupo", 0], ["Bornes 48–51: tensión de barra", 0]], "Secundarios de TC: nunca abiertos con carga; puente de cortocircuito hasta conectar."],
+        ["Tensión del grupo L1-L2-L3-N", "¿Dónde se conecta la medida de tensión del alternador?", [["Bornes 44–47: tensión del grupo", 1], ["Bornes 48–51: tensión de barra", 0], ["Bornes 52–56: corriente", 0]], "Con fusibles de 2 A en cada fase (S)."],
+        ["Tensión de barra (lado barra del 52G)", "¿Dónde se conecta la tensión de barra para sincronizar?", [["Bornes 48–51: tensión de barra", 1], ["Bornes 44–47: tensión del grupo", 0], ["Bornes 32–34: MSC", 0]], "El DSE compara 44–47 con 48–51 para cerrar dentro de 0.2 Hz, 5 % y 15°."],
+        ["Bias de tensión al regulador CDVR (P12-6 / P12-3)", "¿Qué salida del DSE8610 lleva el bias de tensión al regulador?", [["Bornes 38–39: salida analógica AVR", 1], ["Bornes 35–36: gobernador", 0], ["Bornes 26–28: J1939", 0]], "1 V = 1 % de tensión. La velocidad va por J1939 (TSC1), no por 35–36."]];
+      L.XS.forEach((x, i) => {
+        if (k === "pow") A.push({ p: termSpot(i), txt: `Caja de bornes G${i + 1}: conectar T1–T3`, go() {
+          if (st.carry !== "pow") return toast("Traiga el carrete de fuerza de la tarima.");
+          if (st.pow[i]) return toast("Ya conectado");
+          const done = () => { st.pow[i] = 1; const m = powOf(G[i]); grow(2200, ...m.slice(0, m.length / 2)); later(2200, () => grow(1400, ...m.slice(m.length / 2))); toast(`G${i + 1}: 4 cables por fase de T1–T3 al 52G y del 52G a la barra. Torque según el fabricante y marca de pintura.`, "ok"); inc("pow"); if (cnt("pow") === 4) { drop(); next(); } };
+          if (i > 0) return done();
+          ask("Identificación de fases", "Antes de apretar los terminales: ¿qué colores lleva cada fase (IEC 60445)?", [["L1 marrón · L2 negro · L3 gris · N azul claro · PE verde/amarillo", 1], ["L1 rojo · L2 amarillo · L3 azul", 0], ["Da igual: se ordena en el tablero", 0]],
+            (ok) => { if (ok) bonus("Correcto: IEC 60445", 50); else err("La norma IEC 60445 fija L1 marrón, L2 negro y L3 gris"); done(); });
+        } });
+        if (k === "ctl") A.push({ p: panelSpot(i), txt: `Tablero G${i + 1}: conectar el control al DSE8610`, go() {
+          if (st.carry !== "ctl") return toast("Traiga la manguera de control de la tarima.");
+          if (st.ctl[i]) return toast("Ya conectado");
+          const [c, qq, ops, nota] = Q[i];
+          ask(`G${i + 1} · ${c}`, qq, ops, (ok) => { if (ok) bonus("Borne correcto", 50); else err(`No: ${ops.find((o) => o[1])[0]}`);
+            st.ctl[i] = 1; grow(2400, ctl[i]); toast(`${nota} Además: 24 Vcc a 1–2 y paro de emergencia a 3.`, "ok"); inc("ctl"); if (cnt("ctl") === 4) { drop(); next(); } });
+        } });
+        if (k === "j1939") A.push({ p: ecuSpot(i), txt: `ECM del motor G${i + 1}: J1939`, go() {
+          if (st.carry !== "j1939") return toast("Traiga el carrete J1939 de la tarima.");
+          if (st.j[i]) return toast("Ya conectado");
+          const done = () => { st.j[i] = 1; grow(2600, G[i].j); toast(`J1939 de G${i + 1}: CAN-H amarillo, CAN-L verde, pantalla a tierra en un solo extremo.`, "ok"); inc("j1939"); if (cnt("j1939") === 4) { drop(); next(); } };
+          if (i > 0) return done();
+          ask("Red J1939", "El bus va del ECM al EMCP 4.4 y al DSE8610. ¿Dónde van las resistencias de 120 Ω?", [["En los dos extremos del bus: ECM y DSE8610", 1], ["En cada uno de los tres equipos", 0], ["Solo en el EMCP 4.4", 0]],
+            (ok) => { if (ok) bonus("Correcto: con todo apagado, CAN-H a CAN-L ≈ 60 Ω", 50); else err("Van en los dos extremos del bus"); done(); });
+        } });
+        if (k === "msc" || k === "eth") A.push({ p: panelSpot(i), txt: `Tablero G${i + 1}: ${k === "msc" ? "MSC 32–34" : "Ethernet"}`, go() {
+          if (k === "msc") {
+            if (st.carry !== "msc") return toast("Traiga el carrete MSC de la tarima.");
+            const m = cnt("msc"); if (m !== i) return err(`La MSC va en cadena: siga con ${m < 4 ? "G" + (m + 1) : "el DSE8660"}`);
+            const done = () => { if (i > 0) grow(1800, msc[i - 1]); toast(i === 0 ? "Inicio de la cadena MSC en G1, bornes 32–34, terminación de 120 Ω aquí." : `MSC G${i} → G${i + 1} conectada a 32–34.`, "ok"); inc("msc"); };
+            if (i > 0) return done();
+            ask("Bus MSC", "¿En qué bornes del DSE8610 se conecta el MSC?", [["32–34 (MSC: H, L y pantalla)", 1], ["71–76 (RS485 Modbus)", 0], ["20–22 (MSC redundante, solo si se usa el segundo bus)", 0]],
+              (ok) => { if (ok) bonus("Correcto", 50); else err("El MSC principal va a 32–34"); done(); });
+            return;
+          }
+          if (st.carry !== "eth") return toast("Traiga el carrete Cat 6 de la tarima.");
+          if (st.eth[i]) return toast("Ya conectado"); st.eth[i] = 1; grow(1600, eth[i]); toast(`Cat 6 de G${i + 1} al switch N1 (Modbus TCP).`, "ok"); inc("eth"); checkEth();
+        } });
+      });
+      A.push({ p: s86, txt: "Tablero principal DSE8660 MKII", go() {
+        if (k === "msc") { if (st.carry !== "msc") return toast("Traiga el carrete MSC."); if (cnt("msc") !== 4) return err("La MSC llega al DSE8660 al final de la cadena"); grow(2200, msc[3]); inc("msc"); drop();
+          ask("Final de la cadena MSC", "Con todo apagado, ¿cuánto debe medir el multímetro entre MSC H y L?", [["≈ 60 Ω: dos terminaciones de 120 Ω en paralelo", 1], ["≈ 120 Ω", 0], ["≈ 0 Ω", 0]],
+            (ok) => { if (ok) bonus("Correcto", 100); else err("Con las dos terminaciones de 120 Ω en paralelo se miden ≈ 60 Ω"); next(); }); return; }
+        if (k === "m86") { if (st.carry !== "ctl") return toast("Traiga la manguera de control.");
+          ask("DSE8660 MKII · tablero principal", "¿De dónde toma el DSE8660 la tensión de red para sincronizar la barra con la red y cerrar el 52R?", [["Del lado red del 52R (transformador) y, aparte, la tensión de la barra común", 1], ["Solo de la barra común", 0], ["De los bornes de un DSE8610", 0]],
+            (ok) => { if (ok) bonus("Correcto: compara red con barra", 100); else err("Necesita las dos: red (lado transformador) y barra común"); grow(2600, ctl86); drop(); toast("Red, barra, TC de importación y bobinas de cierre/apertura del 52R conectados (bornes del DSE8660: ver su manual, S).", "ok"); next(); }); return; }
+        if (k === "eth") { if (st.carry !== "eth") return toast("Traiga el carrete Cat 6."); if (st.eth[4]) return toast("Ya conectado"); st.eth[4] = 1; grow(1800, eth[4]); toast("Cat 6 del DSE8660 al switch N1.", "ok"); inc("eth"); checkEth(); return; }
+        toast("DSE8660 MKII: tablero principal, maneja el 52R hacia la red.");
+      } });
+      A.push({ p: DESK, txt: k === "p2p" ? "Firmar la lista de cableado" : "Puesto SCADA", go() {
+        if (k === "eth" && st.carry === "eth") { if (st.eth[5]) return toast("Ya conectado"); st.eth[5] = 1; grow(1800, eth[5]); toast("Switch N1 → SCADA conectado.", "ok"); inc("eth"); checkEth(); return; }
+        if (k === "p2p") { ask("Antes de energizar", "¿Qué se verifica en la prueba punto a punto?", [["Cada conductor de borne a borne con el multímetro, su marquilla, el torque y que no haya puentes de prueba olvidados", 1], ["Solo que los DSE enciendan", 0], ["El aislamiento a 5 kV de los cables de control", 0]],
+          (ok) => { if (ok) bonus("Correcto: lista de cableado firmada", 100); else err("Es una verificación de borne a borne con marquillas y torque"); next(); }); return; }
+        toast("Puesto SCADA: aquí se firma la lista de cableado al final.");
+      } });
+      return A;
+    },
+    tg(k) {
+      if (k === "loto" || k === "unloto") return [LOTO];
+      if (k === "pow") return [0, 1, 2, 3].filter((i) => !st.pow[i]).map(termSpot);
+      if (k === "ctl") return [0, 1, 2, 3].filter((i) => !st.ctl[i]).map(panelSpot);
+      if (k === "j1939") return [0, 1, 2, 3].filter((i) => !st.j[i]).map(ecuSpot);
+      if (k === "msc") return [cnt("msc") < 4 ? panelSpot(cnt("msc")) : s86];
+      if (k === "m86") return [s86];
+      if (k === "eth") return [...[0, 1, 2, 3].filter((i) => !st.eth[i]).map(panelSpot), ...(st.eth[4] ? [] : [s86]), ...(st.eth[5] ? [] : [DESK])];
+      if (k === "p2p") return [DESK];
+      return [];
+    } },
   ];
 
   /* nivel 3: catálogo de fallas */
@@ -413,7 +524,7 @@ window.Juego3D = function (pl, opts = {}) {
 
   /* ---------- progreso y final ---------- */
   const KEY = "anat-juego-v2";
-  function prog() { try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && p.stars) return p; } catch (e) {} return { stars: [0, 0, 0, 0], best: [0, 0, 0, 0] }; }
+  function prog() { try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && p.stars) { while (p.stars.length < LEVELS.length) { p.stars.push(0); p.best.push(0); } return p; } } catch (e) {} return { stars: [0, 0, 0, 0, 0], best: [0, 0, 0, 0, 0] }; }
   function finish(title, msg) {
     if (st.over) return; st.over = true; q("#gTimer").hidden = true;
     const secs = Math.round(((st.tEnd || performance.now()) - st.t0) / 1000), bon = Math.max(0, LV.par - secs) * 2, total = st.pts + bon;
@@ -423,7 +534,7 @@ window.Juego3D = function (pl, opts = {}) {
     e.innerHTML = `<div><small>Nivel ${LV.n} · ${LV.name}</small><b>${title}</b><div class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
       <p>Tiempo ${fmt(secs)} · puntos ${st.pts} + bono de tiempo ${bon} = <b>${total}</b>${rec ? " · ¡nuevo récord!" : ` · récord ${P.best[i]}`}</p>
       <p class="prog">${msg}</p>
-      ${LV.n < LEVELS.length ? `<button data-g="lv" data-n="${LV.n + 1}" class="pri">▶ Nivel ${LV.n + 1}: ${LEVELS[LV.n].name}</button>` : `<p class="prog">Completó los 4 niveles.</p>`}
+      ${LV.free ? "" : LV.n < LEVELS.length && !LEVELS[LV.n].free ? `<button data-g="lv" data-n="${LV.n + 1}" class="pri">▶ Nivel ${LV.n + 1}: ${LEVELS[LV.n].name}</button>` : `<p class="prog">Completó los niveles de operación.</p>`}
       <button data-g="again">Repetir el nivel</button> <button data-g="menu">Elegir nivel</button> <button data-g="exit">Salir al visor</button></div>`;
     confetti();
   }
@@ -432,16 +543,16 @@ window.Juego3D = function (pl, opts = {}) {
     mode = "menu"; if (st) st.over = true; q("#gEnd").hidden = true; q("#gQuiz").hidden = true; q("#gTimer").hidden = true; markers.forEach((m) => (m.visible = false));
     const P = prog(), ico = { day: "☀", dusk: "🌇", night: "🌙" };
     const box = q("#gSel"); box.hidden = false;
-    box.innerHTML = `<div><b>Modo misión · elija el nivel</b><div class="glv">${LEVELS.map((l, i) => { const lock = i > 0 && !P.stars[i - 1];
+    box.innerHTML = `<div><b>Modo misión · elija el nivel</b><div class="glv">${LEVELS.map((l, i) => { const lock = i > 0 && !l.free && !P.stars[i - 1];
       return `<button data-g="lv" data-n="${l.n}" ${lock ? 'aria-disabled="true" class="lock"' : ""}><span class="n">${l.n}</span><span><b>${ico[l.env]} ${l.name}</b><small>${l.desc}</small></span><span class="st">${lock ? "🔒" : "★".repeat(P.stars[i]) + "☆".repeat(3 - P.stars[i])}</span></button>`; }).join("")}</div>
       <p class="prog">Se desbloquea un nivel al terminar el anterior. WASD/flechas, Shift corre, E interactúa, arrastre para girar y rueda para acercar.</p><button data-g="exit">Salir al visor</button></div>`;
     av.visible = true; blob.visible = true; av.position.set(-5.5, 0, 13.6); av.rotation.y = Math.PI; if (st) setCarry(null); else Object.values(carryMesh).forEach((m) => (m.visible = false)); pl.env("day");
   }
   function start(n, force) {
-    const P = prog(); if (!force && n > 1 && !P.stars[n - 2]) { toast("Complete primero el nivel anterior."); return; }
+    const P = prog(); if (!force && n > 1 && !LEVELS[n - 1].free && !P.stars[n - 2]) { toast("Complete primero el nivel anterior."); return; }
     LV = LEVELS[n - 1]; mode = "play"; q("#gSel").hidden = true; q("#gEnd").hidden = true; q("#gQuiz").hidden = true; q("#gTimer").hidden = true;
     st = { id: Math.random(), step: 0, c: {}, carry: null, pts: 1000, t0: performance.now(), t: 0, over: false, quiz: false, started: false, stock: 4, sets: null };
-    stock.dse.forEach((b) => (b.visible = true)); ["msc", "j1939", "eth", "meg", "rot", "mm", "fuel"].forEach((k) => (stock[k].visible = true));
+    stock.dse.forEach((b) => (b.visible = true)); ["msc", "j1939", "eth", "meg", "rot", "mm", "fuel", "pow", "ctl"].forEach((k) => (stock[k].visible = true)); showAll(true);
     tag.visible = false; setCarry(null); gridLamp.visible = n === 4; gridLight.intensity = 0;
     pl.env(LV.env); torch.intensity = LV.env === "night" ? 2.0 : 0; q(".gvig").className = "gvig " + LV.env;
     av.position.set(-5.5, 0, 13.6); yaw = 0; av.rotation.y = Math.PI; camera.position.set(-5.5, 3.4, 20);
@@ -484,6 +595,7 @@ window.Juego3D = function (pl, opts = {}) {
     if (!active) return;
     conf.forEach((m, k) => { m.userData.v.y -= 6 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.set(t * m.userData.r, t * 3, 0); if (m.position.y < 0) { scene.remove(m); conf.splice(k, 1); } });
     if (mode === "menu") { const a = t * 0.12; camera.position.set(0.5 + Math.sin(a) * 21, 15, 3.5 + Math.cos(a) * 17); camera.lookAt(0.5, 0.5, 3.5); blob.position.set(av.position.x, 0.025, av.position.z); pose(0); return; }
+    growTick(performance.now());
     if (!st.over) { st.t = Math.round((performance.now() - st.t0) / 1000); q("#gTime").textContent = fmt(st.t); LV.tick && LV.tick(performance.now()); }
     // movimiento relativo a la cámara
     let f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y, r = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
