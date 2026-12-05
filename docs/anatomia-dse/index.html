@@ -160,6 +160,12 @@ button.es{background:var(--red);color:#fff;border-color:var(--red)}button:disabl
 @media(hover:hover) and (pointer:fine){.gjoy,.gE{display:none}}
 .gquiz,.gend>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#111a2e;color:#fff;padding:16px 18px;border-radius:10px;width:min(440px,92%);pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .gquiz button,.gend button{display:block;width:100%;margin-top:8px;text-align:left;background:#1c2742;color:#fff;border-color:#3a4766}.gend{position:absolute;inset:0;background:rgba(8,10,18,.45);pointer-events:auto}.gend .stars{font-size:36px;color:#ffd23f;letter-spacing:4px}.gend .prog{color:#aab3c5}
+.gvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.28) 100%)}.gvig.dusk{background:radial-gradient(ellipse at center,transparent 55%,rgba(60,20,40,.35) 100%)}.gvig.night{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,10,.55) 100%)}
+.gtimer{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(120,70,0,.9);padding:6px 14px;border-radius:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.gtimer.bad{background:rgba(170,25,20,.92);animation:gpulse .8s infinite alternate}@keyframes gpulse{to{transform:translateX(-50%) scale(1.06)}}
+.gquiz code{display:block;background:#0a1a3a;border:2px solid #22305a;border-radius:6px;padding:8px 10px;margin:6px 0;font:600 14px/1.35 ui-monospace,monospace;color:#cfe0ff}
+.gsel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.25),rgba(8,10,18,.65));pointer-events:auto}.gsel>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(17,26,46,.94);padding:16px 18px;border-radius:12px;width:min(520px,94%);max-height:94%;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.glv{display:grid;gap:8px;margin:10px 0}.glv button{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;background:#1c2742;color:#fff;border:1px solid #3a4766;border-radius:10px;padding:9px 12px;min-height:58px}.glv button:hover{border-color:#ffd23f}.glv .n{width:30px;height:30px;border-radius:50%;background:#ffd23f;color:#111;display:grid;place-items:center;font-weight:800}.glv small{display:block;color:#aab3c5;font-size:12px;margin-top:2px}.glv .st{color:#ffd23f;letter-spacing:2px;white-space:nowrap}.glv .lock{opacity:.55}.glv .lock .n{background:#5a6274}
+.gsel button[data-g=exit],.gend button{background:#1c2742;color:#fff;border-color:#3a4766}.gend small{display:block;color:#aab3c5}.gend button.pri{background:#ffd23f;color:#111;font-weight:700;border-color:#ffd23f}
 .v3d.gaming .hud,.v3d.gaming .plabel{display:none!important}.v3d.gaming canvas{cursor:grab}#p3d:fullscreen{width:100vw;height:100vh;border-radius:0}
 @media(max-width:600px){.gmis{font-size:11px;max-width:60%;padding:6px 9px}.gmap{width:110px;height:80px}.gprompt{bottom:150px}.gcarry{bottom:136px}}
 </style>
@@ -1187,6 +1193,7 @@ setState(current);assemble();
 <div class="scroll"><table><thead><tr><th>Rev.</th><th>Fecha</th><th>Descripción</th></tr></thead><tbody>
 <tr><td>A</td><td>2026-12-05</td><td>Anatomía del tablero, BOM, SCADA, pruebas, fallas y juego.</td></tr>
 <tr><td>B</td><td>2026-12-05</td><td>Vista 3D, planta de 4 grupos, simulación, recorrido, unifilar, lista de conexiones y registro de supuestos.</td></tr>
+<tr><td>C</td><td>2026-12-05</td><td>Modo misión 3D con 4 niveles (montaje, pruebas previas, fallas, apagón nocturno); cielo, texturas, árboles, humo y modos día/atardecer/noche.</td></tr>
 </tbody></table></div>
 <div class="sign"><div><span>Elaboró</span><i></i><em>Nombre · CIP · fecha</em></div><div><span>Revisó</span><i></i><em>Nombre · CIP · fecha</em></div><div><span>Aprobó</span><i></i><em>Nombre · CIP · fecha</em></div></div>
 </div></section>
@@ -1534,26 +1541,75 @@ window.Planta3D = function (host, opts = {}) {
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(44, W / H, 0.1, 400);
   const controls = new T.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 6; controls.maxDistance = 70;
-  scene.add(new T.HemisphereLight(0xf4f6ff, 0x9a9488, 0.8));
+  const hemi = new T.HemisphereLight(0xf4f6ff, 0x9a9488, 0.8); scene.add(hemi);
   const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(-14, 26, 18); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); scene.add(sun);
-  const floor = new T.Mesh(new T.PlaneGeometry(140, 110), new T.MeshStandardMaterial({ color: 0x5d6066, roughness: 0.97 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  /* texturas de lienzo: pasto, asfalto y concreto con juntas (sin descargar imágenes) */
+  const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(7);
+  function tex(base, amp, rep, extra) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const c = cv.getContext("2d");
+    c.fillStyle = base; c.fillRect(0, 0, 256, 256); const im = c.getImageData(0, 0, 256, 256), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * amp; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    c.putImageData(im, 0, 0); extra && extra(c);
+    const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(...rep); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4; return tx;
+  }
+  const grassTx = tex("#6a8646", 46, [34, 26], (c) => { for (let k = 0; k < 900; k++) { c.fillStyle = rnd() > 0.5 ? "rgba(40,70,25,.35)" : "rgba(150,170,90,.3)"; c.fillRect(rnd() * 256, rnd() * 256, 1.5, 4 + rnd() * 5); } });
+  const floor = new T.Mesh(new T.PlaneGeometry(220, 180), new T.MeshStandardMaterial({ map: grassTx, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; floor.receiveShadow = true; scene.add(floor);
+  const asphTx = tex("#4b4e53", 34, [2, 14], (c) => { for (let k = 0; k < 500; k++) { c.fillStyle = `rgba(200,200,200,${rnd() * 0.25})`; c.fillRect(rnd() * 256, rnd() * 256, 1, 1); } });
+  const road = new T.Mesh(new T.PlaneGeometry(7, 70), new T.MeshStandardMaterial({ map: asphTx, roughness: 0.95 }));
+  road.rotation.x = -Math.PI / 2; road.position.set(-5.5, -0.005, 15.3 + 35); road.receiveShadow = true; scene.add(road);
+  const ring = new T.Mesh(new T.PlaneGeometry(42, 30), new T.MeshStandardMaterial({ map: tex("#55585d", 30, [6, 4]), roughness: 0.95 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(0.5, -0.01, 3.5); ring.receiveShadow = true; scene.add(ring);
   /* losa de concreto, demarcación de pasillos, cerco y postes de luz */
-  const slab = new T.Mesh(new T.BoxGeometry(36, 0.12, 24), new T.MeshStandardMaterial({ color: 0xbfc2c6, roughness: 0.92 }));
+  const concTx = tex("#b3b5b8", 16, [12, 8], (c) => { c.strokeStyle = "rgba(90,92,96,.55)"; c.lineWidth = 2; c.strokeRect(1, 1, 254, 254); for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(120,110,95,${rnd() * 0.12})`; c.beginPath(); c.arc(rnd() * 256, rnd() * 256, 4 + rnd() * 18, 0, 7); c.fill(); } });
+  const slab = new T.Mesh(new T.BoxGeometry(36, 0.12, 24), new T.MeshStandardMaterial({ map: concTx, roughness: 0.9 }));
   slab.position.set(0.5, -0.04, 3.5); slab.receiveShadow = true; scene.add(slab);
   const paint = new T.MeshStandardMaterial({ color: 0xf2c40f, roughness: 0.7 });
   for (const [x0, x1, z] of [[-12.5, 12, -1.75], [-12.5, 12, 2.45], [-15, 15, 7.25], [-15, 15, 9.1]]) { const l = new T.Mesh(new T.BoxGeometry(x1 - x0, 0.012, 0.1), paint); l.position.set((x0 + x1) / 2, 0.03, z); l.receiveShadow = true; scene.add(l); }
   const fenceMat = new T.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.5, roughness: 0.4 });
   const FX0 = -17.5, FX1 = 18.5, FZ0 = -8.3, FZ1 = 15.3;
-  for (let x = FX0; x <= FX1 + 0.01; x += 3) for (const z of [FZ0, FZ1]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
+  for (let x = FX0; x <= FX1 + 0.01; x += 3) for (const z of [FZ0, FZ1]) { if (z === FZ1 && x > -8.4 && x < -2.6) continue; const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
   for (let z = FZ0; z <= FZ1 + 0.01; z += 3) for (const x of [FX0, FX1]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), fenceMat); p.position.set(x, 1.1, z); scene.add(p); }
   const meshMat = new T.MeshStandardMaterial({ color: 0x9aa1a8, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false });
-  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [FX1 - FX0, (FX0 + FX1) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 2.1), meshMat); f.position.set(x, 1.05, z); f.rotation.y = ry; scene.add(f); }
+  for (const [w, x, z, ry] of [[FX1 - FX0, (FX0 + FX1) / 2, FZ0, 0], [-8.5 - FX0, (FX0 - 8.5) / 2, FZ1, 0], [FX1 + 2.5, (FX1 - 2.5) / 2, FZ1, 0], [FZ1 - FZ0, FX0, (FZ0 + FZ1) / 2, Math.PI / 2], [FZ1 - FZ0, FX1, (FZ0 + FZ1) / 2, Math.PI / 2]]) { const f = new T.Mesh(new T.PlaneGeometry(w, 2.1), meshMat); f.position.set(x, 1.05, z); f.rotation.y = ry; scene.add(f); }
+  // portón de acceso con barrera a franjas
+  const stripe = (() => { const cv = document.createElement("canvas"); cv.width = 128; cv.height = 8; const c = cv.getContext("2d"); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#111" : "#f2c40f"; c.fillRect(i * 16, 0, 16, 8); } const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; return tx; })();
+  const bar = new T.Mesh(new T.BoxGeometry(5.6, 0.1, 0.1), new T.MeshStandardMaterial({ map: stripe, roughness: 0.5 })); bar.position.set(-8.4 + Math.cos(1.35) * 2.8, 1.0 + Math.sin(1.35) * 2.8, FZ1); bar.rotation.z = 1.35; bar.castShadow = true; scene.add(bar);
+  const gpost = new T.Mesh(new T.BoxGeometry(0.3, 1.1, 0.3), new T.MeshStandardMaterial({ color: 0xf2c40f, roughness: 0.5 })); gpost.position.set(-8.4, 0.55, FZ1); scene.add(gpost);
+  const lampMat = new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 0.6 }), poleLights = [];
   for (const [x, z] of [[FX0 + 0.6, FZ0 + 0.6], [FX1 - 0.6, FZ0 + 0.6], [FX0 + 0.6, FZ1 - 0.6], [FX1 - 0.6, FZ1 - 0.6]]) {
     const pole = new T.Mesh(new T.CylinderGeometry(0.08, 0.11, 7, 10), fenceMat); pole.position.set(x, 3.5, z); pole.castShadow = true; scene.add(pole);
-    const lamp = new T.Mesh(new T.BoxGeometry(0.7, 0.15, 0.35), new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 0.6 })); lamp.position.set(x, 7, z); scene.add(lamp);
+    const arm = new T.Mesh(new T.BoxGeometry(0.08, 0.08, 0.9), fenceMat); arm.position.set(x, 6.95, z - Math.sign(z - 3.5) * 0.4); scene.add(arm);
+    const lamp = new T.Mesh(new T.BoxGeometry(0.7, 0.15, 0.35), lampMat); lamp.position.set(x, 7, z - Math.sign(z - 3.5) * 0.8); scene.add(lamp);
+    const sl = new T.SpotLight(0xffe6b8, 0, 40, 0.95, 0.55, 1.2); sl.position.copy(lamp.position); sl.target.position.set(x * 0.35, 0, 3.5 + (z - 3.5) * 0.25); scene.add(sl, sl.target); poleLights.push(sl);
   }
+  /* árboles bajos alrededor del cerco y lomas lejanas (se pierden en la niebla) */
+  const trunkG = new T.CylinderGeometry(0.12, 0.18, 1.6, 7), leafG = new T.IcosahedronGeometry(1, 0), coneG = new T.ConeGeometry(1, 2.6, 7);
+  const trunkM = new T.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.9 }), leafM = [0x3f6b34, 0x4d7a3a, 0x5a8540, 0x35602f].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true }));
+  for (let k = 0; k < 70; k++) {
+    const a = rnd() * Math.PI * 2, dd = 4 + rnd() * 34, x = 0.5 + Math.cos(a) * (19 + dd), z = 3.5 + Math.sin(a) * (13 + dd * 0.8);
+    if (Math.abs(x + 5.5) < 6 && z > 14) continue;
+    const s = 0.8 + rnd() * 0.9, tg = new T.Group(); tg.position.set(x, 0, z); tg.scale.setScalar(s); tg.rotation.y = rnd() * 6;
+    const tk = new T.Mesh(trunkG, trunkM); tk.position.y = 0.8; tk.castShadow = true; tg.add(tk);
+    const lm = leafM[k % 4];
+    if (k % 3) { for (const [dx, dy, r] of [[0, 2.3, 1.15], [0.5, 2.9, 0.8], [-0.45, 2.7, 0.85]]) { const l = new T.Mesh(leafG, lm); l.position.set(dx, dy, (dx * 0.6)); l.scale.setScalar(r); l.castShadow = true; tg.add(l); } }
+    else { const c1 = new T.Mesh(coneG, lm); c1.position.y = 2.6; c1.castShadow = true; tg.add(c1); const c2 = new T.Mesh(coneG, lm); c2.position.y = 3.5; c2.scale.setScalar(0.7); tg.add(c2); }
+    scene.add(tg);
+  }
+  const hillM = new T.MeshStandardMaterial({ color: 0x6f8a5c, roughness: 1, flatShading: true });
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.3, h = new T.Mesh(new T.SphereGeometry(1, 9, 6), hillM); h.position.set(Math.cos(a) * 95, -4, 3.5 + Math.sin(a) * 80); h.scale.set(26 + rnd() * 20, 10 + rnd() * 9, 20); scene.add(h); }
+  /* cielo con degradé y estrellas (solo en el modo misión) */
+  const skyU = { top: { value: new T.Color(0x5b8fd6) }, mid: { value: new T.Color(0xbcd6f0) }, bot: { value: new T.Color(0xe8eef2) } };
+  const sky = new T.Mesh(new T.SphereGeometry(190, 32, 16), new T.ShaderMaterial({ uniforms: skyU, side: T.BackSide, depthWrite: false, fog: false,
+    vertexShader: "varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vp; void main(){ float h = vp.y; vec3 c = h > 0.0 ? mix(mid, top, pow(clamp(h*1.6,0.0,1.0),0.7)) : mix(mid, bot, clamp(-h*4.0,0.0,1.0)); gl_FragColor = vec4(c,1.0); }" }));
+  sky.visible = false; sky.renderOrder = -1; scene.add(sky);
+  const starG = new T.BufferGeometry(), sp = []; for (let k = 0; k < 700; k++) { const a = rnd() * Math.PI * 2, e = 0.08 + rnd() * 1.4; sp.push(Math.cos(a) * Math.cos(e) * 180, Math.sin(e) * 180, Math.sin(a) * Math.cos(e) * 180); }
+  starG.setAttribute("position", new T.Float32BufferAttribute(sp, 3));
+  const stars = new T.Points(starG, new T.PointsMaterial({ color: 0xffffff, size: 1.1, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 })); stars.visible = false; scene.add(stars);
+  /* humo del escape de cada grupo en marcha */
+  const smokeTx = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"), g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
   const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...o });
   const box = (w, h, d, mat, x, y, z, parent = scene) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const tube = (pts, r, mat) => { const c = new T.CurvePath(); for (let i = 1; i < pts.length; i++) c.add(new T.LineCurve3(new T.Vector3(...pts[i - 1]), new T.Vector3(...pts[i]))); const m = new T.Mesh(new T.TubeGeometry(c, 8 * pts.length, r, 8, false), mat); scene.add(m); m.userData.curve = c; return m; };
@@ -1580,6 +1636,7 @@ window.Planta3D = function (host, opts = {}) {
     const alt = new T.Mesh(new T.CylinderGeometry(0.72, 0.72, 1.4, 32), M(0x4b5563, { metalness: 0.4 })); alt.rotation.z = Math.PI / 2; alt.position.set(1.3, 1.1, 0); alt.castShadow = true; g.add(alt);
     box(0.35, 2.0, 1.8, M(0x30343a), -2.3, 0.3, 0, g); // radiador
     const stack = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 1.2, 16), M(0x8b8f96, { metalness: 0.6 })); stack.position.set(-0.4, 2.7, 0.3); g.add(stack);
+    const puffs = []; for (let k = 0; k < 14; k++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTx, color: 0x8d9095, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = k / 14; s.visible = false; scene.add(s); puffs.push(s); }
     box(0.5, 0.5, 0.35, M(0x1f2226), 0.6, 0.75, 0.86, g); // caja de bornes del alternador
     const ecu = box(0.4, 0.3, 0.12, M(0x1f2226), -1.2, 1.2, 0.76, g); // ECU
     // tablero del grupo
@@ -1594,7 +1651,7 @@ window.Planta3D = function (host, opts = {}) {
     const pb = tube([[x + 0.2, 0.05, ZP + 0.3], [x + 0.2, 0.05, ZB - 0.6], [x + 0.2, 0.5, ZB - 0.45]], 0.07, M(0x1b1d21)); // 52G → barra común
     const j = tube([[x - 1.2, 1.35, ZG + 0.85], [x - 1.2, 0.12, ZG + 1.1], [x - 0.35, 0.12, ZP - 0.3], [x - 0.35, 0.6, ZP - 0.3]], 0.035, M(0xe57610, { emissive: 0, roughness: 0.5 })); // J1939
     const lab = label(`<b>G${i + 1}</b> · DSE8610 MKII<br><span>—</span>`, [x, 3.0, ZP]);
-    return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false };
+    return { g, p, fm, eng, beacon, win, face, pw, pb, j, lab, x, run: false, puffs };
   });
 
   /* barra común (celdas) con DSE8660 y red */
@@ -1656,7 +1713,8 @@ window.Planta3D = function (host, opts = {}) {
       g.face.draw(s.scr, s.b === "trip" ? "#5a1714" : "#173a8f");
     });
     msc.forEach((m, i) => { const ok = !(i === 0 && state.mscFail); m.material.color.set(ok ? 0x3e63dd : 0xff4a3d); m.userData.ok = ok; });
-    f86.draw(["BARRA OK", `${state.total.toFixed(0)} kW`, "52R abierto"], "#173a8f");
+    f86.draw(state.f86 || ["BARRA OK", `${state.total.toFixed(0)} kW`, "52R abierto"], state.f86bg || "#173a8f");
+    win52R.material.color.set(state.r52 ? 0xe5484d : 0x30a46c);
   }
 
   /* cámara */
@@ -1679,7 +1737,24 @@ window.Planta3D = function (host, opts = {}) {
 
   let visible = true, prev = 0;
   const v = new T.Vector3();
-  const api = { update, view, scene, camera, controls, renderer, host, G, msc, eth, m8660, tr, desk, hook: null, orbit: true,
+  /* ambiente: base (página), día, atardecer y noche */
+  const ENV = {
+    base: { sky: 0, hemi: [0xf4f6ff, 0x9a9488, 0.8], sun: [0xffffff, 0.9, [-14, 26, 18]], fog: null, exp: 1 },
+    day: { sky: [0x4f86d0, 0xb9d4ef, 0xdfe8ee], hemi: [0xeaf2ff, 0x7a7462, 0.62], sun: [0xfff2dc, 1.0, [-14, 26, 18]], fog: [0xc5d8ea, 45, 150], exp: 0.72 },
+    dusk: { sky: [0x3a3f7a, 0xf09a62, 0xf6c48e], hemi: [0xffc89a, 0x3a3048, 0.42], sun: [0xff8a40, 1.1, [-30, 8, 6]], fog: [0xc98670, 35, 130], exp: 0.74 },
+    night: { sky: [0x02040b, 0x0b1430, 0x141c34], hemi: [0x5468a0, 0x101418, 0.12], sun: [0x9fb4ff, 0.16, [16, 30, -10]], fog: [0x0a1022, 22, 95], exp: 0.95 },
+  };
+  function env(n) {
+    const e = ENV[n] || ENV.base; sky.visible = !!e.sky; stars.visible = n === "night";
+    if (e.sky) { skyU.top.value.set(e.sky[0]); skyU.mid.value.set(e.sky[1]); skyU.bot.value.set(e.sky[2]); }
+    hemi.color.set(e.hemi[0]); hemi.groundColor.set(e.hemi[1]); hemi.intensity = e.hemi[2];
+    sun.color.set(e.sun[0]); sun.intensity = e.sun[1]; sun.position.set(...e.sun[2]);
+    scene.fog = e.fog ? new T.Fog(...e.fog) : null; scene.background = e.fog ? new T.Color(e.fog[0]) : null; renderer.toneMappingExposure = e.exp;
+    lights(n === "night");
+  }
+  function lights(on) { poleLights.forEach((l) => (l.intensity = on ? 2.6 : 0)); lampMat.emissiveIntensity = on ? 1.6 : n0(); }
+  const n0 = () => (sky.visible && stars.visible ? 0.03 : 0.6);
+  const api = { update, view, env, lights, scene, camera, controls, renderer, host, G, msc, eth, m8660, tr, desk, hook: null, orbit: true,
     L: { XS, ZG, ZP, ZB, X86, ZT, XL, XD, ZD, XS1, BX0, BX1, FX0, FX1, FZ0, FZ1 } };
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(0.05, (now - (prev || now)) / 1000); prev = now;
@@ -1692,6 +1767,8 @@ window.Planta3D = function (host, opts = {}) {
       const on = g.g52 === 1 && g.kw > 1, sp = 0.15 + (g.kw / 910) * 0.5;
       parts[i].forEach((s, k) => { s.visible = on; if (!on) return; const u = (t * sp + k / 6) % 1; const c = u < 0.62 ? g.pw.userData.curve : g.pb.userData.curve; s.position.copy(c.getPointAt(u < 0.62 ? u / 0.62 : (u - 0.62) / 0.38)); });
     });
+    G.forEach((g, i) => g.puffs.forEach((s) => { const u = (s.userData.life += dt * 0.35) % 1; s.userData.life = u; s.visible = g.run;
+      if (!g.run) return; s.position.set(g.x - 0.4 + u * 1.6 + Math.sin(t + i) * 0.1, 3.35 + u * 3.2, ZG + 0.3 + u * 0.5); s.scale.setScalar(0.35 + u * 2.2); s.material.opacity = 0.32 * (1 - u) * Math.min(1, u * 8); }));
     loadParts.forEach((s, k) => { s.visible = S.total > 1; s.position.copy(loadCurve.getPointAt((t * 0.35 + k / 8) % 1)); });
     busMat.emissive.set(S.total > 1 ? 0xff8a1e : 0); busMat.emissiveIntensity = 0.15 + 0.1 * Math.sin(t * 3);
     msc.forEach((m) => { m.material.emissive.set(m.userData.ok ? 0x3e63dd : 0xff4a3d); m.material.emissiveIntensity = m.userData.ok ? 0.4 + 0.4 * Math.sin(t * 6) : 0.8 * (Math.sin(t * 8) > 0); });
@@ -1705,23 +1782,25 @@ window.Planta3D = function (host, opts = {}) {
   new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(host);
   return api;
 };
-
 </script>
 <script>
-/* Modo misión: un técnico en tercera persona arma y pone en marcha la planta de 4 grupos.
-   Teclado: WASD o flechas para caminar, Shift para correr, E para interactuar, arrastrar para girar la cámara.
-   Táctil: palanca virtual, botón E y arrastre en la escena. Juego original sobre la planta de este documento. */
+/* Modo misión: un técnico en tercera persona arma, prueba, repara y opera la planta de 4 grupos.
+   4 niveles: 1 Montaje (día) · 2 Pruebas previas (mañana) · 3 Cacería de fallas (atardecer) · 4 Apagón nocturno (noche).
+   Teclado: WASD o flechas, Shift corre, E interactúa, arrastrar gira la cámara, rueda acerca. Táctil: palanca y botón E.
+   Juego original sobre la planta de este documento; valores de prueba y tiempos son supuestos (S) didácticos. */
 window.Juego3D = function (pl, opts = {}) {
-  const T = window.THREE, { scene, camera, host, G, msc, eth, m8660, desk } = pl;
+  const T = window.THREE, { scene, camera, host, G, msc, eth, tr } = pl;
   const L = pl.L;
   const $h = (html) => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; };
 
   /* ---------- HUD ---------- */
   const hud = $h(`<div class="ghud" hidden>
-    <div class="gtop"><div class="gmis"><b>Misión · Poner en marcha la planta</b><ol id="gList"></ol></div>
+    <div class="gvig"></div>
+    <div class="gtop"><div class="gmis"><b id="gTitle">Misión</b><ol id="gList"></ol></div>
       <div class="gside"><canvas class="gmap" width="180" height="130" aria-label="Mapa"></canvas>
       <div class="gstat"><span id="gTime">00:00</span> · <span id="gPts">1000</span> pts</div>
-      <div class="gbtns"><button data-g="full" title="Pantalla completa">⛶</button><button data-g="exit">Salir</button></div></div></div>
+      <div class="gbtns"><button data-g="menu" title="Niveles">☰</button><button data-g="full" title="Pantalla completa">⛶</button><button data-g="exit">Salir</button></div></div></div>
+    <div class="gtimer" id="gTimer" hidden></div>
     <div class="gtoast" id="gToast"></div>
     <div class="gprompt" id="gPrompt"></div>
     <div class="gcarry" id="gCarry"></div>
@@ -1729,57 +1808,90 @@ window.Juego3D = function (pl, opts = {}) {
     <button class="gE" aria-label="Interactuar">E</button>
     <div class="gquiz" id="gQuiz" hidden></div>
     <div class="gend" id="gEnd" hidden></div>
+    <div class="gsel" id="gSel" hidden></div>
   </div>`);
   host.appendChild(hud);
   const q = (s) => hud.querySelector(s), map = q(".gmap"), mctx = map.getContext("2d");
 
-  /* ---------- técnico ---------- */
+  /* ---------- técnico: casco, camisa, chaleco con cintas, guantes, cinturón y botas; rodillas y codos articulados ---------- */
   const av = new T.Group(); scene.add(av); av.visible = false;
-  const skin = new T.MeshStandardMaterial({ color: 0xc68a62, roughness: 0.7 });
-  const vest = new T.MeshStandardMaterial({ color: 0xff4d00, roughness: 0.6 });
-  const pants = new T.MeshStandardMaterial({ color: 0x2c3e66, roughness: 0.8 });
-  const boot = new T.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.8 });
-  const refl = new T.MeshStandardMaterial({ color: 0xe8edf2, emissive: 0x9aa4ad, emissiveIntensity: 0.4, roughness: 0.3 });
+  const Mt = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.65, ...o });
+  const skin = Mt(0xc68a62, { roughness: 0.6 }), vest = Mt(0xff5a0a, { roughness: 0.55 }), shirt = Mt(0x24324f), pants = Mt(0x2e3d5c, { roughness: 0.85 }),
+    boot = Mt(0x3a2a1c, { roughness: 0.8 }), glove = Mt(0xe2b93b), belt = Mt(0x17181a, { roughness: 0.5 }), hatM = Mt(0xf6f7f8, { roughness: 0.3 }),
+    refl = Mt(0xe8edf2, { emissive: 0xb8c2cc, emissiveIntensity: 0.45, roughness: 0.25 }), dark = Mt(0x111111, { roughness: 0.3 });
   const part = (geo, mat, x, y, z, parent = av) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
-  const hip = new T.Group(); hip.position.y = 0.92; av.add(hip);
-  const legs = [-0.11, 0.11].map((x) => { const g = new T.Group(); g.position.set(x, 0, 0); hip.add(g); part(new T.BoxGeometry(0.17, 0.82, 0.2), pants, 0, -0.41, 0, g); part(new T.BoxGeometry(0.19, 0.12, 0.3), boot, 0, -0.86, 0.04, g); return g; });
-  const torso = part(new T.BoxGeometry(0.46, 0.6, 0.26), vest, 0, 1.24, 0);
-  part(new T.BoxGeometry(0.47, 0.05, 0.27), refl, 0, 1.12, 0); part(new T.BoxGeometry(0.47, 0.05, 0.27), refl, 0, 1.3, 0);
-  part(new T.BoxGeometry(0.12, 0.1, 0.12), skin, 0, 1.58, 0);
-  const head = part(new T.SphereGeometry(0.13, 18, 14), skin, 0, 1.73, 0);
-  const hat = part(new T.SphereGeometry(0.155, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.35 }), 0, 1.77, 0);
-  part(new T.CylinderGeometry(0.2, 0.2, 0.02, 20), hat.material, 0, 1.77, 0.03);
-  const arms = [-0.3, 0.3].map((x) => { const g = new T.Group(); g.position.set(x, 1.5, 0); av.add(g); part(new T.BoxGeometry(0.12, 0.62, 0.14), vest, 0, -0.29, 0, g); part(new T.BoxGeometry(0.1, 0.1, 0.1), skin, 0, -0.64, 0, g); return g; });
-  // objeto en las manos
-  const hand = new T.Group(); hand.position.set(0, 1.05, 0.34); av.add(hand);
+  const cap = (r, l) => new T.CapsuleGeometry(r, l, 4, 10);
+  const hip = new T.Group(); hip.position.y = 0.95; av.add(hip);
+  const legs = [-0.11, 0.11].map((x) => { const g = new T.Group(); g.position.set(x, 0, 0); hip.add(g);
+    part(cap(0.085, 0.3), pants, 0, -0.22, 0, g); const kn = new T.Group(); kn.position.y = -0.45; g.add(kn);
+    part(cap(0.075, 0.28), pants, 0, -0.2, 0, kn); part(new T.BoxGeometry(0.16, 0.11, 0.29), boot, 0, -0.43, 0.04, kn); g.userData.kn = kn; return g; });
+  const torso = part(cap(0.19, 0.34), shirt, 0, 1.3, 0); torso.scale.set(1, 1, 0.68);
+  const v1 = part(new T.CylinderGeometry(0.215, 0.205, 0.5, 18), vest, 0, 1.27, 0); v1.scale.set(1, 1, 0.7);
+  for (const y of [1.13, 1.3]) { const s = part(new T.CylinderGeometry(0.219, 0.217, 0.045, 18), refl, 0, y, 0); s.scale.set(1, 1, 0.71); }
+  for (const x of [-0.09, 0.09]) part(new T.BoxGeometry(0.045, 0.5, 0.02), refl, x, 1.27, 0.15);
+  const bl = part(new T.CylinderGeometry(0.2, 0.2, 0.07, 18), belt, 0, 1.0, 0); bl.scale.set(1, 1, 0.72);
+  part(new T.BoxGeometry(0.12, 0.13, 0.08), Mt(0x5a4630), 0.2, 0.96, 0.02); part(new T.BoxGeometry(0.06, 0.06, 0.02), Mt(0xb0b4b8, { metalness: 0.7 }), 0, 1.0, 0.145);
+  part(new T.CylinderGeometry(0.06, 0.07, 0.1, 12), skin, 0, 1.6, 0);
+  const head = part(new T.SphereGeometry(0.13, 20, 16), skin, 0, 1.74, 0); head.scale.set(1, 1.1, 1);
+  for (const x of [-0.045, 0.045]) part(new T.SphereGeometry(0.016, 8, 6), dark, x, 1.76, 0.118);
+  part(new T.BoxGeometry(0.05, 0.012, 0.01), Mt(0x8a4a3a), 0, 1.7, 0.125);
+  part(new T.SphereGeometry(0.152, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hatM, 0, 1.79, 0);
+  part(new T.CylinderGeometry(0.19, 0.19, 0.018, 24), hatM, 0, 1.79, 0.035); part(new T.BoxGeometry(0.035, 0.05, 0.3), hatM, 0, 1.92, 0);
+  const arms = [-0.27, 0.27].map((x) => { const g = new T.Group(); g.position.set(x, 1.5, 0); av.add(g);
+    part(new T.SphereGeometry(0.075, 12, 8), vest, 0, 0, 0, g); part(cap(0.06, 0.22), shirt, 0, -0.17, 0, g);
+    const el = new T.Group(); el.position.y = -0.33; g.add(el); part(cap(0.055, 0.2), shirt, 0, -0.14, 0, el); part(new T.SphereGeometry(0.066, 10, 8), glove, 0, -0.3, 0, el); g.userData.el = el; return g; });
+  // sombra de contacto (se lee bien también de noche)
+  const blob = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"), g = c.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    const m = new T.Mesh(new T.PlaneGeometry(0.95, 0.95), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.025; scene.add(m); m.visible = false; return m; })();
+  // linterna de casco (noche)
+  const torch = new T.SpotLight(0xfff1d0, 0, 24, 0.55, 0.5, 1.2); torch.position.set(0, 1.7, 0.2); torch.target.position.set(0, 0, 6); av.add(torch, torch.target);
+  // objetos en las manos
+  const hand = new T.Group(); hand.position.set(0, 1.02, 0.36); av.add(hand);
+  const reel = (c) => { const m = part(new T.CylinderGeometry(0.2, 0.2, 0.2, 20), Mt(c), 0, 0, 0, hand); m.rotation.x = Math.PI / 2; return m; };
   const carryMesh = {
-    dse: part(new T.BoxGeometry(0.34, 0.26, 0.12), new T.MeshStandardMaterial({ color: 0x16181b }), 0, 0, 0, hand),
-    msc: part(new T.CylinderGeometry(0.2, 0.2, 0.2, 20), new T.MeshStandardMaterial({ color: 0x3e63dd }), 0, 0, 0, hand),
-    j1939: part(new T.CylinderGeometry(0.2, 0.2, 0.2, 20), new T.MeshStandardMaterial({ color: 0xe57610 }), 0, 0, 0, hand),
-    eth: part(new T.CylinderGeometry(0.2, 0.2, 0.2, 20), new T.MeshStandardMaterial({ color: 0x30a46c }), 0, 0, 0, hand),
+    dse: part(new T.BoxGeometry(0.34, 0.26, 0.12), Mt(0x16181b), 0, 0, 0, hand),
+    msc: reel(0x3e63dd), j1939: reel(0xe57610), eth: reel(0x30a46c),
+    meg: part(new T.BoxGeometry(0.3, 0.2, 0.22), Mt(0xf2c40f), 0, 0, 0, hand),
+    rot: part(new T.BoxGeometry(0.18, 0.1, 0.26), Mt(0xe86a10), 0, 0, 0, hand),
+    mm: part(new T.BoxGeometry(0.12, 0.05, 0.22), Mt(0xf0c020), 0, 0.03, 0, hand),
+    fuel: part(new T.BoxGeometry(0.3, 0.38, 0.16), Mt(0xc8261c, { roughness: 0.4 }), 0, -0.05, 0, hand),
   };
-  ["msc", "j1939", "eth"].forEach((k) => (carryMesh[k].rotation.x = Math.PI / 2));
   Object.values(carryMesh).forEach((m) => (m.visible = false));
+  const NAME = { dse: "DSE8610 MKII", msc: "carrete MSC (par 120 Ω)", j1939: "carrete J1939", eth: "carrete Cat 6", meg: "megóhmetro 500 V", rot: "secuencímetro de fases", mm: "multímetro", fuel: "bidón de combustible 20 L" };
 
-  /* ---------- objetos del juego: tarima de materiales, punto de bloqueo, marcadores ---------- */
-  const PAL = new T.Vector3(-8, 0, 10.2), LOTO = new T.Vector3(-8.6, 0, L.ZB + 0.85), DESK = new T.Vector3(L.XD, 0, L.ZD - 0.9);
+  /* ---------- utilería: tarima, carro de herramientas, cilindros de combustible, bloqueo, baliza de red, marcadores ---------- */
+  const PAL = new T.Vector3(-8, 0, 10.2), CART = new T.Vector3(1.2, 0, 10.4), DRUM = new T.Vector3(5.6, 0, 10.6), LOTO = new T.Vector3(-8.6, 0, L.ZB + 0.85), DESK = new T.Vector3(L.XD, 0, L.ZD - 0.9);
   const world = new T.Group(); scene.add(world); world.visible = false;
-  const wood = new T.MeshStandardMaterial({ color: 0xb58a57, roughness: 0.85 });
-  part(new T.BoxGeometry(2.2, 0.14, 1.2), wood, PAL.x, 0.07, PAL.z, world);
-  const stock = { dse: [], msc: null, j1939: null, eth: null };
-  for (let i = 0; i < 4; i++) stock.dse.push(part(new T.BoxGeometry(0.42, 0.32, 0.3), new T.MeshStandardMaterial({ color: 0xc9a86a }), PAL.x - 0.8 + (i % 2) * 0.46, 0.3 + Math.floor(i / 2) * 0.33, PAL.z - 0.3, world));
-  [["msc", 0x3e63dd, -0.2], ["j1939", 0xe57610, 0.35], ["eth", 0x30a46c, 0.85]].forEach(([k, c, dx]) => { const r = part(new T.CylinderGeometry(0.3, 0.3, 0.28, 24), new T.MeshStandardMaterial({ color: c }), PAL.x + dx, 0.45, PAL.z + 0.15, world); r.rotation.x = Math.PI / 2; stock[k] = r; });
-  const lotoBox = part(new T.BoxGeometry(0.5, 0.6, 0.12), new T.MeshStandardMaterial({ color: 0xf2c40f }), LOTO.x, 1.1, L.ZB + 0.66, world);
-  const tag = part(new T.BoxGeometry(0.16, 0.22, 0.02), new T.MeshStandardMaterial({ color: 0xd1281f }), LOTO.x + 0.1, 0.95, L.ZB + 0.73, world); tag.visible = false;
+  const wood = Mt(0xb58a57, { roughness: 0.85 });
+  for (const dz of [-0.45, 0, 0.45]) part(new T.BoxGeometry(2.2, 0.05, 0.25), wood, PAL.x, 0.12, PAL.z + dz, world);
+  for (const dx of [-0.9, 0, 0.9]) part(new T.BoxGeometry(0.12, 0.1, 1.2), wood, PAL.x + dx, 0.05, PAL.z, world);
+  const stock = { dse: [] };
+  for (let i = 0; i < 4; i++) stock.dse.push(part(new T.BoxGeometry(0.42, 0.32, 0.3), Mt(0xc9a86a, { roughness: 0.9 }), PAL.x - 0.8 + (i % 2) * 0.46, 0.31 + Math.floor(i / 2) * 0.33, PAL.z - 0.3, world));
+  [["msc", 0x3e63dd, -0.2], ["j1939", 0xe57610, 0.35], ["eth", 0x30a46c, 0.85]].forEach(([k, c, dx]) => { const r = part(new T.CylinderGeometry(0.3, 0.3, 0.28, 24), Mt(c), PAL.x + dx, 0.45, PAL.z + 0.15, world); r.rotation.x = Math.PI / 2; part(new T.CylinderGeometry(0.1, 0.1, 0.3, 12), Mt(0xd8c7a0), 0, 0, 0, r); stock[k] = r; });
+  const steel = Mt(0x8f969e, { metalness: 0.6, roughness: 0.35 });
+  part(new T.BoxGeometry(1.4, 0.06, 0.7), Mt(0x3f6fb0, { metalness: 0.3 }), CART.x, 0.86, CART.z, world); part(new T.BoxGeometry(1.4, 0.04, 0.7), steel, CART.x, 0.35, CART.z, world);
+  for (const [dx, dz] of [[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]]) { part(new T.CylinderGeometry(0.025, 0.025, 0.8, 8), steel, CART.x + dx, 0.48, CART.z + dz, world); part(new T.CylinderGeometry(0.06, 0.06, 0.04, 12), dark, CART.x + dx, 0.06, CART.z + dz, world).rotation.z = Math.PI / 2; }
+  stock.meg = part(new T.BoxGeometry(0.3, 0.2, 0.22), Mt(0xf2c40f), CART.x - 0.42, 0.99, CART.z, world);
+  stock.rot = part(new T.BoxGeometry(0.18, 0.1, 0.26), Mt(0xe86a10), CART.x + 0.05, 0.94, CART.z, world);
+  stock.mm = part(new T.BoxGeometry(0.12, 0.05, 0.22), Mt(0xf0c020), CART.x + 0.45, 0.92, CART.z, world);
+  for (const [dx, dz] of [[-0.35, 0], [0.35, 0.05], [0, 0.6]]) { const d = part(new T.CylinderGeometry(0.29, 0.29, 0.88, 20), Mt(0xb3261e, { roughness: 0.45, metalness: 0.2 }), DRUM.x + dx, 0.44, DRUM.z + dz - 0.2, world); for (const y of [-0.2, 0.2]) part(new T.TorusGeometry(0.29, 0.015, 6, 20), steel, 0, y, 0, d).rotation.x = Math.PI / 2; }
+  stock.fuel = part(new T.BoxGeometry(0.3, 0.38, 0.16), Mt(0xc8261c, { roughness: 0.4 }), DRUM.x + 0.9, 0.19, DRUM.z - 0.1, world);
+  const lotoBox = part(new T.BoxGeometry(0.5, 0.6, 0.12), Mt(0xf2c40f), LOTO.x, 1.1, L.ZB + 0.66, world);
+  const tag = part(new T.BoxGeometry(0.16, 0.22, 0.02), Mt(0xd1281f), LOTO.x + 0.1, 0.95, L.ZB + 0.73, world); tag.visible = false;
+  const gridLamp = part(new T.SphereGeometry(0.16, 16, 12), new T.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff3b30, emissiveIntensity: 1, toneMapped: false }), L.X86, 2.75, L.ZT, world); gridLamp.visible = false;
+  const gridLight = new T.PointLight(0xff3b30, 0, 9, 1.6); gridLight.position.set(L.X86, 2.9, L.ZT); world.add(gridLight);
   const ringGeo = new T.TorusGeometry(0.55, 0.06, 8, 40), ringMat = new T.MeshBasicMaterial({ color: 0xffd23f, toneMapped: false, transparent: true, opacity: 0.9 });
-  const beamMat = new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false });
-  const markers = []; for (let i = 0; i < 6; i++) { const g = new T.Group(); const r = new T.Mesh(ringGeo, ringMat); r.rotation.x = Math.PI / 2; r.position.y = 0.06; g.add(r); const b = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 6, 16, 1, true), beamMat); b.position.y = 3; g.add(b); g.visible = false; scene.add(g); markers.push(g); }
+  const beamMat = new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
+  const arrowGeo = new T.ConeGeometry(0.2, 0.42, 14);
+  const markers = []; for (let i = 0; i < 6; i++) { const g = new T.Group(); const r = new T.Mesh(ringGeo, ringMat); r.rotation.x = Math.PI / 2; r.position.y = 0.06; g.add(r);
+    const b = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 6, 16, 1, true), beamMat); b.position.y = 3; g.add(b); const a = new T.Mesh(arrowGeo, ringMat); a.rotation.x = Math.PI; a.position.y = 2.6; g.add(a); g.visible = false; scene.add(g); markers.push(g); }
 
-  /* ---------- obstáculos (caja x0,x1,z0,z1) ---------- */
+  /* ---------- obstáculos (caja x0,x1,z0,z1,alto) ---------- */
   const OB = [];
   L.XS.forEach((x) => { OB.push([x - 2.7, x + 2.7, L.ZG - 1.05, L.ZG + 1.05, 2.9]); OB.push([x - 0.55, x + 0.55, L.ZP - 0.35, L.ZP + 0.35, 2.3]); });
   OB.push([L.BX0, L.BX1, L.ZB - 0.65, L.ZB + 0.65, 2.6], [L.X86 - 0.75, L.X86 + 0.75, L.ZB - 0.65, L.ZB + 0.65, 2.3], [L.X86 - 1.0, L.X86 + 1.0, L.ZT - 0.85, L.ZT + 0.85, 2.4],
-    [L.XL - 1.15, L.XL + 1.15, L.ZB - 0.75, L.ZB + 0.75, 1.7], [L.XD - 0.95, L.XD + 0.95, L.ZD - 0.45, L.ZD + 0.45, 1.5], [PAL.x - 1.15, PAL.x + 1.15, PAL.z - 0.65, PAL.z + 0.65, 0.9]);
+    [L.XL - 1.15, L.XL + 1.15, L.ZB - 0.75, L.ZB + 0.75, 1.7], [L.XD - 0.95, L.XD + 0.95, L.ZD - 0.45, L.ZD + 0.45, 1.5], [PAL.x - 1.15, PAL.x + 1.15, PAL.z - 0.65, PAL.z + 0.65, 0.9],
+    [CART.x - 0.75, CART.x + 0.75, CART.z - 0.4, CART.z + 0.4, 1.0], [DRUM.x - 0.7, DRUM.x + 0.7, DRUM.z - 0.55, DRUM.z + 0.75, 1.0]);
   const R = 0.32;
   function collide(p) {
     p.x = Math.max(L.FX0 + R, Math.min(L.FX1 - R, p.x)); p.z = Math.max(L.FZ0 + R, Math.min(L.FZ1 - R, p.z));
@@ -1789,106 +1901,346 @@ window.Juego3D = function (pl, opts = {}) {
     }
   }
 
-  /* ---------- estado de la misión ---------- */
-  let st;
-  const panelSpot = (i) => new T.Vector3(L.XS[i] - 0.15, 0, L.ZP + 0.95);
-  const backSpot = (i) => new T.Vector3(L.XS[i] - 0.35, 0, L.ZP - 0.95);
-  const ecuSpot = (i) => new T.Vector3(L.XS[i] - 1.2, 0, L.ZG + 1.55);
-  const s86 = new T.Vector3(L.X86 + 1.25, 0, L.ZB + 0.2);
-  const STEPS = [
-    { k: "loto", t: "Aplicar bloqueo y etiquetado en la celda de barra" },
-    { k: "dse", t: "Instalar los 4 DSE8610 en sus tableros", n: 4 },
-    { k: "j1939", t: "Tender J1939 de cada motor a su DSE", n: 4 },
-    { k: "msc", t: "Tender MSC en cadena: G1 → G2 → G3 → G4 → DSE8660", n: 5 },
-    { k: "eth", t: "Llevar Ethernet de cada DSE y del DSE8660 al SCADA", n: 6 },
-    { k: "unloto", t: "Retirar el bloqueo (todo conectado y revisado)" },
-    { k: "start", t: "Arrancar la planta desde el SCADA" },
-  ];
-  function reset() {
-    st = { step: 0, done: { dse: 0, j1939: 0, msc: 0, eth: 0 }, dse: [0, 0, 0, 0], j: [0, 0, 0, 0], mscNext: 0, eth: [0, 0, 0, 0, 0, 0], carry: null, pts: 1000, t0: performance.now(), t: 0, over: false, quiz: false, started: false, stock: 4 };
-    G.forEach((g) => { g.fm.visible = false; g.j.visible = false; });
-    msc.forEach((m) => (m.visible = false)); eth.forEach((m) => (m.visible = false));
-    stock.dse.forEach((b) => (b.visible = true)); ["msc", "j1939", "eth"].forEach((k) => (stock[k].visible = true));
-    tag.visible = false; setCarry(null);
-    av.position.set(-6, 0, 12.4); yaw = 0; av.rotation.y = Math.PI; camera.position.set(-6, 3.1, 18);
-    q("#gEnd").hidden = true; q("#gQuiz").hidden = true; list(); opts.onReset && opts.onReset();
-  }
-  function setCarry(k) { st.carry = k; Object.entries(carryMesh).forEach(([n, m]) => (m.visible = n === k)); q("#gCarry").textContent = k ? "En las manos: " + { dse: "DSE8610 MKII", msc: "carrete MSC (par 120 Ω)", j1939: "carrete J1939", eth: "carrete Cat 6" }[k] : ""; }
-  const cur = () => STEPS[st.step]?.k;
+  /* ---------- puntos de trabajo ---------- */
+  const V = (x, z) => new T.Vector3(x, 0, z);
+  const panelSpot = (i) => V(L.XS[i] - 0.15, L.ZP + 0.95);   // frente del tablero
+  const backSpot = (i) => V(L.XS[i] - 0.35, L.ZP - 0.95);    // detrás del tablero: TC y salida de fuerza
+  const ecuSpot = (i) => V(L.XS[i] - 1.2, L.ZG + 1.55);      // ECU del motor
+  const termSpot = (i) => V(L.XS[i] + 0.6, L.ZG + 1.55);     // caja de bornes del alternador
+  const radSpot = (i) => V(L.XS[i] - 2.2, L.ZG + 1.55);      // radiador
+  const fuelSpot = (i) => V(L.XS[i] + 2.1, L.ZG + 1.55);     // tanque diario en la base
+  const s86 = V(L.X86 + 1.25, L.ZB + 0.2);
+  const SRC = { dse: PAL, msc: PAL, j1939: PAL, eth: PAL, meg: CART, rot: CART, mm: CART, fuel: DRUM };
+
+  /* ---------- motor del juego ---------- */
+  let st = null, LV = null, mode = "off";
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const cnt = (k) => st.c[k] || 0;
+  const inc = (k) => { st.c[k] = (st.c[k] || 0) + 1; list(); };
+  const cur = () => LV.steps[st.step]?.k;
   function list() {
-    q("#gList").innerHTML = STEPS.map((s, i) => { const n = s.n ? ` <span>${s.k === "msc" ? st.mscNext : s.k === "eth" ? st.eth.filter(Boolean).length : st.done[s.k]}/${s.n}</span>` : ""; return `<li class="${i < st.step ? "ok" : i === st.step ? "now" : ""}">${s.t}${n}</li>`; }).join("");
+    q("#gTitle").textContent = `Nivel ${LV.n} · ${LV.name}`;
+    q("#gList").innerHTML = LV.steps.map((s, i) => `<li class="${i < st.step ? "ok" : i === st.step ? "now" : ""}">${s.t}${s.n ? ` <span>${Math.min(cnt(s.k), s.n)}/${s.n}</span>` : ""}</li>`).join("");
     q("#gPts").textContent = st.pts;
   }
   let toastT = 0;
-  function toast(msg, kind = "") { const d = q("#gToast"); d.textContent = msg; d.className = "gtoast show " + kind; clearTimeout(toastT); toastT = setTimeout(() => (d.className = "gtoast"), 2600); }
-  function err(msg) { st.pts = Math.max(0, st.pts - 50); toast(msg + " (−50)", "bad"); list(); }
-  function next() { st.step++; list(); const s = STEPS[st.step]; if (s) toast("Siguiente: " + s.t); }
+  function toast(msg, kind = "") { const d = q("#gToast"); d.textContent = msg; d.className = "gtoast show " + kind; clearTimeout(toastT); toastT = setTimeout(() => (d.className = "gtoast"), 2800); }
+  function err(msg, n = 50) { st.pts = Math.max(0, st.pts - n); toast(`${msg} (−${n})`, "bad"); list(); }
+  function bonus(msg, n) { st.pts += n; toast(`${msg} (+${n})`, "ok"); list(); }
+  function next() { st.step++; list(); const s = LV.steps[st.step]; if (s) setTimeout(() => st && !st.quiz && toast("Siguiente: " + s.t), 1500); }
+  function setCarry(k) { st.carry = k; Object.entries(carryMesh).forEach(([n, m]) => (m.visible = n === k)); q("#gCarry").textContent = k ? "En las manos: " + NAME[k] : ""; }
+  function putBack(k) { if (k === "dse") { stock.dse[st.stock].visible = true; st.stock++; } else if (stock[k]) stock[k].visible = true; }
+  function take(k) { if (k === "dse") { st.stock--; stock.dse[st.stock].visible = false; } else stock[k].visible = false; setCarry(k); toast("Tomó: " + NAME[k]); }
+  function drop() { if (st.carry) { putBack(st.carry); setCarry(null); } }
+  function ask(title, body, ops, cb) {
+    st.quiz = true; const box = q("#gQuiz"); box.hidden = false; const o = [...ops].sort(() => Math.random() - 0.5);
+    box.innerHTML = `<b>${title}</b><p>${body}</p>${o.map(([t, ok], i) => `<button data-ok="${ok ? 1 : 0}" data-i="${i}">${t}</button>`).join("")}`;
+    box.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; box.hidden = true; st.quiz = false; cb(b.dataset.ok === "1", o[+b.dataset.i]); };
+  }
+  // fuente de material: tomar lo que pide la tarea actual o devolver lo que lleva
+  function srcAct(p, kinds, txt) {
+    return { p, txt: st.carry && kinds.includes(st.carry) ? "Devolver " + NAME[st.carry] : txt, go() {
+      if (st.carry) { if (!kinds.includes(st.carry)) return toast("Eso no se guarda aquí."); drop(); return; }
+      const w = LV.want(cur()); if (!w || !kinds.includes(w)) return toast("Ahora no necesita nada de aquí.");
+      if (LV.canTake && !LV.canTake(w)) return; take(w);
+    } };
+  }
+  /* estado de los 4 grupos que dibuja la planta (niveles 2 a 4) */
+  const S0 = (txt = "parado · auto") => ({ rpm: 0, g52: 0, kw: 0, b: "off", scr: ["PARADO", "auto · listo", ""], warn: false, txt });
+  const SI = (txt = "en vacío · 52G abierto") => ({ rpm: 1800, g52: 0, kw: 0, b: "run", scr: ["EN VACÍO", "1800rpm 480V", "52G abierto"], warn: false, txt });
+  const SP = (kw) => ({ rpm: 1800, g52: 1, kw, b: "run", scr: [kw >= 0.9 * 910 ? "PARALELO 3/4" : "PARALELO 4/4", `${Math.round(kw)}kW`, "isócrono · MSC"], warn: kw >= 0.9 * 910, txt: `En barra · ${Math.round(kw)} kW (${Math.round((kw / 910) * 100)} %)${kw >= 0.9 * 910 ? " · sin reserva" : ""}` });
+  const SA = (scr, txt) => ({ rpm: 1800, g52: 1, kw: 683, b: "sync", scr, warn: true, txt });
+  const ST = (txt) => ({ rpm: 0, g52: 0, kw: 0, b: "trip", scr: ["DISPARO", "52G abierto", "rearme pendiente"], warn: true, txt });
+  function plant(fn) { fn && fn(st); opts.onPlant && opts.onPlant(); }
+  function share() { const on = st.sets.filter((s) => s.g52 === 1).length; if (!on) return; st.sets.forEach((s, i) => { if (s.g52 === 1 && s.b === "run") st.sets[i] = SP(2730 / on); }); }
+  function showAll(v) { G.forEach((g) => { g.fm.visible = v; g.j.visible = v; }); msc.forEach((m) => (m.visible = v)); eth.forEach((m) => (m.visible = v)); }
+  const later = (ms, fn) => { const id = st.id; setTimeout(() => { if (st && st.id === id && mode === "play") fn(); }, ms); };
 
-  /* interacciones: dónde, qué dice y qué hace */
-  function actions() {
-    const A = [], k = cur();
-    if (k === "loto" || k === "unloto") A.push({ p: LOTO, txt: k === "loto" ? "Colocar candado y tarjeta (LOTO)" : "Retirar candado y tarjeta", go() { if (k === "loto") { tag.visible = true; toast("Bloqueo aplicado: barra sin tensión y verificada.", "ok"); next(); } else if (k === "unloto") { tag.visible = false; toast("Bloqueo retirado. Personal fuera de las celdas.", "ok"); next(); } } });
-    A.push({ p: PAL, txt: st.carry ? "Dejar lo que lleva en la tarima" : "Tomar material de la tarima", go() {
-      if (st.step === 0) return err("Primero el bloqueo y etiquetado");
-      if (st.carry) { if (st.carry === "dse") { st.stock++; stock.dse[st.stock - 1].visible = true; } else stock[st.carry].visible = true; setCarry(null); return; }
-      const want = k === "dse" ? "dse" : k === "j1939" ? "j1939" : k === "msc" ? "msc" : k === "eth" ? "eth" : null;
-      if (!want) return toast("No necesita material ahora.");
-      if (want === "dse") { st.stock--; stock.dse[st.stock].visible = false; } else stock[want].visible = false;
-      setCarry(want); toast("Tomó: " + q("#gCarry").textContent.replace("En las manos: ", ""));
-    } });
-    L.XS.forEach((x, i) => {
-      A.push({ p: panelSpot(i), txt: `Tablero G${i + 1}`, go() {
-        if (st.step === 0) return err("Sin bloqueo no se abre ningún tablero");
-        if (st.carry === "dse") { if (st.dse[i]) return toast(`G${i + 1} ya tiene su DSE`); st.dse[i] = 1; G[i].fm.visible = true; st.done.dse++; setCarry(null); toast(`DSE8610 instalado en G${i + 1}. ID MSC = ${i + 1}.`, "ok"); list(); if (st.done.dse === 4) next(); return; }
-        if (st.carry === "msc") { if (!st.dse.every(Boolean)) return err("Instale primero los 4 DSE"); if (st.mscNext !== i) return err(`La MSC va en cadena: siga con ${st.mscNext < 4 ? "G" + (st.mscNext + 1) : "el DSE8660"}`); if (i > 0) msc[i - 1].visible = true; st.mscNext++; toast(i === 0 ? "Inicio de la cadena MSC en G1 (resistencia de 120 Ω aquí)." : `MSC G${i} → G${i + 1} conectada.`, "ok"); list(); return; }
-        if (st.carry === "eth") { if (st.eth[i]) return toast("Ya conectado"); st.eth[i] = 1; eth[i].visible = true; toast(`Cat 6 de G${i + 1} al switch N1.`, "ok"); list(); checkEth(); return; }
-        if (st.carry === "j1939") return toast("El J1939 se conecta en la ECU del motor, detrás del tablero, en el pasillo de los grupos.");
-        toast(`Tablero G${i + 1}: ${st.dse[i] ? "DSE instalado" : "falta el DSE8610"}.`);
+  /* ======================= NIVELES ======================= */
+  const LEVELS = [
+  /* ---------- 1 · Montaje ---------- */
+  { n: 1, name: "Montaje", env: "day", par: 300, desc: "Bloqueo, controladores, J1939, cadena MSC, Ethernet y arranque.", sim: true,
+    steps: [
+      { k: "loto", t: "Aplicar bloqueo y etiquetado en la celda de barra" },
+      { k: "dse", t: "Instalar los 4 DSE8610 en sus tableros", n: 4 },
+      { k: "j1939", t: "Tender J1939 de cada motor a su DSE", n: 4 },
+      { k: "msc", t: "Tender MSC en cadena: G1 → G2 → G3 → G4 → DSE8660", n: 5 },
+      { k: "eth", t: "Llevar Ethernet de cada DSE y del DSE8660 al SCADA", n: 6 },
+      { k: "unloto", t: "Retirar el bloqueo (todo conectado y revisado)" },
+      { k: "start", t: "Arrancar la planta desde el SCADA" }],
+    init() { st.dse = [0, 0, 0, 0]; st.j = [0, 0, 0, 0]; st.eth = [0, 0, 0, 0, 0, 0]; showAll(false); },
+    want: (k) => ({ dse: "dse", j1939: "j1939", msc: "msc", eth: "eth" })[k] || null,
+    canTake() { if (st.step === 0) { err("Primero el bloqueo y etiquetado"); return false; } return true; },
+    acts(k) {
+      const A = [srcAct(PAL, ["dse", "msc", "j1939", "eth"], "Tomar material de la tarima")];
+      if (k === "loto" || k === "unloto") A.push({ p: LOTO, txt: k === "loto" ? "Colocar candado y tarjeta (LOTO)" : "Retirar candado y tarjeta", go() { tag.visible = k === "loto"; toast(k === "loto" ? "Bloqueo aplicado: barra sin tensión y verificada." : "Bloqueo retirado. Personal fuera de las celdas.", "ok"); next(); } });
+      L.XS.forEach((x, i) => {
+        A.push({ p: panelSpot(i), txt: `Tablero G${i + 1}`, go() {
+          if (st.step === 0) return err("Sin bloqueo no se abre ningún tablero");
+          if (st.carry === "dse") { if (st.dse[i]) return toast(`G${i + 1} ya tiene su DSE`); st.dse[i] = 1; G[i].fm.visible = true; setCarry(null); toast(`DSE8610 instalado en G${i + 1}. ID MSC = ${i + 1}.`, "ok"); inc("dse"); if (cnt("dse") === 4) next(); return; }
+          if (st.carry === "msc") { const m = cnt("msc"); if (m !== i) return err(`La MSC va en cadena: siga con ${m < 4 ? "G" + (m + 1) : "el DSE8660"}`); if (i > 0) msc[i - 1].visible = true; toast(i === 0 ? "Inicio de la cadena MSC en G1 (resistencia de 120 Ω aquí)." : `MSC G${i} → G${i + 1} conectada.`, "ok"); inc("msc"); return; }
+          if (st.carry === "eth") { if (st.eth[i]) return toast("Ya conectado"); st.eth[i] = 1; eth[i].visible = true; toast(`Cat 6 de G${i + 1} al switch N1.`, "ok"); inc("eth"); checkEth(); return; }
+          if (st.carry === "j1939") return toast("El J1939 se conecta en la ECU del motor, en el pasillo de los grupos.");
+          toast(`Tablero G${i + 1}: ${st.dse[i] ? "DSE instalado" : "falta el DSE8610"}.`);
+        } });
+        if (k === "j1939") A.push({ p: ecuSpot(i), txt: `ECU del motor G${i + 1}`, go() {
+          if (st.carry !== "j1939") return toast("Lleve el carrete J1939 para conectar la ECU.");
+          if (st.j[i]) return toast("Ya conectado");
+          st.j[i] = 1; G[i].j.visible = true; toast(`J1939 de G${i + 1}: 120 Ω en ECU y en DSE.`, "ok"); inc("j1939");
+          if (cnt("j1939") === 4) { drop(); next(); }
+        } });
+      });
+      A.push({ p: s86, txt: "Celda DSE8660 MKII", go() {
+        if (st.carry === "msc") { if (cnt("msc") !== 4) return err("La MSC llega al DSE8660 al final de la cadena"); msc[3].visible = true; inc("msc"); drop();
+          ask("Cadena MSC terminada", "¿Dónde van las resistencias de terminación de 120 Ω?", [["Solo en G1 y en el DSE8660, los dos extremos", 1], ["En los cinco controladores", 0], ["En ninguno: el MSC no lleva terminación", 0]],
+            (ok) => { if (ok) bonus("Correcto: solo en los extremos; con todo apagado se miden ≈ 60 Ω", 100); else err("No: van solo en los dos extremos de la cadena"); next(); }); return; }
+        if (st.carry === "eth") { if (st.eth[4]) return toast("Ya conectado"); st.eth[4] = 1; eth[4].visible = true; toast("Cat 6 del DSE8660 al switch N1.", "ok"); inc("eth"); checkEth(); return; }
+        toast("DSE8660 MKII: maneja el 52R hacia la red.");
       } });
-      A.push({ p: ecuSpot(i), txt: `ECU del motor G${i + 1}`, go() {
-        if (st.carry !== "j1939") return toast("Lleve el carrete J1939 para conectar la ECU.");
-        if (!st.dse[i]) return err(`G${i + 1} aún no tiene DSE`);
-        if (st.j[i]) return toast("Ya conectado");
-        st.j[i] = 1; G[i].j.visible = true; st.done.j1939++; toast(`J1939 de G${i + 1}: 120 Ω en ECU y en DSE.`, "ok"); list();
-        if (st.done.j1939 === 4) { setCarry(null); stock.j1939.visible = true; next(); }
+      A.push({ p: DESK, txt: k === "start" ? "Arrancar la planta" : "Puesto SCADA", go() {
+        if (st.carry === "eth") { if (st.eth[5]) return toast("Ya conectado"); st.eth[5] = 1; eth[5].visible = true; toast("Switch N1 → SCADA conectado.", "ok"); inc("eth"); checkEth(); return; }
+        if (k === "start") { st.started = true; opts.onStart && opts.onStart(); toast("Orden de arranque enviada a los 4 grupos.", "ok"); next(); st.tEnd = performance.now(); later(9000, () => finish("Planta en marcha", "Mire los 4 grupos sincronizar y repartir la carga. En «Operar» puede provocar fallas.")); return; }
+        err("Aún no: complete las tareas y retire el bloqueo");
       } });
+      return A;
+    },
+    tg(k) {
+      if (k === "loto" || k === "unloto") return [LOTO];
+      if (k === "start") return [DESK];
+      if (k === "dse") return [0, 1, 2, 3].filter((i) => !st.dse[i]).map(panelSpot);
+      if (k === "j1939") return [0, 1, 2, 3].filter((i) => !st.j[i]).map(ecuSpot);
+      if (k === "msc") return [cnt("msc") < 4 ? panelSpot(cnt("msc")) : s86];
+      if (k === "eth") return [...[0, 1, 2, 3].filter((i) => !st.eth[i]).map(panelSpot), ...(st.eth[4] ? [] : [s86]), ...(st.eth[5] ? [] : [DESK])];
+      return [];
+    } },
+
+  /* ---------- 2 · Pruebas previas ---------- */
+  { n: 2, name: "Pruebas previas", env: "day", par: 330, desc: "Megóhmetro, resistencia del bus MSC y secuencia de fases antes de sincronizar.",
+    steps: [
+      { k: "loto", t: "Bloqueo y etiquetado: pruebas en frío" },
+      { k: "meg", t: "Megóhmetro 500 V: aislamiento del cable de fuerza de cada grupo (detrás del tablero)", n: 4 },
+      { k: "mm", t: "Multímetro: resistencia del bus MSC en el DSE8660, todo apagado" },
+      { k: "unloto", t: "Retirar el bloqueo: barra con tensión de red, grupos en vacío" },
+      { k: "rot", t: "Secuencímetro: comparar fases grupo / barra en cada tablero", n: 4 },
+      { k: "sign", t: "Firmar el protocolo de pruebas en el SCADA" }],
+    init() { showAll(true); st.meg = [0, 0, 0, 0]; st.rot = [0, 0, 0, 0]; st.badMeg = rnd(4); st.badRot = (st.badMeg + 1 + rnd(3)) % 4; st.rotFixed = false;
+      st.mscCase = ["ok", "extra", "missing"][rnd(3)]; st.mscX = 1 + rnd(2); st.fix = null;
+      st.sets = [0, 1, 2, 3].map(() => S0("pruebas · LOTO")); st.r52 = 0; st.f86 = ["SIN TENSIÓN", "pruebas", "52R abierto"]; },
+    want(k) { if (st.fix) return null; return { meg: "meg", mm: "mm", rot: "rot" }[k] || null; },
+    canTake(w) { if (st.step === 0) { err("Primero el bloqueo: estas pruebas son con todo desenergizado"); return false; } return true; },
+    acts(k) {
+      const A = [srcAct(CART, ["meg", "rot", "mm"], "Tomar instrumento del carro")];
+      if (k === "loto" || k === "unloto") A.push({ p: LOTO, txt: k === "loto" ? "Colocar candado y tarjeta" : "Retirar candado y tarjeta", go() {
+        if (k === "loto") { tag.visible = true; toast("Bloqueo aplicado. Verificada ausencia de tensión.", "ok"); next(); return; }
+        tag.visible = false; plant((s) => { s.sets = [0, 1, 2, 3].map(() => SI()); s.r52 = 1; s.f86 = ["RED OK", "52R cerrado", "barra 480V"]; }); toast("Barra energizada desde la red (52R cerrado). Grupos en vacío con 52G abiertos.", "ok"); next(); } });
+      if (st.fix) A.push({ p: st.fix.p, txt: st.fix.txt, go() { st.fix.go(); } });
+      L.XS.forEach((x, i) => {
+        if (k === "meg") A.push({ p: backSpot(i), txt: `Cable de fuerza G${i + 1}`, go() {
+          if (st.carry !== "meg") return toast("Traiga el megóhmetro del carro.");
+          if (st.meg[i]) return toast("Ya medido");
+          const bad = i === st.badMeg, r = bad ? 0.6 : Math.round(900 + Math.random() * 1500);
+          ask(`Aislamiento G${i + 1} · L1-L2-L3 a tierra`, `Megóhmetro a 500 V c.c. durante 1 min: <b>${r} MΩ</b>.<br>Mínimo para circuitos hasta 500 V: 1 MΩ (IEC 60364-6, S).`,
+            [["Apto: supera el mínimo", !bad], ["Rechazar: limpiar y secar la terminación, repetir la medida", bad]],
+            (ok) => { if (ok) toast(bad ? "Correcto. Terminación limpiada y secada: nueva medida 1 350 MΩ ✔" : "Registrado: apto.", "ok"); else err(bad ? "Ese valor no es apto: hay humedad o suciedad en la terminación" : "Ese valor es muy superior a 1 MΩ: es apto");
+              st.meg[i] = 1; inc("meg"); if (cnt("meg") === 4) { drop(); next(); } });
+        } });
+        if (k === "rot") A.push({ p: panelSpot(i), txt: `52G de G${i + 1}: medir secuencia`, go() {
+          if (st.carry !== "rot") return toast("Traiga el secuencímetro del carro.");
+          if (st.rot[i]) return toast("Ya medido");
+          const bad = i === st.badRot && !st.rotFixed;
+          ask(`Secuencia de fases en el 52G de G${i + 1}`, `Lado grupo: <b>${bad ? "L1-L3-L2 (ACB)" : "L1-L2-L3 (ABC)"}</b> · lado barra: <b>L1-L2-L3 (ABC)</b>.`,
+            [["Coinciden: apto para sincronizar", !bad], ["No coinciden: bloquear el grupo e intercambiar dos fases", bad]],
+            (ok) => {
+              if (!bad) { if (ok) toast(`G${i + 1}: secuencia correcta ✔`, "ok"); else err("Las dos lecturas son ABC: coinciden"); st.rot[i] = 1; inc("rot"); if (cnt("rot") === 4) { drop(); next(); } return; }
+              if (ok) bonus("Bien visto: con fases cruzadas el DSE bloquea el cierre", 50); else err("No coinciden: el DSE bloquearía el cierre (o habría un cortocircuito si se forzara)");
+              plant((s) => { s.sets[i] = { ...S0("bloqueado · cruzar fases"), b: "trip", warn: true, scr: ["ROTACIÓN ≠", "bloqueo cierre", "LOTO en grupo"] }; });
+              st.fix = { p: termSpot(i), txt: `Caja de bornes G${i + 1}: intercambiar L1 y L3`, go() { st.rotFixed = true; st.fix = null; plant((s) => { s.sets[i] = SI(); }); toast(`Fases L1 y L3 intercambiadas en los bornes del alternador de G${i + 1}. Vuelva a medir en el tablero.`, "ok"); } };
+            });
+        } });
+      });
+      if (k === "mm") A.push({ p: s86, txt: "Bus MSC en el DSE8660: medir H–L", go() {
+        if (st.carry !== "mm") return toast("Traiga el multímetro del carro.");
+        if (st.mscDone) return;
+        const r = { ok: 60, extra: 40, missing: 120 }[st.mscCase];
+        ask("Resistencia del bus MSC (H–L), todo apagado", `El multímetro marca <b>≈ ${r} Ω</b>. ¿Qué significa?`,
+          [["Dos terminaciones de 120 Ω en paralelo: correcto", st.mscCase === "ok"], ["Hay una tercera terminación: sobra una", st.mscCase === "extra"], ["Solo hay una terminación: falta un extremo", st.mscCase === "missing"]],
+          (ok) => {
+            if (ok) bonus("Lectura bien interpretada", 50); else err(`Era ${{ ok: "correcto (60 Ω)", extra: "una terminación de más (40 Ω)", missing: "una terminación faltante (120 Ω)" }[st.mscCase]}`);
+            if (st.mscCase === "ok") { st.mscDone = true; drop(); next(); return; }
+            const p = st.mscCase === "extra" ? panelSpot(st.mscX) : panelSpot(0), txt = st.mscCase === "extra" ? `G${st.mscX + 1}: quitar el puente de terminación (no es extremo)` : "G1: activar la terminación de 120 Ω (extremo de la cadena)";
+            st.fix = { p, txt, go() { st.fix = null; st.mscDone = true; drop(); toast("Corregido. Nueva medida en el DSE8660: 60 Ω ✔", "ok"); next(); } };
+          });
+      } });
+      if (k === "sign") A.push({ p: DESK, txt: "Firmar protocolo de pruebas", go() { st.tEnd = performance.now(); toast("Protocolo firmado: aislamiento, MSC y fases conformes.", "ok"); next(); later(1500, () => finish("Pruebas conformes", "Las pruebas en frío y en vacío protegen el equipo antes del primer cierre. Siguiente: operar con fallas.")); } });
+      return A;
+    },
+    tg(k) {
+      if (st.fix) return [st.fix.p];
+      if (k === "loto" || k === "unloto") return [LOTO];
+      if (k === "meg") return [0, 1, 2, 3].filter((i) => !st.meg[i]).map(backSpot);
+      if (k === "mm") return [s86];
+      if (k === "rot") return [0, 1, 2, 3].filter((i) => !st.rot[i]).map(panelSpot);
+      if (k === "sign") return [DESK];
+      return [];
+    } },
+
+  /* ---------- 3 · Cacería de fallas ---------- */
+  { n: 3, name: "Cacería de fallas", env: "dusk", par: 260, desc: "La planta reparte 2730 kW. Diagnostique y repare 3 alarmas antes de que el grupo dispare.",
+    steps: [
+      { k: "f", t: "Atender 3 alarmas: leer el DSE, diagnosticar y reparar", n: 3 },
+      { k: "rep", t: "Informar en el SCADA: planta normal" }],
+    init() { showAll(true); st.sets = [0, 1, 2, 3].map(() => SP(682.5)); st.r52 = 0; st.f86 = null;
+      const kinds = ["ct", "msc", "temp", "fuel"].sort(() => Math.random() - 0.5).slice(0, 3), gs = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      st.queue = kinds.map((k, j) => ({ k, g: gs[j] })); st.fi = -1; st.ph = "wait"; later(3500, nextFault); },
+    want: () => null,
+    acts(k) {
+      const A = [], f = st.queue[st.fi];
+      if (f && st.ph === "alarm") A.push({ p: panelSpot(f.g), txt: `Leer la alarma en el DSE8610 de G${f.g + 1}`, go() { diagnose(f); } });
+      if (f && st.ph === "fix") A.push({ p: FAULT[f.k].at(f.g), txt: FAULT[f.k].fix, go() { repair(f); } });
+      if (k === "rep") A.push({ p: DESK, txt: "Informar: planta normal", go() { st.tEnd = performance.now(); next(); toast("Turno registrado sin pérdida de carga.", "ok"); later(1500, () => finish("Planta normal", "Leer la pantalla, pensar la causa y reparar en el punto correcto: así se evita el disparo.")); } });
+      return A;
+    },
+    tg(k) { const f = st.queue[st.fi]; if (k === "rep") return [DESK]; if (!f) return []; return st.ph === "alarm" ? [panelSpot(f.g)] : st.ph === "fix" ? [FAULT[f.k].at(f.g)] : []; },
+    tick(now) {
+      const f = st.queue[st.fi], tm = q("#gTimer");
+      if (!f || st.ph === "wait" || st.ph === "done") { tm.hidden = true; return; }
+      G[f.g].beacon.material.emissiveIntensity = Math.sin(now * 0.012) > 0 ? 1.4 : 0.1;
+      if (f.tripped) { tm.hidden = false; tm.textContent = `G${f.g + 1} disparado · los otros 3 sin reserva`; tm.className = "gtimer bad"; return; }
+      const left = Math.max(0, Math.ceil((st.dl - now) / 1000)); tm.hidden = false; tm.className = "gtimer" + (left <= 15 ? " bad" : ""); tm.textContent = `⚠ G${f.g + 1}: ${FAULT[f.k].short} · disparo en ${left} s`;
+      if (left <= 0) { f.tripped = true; st.pts = Math.max(0, st.pts - 150); toast(`G${f.g + 1} DISPARÓ. Los otros 3 toman 910 kW cada uno, sin reserva (−150)`, "bad"); plant((s) => { s.sets[f.g] = ST("disparo · reparar y rearmar"); share(); }); list(); }
+    } },
+
+  /* ---------- 4 · Apagón nocturno ---------- */
+  { n: 4, name: "Apagón nocturno", env: "night", par: 280, desc: "Cae la red de noche. Arranque en negro con linterna y devuelva la carga a la red.",
+    steps: [
+      { k: "r52", t: "La red cayó: ir al DSE8660 (52R)" },
+      { k: "fuel", t: "Revisar con linterna el tanque diario de cada grupo", n: 4 },
+      { k: "start", t: "Arranque en negro desde el SCADA" },
+      { k: "wait", t: "Esperar a que vuelva la red estable" },
+      { k: "ret", t: "Devolver la carga a la red en el DSE8660" }],
+    init() { showAll(true); st.low = rnd(4); st.tank = [0, 0, 0, 0]; st.lowSeen = false; st.grid = false;
+      st.sets = [0, 1, 2, 3].map(() => S0("parado · sin red")); st.r52 = 1; st.f86 = ["RED FALLA", "0 V · 0 Hz", "52R cerrado"]; st.f86bg = "#5a1714"; pl.lights(false); },
+    want(k) { return k === "fuel" && st.lowSeen && !st.tank[st.low] ? "fuel" : null; },
+    acts(k) {
+      const A = [srcAct(DRUM, ["fuel"], "Llenar un bidón de combustible")];
+      if (k === "r52" || k === "ret") A.push({ p: s86, txt: k === "r52" ? "DSE8660: red en falla" : "DSE8660: retornar a la red", go() {
+        if (k === "r52") return ask("Falla de red", "El DSE8660 mide 0 V en la red. ¿Qué debe hacer?", [["Abrir el 52R y pedir arranque a los grupos (la barra queda aislada de la red)", 1], ["Mantener el 52R cerrado y esperar", 0], ["Cerrar los 52G de los grupos parados", 0]],
+          (ok) => { if (ok) bonus("Correcto: primero aislar de la red", 50); else err("Primero se abre el 52R: si no, los grupos alimentarían la red caída"); plant((s) => { s.r52 = 0; s.f86 = ["RED FALLA", "52R abierto", "arranque pedido"]; }); next(); });
+        ask("Volvió la red", "La red está estable desde hace 5 min (S). ¿Cómo se devuelve la carga?", [["Sincronizar la barra con la red, cerrar el 52R (transición cerrada) y descargar los grupos en rampa", 1], ["Abrir los 4 52G y cerrar el 52R de golpe", 0], ["Cerrar el 52R de inmediato sin sincronizar", 0]],
+          (ok) => { if (ok) bonus("Correcto: sin corte para la carga", 100); else err("Así se corta la carga o se cierra fuera de sincronismo; lo correcto es transición cerrada con rampa");
+            plant((s) => { s.r52 = 1; s.f86 = ["RED OK", "52R cerrado", "rampa de descarga"]; s.f86bg = "#173a8f"; s.sets = s.sets.map(() => SP(300)); });
+            later(1600, () => plant((s) => { s.sets = s.sets.map(() => SI("enfriamiento · 52G abierto")); s.f86 = ["RED OK", "52R cerrado", "carga en red"]; }));
+            st.tEnd = performance.now(); next(); later(3500, () => finish("Noche resuelta", "Aislar, arrancar en negro, cerrar a barra muerta con arbitraje y volver a la red sin corte.")); });
+      } });
+      if (k === "fuel") L.XS.forEach((x, i) => { if (!st.tank[i]) A.push({ p: fuelSpot(i), txt: `Tanque diario G${i + 1}`, go() {
+        if (i !== st.low) { st.tank[i] = 1; toast(`G${i + 1}: ${80 + rnd(15)} % ✔`, "ok"); inc("fuel"); check(); return; }
+        if (st.carry !== "fuel") { st.lowSeen = true; return toast(`G${i + 1}: 9 % — no alcanza para el arranque. Traiga combustible de los cilindros.`, "bad"); }
+        setCarry(null); stock.fuel.visible = true; st.tank[i] = 1; toast(`G${i + 1} rellenado: 55 %. Purgado el aire del filtro.`, "ok"); inc("fuel"); check();
+        function check() { if (cnt("fuel") === 4) next(); }
+      } }); });
+      if (k === "start") A.push({ p: DESK, txt: "Arranque en negro", go() { blackStart(); } });
+      return A;
+    },
+    tg(k) {
+      if (k === "r52" || k === "ret") return [s86];
+      if (k === "fuel") return [0, 1, 2, 3].filter((i) => !st.tank[i]).map(fuelSpot);
+      if (k === "start") return [DESK];
+      return [];
+    },
+    tick(now) { const on = !st.grid; gridLamp.material.color.set(on ? 0xff3b30 : 0x30d27c); gridLamp.material.emissive.set(on ? 0xff3b30 : 0x30d27c); gridLight.color.set(on ? 0xff3b30 : 0x30d27c);
+      const b = on ? (Math.sin(now * 0.01) > 0 ? 1 : 0.15) : 1; gridLamp.material.emissiveIntensity = b; gridLight.intensity = 2.2 * b; } },
+  ];
+
+  /* nivel 3: catálogo de fallas */
+  const FAULT = {
+    ct: { short: "potencia inversa (32)", scr: ["ALARMA 32", "P = −210kW", "tras cambio TC"], at: backSpot, fix: "Cortocircuitar el TC en la bornera y corregir S1/S2", done: "TC corregido: la medida vuelve a +683 kW.",
+      q: "El motor empuja pero el DSE mide potencia negativa y avisa 32. Ayer se cambió un TC.", ops: [["TC con S1/S2 invertidos: la medida sale con signo cambiado", 1], ["Falta de combustible", 0], ["Pérdida del enlace MSC", 0]] },
+    msc: { short: "enlace MSC perdido", scr: ["MSC FALLA", "droop · 600kW", "enlace perdido"], at: panelSpot, fix: "Reconectar y asegurar el conector MSC", done: "MSC recuperado: vuelve el reparto isócrono.",
+      q: "El DSE dice MSC FALLA, pasó a droop y la frecuencia de barra bajó.", ops: [["Conector MSC suelto: sin enlace el DSE reparte por caída (droop)", 1], ["Secuencia de fases invertida", 0], ["Sobrecarga de la planta", 0]] },
+    temp: { short: "alta temperatura", scr: ["ALTA TEMP AGUA", "98 °C ↑", "prealarma"], at: radSpot, fix: "Limpiar el panal del radiador y tensar la correa", done: "Temperatura bajando: 84 °C.",
+      q: "Prealarma de alta temperatura de refrigerante: 98 °C y subiendo, carga normal.", ops: [["Panal del radiador obstruido o correa del ventilador floja", 1], ["TC invertido", 0], ["Batería baja", 0]] },
+    fuel: { short: "bajo combustible", scr: ["BAJO COMBUST.", "tanque diario 12%", "prealarma"], at: fuelSpot, fix: "Poner la bomba de transferencia en automático", done: "Tanque diario llenándose: 35 % y subiendo.",
+      q: "Prealarma de bajo nivel en el tanque diario; el tanque principal está lleno.", ops: [["Bomba de transferencia en manual o apagada: no rellena el tanque diario", 1], ["Inyectores sucios", 0], ["Falla del regulador de tensión", 0]] },
+  };
+  function nextFault() {
+    st.fi++; const f = st.queue[st.fi];
+    if (!f) { st.ph = "done"; next(); return; }
+    st.ph = "alarm"; st.dl = performance.now() + 60000; f.t0 = performance.now(); f.tries = 0;
+    plant((s) => { s.sets[f.g] = SA(FAULT[f.k].scr, `ALARMA · ${FAULT[f.k].short}`); });
+    toast(`¡Alarma en G${f.g + 1}! Vaya a su tablero.`, "bad");
+  }
+  function diagnose(f) {
+    const F = FAULT[f.k], ops = F.ops.filter((o) => !(f.no || []).includes(o[0]));
+    ask(`G${f.g + 1} · pantalla del DSE8610`, `<code>${F.scr.join("<br>")}</code><br>${F.q}<br>¿Causa más probable?`, ops, (ok, o) => {
+      if (!ok) { (f.no = f.no || []).push(o[0]); f.tries++; err("No es esa causa: vuelva a leer la pantalla"); return; }
+      if (!f.tries) bonus("Diagnóstico correcto al primer intento", 50); else toast("Diagnóstico correcto.", "ok");
+      st.ph = "fix"; toast(`Vaya a reparar: ${F.fix}.`);
     });
-    A.push({ p: s86, txt: "Celda DSE8660 MKII", go() {
-      if (st.carry === "msc") { if (st.mscNext !== 4) return err("La MSC llega al DSE8660 al final de la cadena"); msc[3].visible = true; st.mscNext = 5; setCarry(null); stock.msc.visible = true; list(); quiz(); return; }
-      if (st.carry === "eth") { if (st.eth[4]) return toast("Ya conectado"); st.eth[4] = 1; eth[4].visible = true; toast("Cat 6 del DSE8660 al switch N1.", "ok"); list(); checkEth(); return; }
-      toast("DSE8660 MKII: maneja el 52R hacia la red.");
-    } });
-    A.push({ p: DESK, txt: k === "start" ? "Arrancar la planta" : "Puesto SCADA", go() {
-      if (st.carry === "eth") { if (st.eth[5]) return toast("Ya conectado"); st.eth[5] = 1; eth[5].visible = true; toast("Switch N1 → SCADA conectado.", "ok"); list(); checkEth(); return; }
-      if (k === "start") { st.started = true; opts.onStart && opts.onStart(); toast("Orden de arranque enviada a los 4 grupos.", "ok"); next(); st.tEnd = performance.now(); setTimeout(finish, 9000); return; }
-      if (st.step < 6) return err("Aún no: complete las tareas y retire el bloqueo");
-    } });
-    return A;
   }
-  function checkEth() { if (st.eth.every(Boolean)) { setCarry(null); stock.eth.visible = true; next(); } }
-  function quiz() {
-    st.quiz = true; const box = q("#gQuiz"); box.hidden = false;
-    const ops = [["Solo en G1 y en el DSE8660, los dos extremos", 1], ["En los cinco controladores", 0], ["En ninguno: el MSC no lleva terminación", 0]].sort(() => Math.random() - 0.5);
-    box.innerHTML = `<b>Cadena MSC terminada.</b><p>¿Dónde van las resistencias de 120 Ω?</p>${ops.map(([t, ok]) => `<button data-ok="${ok}">${t}</button>`).join("")}`;
-    box.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; box.hidden = true; st.quiz = false;
-      if (b.dataset.ok === "1") { st.pts += 100; toast("Correcto: solo en los extremos; con todo apagado se miden ≈ 60 Ω (+100).", "ok"); } else err("No: van solo en los dos extremos de la cadena");
-      next(); };
+  function repair(f) {
+    const F = FAULT[f.k]; st.ph = "wait";
+    if (!f.tripped && performance.now() - f.t0 < 25000) bonus(F.done + " Reparación rápida", 50); else toast(F.done + (f.tripped ? " Grupo rearmado y resincronizado." : ""), "ok");
+    plant((s) => { s.sets[f.g] = SP(682.5); share(); }); G[f.g].beacon.material.emissiveIntensity = 1;
+    inc("f"); later(3000, nextFault);
   }
-  function finish() {
-    if (st.over) return; st.over = true;
-    const secs = Math.round(((st.tEnd || performance.now()) - st.t0) / 1000), bonus = Math.max(0, 300 - secs) * 2, total = st.pts + bonus;
-    const stars = total >= 1250 ? 3 : total >= 1000 ? 2 : 1;
-    let best = 0; try { best = +localStorage.getItem("anat-juego-best") || 0; if (total > best) localStorage.setItem("anat-juego-best", total); } catch (e) {}
+  /* nivel 4: arranque en negro, cierre a barra muerta por arbitraje y luz de vuelta */
+  function blackStart() {
+    if (st.bs) return; st.bs = true; toast("Orden de arranque en negro: los 4 grupos arrancan con baterías.", "ok");
+    plant((s) => { s.sets = s.sets.map(() => ({ ...SI("arrancando…"), b: "sync", scr: ["ARRANQUE", "1800 rpm", "barra muerta"] })); });
+    later(1800, () => ask("Barra muerta", "Los 4 grupos están en tensión y frecuencia. La barra está sin tensión. ¿Cómo se cierra?", [["Un solo grupo cierra a barra muerta (lo elige el arbitraje por MSC); los demás sincronizan con él", 1], ["Los 4 cierran a la vez: total, la barra está muerta", 0], ["Ninguno: hay que esperar la red", 0]],
+      (ok) => { if (ok) bonus("Correcto: arbitraje de barra muerta", 100); else err("Si cierran todos a la vez pueden quedar fuera de fase entre sí; el arbitraje MSC deja cerrar a uno solo");
+        const w = rnd(4); plant((s) => { s.sets = s.sets.map((x, i) => (i === w ? SP(0) : { ...SI("sincronizando…"), b: "sync" })); s.f86 = ["BARRA OK", "isla", "52R abierto"]; s.f86bg = "#173a8f"; });
+        pl.lights(true); toast(`G${w + 1} cerró a barra muerta. ¡Volvió la luz!`, "ok");
+        [0, 1, 2, 3].filter((i) => i !== w).forEach((i, j) => later(900 * (j + 1), () => plant((s) => { s.sets[i] = SP(0); })));
+        later(3600, () => { plant((s) => { s.sets = s.sets.map(() => SP(682.5)); }); next(); later(4500, () => { st.grid = true; toast("La red volvió y está estable. Vaya al DSE8660.", "ok"); plant((s) => { s.f86 = ["RED OK", "estable", "52R abierto"]; }); next(); }); });
+      }));
+  }
+
+  /* ---------- progreso y final ---------- */
+  const KEY = "anat-juego-v2";
+  function prog() { try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && p.stars) return p; } catch (e) {} return { stars: [0, 0, 0, 0], best: [0, 0, 0, 0] }; }
+  function finish(title, msg) {
+    if (st.over) return; st.over = true; q("#gTimer").hidden = true;
+    const secs = Math.round(((st.tEnd || performance.now()) - st.t0) / 1000), bon = Math.max(0, LV.par - secs) * 2, total = st.pts + bon;
+    const stars = total >= 1250 ? 3 : total >= 1000 ? 2 : 1, P = prog(), i = LV.n - 1, rec = total > P.best[i];
+    P.stars[i] = Math.max(P.stars[i], stars); P.best[i] = Math.max(P.best[i], total); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
     const e = q("#gEnd"); e.hidden = false;
-    e.innerHTML = `<div><b>Planta en marcha</b><div class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
-      <p>Tiempo ${fmt(secs)} · puntos ${st.pts} + bono de tiempo ${bonus} = <b>${total}</b>${total > best ? " · ¡nuevo récord!" : ` · récord ${best}`}</p>
-      <p class="prog">Mire los 4 grupos sincronizar y repartir la carga. En la consola «Operar» puede provocar fallas.</p>
-      <button data-g="again">Jugar de nuevo</button> <button data-g="exit">Salir al visor</button></div>`;
+    e.innerHTML = `<div><small>Nivel ${LV.n} · ${LV.name}</small><b>${title}</b><div class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+      <p>Tiempo ${fmt(secs)} · puntos ${st.pts} + bono de tiempo ${bon} = <b>${total}</b>${rec ? " · ¡nuevo récord!" : ` · récord ${P.best[i]}`}</p>
+      <p class="prog">${msg}</p>
+      ${LV.n < LEVELS.length ? `<button data-g="lv" data-n="${LV.n + 1}" class="pri">▶ Nivel ${LV.n + 1}: ${LEVELS[LV.n].name}</button>` : `<p class="prog">Completó los 4 niveles.</p>`}
+      <button data-g="again">Repetir el nivel</button> <button data-g="menu">Elegir nivel</button> <button data-g="exit">Salir al visor</button></div>`;
+    confetti();
   }
   const fmt = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  function menu() {
+    mode = "menu"; if (st) st.over = true; q("#gEnd").hidden = true; q("#gQuiz").hidden = true; q("#gTimer").hidden = true; markers.forEach((m) => (m.visible = false));
+    const P = prog(), ico = { day: "☀", dusk: "🌇", night: "🌙" };
+    const box = q("#gSel"); box.hidden = false;
+    box.innerHTML = `<div><b>Modo misión · elija el nivel</b><div class="glv">${LEVELS.map((l, i) => { const lock = i > 0 && !P.stars[i - 1];
+      return `<button data-g="lv" data-n="${l.n}" ${lock ? 'aria-disabled="true" class="lock"' : ""}><span class="n">${l.n}</span><span><b>${ico[l.env]} ${l.name}</b><small>${l.desc}</small></span><span class="st">${lock ? "🔒" : "★".repeat(P.stars[i]) + "☆".repeat(3 - P.stars[i])}</span></button>`; }).join("")}</div>
+      <p class="prog">Se desbloquea un nivel al terminar el anterior. WASD/flechas, Shift corre, E interactúa, arrastre para girar y rueda para acercar.</p><button data-g="exit">Salir al visor</button></div>`;
+    av.visible = true; blob.visible = true; av.position.set(-5.5, 0, 13.6); av.rotation.y = Math.PI; if (st) setCarry(null); else Object.values(carryMesh).forEach((m) => (m.visible = false)); pl.env("day");
+  }
+  function start(n, force) {
+    const P = prog(); if (!force && n > 1 && !P.stars[n - 2]) { toast("Complete primero el nivel anterior."); return; }
+    LV = LEVELS[n - 1]; mode = "play"; q("#gSel").hidden = true; q("#gEnd").hidden = true; q("#gQuiz").hidden = true; q("#gTimer").hidden = true;
+    st = { id: Math.random(), step: 0, c: {}, carry: null, pts: 1000, t0: performance.now(), t: 0, over: false, quiz: false, started: false, stock: 4, sets: null };
+    stock.dse.forEach((b) => (b.visible = true)); ["msc", "j1939", "eth", "meg", "rot", "mm", "fuel"].forEach((k) => (stock[k].visible = true));
+    tag.visible = false; setCarry(null); gridLamp.visible = n === 4; gridLight.intensity = 0;
+    pl.env(LV.env); torch.intensity = LV.env === "night" ? 2.0 : 0; q(".gvig").className = "gvig " + LV.env;
+    av.position.set(-5.5, 0, 13.6); yaw = 0; av.rotation.y = Math.PI; camera.position.set(-5.5, 3.4, 20);
+    LV.init(); opts.onReset && opts.onReset(n); list();
+    toast(`Nivel ${n} · ${LV.name}. ${LV.steps[0].t}.`);
+  }
+  function checkEth() { if (st.eth.every(Boolean)) { drop(); next(); } }
+  // confeti al terminar
+  const conf = []; const confG = new T.PlaneGeometry(0.12, 0.07);
+  function confetti() { for (let k = 0; k < 90; k++) { const m = new T.Mesh(confG, new T.MeshBasicMaterial({ color: [0xffd23f, 0x30a46c, 0x3e63dd, 0xff5a0a, 0xffffff][k % 5], side: T.DoubleSide, toneMapped: false }));
+    m.position.copy(av.position).add(new T.Vector3((Math.random() - 0.5) * 2, 2.4 + Math.random(), (Math.random() - 0.5) * 2)); m.userData.v = new T.Vector3((Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3); m.userData.r = Math.random() * 10; scene.add(m); conf.push(m); } }
 
   /* ---------- entrada ---------- */
-  const keys = {}; let yaw = 0, joy = { x: 0, y: 0 }, active = false;
+  const keys = {}; let yaw = 0, joy = { x: 0, y: 0 }, active = false, zoom = 1;
   const kd = (e) => { if (!active) return; const k = e.key.toLowerCase(); if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault(); keys[k] = true; if (k === "e" && !e.repeat) interact(); if (k === "escape") exit(); };
   const ku = (e) => { keys[e.key.toLowerCase()] = false; };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
@@ -1896,6 +2248,7 @@ window.Juego3D = function (pl, opts = {}) {
   pl.renderer.domElement.addEventListener("pointerdown", (e) => { if (active) drag = e.clientX; });
   addEventListener("pointermove", (e) => { if (active && drag !== null) { yaw -= (e.clientX - drag) * 0.006; drag = e.clientX; } });
   addEventListener("pointerup", () => (drag = null));
+  pl.renderer.domElement.addEventListener("wheel", (e) => { if (!active) return; e.preventDefault(); zoom = Math.max(0.6, Math.min(1.5, zoom * (1 + e.deltaY * 0.001))); }, { passive: false });
   const jb = q(".gjoy"), jk = jb.querySelector("i"); let jid = null;
   jb.addEventListener("pointerdown", (e) => { jid = e.pointerId; jb.setPointerCapture(jid); jmove(e); });
   jb.addEventListener("pointermove", (e) => { if (e.pointerId === jid) jmove(e); });
@@ -1903,89 +2256,90 @@ window.Juego3D = function (pl, opts = {}) {
   function jmove(e) { const r = jb.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), m = Math.min(1, Math.hypot(x, y)) / (Math.hypot(x, y) || 1); joy = { x: x * m, y: y * m }; jk.style.transform = `translate(${joy.x * 34}px,${joy.y * 34}px)`; }
   q(".gE").addEventListener("click", () => interact());
   hud.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; const g = b.dataset.g;
-    if (g === "exit") exit(); if (g === "again") reset(); if (g === "full") { document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.().catch(() => {}); } });
+    if (g === "exit") exit(); if (g === "again") start(LV.n, true); if (g === "menu") menu(); if (g === "lv") start(+b.dataset.n);
+    if (g === "full") { document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.().catch(() => {}); } });
 
   let near = null;
-  function interact() { if (!active || st.quiz || st.over) return; if (near) near.go(); else toast("Acérquese a un punto marcado en amarillo."); }
+  function interact() { if (!active || mode !== "play" || st.quiz || st.over) return; if (near) near.go(); else toast("Acérquese a un punto marcado en amarillo."); }
 
   /* ---------- bucle ---------- */
   const tmp = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3();
   let walk = 0;
   function tick(dt, t) {
     if (!active) return;
-    if (!st.over) { st.t = Math.round((performance.now() - st.t0) / 1000); q("#gTime").textContent = fmt(st.t); }
+    conf.forEach((m, k) => { m.userData.v.y -= 6 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.set(t * m.userData.r, t * 3, 0); if (m.position.y < 0) { scene.remove(m); conf.splice(k, 1); } });
+    if (mode === "menu") { const a = t * 0.12; camera.position.set(0.5 + Math.sin(a) * 21, 15, 3.5 + Math.cos(a) * 17); camera.lookAt(0.5, 0.5, 3.5); blob.position.set(av.position.x, 0.025, av.position.z); pose(0); return; }
+    if (!st.over) { st.t = Math.round((performance.now() - st.t0) / 1000); q("#gTime").textContent = fmt(st.t); LV.tick && LV.tick(performance.now()); }
     // movimiento relativo a la cámara
     let f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y, r = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
-    const mag = Math.min(1, Math.hypot(f, r)), run = keys.shift || mag > 0.95 && joy.y !== 0 && false;
     if (st.quiz || st.over) f = r = 0;
+    let sp = 0;
     if (Math.hypot(f, r) > 0.05) {
-      const dir = Math.atan2(r, f), ang = yaw + Math.PI - dir, sp = (keys.shift ? 5.2 : 2.8) * Math.min(1, Math.hypot(f, r));
+      const dir = Math.atan2(r, f), ang = yaw + Math.PI - dir; sp = (keys.shift ? 5.2 : 2.8) * Math.min(1, Math.hypot(f, r));
       av.position.x += Math.sin(ang) * sp * dt; av.position.z += Math.cos(ang) * sp * dt; collide(av.position);
       let d = ang - av.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); av.rotation.y += d * Math.min(1, dt * 12);
       walk += dt * sp * 3.2;
     } else walk *= 0.85;
-    const sw = Math.sin(walk) * 0.55 * Math.min(1, Math.abs(Math.sin(walk)) + 0.2);
-    legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = st.carry ? -1.1 : -sw * 0.8; arms[1].rotation.x = st.carry ? -1.1 : sw * 0.8;
-    av.position.y = Math.abs(Math.sin(walk)) * 0.03;
-    // cámara de tercera persona
-    // si un equipo tapa al técnico, la cámara sube por encima; si aún tapa, se acerca
+    pose(sp);
+    blob.position.set(av.position.x, 0.025, av.position.z);
+    // cámara de tercera persona: si un equipo tapa al técnico, sube por encima; si aún tapa, se acerca
     const blocked = (dx, hy, dz) => { for (let u = 0.15; u <= 1.001; u += 0.05) { const x = av.position.x + dx * u, z = av.position.z + dz * u, y = 1.3 + (hy - 1.3) * u;
       if (OB.some(([x0, x1, z0, z1, h]) => x > x0 - 0.25 && x < x1 + 0.25 && z > z0 - 0.25 && z < z1 + 0.25 && y < h + 0.35)) return u; } return 0; };
     let best = null;
-    for (const [d, hy] of [[6.6, 3.9], [5.6, 5.4], [4.4, 6.6], [3.2, 7.4]]) { const dx = Math.sin(yaw) * d, dz = Math.cos(yaw) * d; if (!blocked(dx, hy, dz)) { best = [dx, hy, dz]; break; } }
-    if (!best) { const dx = Math.sin(yaw) * 6.6, dz = Math.cos(yaw) * 6.6, u = Math.max(0.25, blocked(dx, 3.9, dz) - 0.08); best = [dx * u, Math.max(1.8, 3.9 * u), dz * u]; }
+    for (const [d0, hy] of [[6.6, 3.9], [5.6, 5.4], [4.4, 6.6], [3.2, 7.4]]) { const d = d0 * zoom, dx = Math.sin(yaw) * d, dz = Math.cos(yaw) * d; if (!blocked(dx, hy, dz)) { best = [dx, hy * (0.7 + 0.3 * zoom), dz]; break; } }
+    if (!best) { const dx = Math.sin(yaw) * 6.6 * zoom, dz = Math.cos(yaw) * 6.6 * zoom, u = Math.max(0.25, blocked(dx, 3.9, dz) - 0.08); best = [dx * u, Math.max(1.8, 3.9 * u), dz * u]; }
     tmp.set(...best); camPos.copy(av.position).add(tmp);
     camera.position.lerp(camPos, Math.min(1, dt * 6)); look.copy(av.position).setY(1.3); camera.lookAt(look);
     // punto de interacción más cercano y marcadores
-    const A = actions(); near = null; let nd = 1.35;
+    const A = st.over ? [] : LV.acts(cur()); near = null; let nd = 1.35;
     for (const a of A) { const d = Math.hypot(a.p.x - av.position.x, a.p.z - av.position.z); if (d < nd) { nd = d; near = a; } }
-    q("#gPrompt").innerHTML = near ? `<kbd>E</kbd> ${near.txt || ""}` : "";
-    q("#gPrompt").hidden = !near;
-    const goals = targets(); markers.forEach((m, i) => { m.visible = i < goals.length; if (m.visible) { m.position.set(goals[i].x, 0, goals[i].z); m.children[0].scale.setScalar(1 + 0.12 * Math.sin(t * 5)); } });
+    q("#gPrompt").innerHTML = near ? `<kbd>E</kbd> ${near.txt || ""}` : ""; q("#gPrompt").hidden = !near;
+    const goals = targets(); markers.forEach((m, i) => { m.visible = i < goals.length; if (m.visible) { m.position.set(goals[i].x, 0, goals[i].z); m.children[0].scale.setScalar(1 + 0.12 * Math.sin(t * 5)); m.children[2].position.y = 2.5 + 0.18 * Math.sin(t * 4); m.children[2].rotation.y = t * 2; } });
     drawMap(goals);
   }
+  function pose(sp) {
+    const sw = Math.sin(walk) * 0.6 * Math.min(1, sp / 2.8 + 0.15), carry = !!(st && st.carry);
+    legs[0].rotation.x = sw; legs[1].rotation.x = -sw;
+    legs[0].userData.kn.rotation.x = Math.max(0, -Math.sin(walk)) * 0.9 * Math.min(1, sp); legs[1].userData.kn.rotation.x = Math.max(0, Math.sin(walk)) * 0.9 * Math.min(1, sp);
+    arms[0].rotation.x = carry ? -0.75 : -sw * 0.8; arms[1].rotation.x = carry ? -0.75 : sw * 0.8;
+    arms.forEach((a) => (a.userData.el.rotation.x = carry ? -0.9 : -0.25 - Math.abs(sw) * 0.3));
+    av.position.y = Math.abs(Math.sin(walk)) * 0.035 * Math.min(1, sp);
+  }
   function targets() {
-    const k = cur(); if (!st || st.over) return [];
-    if (k === "loto" || k === "unloto") return [LOTO];
-    if (k === "start") return [DESK];
-    const need = { dse: "dse", j1939: "j1939", msc: "msc", eth: "eth" }[k];
-    if (need && st.carry !== need) return [PAL];
-    if (k === "dse") return L.XS.map((_, i) => i).filter((i) => !st.dse[i]).map(panelSpot);
-    if (k === "j1939") return L.XS.map((_, i) => i).filter((i) => !st.j[i]).map(ecuSpot);
-    if (k === "msc") return [st.mscNext < 4 ? panelSpot(st.mscNext) : s86];
-    if (k === "eth") return [...L.XS.map((_, i) => i).filter((i) => !st.eth[i]).map(panelSpot), ...(st.eth[4] ? [] : [s86]), ...(st.eth[5] ? [] : [DESK])].slice(0, 6);
-    return [];
+    if (!st || st.over || mode !== "play") return [];
+    const k = cur(), w = LV.want(k);
+    if (w && st.carry !== w) return [SRC[w]];
+    return LV.tg(k).slice(0, 6);
   }
   function drawMap(goals) {
     const W = map.width, H = map.height, sx = W / (L.FX1 - L.FX0), sz = H / (L.FZ1 - L.FZ0), X = (x) => (x - L.FX0) * sx, Z = (z) => (z - L.FZ0) * sz;
-    mctx.fillStyle = "rgba(12,16,28,.78)"; mctx.fillRect(0, 0, W, H);
+    mctx.fillStyle = LV && LV.env === "night" ? "rgba(4,6,14,.85)" : "rgba(12,16,28,.78)"; mctx.fillRect(0, 0, W, H);
     mctx.fillStyle = "#7d8696"; for (const [x0, x1, z0, z1] of OB) mctx.fillRect(X(x0), Z(z0), (x1 - x0) * sx, (z1 - z0) * sz);
+    if (st && st.sets) st.sets.forEach((s, i) => { mctx.fillStyle = { run: "#30d27c", sync: "#ffb22e", trip: "#ff4a3d", off: "#555a60" }[s.b]; mctx.fillRect(X(L.XS[i]) - 3, Z(L.ZG) - 3, 6, 6); });
     mctx.fillStyle = "#ffd23f"; for (const g of goals) { mctx.beginPath(); mctx.arc(X(g.x), Z(g.z), 3.5, 0, 7); mctx.fill(); }
     const px = X(av.position.x), pz = Z(av.position.z), a = av.rotation.y;
     mctx.fillStyle = "#4f8cff"; mctx.beginPath(); mctx.moveTo(px + Math.sin(a) * 7, pz + Math.cos(a) * 7); mctx.lineTo(px + Math.sin(a + 2.5) * 5, pz + Math.cos(a + 2.5) * 5); mctx.lineTo(px + Math.sin(a - 2.5) * 5, pz + Math.cos(a - 2.5) * 5); mctx.fill();
   }
 
   /* ---------- entrar y salir ---------- */
-  let saved = null;
-  function enter() {
-    if (active) return; active = true; saved = { p: camera.position.clone(), bg: scene.background, fog: scene.fog };
-    pl.orbit = false; pl.controls.enabled = false; saved.exp = pl.renderer.toneMappingExposure; pl.renderer.toneMappingExposure = 0.78; av.visible = true; world.visible = true; hud.hidden = false; host.classList.add("gaming");
-    scene.background = new T.Color(0xb9d3ee); scene.fog = new T.Fog(0xb9d3ee, 30, 95);
-    reset(); toast("Use WASD o la palanca para caminar y E para interactuar. Empiece por el bloqueo.");
-    pl.hook = tick;
+  function enter(n) {
+    if (active) return; active = true;
+    pl.orbit = false; pl.controls.enabled = false; world.visible = true; hud.hidden = false; host.classList.add("gaming");
+    pl.hook = tick; showAll(true); if (n) start(n, true); else menu();
   }
   function exit() {
-    if (!active) return; active = false; pl.hook = null; av.visible = false; world.visible = false; hud.hidden = true; host.classList.remove("gaming");
-    markers.forEach((m) => (m.visible = false)); pl.renderer.toneMappingExposure = saved.exp; scene.background = saved.bg; scene.fog = saved.fog;
-    G.forEach((g) => { g.fm.visible = true; g.j.visible = true; }); msc.forEach((m) => (m.visible = true)); eth.forEach((m) => (m.visible = true));
+    if (!active) return; active = false; mode = "off"; if (st) st.over = true; pl.hook = null; av.visible = false; blob.visible = false; world.visible = false; hud.hidden = true; host.classList.remove("gaming");
+    markers.forEach((m) => (m.visible = false)); torch.intensity = 0; pl.env("base"); conf.splice(0).forEach((m) => scene.remove(m));
+    showAll(true); G.forEach((g) => (g.beacon.material.emissiveIntensity = 1));
     pl.orbit = true; pl.controls.enabled = true; pl.view("planta"); if (document.fullscreenElement) document.exitFullscreen();
     opts.onExit && opts.onExit();
   }
   // auto(): lleva al técnico al siguiente punto e interactúa (demostración y pruebas)
-  function auto() { if (!active || st.over) return; if (st.quiz) { q("#gQuiz button[data-ok='1']").click(); return; } const g = targets()[0]; if (!g) return; av.position.set(g.x, 0, g.z); tick(0.016, 0); interact(); }
-  return { enter, exit, auto, get active() { return active; }, get started() { return !!(st && st.started); } };
+  function auto() { if (!active || mode !== "play" || st.over) return; if (st.quiz) { q("#gQuiz button[data-ok='1']").click(); return; } const g = targets()[0]; if (!g) return; av.position.set(g.x, 0, g.z); tick(0.016, 0); interact(); }
+  return { enter, exit, auto, start: (n) => start(n, true), menu,
+    plant: () => ({ sets: st.sets, total: st.sets.reduce((a, s) => a + (s.g52 === 1 ? s.kw : 0), 0), mscFail: st.queue ? st.queue[st.fi]?.k === "msc" && st.ph !== "wait" : false, f86: st.f86, f86bg: st.f86bg, r52: st.r52 }),
+    get level() { return LV && LV.n; }, get active() { return active; }, get started() { return !!(st && st.started); } };
 };
-
 </script>
 <script>
 /* Motor de simulación del grupo con DSE8610 MKII en barra común.
@@ -2423,6 +2777,7 @@ requestAnimationFrame(simTick);
 const ORDER=SEQ.map(s=>s[0]);
 const LOAD=2730;
 function plantState(v,s){
+ if(gameMode===3&&game)return game.plant();
  if(gameMode){const k1=s.g52===1?s.kw:0,b1=s.fase==="sincronizando"||s.fase==="cerrando"?"sync":s.rpm>300?"run":"off",pre=gameMode===1;
   const sets=[0,1,2,3].map(i=>({rpm:pre?0:s.rpm,g52:pre?0:s.g52===1?1:0,kw:pre?0:k1,b:pre?"off":b1,scr:pre?["SIN ALIMENTAR","bloqueo LOTO",""]:v.scr,warn:false,txt:pre?"en montaje":`${v.n} · ${Math.round(k1)} kW`}));
   return {sets,total:pre?0:Math.round(k1*4),mscFail:false}}const trip=s.alarmas.some(a=>a.nivel==="disparo"),k1=s.g52===1?s.kw:0,oth=(LOAD-k1)/3;
@@ -2524,7 +2879,8 @@ pushSim();simOn=false;v3d&&v3d.setState("par");window.tablero&&window.tablero.se
 
 /* ---------- Modo misión ---------- */
 try{if(pl3&&window.Juego3D)game=Juego3D(pl3,{
- onReset(){gameMode=1;gs.reset();simGo();pushSim()},
+ onReset(n){if(n>1){gameMode=3;pushSim();return}gameMode=1;gs.reset();simGo();pushSim()},
+ onPlant(){pushSim()},
  onStart(){gameMode=2;gs.arrancar();speed=3;$("#sSpeed").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sp==="3"));pushSim()},
  onExit(){gameMode=0;pushSim()}});window.__game=game}catch(e){game=null}
 $("#gPlay").onclick=()=>{if(game){setVista("planta");game.enter();$("#p3d").scrollIntoView({block:"nearest"})}};
