@@ -7,7 +7,7 @@ son de ejemplo hasta que el negocio los confirme.
 
 ## Producto
 - Cortes de alpaca de Caylloma (Arequipa), beneficio en camal autorizado, empaque al
-  vacío, lote y fecha en la etiqueta, entrega refrigerada en Arequipa en 24 h.
+  vacío, lote y fecha en la etiqueta, cortes en 24 h (lunes a sábado, según stock); la caja se entrega los sábados.
 - Oferta principal: Caja Parrillera Mistiana, S/ 149 (lomo largo 1 kg, french rack
   ~0,8 kg, 4 hamburguesas de 150 g; bonos: chimichurri de huacatay, termómetro, guía
   con video, delivery). Garantía «tierna o te la reponemos». Cupo semanal real.
