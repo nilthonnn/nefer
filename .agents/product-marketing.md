@@ -8,10 +8,12 @@ son de ejemplo hasta que el negocio los confirme.
 ## Producto
 - Cortes de alpaca de Caylloma (Arequipa), beneficio en camal autorizado, empaque al
   vacío, lote y fecha en la etiqueta, cortes en 24 h (lunes a sábado, según stock); la caja se entrega los sábados.
-- Oferta principal: Caja Parrillera Mistiana, S/ 149 (lomo largo 1 kg, french rack
-  ~0,8 kg, 4 hamburguesas de 150 g; bonos: chimichurri de huacatay, termómetro, guía
+- Oferta principal: Caja Parrillera Mistiana, S/ 149 (lomo largo 1 kg, lomo fino
+  500 g en medallones, pierna deshuesada en mariposa 1 kg; bonos: chimichurri de huacatay, termómetro, guía
   con video, delivery). Garantía «tierna o te la reponemos». Cupo semanal real.
-- 12 cortes, de S/ 25/kg (brazuelo) a S/ 85/kg (charqui). Precios y márgenes en
+- Catálogo inicial: solo lomos y pierna deshuesada, 6 cortes de S/ 34/kg (pierna para
+  adobo, pierna entera) a S/ 64/kg (lomo fino). Delivery gratis desde S/ 99. Porcionado
+  de 180 o 220 g a pedido. Ancla: lomo fino de res S/ 64–95/kg en Lima. Precios y márgenes en
   `docs/alpaca/equipo.html#precios`.
 
 ## Público
@@ -36,7 +38,7 @@ son de ejemplo hasta que el negocio los confirme.
 - Aún NO hay testimonios, reseñas ni cifras de clientes.
 
 ## Objeciones y respuestas
-- «Es caro»: 1 kg deshuesado sale de ~1,5 kg con hueso; hay cortes económicos a S/ 25–26.
+- «Es caro»: 1 kg deshuesado sale de ~1,5 kg con hueso; el lomo fino de alpaca (S/ 64) está en el piso del lomo fino de res en Lima (S/ 64–95).
 - «¿Es segura?»: camal autorizado, decomiso de carcasas con quistes, cocción a 63 °C.
 - «No sé cocinarla»: guía, termómetro y recetas arequipeñas.
 
