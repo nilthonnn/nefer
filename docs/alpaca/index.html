@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paqocha Carne de Alpaca</title>
-<meta name="claude:search" content="Sitio web de venta de carne de alpaca con cortes premium y entrega en Arequipa. Se arma un pedido por cortes y kilos y se envía por WhatsApp, se lee un blog técnico sobre nutrición, sanidad, despiece y cocción de la alpaca, y se planifican campañas de venta con calendario, textos de anuncio y una calculadora de presupuesto. Ilustración del volcán Misti con una alpaca, rojo vino y azul de cielo andino.">
+<meta name="claude:search" content="Sitio web de venta de carne de alpaca con cortes premium y entrega en Arequipa. Se arma un pedido por cortes y kilos y se envía por WhatsApp, se lee un blog técnico sobre nutrición, sanidad, despiece y cocción de la alpaca, y se planifican campañas de venta con calendario, textos de anuncio y una calculadora de presupuesto. Incluye una oferta tipo caja con bonos y garantía, y un sistema de ventas automatizado por WhatsApp con secuencias de mensajes, guion de cierre y calculadora de valor de vida del cliente. Ilustración del volcán Misti con una alpaca, rojo vino y azul de cielo andino.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,6 +120,39 @@ details p{margin:10px 0 0;color:var(--mute)}
 footer{background:var(--wineD);color:#f5e6ea}
 footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:24px}
 footer a{color:#fff}
+.offer{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:stretch}
+.box{background:var(--card);border:2px solid var(--wine);border-radius:18px;padding:22px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.sk em{font-style:normal;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sk b.bon{color:var(--pink);font-size:13px;margin-right:6px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:16px 0 8px}
+.price s{color:var(--mute);font-size:18px}
+.price strong{font:700 clamp(40px,5vw,56px)/1 "Familjen Grotesk",sans-serif;color:var(--wine)}
+.guar{background:var(--wine);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.veq{display:flex;flex-direction:column;gap:10px}
+.veq .num,.veq .den{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.veq .rule{height:4px;background:var(--ink);border-radius:2px}
+.term{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--sky) 22%,var(--bg))}
+.den .term{background:color-mix(in srgb,var(--pink) 14%,var(--bg))}
+.term b{display:block;font:700 18px/1.2 "Familjen Grotesk",sans-serif}
+.term span{display:block;font-size:13px;font-weight:600;color:var(--wine);margin:2px 0 6px}
+.term p{font-size:14px;margin:0}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:28px 0 8px;counter-reset:st}
+.st{position:relative;padding:58px 10px 0 0;font-size:14px}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font:700 18px "Familjen Grotesk",sans-serif;z-index:1}
+.st::after{content:"";position:absolute;top:19px;left:44px;right:0;height:6px;background:var(--pink)}
+.st:last-child::after{display:none}
+.st b{display:block;font-size:16px;margin-bottom:4px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:18px}
+.four .copy h3{font-size:18px;margin:0}
+.seq{list-style:none;margin:18px 0 0;padding:0}
+.seq li{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:18px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.seq .when{font:700 18px/1.15 "Familjen Grotesk",sans-serif;color:var(--wine)}
+.seq .when small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.seq blockquote{margin:0;white-space:pre-line;font-size:15px}
+.lead2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;max-width:560px}
+@media(max-width:900px){.offer{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.st:nth-child(3)::after{display:none}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 0 58px;min-height:44px}.st::after{display:none}.seq li{grid-template-columns:minmax(0,1fr);gap:8px}.seq li button{justify-self:start}.lead2{grid-template-columns:minmax(0,1fr)}.veq .num,.veq .den{grid-template-columns:minmax(0,1fr)}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 @keyframes breathe{50%{transform:translateY(-3px)}}
@@ -133,7 +166,7 @@ footer a{color:#fff}
 <nav class="top" aria-label="Principal"><div class="in">
 <a class="logo" href="#inicio">Paqocha<span>.</span></a>
 <div class="nav2" style="display:flex;flex-wrap:wrap;gap:4px 20px">
-<a class="l" href="#cortes">Cortes</a><a class="l" href="#nutricion">Nutrición</a><a class="l" href="#blog">Blog</a><a class="l" href="#campanas">Campañas</a><a class="l" href="#preguntas">Preguntas</a>
+<a class="l" href="#oferta">Oferta</a><a class="l" href="#cortes">Cortes</a><a class="l" href="#nutricion">Nutrición</a><a class="l" href="#blog">Blog</a><a class="l" href="#campanas">Campañas</a><a class="l" href="#automatizar">Automatizar</a><a class="l" href="#preguntas">Preguntas</a>
 </div></div></nav>
 
 <header class="hero" id="inicio">
@@ -185,6 +218,33 @@ footer a{color:#fff}
 <div><b>≈ 3 mg</b>hierro hemo por 100 g, por encima de res, cerdo y pollo.</div>
 <div><b>24 h</b>del pedido a tu puerta en los distritos de Arequipa metropolitana.</div>
 </div><div class="in"><p class="small" style="margin:18px 0 0">Valores aproximados en carne cruda; varían con el corte, la edad y la alimentación del animal. Fuentes en la sección de nutrición.</p></div></section>
+
+<section class="band" id="oferta"><div class="in">
+<h2>Caja Parrillera Mistiana: tu primera parrilla de alpaca perfecta este fin de semana</h2>
+<p class="lead">Una oferta armada con la ecuación de valor de Alex Hormozi. El cliente no compara el precio por kilo con el del mercado: compra una cena resuelta, con garantía y sin riesgo de que la carne quede dura.</p>
+<div class="offer">
+<div class="box">
+<h3>Todo lo que incluye</h3>
+<div id="stack"></div>
+<div class="price"><span>Valor por separado <s id="sval" class="nw"></s></span><strong class="nw">S/ 149</strong></div>
+<div class="guar"><b>Garantía «tierna o te la reponemos»:</b> si sigues la guía con el termómetro y la carne no te parece tierna, te reponemos el corte o te devolvemos tu dinero.</div>
+<p style="font-size:15px;margin:0">Solo <b>40 cajas por semana</b>, porque el beneficio en camal es semanal. Pedidos hasta el <b id="dead" class="nw"></b> para entrega el sábado.</p>
+<div class="acts"><a class="btn" id="offwa" href="#" rel="noopener">Quiero mi caja</a><button class="btn ghost" type="button" id="offcp">Copiar mensaje</button></div>
+<p class="small" style="margin-top:12px">Precio, cupo y garantía son de ejemplo: define los tuyos según tu stock y tu margen. El cupo debe ser real.</p>
+</div>
+<div class="veq" aria-label="Ecuación de valor">
+<div class="num">
+<div class="term"><b>Resultado soñado</b><span>Subirlo</span><p>Una parrilla que sorprende a la familia, con carne roja magra y alta en hierro.</p></div>
+<div class="term"><b>Probabilidad de lograrlo</b><span>Subirla</span><p>Termómetro, guía paso a paso, garantía, lote y camal autorizado en la etiqueta.</p></div>
+</div>
+<div class="rule" aria-hidden="true"></div>
+<div class="den">
+<div class="term"><b>Tiempo de espera</b><span>Bajarlo</span><p>Entrega el sábado, refrigerada y lista. Recetas de 30 minutos.</p></div>
+<div class="term"><b>Esfuerzo y sacrificio</b><span>Bajarlo</span><p>Cortes porcionados, chimichurri listo y pedido con un solo mensaje.</p></div>
+</div>
+<p class="small" style="margin:6px 0 0">El valor percibido sube cuando crece lo de arriba y baja lo de abajo. El nombre sigue la fórmula MAGIC: razón, público, meta, plazo y contenedor.</p>
+</div>
+</div></div></section>
 
 <section class="band" id="cortes"><div class="in">
 <h2>Cortes premium y pedido</h2>
@@ -257,6 +317,71 @@ footer a{color:#fff}
 </dl>
 <p id="rtip"></p>
 </div></div>
+</div></section>
+
+<section class="band" id="automatizar"><div class="in">
+<h2>Sistema de ventas automatizado por WhatsApp</h2>
+<p class="lead">Las cuatro fuentes de clientes de Hormozi alimentan un embudo que corre solo: un imán gratuito capta el contacto, las respuestas automáticas presentan la oferta y los seguimientos programados cierran, piden reseña y traen la recompra.</p>
+<div class="flow">
+<div class="st"><b>Anuncio o contenido</b>Video de un french rack en la parrilla con la palabra clave RECETARIO.</div>
+<div class="st"><b>Imán de clientes</b>Recetario gratis de 7 platos arequipeños con alpaca a cambio del WhatsApp.</div>
+<div class="st"><b>Respuesta automática</b>Entrega el recetario, hace una pregunta y presenta la caja.</div>
+<div class="st"><b>Seguimiento</b>Mensajes programados al día 1 y al día 3 si no compró.</div>
+<div class="st"><b>Entrega y reseña</b>A las 2 horas pide foto y reseña con un regalo a cambio.</div>
+<div class="st"><b>Recompra y referidos</b>A los 14 días ofrece la siguiente caja y premia a quien refiera.</div>
+</div>
+
+<h3 style="margin-top:36px">Prueba el imán de clientes</h3>
+<div class="lead2"><div><label for="lmn">Tu nombre</label><input id="lmn" autocomplete="given-name" placeholder="Ej. Carlos"></div><a class="btn" id="lmwa" href="#" rel="noopener">Recibir recetario gratis</a></div>
+<p class="small">Abre WhatsApp con la palabra clave; la respuesta automática hace el resto.</p>
+
+<h3 style="margin-top:36px">Las cuatro fuentes de clientes, con la regla de las 100</h3>
+<p class="small">Hormozi recomienda hacer cada día 100 acciones de captación hasta que el negocio funcione. Elige una o dos fuentes y cúmplelas sin falta.</p>
+<div class="four">
+<div class="copy"><span class="tag">Uno a uno · gente que te conoce</span><h3>Contacto cálido</h3><p>100 mensajes personales a contactos, clientes y exclientes: «Estoy vendiendo alpaca premium, ¿conoces a alguien a quien le interese?» Pide referidos, no ventas.</p></div>
+<div class="copy"><span class="tag">Uno a muchos · tu audiencia</span><h3>Contenido</h3><p>Un video al día en Reels y TikTok: cortes, cocción con termómetro, recetas arequipeñas. Cierre siempre con la palabra RECETARIO.</p></div>
+<div class="copy"><span class="tag">Uno a uno · desconocidos</span><h3>Contacto en frío B2B</h3><p>Visita o escribe a 100 picanterías, restaurantes, hoteles y gimnasios de Yanahuara, Cayma y el Centro Histórico con una muestra y ficha técnica.</p></div>
+<div class="copy"><span class="tag">Uno a muchos · desconocidos</span><h3>Anuncios</h3><p>Anuncios de clic a WhatsApp en Meta, 15 km alrededor de la Plaza de Armas. Empieza con S/ 30 al día y escala solo si el valor del cliente lo paga.</p></div>
+</div>
+
+<h3 style="margin-top:36px">Secuencia de mensajes automáticos</h3>
+<p class="small">Cárgalos como respuestas rápidas en WhatsApp Business o como secuencia en una herramienta de automatización. Las llaves se reemplazan con los datos del cliente.</p>
+<ol class="seq" id="seq"></ol>
+
+<h3 style="margin-top:36px">Guion de cierre CLOSER para el chat</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Paso</th><th>Qué haces</th><th>Qué escribes</th></tr></thead><tbody>
+<tr><td><b>C</b>larificar</td><td>Por qué escribe hoy</td><td>«¿Para qué ocasión buscas la carne?»</td></tr>
+<tr><td><b>L</b>abel, nombrar</td><td>Repetir su problema</td><td>«Entonces quieres una carne magra para el sábado sin que quede dura, ¿cierto?»</td></tr>
+<tr><td><b>O</b>verview, repasar</td><td>Qué intentó antes</td><td>«¿Qué carne sueles preparar? ¿Te ha salido seca alguna vez?»</td></tr>
+<tr><td><b>S</b>ell, vender el destino</td><td>Pintar el resultado</td><td>«Imagina el french rack rosado al centro de la mesa y a todos preguntando qué carne es.»</td></tr>
+<tr><td><b>E</b>xplicar dudas</td><td>Resolver la objeción real</td><td>«¿Caro comparado con qué? Por persona sale menos que un plato en restaurante, y con garantía.»</td></tr>
+<tr><td><b>R</b>eforzar</td><td>Confirmar la decisión</td><td>«Excelente elección. Te mando la guía de cocción ahora y te aviso cuando salga el reparto.»</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:36px">¿Cuánto puedes pagar por un cliente?</h3>
+<p class="small">La regla de Hormozi: el valor de vida del cliente debe ser al menos 3 veces lo que cuesta conseguirlo. Valores iniciales de ejemplo.</p>
+<div class="est">
+<form id="ltvf" class="grid" onsubmit="return false">
+<div><label for="lt1">Ticket promedio (S/)</label><input id="lt1" type="number" min="0" step="5" value="149"></div>
+<div><label for="lt2">Compras por año</label><input id="lt2" type="number" min="0" step="1" value="6"></div>
+<div><label for="lt3">Margen bruto (%)</label><input id="lt3" type="number" min="0" max="100" step="1" value="35"></div>
+<div><label for="lt4">Costo por cliente nuevo (S/)</label><input id="lt4" type="number" min="0" step="1" value="35"></div>
+</form>
+<div class="res" aria-live="polite">
+<div class="small" style="color:#f1cfd8">Valor de vida frente a costo por cliente</div>
+<div class="big" id="lratio">0 : 1</div>
+<dl><div><dt>Ganancia por cliente al año</dt><dd id="lltv">S/ 0</dd></div><div><dt>Máximo a pagar por cliente</dt><dd id="lmax">S/ 0</dd></div></dl>
+<p id="ltip"></p>
+</div></div>
+
+<h3 style="margin-top:36px">Herramientas</h3>
+<ul>
+<li><b>WhatsApp Business</b> (gratis): mensaje de bienvenida, mensaje de ausencia, respuestas rápidas con «/», etiquetas (Nuevo, Calificado, Compró, Recompra) y catálogo con los cortes.</li>
+<li><b>Herramienta de automatización con la API de WhatsApp</b> (por ejemplo ManyChat u otra similar): palabra clave en Instagram o Facebook que abre el chat, secuencias por tiempo y etiquetas automáticas.</li>
+<li><b>Meta Ads</b> con objetivo de mensajes, para anuncios de clic a WhatsApp.</li>
+<li><b>Una hoja de cálculo como CRM</b>: fecha, nombre, distrito, etiqueta, última compra y próxima fecha de recompra.</li>
+</ul>
+<p class="small">Envía mensajes automáticos solo a quien te escribió o aceptó recibirlos: es la política de WhatsApp y protege tu número de bloqueos.</p>
 </div></section>
 
 <section class="band" id="preguntas"><div class="in" style="max-width:860px">
@@ -439,6 +564,37 @@ $('rnet').textContent=(net<0?'−':'')+'S/ '+fmt(Math.abs(net));
 const be=mg?1/mg:0;
 $('rtip').textContent=b?`Con ${Math.round(mg*100)} % de margen necesitas un ROAS de ${be.toFixed(1)}× para no perder. ${net>=0?'La campaña se paga sola; prueba subir el ticket con combos.':'Sube el ticket con combos o mejora la conversión con respuestas rápidas en WhatsApp antes de aumentar presupuesto.'} Una parte de los clientes vuelve a comprar: ese valor no está en este cálculo.`:'Ingresa un presupuesto.'};
 $('estf').addEventListener('input',est);est();
+/* oferta */
+const stack=[['1 kg de lomo largo madurado 7 días',48],['French rack de 8 huesos, unos 0,8 kg',45],['1 kg de hamburguesas de alpaca',34],['Chimichurri de huacatay, 250 ml',15,1],['Termómetro digital de cocina',25,1],['Guía de cocción paso a paso con video',20,1],['Delivery refrigerado el día que elijas',10,1]];
+$('stack').innerHTML=stack.map(([n,v,b])=>`<div class="sk"><span>${b?'<b class="bon">Bono</b>':''}${n}</span><em>S/ ${v}</em></div>`).join('');
+$('sval').textContent='S/ '+stack.reduce((a,x)=>a+x[1],0);
+const nd=new Date();nd.setDate(nd.getDate()+((4-nd.getDay()+7)%7||(nd.getHours()>=18?7:0)));
+$('dead').textContent=nd.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})+', 18:00';
+const om='Hola Paqocha, quiero la Caja Parrillera Mistiana (S/ 149) para este sábado. Mi distrito es: ';
+$('offwa').href='https://wa.me/51900000000?text='+encodeURIComponent(om);
+$('offcp').addEventListener('click',()=>copyText(om));
+const lm=()=>{const n=$('lmn').value.trim();$('lmwa').href='https://wa.me/51900000000?text='+encodeURIComponent('RECETARIO'+(n?' - '+n:''))};
+$('lmn').addEventListener('input',lm);lm();
+
+/* secuencia */
+const seq=[
+['Al instante','Palabra RECETARIO','¡Hola {nombre}! Aquí tienes tu recetario de 7 platos arequipeños con alpaca: {enlace}\n\nUna pregunta para recomendarte bien: ¿lo cocinarás para la familia, para una reunión o para tu dieta?'],
+['Tras su respuesta','Calificado','Perfecto. Para eso te recomiendo la Caja Parrillera Mistiana: lomo largo madurado, french rack, hamburguesas, chimichurri de huacatay y termómetro de regalo. S/ 149 con entrega el sábado y garantía «tierna o te la reponemos». ¿Te separo una? Esta semana quedan pocas.'],
+['Día 1','Sin compra','{nombre}, ¿pudiste ver el recetario? El adobo de alpaca es el favorito. Si quieres, te separo la caja hoy y la pagas al recibir.'],
+['Día 3','Sin compra','Último aviso de la semana: cerramos pedidos el jueves a las 18:00 porque el beneficio es semanal. ¿Te anoto para el sábado? Si no es el momento, dime y no te vuelvo a escribir.'],
+['Entrega + 2 h','Compró','{nombre}, ¿qué tal quedó? Mándanos una foto del plato y una reseña, y te regalamos 500 g de hamburguesas en tu próximo pedido.'],
+['Día 14','Recompra','Hola {nombre}, ya toca la siguiente parrilla. Esta semana tenemos lomo fino. Responde CAJA y te la separo con tu regalo incluido.'],
+['Día 30','Referidos','{nombre}, gracias por confiar en nosotros. Si un amigo compra con tu nombre, ustedes dos reciben S/ 20 de descuento. Reenvíale este mensaje.']
+];
+$('seq').innerHTML=seq.map((x,i)=>`<li><div class="when">${x[0]}<small>${x[1]}</small></div><blockquote>${x[2]}</blockquote><button class="btn ghost" type="button" data-sq="${i}">Copiar</button></li>`).join('');
+$('seq').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(b)copyText(seq[b.dataset.sq][2])});
+
+/* valor de vida */
+const ltv=()=>{const t=num('lt1'),f=num('lt2'),m=Math.min(100,num('lt3'))/100,c=num('lt4');const v=t*f*m;
+$('lltv').textContent='S/ '+fmt(v);$('lmax').textContent='S/ '+fmt(v/3);
+$('lratio').textContent=c?(v/c).toFixed(1)+' : 1':'—';
+$('ltip').textContent=!c?'Ingresa tu costo por cliente.':v/c>=3?'Sano: puedes subir el presupuesto de anuncios mientras el costo por cliente no pase de '+('S/ '+fmt(v/3))+'.':'Por debajo de 3 a 1: sube el ticket con bonos y combos, o la frecuencia con la secuencia de recompra, antes de gastar más en anuncios.'};
+$('ltvf').addEventListener('input',ltv);ltv();
 }
 </script>
 </body>
