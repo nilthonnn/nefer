@@ -44,7 +44,7 @@ log = obtener("pipeline")
 RESPIRO = 0.25
 # Se sube cuando cambia CÓMO se dibuja un visual: invalida la caché de clips
 # aunque el guion no haya cambiado (si no, se reutilizarían dibujos viejos).
-VERSION_VISUALES = 3  # 3: el respaldo de stock es la frase animada de Remotion
+VERSION_VISUALES = 4  # 3: frase animada de respaldo; 4: fondo vivo compartido por todas las escenas
 
 
 @dataclass

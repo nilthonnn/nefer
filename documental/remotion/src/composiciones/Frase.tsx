@@ -9,6 +9,7 @@
 // el componente más pequeño que lo necesita.
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { FondoVivo } from "../FondoVivo";
 import { tema } from "../tema";
 
 export type PropsFrase = {
@@ -19,36 +20,6 @@ export type PropsFrase = {
 };
 
 const limpiar = (p: string): string => p.toLowerCase().replace(/[^\p{L}\p{N}%]/gu, "");
-
-// Fondo: dos manchas de luz que se desplazan despacio y una retícula tenue.
-// Movimiento periódico y lento: da vida sin distraer de la voz.
-const Fondo: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  const x1 = 30 + 8 * Math.sin(t * 0.35);
-  const y1 = 35 + 6 * Math.cos(t * 0.27);
-  const x2 = 75 + 7 * Math.cos(t * 0.22);
-  const y2 = 70 + 5 * Math.sin(t * 0.31);
-  const desplazamiento = (t * 12) % 80;
-  return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(circle at ${x1}% ${y1}%, ${tema.fondoSuave} 0%, transparent 55%),
-          radial-gradient(circle at ${x2}% ${y2}%, rgba(245,179,1,0.10) 0%, transparent 45%), ${tema.fondo}`,
-      }}
-    >
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
-          backgroundSize: "80px 80px",
-          backgroundPosition: `${desplazamiento}px ${desplazamiento}px`,
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
 
 const Palabra: React.FC<{ texto: string; inicio: number; destacada: boolean }> = ({ texto, inicio, destacada }) => {
   const frame = useCurrentFrame();
@@ -107,7 +78,7 @@ export const Frase: React.FC<PropsFrase> = ({ frase, destacar, antetitulo }) => 
   });
   return (
     <AbsoluteFill style={{ fontFamily: tema.fuente }}>
-      <Fondo />
+      <FondoVivo />
       {/* Solo los dos tercios superiores: abajo van los subtítulos quemados. */}
       <AbsoluteFill style={{ padding: "150px 160px 0", opacity: salida, scale: String(acercar), transformOrigin: "left top" }}>
         {antetitulo ? (

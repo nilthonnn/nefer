@@ -2,6 +2,7 @@
 // largo de la duración de la escena para acompañar la narración.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { FondoVivo } from "../FondoVivo";
 import { tema } from "../tema";
 
 export type Hito = { anio: string; texto: string };
@@ -15,7 +16,8 @@ export const LineaTiempo: React.FC<PropsLineaTiempo> = ({ titulo, hitos }) => {
   const tramo = (durationInFrames * 0.8) / n;
   const progresoLinea = interpolate(frame, [0, durationInFrames * 0.8], [0, 100], { extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill style={{ background: tema.fondo, fontFamily: tema.fuente, padding: "120px 120px" }}>
+    <AbsoluteFill style={{ fontFamily: tema.fuente, padding: "120px 120px" }}>
+      <FondoVivo />
       <div style={{ color: tema.texto, fontSize: 72, fontWeight: 800 }}>{titulo}</div>
       <div style={{ position: "absolute", left: 120, right: 120, top: 560, height: 6, background: tema.fondoSuave }}>
         <div style={{ width: `${progresoLinea}%`, height: "100%", background: tema.acento }} />
