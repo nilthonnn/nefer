@@ -5,6 +5,7 @@ import React from "react";
 import { CalculateMetadataFunction, Composition } from "remotion";
 import { Cifra, PropsCifra } from "./composiciones/Cifra";
 import { Comparativa, PropsComparativa } from "./composiciones/Comparativa";
+import { Frase, PropsFrase } from "./composiciones/Frase";
 import { PantallaFinal, PropsPantallaFinal } from "./composiciones/PantallaFinal";
 import { LineaTiempo, PropsLineaTiempo } from "./composiciones/LineaTiempo";
 import { Titular, PropsTitular } from "./composiciones/Titular";
@@ -23,6 +24,21 @@ function metadatos<P extends ConDuracion>(): CalculateMetadataFunction<P> {
 
 export const Raiz: React.FC = () => (
   <>
+    <Composition
+      id="Frase"
+      component={Frase}
+      fps={FPS}
+      width={ANCHO}
+      height={ALTO}
+      durationInFrames={300}
+      defaultProps={{
+        duracionSegundos: 10,
+        frase: "En 2026 los centros de datos ya consumen más electricidad que 30 países juntos",
+        destacar: ["2026", "30"],
+        antetitulo: "",
+      } as PropsFrase}
+      calculateMetadata={metadatos<PropsFrase>()}
+    />
     <Composition
       id="Titular"
       component={Titular}

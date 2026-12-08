@@ -65,6 +65,21 @@ class Audio:
     pico_db: float = -1.0
     musica_db: float = -20.0
     musica: str = "assets/musica"
+    # Música generada con ElevenLabs Music: "auto" (si no hay pista propia y hay
+    # ELEVENLABS_API_KEY), "si" (siempre; falla sin clave) o "no".
+    musica_ia: str = "auto"
+    prompt_musica: str = (
+        "Cinematic documentary underscore, calm and curious, soft piano, warm strings and subtle pulse, "
+        "steady energy, no vocals, no drums solos, unobtrusive under narration"
+    )
+    # Golpe sonoro (ElevenLabs Sound Effects) al empezar cada tarjeta de capítulo.
+    efectos_capitulo: bool = True
+    prompt_efecto: str = "Soft cinematic whoosh transition with a deep subtle impact, clean, no music"
+    efectos_db: float = -9.0
+
+    def __post_init__(self) -> None:
+        if self.musica_ia not in ("auto", "si", "no"):
+            raise ErrorConfiguracion('[audio] musica_ia debe ser "auto", "si" o "no"')
 
 
 @dataclass(frozen=True)

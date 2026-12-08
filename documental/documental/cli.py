@@ -42,7 +42,8 @@ def _voz(cfg: m_config.Config, previa: bool, motor: str = "elevenlabs"):
 
 
 def _opciones(args: argparse.Namespace) -> Opciones:
-    return Opciones(usar_remotion=not args.sin_remotion, usar_stock=not args.sin_stock, estricto=args.estricto)
+    return Opciones(usar_remotion=not args.sin_remotion, usar_stock=not args.sin_stock, estricto=args.estricto,
+                    para_editar=getattr(args, "para_editar", False))
 
 
 def _historial(cfg) -> list[dict]:
@@ -218,6 +219,8 @@ def construir_parser() -> argparse.ArgumentParser:
         sp.add_argument("--sin-remotion", action="store_true", help="infografías con Pillow en vez de Remotion")
         sp.add_argument("--sin-stock", action="store_true", help="no buscar video de stock")
         sp.add_argument("--estricto", action="store_true", help="abortar si la auditoría encuentra bloqueos")
+        sp.add_argument("--para-editar", action="store_true",
+                        help="además del MP4, armar para_editar/ (escenas, voz, música, SRT) para Filmora u otro editor")
 
     sub.add_parser("diagnostico", help="revisa herramientas y claves").set_defaults(fn=cmd_diagnostico)
 
