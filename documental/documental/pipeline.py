@@ -55,6 +55,9 @@ class Opciones:
     # ANTES de sintetizar la voz: no se paga ElevenLabs por un video que no
     # se podrá monetizar.
     estricto: bool = False
+    # Además del MP4, armar para_editar/ (escenas sueltas, voz, música, SRT)
+    # para retocar en Filmora u otro editor de escritorio.
+    para_editar: bool = False
 
 
 @dataclass
@@ -396,6 +399,11 @@ def ensamblar(guion: Guion, cfg: Config, plan: Plan, opciones: Opciones | None =
     escribir_paquete(carpeta, guion, tramos, atribuciones, credito_musica, sintetica=True, previa=plan.previa)
     registrar(cfg.salida / "registro.jsonl", guion, total, previa=plan.previa)
     registrar_stock(cfg.salida / "stock_usados.jsonl", guion.slug, [i for c in clips.values() for i in c.ids_stock])
+    if opciones.para_editar:
+        from . import edicion
+
+        edicion.exportar(guion, tramos, cfg, carpeta, voz_unida, pista, efectos[0][0] if efectos else None,
+                         carpeta / "subtitulos.srt")
     return Resultado(carpeta=carpeta, video=video, duracion=total, hallazgos=hallazgos)
 
 

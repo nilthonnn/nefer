@@ -246,6 +246,22 @@ licencia comercial). En CI, añade el secreto `ELEVENLABS_API_KEY` en el reposit
 Las skills oficiales de Remotion y de ElevenLabs están en `.claude/skills/` (ver
 `CLAUDE.md`): Claude Code las usa al trabajar en este proyecto.
 
+## Editar a mano en Filmora (u otro editor)
+
+Con `--para-editar` (CI lo activa siempre), además del MP4 terminado se arma
+`para_editar/`, que en GitHub se descarga como el artefacto `para-editar-<número>`:
+
+- `escenas/001_….mp4`, `escenas/002_….mp4`…: cada escena sin subtítulos, recortada a su duración.
+- `voz.m4a`, `musica.m4a` y `efecto.m4a`: el audio en pistas separadas.
+- `subtitulos.srt`: subtítulos editables.
+- `linea_de_tiempo.csv`: en qué segundo empieza cada escena y qué dice la voz.
+- `LEEME.txt`: los pasos en Filmora (proyecto a 30 fps; si queda en 25 fps, el movimiento da saltos).
+
+Las escenas, puestas una tras otra, duran exactamente lo mismo que la voz: se
+puede cambiar una por otro clip del mismo largo sin descuadrar nada. Ojo:
+Filmora gratis exporta con marca de agua; para publicar hace falta su plan de
+pago, o exportar con un editor que no la ponga.
+
 ## Voz Kokoro (sin claves) y render en CI
 
 `--voz kokoro` usa Kokoro-82M (licencia Apache-2.0, apta para monetizar), local y sin

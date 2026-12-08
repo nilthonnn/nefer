@@ -26,6 +26,7 @@ python -m pytest -q                       # ~85 pruebas; las de render necesitan
 python -m documental validar ejemplos/ia-sin-electricidad.json
 python -m documental render g.json --previa --sin-stock    # ensayo local barato
 python -m documental plan|tramo|ensamblar ...             # por tramos, como en CI
+python -m documental render g.json --para-editar          # + para_editar/ (escenas sueltas, voz, música, SRT) para Filmora
 ```
 
 ## Reglas

@@ -134,9 +134,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: trabajo-tramo-${{ matrix.parte }}-${{ github.run_id }}
+          # Los clips de cada escena viajan también: ensamblar arma con ellos el
+          # paquete para editar en Filmora (escenas sueltas).
           path: |
             documental/salidas/*/trabajo/partes/parte_*.mp4
             documental/salidas/*/trabajo/visual/*.json
+            documental/salidas/*/trabajo/visual/*.mp4
           retention-days: 1
           if-no-files-found: error
 
@@ -168,7 +171,7 @@ jobs:
           # Opcional: con este secreto, la música (ElevenLabs Music) y los golpes
           # de capítulo (Sound Effects) se generan; sin él, el video sale sin música.
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python -m documental --config "$RUNNER_TEMP/canal-ci.toml" ensamblar "$GUION" --voz kokoro --sin-stock --estricto
+        run: python -m documental --config "$RUNNER_TEMP/canal-ci.toml" ensamblar "$GUION" --voz kokoro --sin-stock --estricto --para-editar
       - name: Comprobar la duración
         run: |
           python - <<'PY'
@@ -194,5 +197,13 @@ jobs:
             documental/salidas/*/metadatos.json
             documental/salidas/*/auditoria.md
             documental/salidas/*/render.log.jsonl
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Paquete para editar (Filmora, CapCut, Clipchamp)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: para-editar-${{ github.run_id }}
+          path: documental/salidas/*/para_editar/
           retention-days: 14
           if-no-files-found: warn
