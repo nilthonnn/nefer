@@ -27,3 +27,6 @@ local.properties
 
 # El manual de LadderLab se publica como descarga
 !docs/ladder/descargas/*.pdf
+
+# Salida generada por la herramienta de análisis graphify
+graphify-out/

@@ -1,9 +1,9 @@
 # Contexto de marketing de producto: Paqocha (carne de alpaca, Arequipa)
 
-Archivo de contexto para agentes. Las skills de `coreyhaines31/marketingskills`
-buscan este contenido en `.agents/product-marketing.md` antes de trabajar: si se
-instalan, copiar este archivo ahí. Marca, teléfono, cupo y garantía son de ejemplo
-hasta que el negocio los confirme.
+Archivo de contexto para agentes. Las skills de marketing instaladas en
+`.claude/skills/` (cro, copywriting, offers, pricing, ads, social y otras) lo leen
+antes de trabajar. El sitio está en `docs/alpaca/`. Marca, teléfono, cupo y garantía
+son de ejemplo hasta que el negocio los confirme.
 
 ## Producto
 - Cortes de alpaca de Caylloma (Arequipa), beneficio en camal autorizado, empaque al
@@ -12,7 +12,7 @@ hasta que el negocio los confirme.
   ~0,8 kg, 4 hamburguesas de 150 g; bonos: chimichurri de huacatay, termómetro, guía
   con video, delivery). Garantía «tierna o te la reponemos». Cupo semanal real.
 - 12 cortes, de S/ 25/kg (brazuelo) a S/ 85/kg (charqui). Precios y márgenes en
-  `equipo.html#precios`.
+  `docs/alpaca/equipo.html#precios`.
 
 ## Público
 1. Hogares de nivel medio-alto: Yanahuara, Cayma, Cerro Colorado, J. L. Bustamante y Rivero.
