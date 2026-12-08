@@ -1,0 +1,208 @@
+/* VOICE occasion: tienda gourmet andina, segura y experta, sin estridencia
+   IDEA la etiqueta de una carnicería premium arequipeña: Misti, sillar blanco, rojo vino de la carne, un hilo de textil fucsia
+   PICTURE escena del Misti al amanecer con una alpaca en el ichu, a todo el ancho, título en el cielo
+   COLOUR fondo blanco sillar, tinta casi negra, rojo vino dominante, azul cielo de apoyo, fucsia textil como acento
+   TYPE Familjen Grotesk 700 + Inter
+   LAYOUT laptop: escena a todo ancho con título arriba a la izquierda; luego bandas; teléfono: título, escena, botones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130b0e);--ink:light-dark(#1d1418,#f5edef);--mute:light-dark(#5e5156,#bfb0b5);--wine:light-dark(#7a1630,#c2405e);--wineD:light-dark(#5c0f23,#2a0f17);--sky:light-dark(#5aa9e6,#3b6f9c);--pink:light-dark(#d4127a,#ff5aa8);--line:light-dark(#eadfe2,#3a2a30);--card:light-dark(#fbf7f8,#1d1317);--sky1:light-dark(#9fd3f7,#0d1a33);--sky2:light-dark(#fde2cf,#3a2240);--m1:light-dark(#8a6f86,#2b2236);--m2:light-dark(#6c5670,#211a2b);--m3:light-dark(#4c3b4f,#17121f);--snow:light-dark(#ffffff,#c9d2e8);--grass:light-dark(#c9a64a,#5d4c22);--grass2:light-dark(#a8872f,#43361a);--fleece:light-dark(#f3e6d3,#d9c7ae);--fleece2:light-dark(#dcc6a8,#a8957c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.4vw,64px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:21px;line-height:1.2}
+p{margin:0 0 1em}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.small{font-size:13px;color:var(--mute)}
+.nw{white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--wine);background:var(--wine);color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--wine)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px)}
+.logo{font:700 22px "Familjen Grotesk",sans-serif;text-decoration:none;color:var(--wine);margin-right:auto}
+.logo span{color:var(--pink)}
+nav.top a.l{text-decoration:none;font-weight:500;padding:8px 0}
+nav.top a.l:hover{color:var(--wine)}
+.hero{position:relative;min-height:min(86svh,740px);overflow:hidden;display:grid;align-content:start}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:clamp(28px,6vw,80px) max(5vw,16px) 0;max-width:720px}
+.hero .txt p{font-size:18px;max-width:46ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.thread{height:14px;background:repeating-linear-gradient(90deg,var(--pink) 0 18px,var(--wine) 18px 36px,var(--sky) 36px 46px,var(--wine) 46px 64px)}
+.wine{background:var(--wine);color:#fff}
+.wine .lead,.wine .small{color:#f4d9e0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px}
+.facts b{display:block;font:700 clamp(30px,3.4vw,44px)/1 "Familjen Grotesk",sans-serif;margin-bottom:6px}
+.shop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:24px}
+.cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.cut{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.cut svg{width:100%;height:96px}
+.cut .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cut .pr{font:700 20px "Familjen Grotesk",sans-serif;color:var(--wine);white-space:nowrap}
+.cut p{font-size:14px;color:var(--mute);margin:0}
+.tag{font-size:13px;font-weight:600;color:var(--pink)}
+.qty{display:flex;align-items:center;gap:8px;margin-top:auto}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--wine);background:transparent;color:var(--wine);font-size:20px;font-weight:700;cursor:pointer}
+.qty output{min-width:5.5em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.cart{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.cart ul{list-style:none;margin:0 0 12px;padding:0}
+.cart li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.cart .tot{display:flex;justify-content:space-between;font:700 22px "Familjen Grotesk",sans-serif;margin:10px 0}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nut{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px;margin-top:24px}
+.nut h3{font-size:18px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.bar i{display:block;height:16px;border-radius:4px;background:color-mix(in srgb,var(--mute) 35%,transparent)}
+.bar.a i{background:var(--wine)}
+.bar.a{font-weight:600}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.blog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:36px;margin-top:24px;align-items:start}
+.posts{display:flex;flex-direction:column;gap:8px;position:sticky;top:76px}
+.posts a{display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--line);text-decoration:none;background:var(--card)}
+.posts a[aria-current=true]{border-color:var(--wine);box-shadow:inset 4px 0 0 var(--wine)}
+.posts a b{display:block;font-size:15px;line-height:1.3}
+.posts a span{font-size:13px;color:var(--mute)}
+article.read{max-width:70ch}
+article.read h2{font-size:clamp(28px,3vw,40px)}
+article.read h3{margin-top:1.4em}
+article.read ul,article.read ol{padding-left:1.2em}
+article.read li{margin-bottom:.4em}
+.meta{font-size:14px;color:var(--mute);margin-bottom:1.2em}
+.note{border-left:4px solid var(--sky);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;font-size:15px;margin:1.2em 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal{list-style:none;margin:24px 0 0;padding:0}
+.cal li{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line)}
+.cal .mo{font:700 26px/1 "Familjen Grotesk",sans-serif;color:var(--wine)}
+.cal .mo small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.cal h3{font-size:19px;margin-bottom:4px}
+.cal p{font-size:15px;margin:0 0 4px}
+.copies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.copy{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.copy blockquote{margin:0;font-size:15px;white-space:pre-line}
+.copy button{align-self:flex-start}
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;margin-top:20px;align-items:start}
+.est .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.res{background:var(--wineD);color:#fff;border-radius:16px;padding:22px}
+.res .big{font:700 clamp(40px,5vw,60px)/1 "Familjen Grotesk",sans-serif}
+.res dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin:18px 0 0}
+.res dt{font-size:13px;color:#f1cfd8}
+.res dd{margin:0;font:700 22px "Familjen Grotesk",sans-serif;white-space:nowrap}
+.res p{font-size:14px;color:#f1cfd8;margin:14px 0 0}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+details p{margin:10px 0 0;color:var(--mute)}
+footer{background:var(--wineD);color:#f5e6ea}
+footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:24px}
+footer a{color:#fff}
+.offer{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:stretch}
+.box{background:var(--card);border:2px solid var(--wine);border-radius:18px;padding:22px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.sk em{font-style:normal;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sk b.bon{color:var(--pink);font-size:13px;margin-right:6px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:16px 0 8px}
+.price s{color:var(--mute);font-size:18px}
+.price strong{font:700 clamp(40px,5vw,56px)/1 "Familjen Grotesk",sans-serif;color:var(--wine)}
+.guar{background:var(--wine);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.veq{display:flex;flex-direction:column;gap:10px}
+.veq .num,.veq .den{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.veq .rule{height:4px;background:var(--ink);border-radius:2px}
+.term{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--sky) 22%,var(--bg))}
+.den .term{background:color-mix(in srgb,var(--pink) 14%,var(--bg))}
+.term b{display:block;font:700 18px/1.2 "Familjen Grotesk",sans-serif}
+.term span{display:block;font-size:13px;font-weight:600;color:var(--wine);margin:2px 0 6px}
+.term p{font-size:14px;margin:0}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:28px 0 8px;counter-reset:st}
+.st{position:relative;padding:58px 10px 0 0;font-size:14px}
+.st::before{counter-increment:st;content:counter(st);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font:700 18px "Familjen Grotesk",sans-serif;z-index:1}
+.st::after{content:"";position:absolute;top:19px;left:44px;right:0;height:6px;background:var(--pink)}
+.st:last-child::after{display:none}
+.st b{display:block;font-size:16px;margin-bottom:4px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:18px}
+.four .copy h3{font-size:18px;margin:0}
+.seq{list-style:none;margin:18px 0 0;padding:0}
+.seq li{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:18px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.seq .when{font:700 18px/1.15 "Familjen Grotesk",sans-serif;color:var(--wine)}
+.seq .when small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.seq blockquote{margin:0;white-space:pre-line;font-size:15px}
+.lead2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;max-width:560px}
+@media(max-width:900px){.offer{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.st:nth-child(3)::after{display:none}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 0 58px;min-height:44px}.st::after{display:none}.seq li{grid-template-columns:minmax(0,1fr);gap:8px}.seq li button{justify-self:start}.lead2{grid-template-columns:minmax(0,1fr)}.veq .num,.veq .den{grid-template-columns:minmax(0,1fr)}}
+.kw td:first-child{font-weight:600}
+.pri{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pri.a{background:var(--wine);color:#fff}
+.pri.m{background:color-mix(in srgb,var(--sky) 30%,var(--bg))}
+.chk{list-style:none;padding:0;margin:12px 0 0;columns:2 300px;column-gap:32px}
+.chk li{break-inside:avoid;padding:6px 0 6px 30px;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:10px;width:18px;height:18px;border:2px solid var(--wine);border-radius:5px}
+.ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+.chan{border-top:6px solid var(--wine);padding-top:14px}
+.chan:nth-child(2){border-color:var(--sky)}
+.chan:nth-child(3){border-color:var(--pink)}
+.chan ul{padding-left:1.1em;margin:0;font-size:15px}
+.chan li{margin-bottom:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.day b{display:block;color:var(--wine);font-size:15px}
+@media(max-width:900px){.ch3{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ladder{margin-top:22px}
+.lr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lr i{display:block;height:26px;border-radius:5px;background:color-mix(in srgb,var(--mute) 35%,transparent)}
+.lr.us i{background:var(--wine)}
+.lr.rs i{background:var(--sky)}
+.lr em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr small{display:block;color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px;margin-top:26px}
+.kpis div{border-top:4px solid var(--wine);padding-top:10px;font-size:14px}
+.kpis b{display:block;font:700 clamp(26px,3vw,36px)/1.05 "Familjen Grotesk",sans-serif}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px;margin-top:20px;padding:0;list-style:none}
+.ins li{padding-left:16px;border-left:3px solid var(--pink)}
+.ins b{display:block}
+.set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;max-width:900px}
+.pt td.neg{color:#c0262d;font-weight:700}
+.pt tr.cj td{font-weight:600;background:color-mix(in srgb,var(--wine) 7%,transparent)}
+.alert{border-left:4px solid var(--pink);background:var(--bg);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
+.steps{padding-left:1.3em}
+.steps li{margin-bottom:8px}
+@media(max-width:700px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}.lr{grid-template-columns:minmax(0,1fr) 6.5em}.lr i{grid-column:1/-1;grid-row:2}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+.alp{animation:breathe 4s ease-in-out infinite;transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){.alp{animation:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.shop,.blog,.est{grid-template-columns:minmax(0,1fr)}.posts{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}.posts a{flex:0 0 230px}.cart{position:static}}
+@media(max-width:600px){nav.top .nav2{display:flex;flex-wrap:nowrap!important;gap:18px!important;overflow-x:auto;width:100%;scrollbar-width:none}nav.top .nav2 a{flex:none}.hero{min-height:730px}.cal li{grid-template-columns:minmax(0,1fr);gap:6px}.est .grid{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px;counter-reset:hw}
+.how li{list-style:none;position:relative;padding-top:58px}
+.how li::before{counter-increment:hw;content:counter(hw);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font:700 20px "Familjen Grotesk",sans-serif}
+.how b{display:block;font:700 20px/1.2 "Familjen Grotesk",sans-serif;margin-bottom:4px}
+.how{padding:0;margin-bottom:0}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:28px}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.trust b{display:block;color:var(--wine)}
+.stakes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.stakes p{margin:0;padding:14px 16px;border-radius:12px;font-size:16px}
+.stakes .bad{background:color-mix(in srgb,var(--mute) 12%,var(--bg))}
+.stakes .good{background:color-mix(in srgb,var(--sky) 20%,var(--bg))}
+.fab{position:fixed;right:16px;bottom:16px;z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.score{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.score .tr{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--mute) 18%,transparent)}
+.score .tr i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:color-mix(in srgb,var(--mute) 45%,transparent)}
+.score .tr i.n{background:var(--wine);height:6px;top:4px}
+.score em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}.stakes{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:minmax(0,1fr) 5em}.score .tr{grid-column:1/-1;grid-row:2}}
