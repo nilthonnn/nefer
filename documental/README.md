@@ -227,6 +227,25 @@ La auditoría no garantiza la aprobación: la decide una persona en YouTube.
   siguiente escena, así que los fundidos nunca desplazan la imagen respecto
   de la voz.
 
+## Música y efectos con ElevenLabs
+
+Si `assets/musica` está vacía y hay `ELEVENLABS_API_KEY`, el ensamblado genera:
+
+- **Música de fondo** con ElevenLabs Music (`music_v2_5`, siempre instrumental). Una pista de
+  hasta 10 minutos que la mezcla repite con fundidos y baja sola cuando habla la voz.
+- **Un golpe sonoro** (ElevenLabs Sound Effects) al empezar cada tarjeta de capítulo.
+
+Se controla en `[audio]` de `config/canal.toml`: `musica_ia` (`auto`, `si`, `no`),
+`prompt_musica`, `efectos_capitulo`, `prompt_efecto` y `efectos_db`. Lo generado queda en
+caché en `trabajo/sonido/`: volver a renderizar no lo vuelve a cobrar. Con `auto`, si
+ElevenLabs falla (cuota, plan, red), el video sale igual y la auditoría lo avisa.
+
+Para monetizar, la cuenta de ElevenLabs debe tener un **plan de pago** (el gratuito no da
+licencia comercial). En CI, añade el secreto `ELEVENLABS_API_KEY` en el repositorio.
+
+Las skills oficiales de Remotion y de ElevenLabs están en `.claude/skills/` (ver
+`CLAUDE.md`): Claude Code las usa al trabajar en este proyecto.
+
 ## Voz Kokoro (sin claves) y render en CI
 
 `--voz kokoro` usa Kokoro-82M (licencia Apache-2.0, apta para monetizar), local y sin

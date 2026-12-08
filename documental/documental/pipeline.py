@@ -376,11 +376,12 @@ def ensamblar(guion: Guion, cfg: Config, plan: Plan, opciones: Opciones | None =
     # Audio
     voz_unida = trabajo / "voz.wav"
     m_audio.unir_voz([(t.locucion.audio, t.duracion) for t in tramos], voz_unida)
-    pista = m_audio.elegir_musica(cfg.carpeta_musica, guion.slug)
-    if pista is None:
-        log.warning("sin música de fondo (pon pistas con licencia en %s)", cfg.carpeta_musica)
+    pista, credito_musica, efectos, avisos = _sonido(guion, cfg, tramos, trabajo, total)
+    if avisos:
+        hallazgos += avisos
+        (carpeta / "auditoria.md").write_text(informe(hallazgos), encoding="utf-8")
     audio_final = trabajo / "audio.wav"
-    m_audio.mezclar(voz_unida, pista, audio_final, total, cfg)
+    m_audio.mezclar(voz_unida, pista, audio_final, total, cfg, efectos)
     (carpeta / "subtitulos.srt").write_text(subtitulos.a_srt(_palabras_globales(tramos)), encoding="utf-8")
 
     # Video: una vista previa lleva marca de agua y otro nombre de archivo, así
@@ -392,10 +393,47 @@ def ensamblar(guion: Guion, cfg: Config, plan: Plan, opciones: Opciones | None =
     fotograma = _fotograma_miniatura(tramos, trabajo)
     miniatura(guion.miniatura or guion.titulo, fotograma, carpeta / "miniatura.jpg", cfg)
     atribuciones = [a for t in tramos for a in clips[t.escena.id].atribuciones]
-    escribir_paquete(carpeta, guion, tramos, atribuciones, m_audio.creditos_musica(pista), sintetica=True, previa=plan.previa)
+    escribir_paquete(carpeta, guion, tramos, atribuciones, credito_musica, sintetica=True, previa=plan.previa)
     registrar(cfg.salida / "registro.jsonl", guion, total, previa=plan.previa)
     registrar_stock(cfg.salida / "stock_usados.jsonl", guion.slug, [i for c in clips.values() for i in c.ids_stock])
     return Resultado(carpeta=carpeta, video=video, duracion=total, hallazgos=hallazgos)
+
+
+def _sonido(guion: Guion, cfg: Config, tramos: list[Tramo], trabajo: Path,
+            total: float) -> tuple[Path | None, str, list[tuple[Path, float]], list[Hallazgo]]:
+    """Música (propia o de ElevenLabs Music) y golpes de capítulo (ElevenLabs Sound Effects).
+
+    Con ``musica_ia = "auto"`` un fallo de ElevenLabs (cuota, plan, red) no
+    tumba el render: el video sale sin música o sin efectos y queda avisado.
+    """
+    from . import sonido
+    from .errores import DocumentalError
+
+    pista = m_audio.elegir_musica(cfg.carpeta_musica, guion.slug)
+    credito = m_audio.creditos_musica(pista)
+    efectos: list[tuple[Path, float]] = []
+    avisos: list[Hallazgo] = []
+    generador = None
+    try:
+        if sonido.usar_musica_ia(cfg, pista is not None):
+            generador = sonido.SonidoElevenLabs(cfg)
+            pista, credito = generador.musica(cfg.audio.prompt_musica, total, trabajo / "sonido"), sonido.CREDITO
+        if sonido.usar_efectos(cfg):
+            generador = generador or sonido.SonidoElevenLabs(cfg)
+            golpe = generador.efecto(cfg.audio.prompt_efecto, 2.0, trabajo / "sonido")
+            efectos = [(golpe, t.inicio) for t in tramos if t.escena.id.startswith("capitulo")]
+            credito = credito or sonido.CREDITO
+    except DocumentalError as e:
+        if cfg.audio.musica_ia == "si":
+            raise
+        log.warning("ElevenLabs no disponible para música/efectos: %s", e)
+        avisos.append(Hallazgo("aviso", f"Sin música ni efectos de ElevenLabs: {e}", "render"))
+    if generador is not None:
+        avisos.append(Hallazgo("aviso", "Música/efectos generados con ElevenLabs: para monetizar, la cuenta debe "
+                                        "tener un plan de pago (el gratuito no da licencia comercial).", "render"))
+    if pista is None:
+        log.warning("sin música de fondo (pon pistas con licencia en %s o define ELEVENLABS_API_KEY)", cfg.carpeta_musica)
+    return pista, credito, efectos, avisos
 
 
 def producir(guion: Guion, cfg: Config, voz: ProveedorVoz, opciones: Opciones | None = None) -> Resultado:

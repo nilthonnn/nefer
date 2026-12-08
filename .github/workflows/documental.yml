@@ -164,6 +164,10 @@ jobs:
           path: documental/salidas
           merge-multiple: true
       - name: Ensamblar
+        env:
+          # Opcional: con este secreto, la música (ElevenLabs Music) y los golpes
+          # de capítulo (Sound Effects) se generan; sin él, el video sale sin música.
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python -m documental --config "$RUNNER_TEMP/canal-ci.toml" ensamblar "$GUION" --voz kokoro --sin-stock --estricto
       - name: Comprobar la duración
         run: |
