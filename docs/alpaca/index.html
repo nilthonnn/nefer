@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paqocha Carne de Alpaca</title>
-<meta name="claude:search" content="Sitio web de venta de carne de alpaca con cortes premium y entrega en Arequipa. Se arma un pedido por cortes y kilos y se envía por WhatsApp, se lee un blog técnico sobre nutrición, sanidad, despiece y cocción de la alpaca, y se planifican campañas de venta con calendario, textos de anuncio y una calculadora de presupuesto. Incluye una oferta tipo caja con bonos y garantía, y un sistema de ventas automatizado por WhatsApp con secuencias de mensajes, guion de cierre y calculadora de valor de vida del cliente, y un plan de marketing con palabras clave, posicionamiento local en Google, Facebook y WhatsApp. Ilustración del volcán Misti con una alpaca, rojo vino y azul de cielo andino.">
+<meta name="claude:search" content="Sitio web de venta de carne de alpaca con cortes premium y entrega en Arequipa. Se arma un pedido por cortes y kilos y se envía por WhatsApp, se lee un blog técnico sobre nutrición, sanidad, despiece y cocción de la alpaca, y se planifican campañas de venta con calendario, textos de anuncio y una calculadora de presupuesto. Incluye un análisis del mercado de Arequipa, una tabla de precios con costo y ganancia por corte y un catálogo para Rappi y PedidosYa. Incluye una oferta tipo caja con bonos y garantía, y un sistema de ventas automatizado por WhatsApp con secuencias de mensajes, guion de cierre y calculadora de valor de vida del cliente, y un plan de marketing con palabras clave, posicionamiento local en Google, Facebook y WhatsApp. Ilustración del volcán Misti con una alpaca, rojo vino y azul de cielo andino.">
 <meta name="description" content="Carne de alpaca premium con delivery en Arequipa: lomo fino, french rack, pierna y charqui de Caylloma. Camal autorizado, empaque al vacío y entrega en 24 horas. Pide por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_PE">
@@ -178,6 +178,26 @@ footer a{color:#fff}
 .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
 .day b{display:block;color:var(--wine);font-size:15px}
 @media(max-width:900px){.ch3{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ladder{margin-top:22px}
+.lr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lr i{display:block;height:26px;border-radius:5px;background:color-mix(in srgb,var(--mute) 35%,transparent)}
+.lr.us i{background:var(--wine)}
+.lr.rs i{background:var(--sky)}
+.lr em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr small{display:block;color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px;margin-top:26px}
+.kpis div{border-top:4px solid var(--wine);padding-top:10px;font-size:14px}
+.kpis b{display:block;font:700 clamp(26px,3vw,36px)/1.05 "Familjen Grotesk",sans-serif}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px;margin-top:20px;padding:0;list-style:none}
+.ins li{padding-left:16px;border-left:3px solid var(--pink)}
+.ins b{display:block}
+.set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;max-width:900px}
+.pt td.neg{color:#c0262d;font-weight:700}
+.pt tr.cj td{font-weight:600;background:color-mix(in srgb,var(--wine) 7%,transparent)}
+.alert{border-left:4px solid var(--pink);background:var(--bg);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
+.steps{padding-left:1.3em}
+.steps li{margin-bottom:8px}
+@media(max-width:700px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}.lr{grid-template-columns:minmax(0,1fr) 6.5em}.lr i{grid-column:1/-1;grid-row:2}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 @keyframes breathe{50%{transform:translateY(-3px)}}
@@ -191,7 +211,7 @@ footer a{color:#fff}
 <nav class="top" aria-label="Principal"><div class="in">
 <a class="logo" href="#inicio">Paqocha<span>.</span></a>
 <div class="nav2" style="display:flex;flex-wrap:wrap;gap:4px 20px">
-<a class="l" href="#oferta">Oferta</a><a class="l" href="#cortes">Cortes</a><a class="l" href="#nutricion">Nutrición</a><a class="l" href="#blog">Blog</a><a class="l" href="#campanas">Campañas</a><a class="l" href="#automatizar">Automatizar</a><a class="l" href="#marketing">Marketing</a><a class="l" href="#preguntas">Preguntas</a>
+<a class="l" href="#oferta">Oferta</a><a class="l" href="#cortes">Cortes</a><a class="l" href="#nutricion">Nutrición</a><a class="l" href="#blog">Blog</a><a class="l" href="#mercado">Mercado</a><a class="l" href="#precios">Precios y apps</a><a class="l" href="#campanas">Campañas</a><a class="l" href="#automatizar">Automatizar</a><a class="l" href="#marketing">Marketing</a><a class="l" href="#preguntas">Preguntas</a>
 </div></div></nav>
 
 <header class="hero" id="inicio">
@@ -291,7 +311,7 @@ footer a{color:#fff}
 <label for="msg">Mensaje para WhatsApp</label>
 <textarea id="msg" readonly></textarea>
 <div class="acts"><a class="btn" id="wa" href="#" rel="noopener">Enviar por WhatsApp</a><button class="btn ghost" id="cp" type="button">Copiar</button><button class="btn ghost" id="clr" type="button">Vaciar</button></div>
-<p class="small" style="margin-top:12px">WhatsApp de pedidos: <span class="nw">+51 900 000 000</span>. Precios, número y marca son de ejemplo: reemplázalos con los tuyos.</p>
+<p class="small" style="margin-top:12px">WhatsApp de pedidos: <span class="nw">+51 900 000 000</span>. Precios sugeridos según el análisis de mercado; número y marca son de ejemplo.</p>
 </aside>
 </div></div></section>
 
@@ -309,6 +329,60 @@ footer a{color:#fff}
 <nav class="posts" id="posts" aria-label="Artículos"></nav>
 <article class="read" id="read" aria-live="polite"></article>
 </div></div></section>
+
+<section class="band" id="mercado"><div class="in">
+<h2>El mercado: la alpaca se vende barata y sin marca; el valor está en el corte</h2>
+<p class="lead">En los mercados de Arequipa la carne de alpaca se vende con hueso, sin corte ni marca, a unos S/ 15 a 17 por kilo, y un restaurante cobra el lomo a casi S/ 200 por kilo servido. Entre ambos hay espacio para una carnicería que corte, empaque y garantice.</p>
+<div class="ladder" id="ladder"></div>
+<p class="small" style="margin-top:8px">Soles por kilo. Precios de mercado y de carcasa según prensa local y nacional; los de Paqocha son los precios sugeridos en esta página. Fuentes al pie de la sección.</p>
+<div class="kpis">
+<div><b>S/ 15–17</b>por kilo en mercados de Arequipa durante 2026</div>
+<div><b>0,39 kg</b>consumo por persona al año en el Perú: casi nadie la compra aún</div>
+<div><b>≈ 12 mil t</b>de carne de alpaca producidas al año en el país</div>
+<div><b>20–35 %</b>de comisión por venta en apps de delivery, según la fuente</div>
+</div>
+<h3 style="margin-top:36px">Lo que significa para el negocio</h3>
+<ul class="ins">
+<li><b>No competir en el mercado de abastos.</b>Con la carcasa alrededor de S/ 12 a 13 por kilo y el mercado en S/ 15 a 17, la venta por precio casi no deja margen, menos aún con IGV.</li>
+<li><b>El hueco es el corte limpio con garantía.</b>Hogares de Yanahuara, Cayma, Cerro Colorado y Bustamante y Rivero, y restaurantes que pagan bien por porciones exactas y trazables.</li>
+<li><b>El freno es el desconocimiento.</b>Con 0,39 kg por persona al año, la venta depende de educar: recetas, garantía sanitaria y prueba sin riesgo.</li>
+<li><b>Mezcla de volumen y margen.</b>Tiras para saltado, chuletas, costillar y molida traen clientes y rotan la carcasa; lomo, french rack y charqui dejan la ganancia.</li>
+<li><b>En apps, packs con precio propio.</b>Una comisión de 25 % se come toda la ganancia de los cortes baratos si se cobra el mismo precio que en la web.</li>
+<li><b>Recompra en canal propio.</b>Que la app traiga el primer pedido y la calidad, el empaque y el QR del recetario hagan volver al cliente, respetando las reglas de cada plataforma.</li>
+</ul>
+<p class="small" style="margin-top:24px">Fuentes: precios en mercados de Arequipa, <a href="https://diarioelpueblo.com.pe/2026/11/29/el-nino-encarece-alimentos-en-los-mercados-de-arequipa/">Diario El Pueblo (nov. 2026)</a> y <a href="https://diariocorreo.pe/edicion/arequipa/arequipa-suben-los-precios-de-carnes-y-verduras-en-el-mercado-nueva-esperanza-previo-al-domingo-de-pascua-noticia/">Correo Arequipa</a>; carcasa a S/ 12, <a href="https://peru21.pe/noticias/alpaca">Perú21 (2021)</a>; consumo per cápita y producción, <a href="https://repositorio.ulima.edu.pe/bitstream/20.500.12724/7476/3/Perez_Ucharima_Yaurivilca.pdf">Universidad de Lima</a> con datos del Minagri; plato de lomo de alpaca de 240 g a S/ 47, <a href="https://agueda.pe/blog/guia-de-cortes-de-carne/">Águeda</a>; comisiones de apps, <a href="https://www.peru-retail.com/el-70-de-cevicherias-contratan-repartidores-propios-por-altas-comisiones-en-apps-de-delivery/">Perú Retail</a>, <a href="https://gestion.pe/noticias/rappi/">Gestión</a> y <a href="https://kom.pe/tienda-virtual-restaurante-dark-kitchen-lima/">kom.pe</a>. No se halló un precio vigente de carcasa en 2026: confírmalo con tu proveedor.</p>
+</div></section>
+
+<section class="band" id="precios" style="background:var(--card)"><div class="in">
+<h2>Precios con ganancia calculada, en la web y en Rappi y PedidosYa</h2>
+<p class="lead">Cambia el precio de la carcasa, tu costo de proceso, la comisión de la app y tu régimen tributario: la tabla recalcula el costo, la ganancia y el precio de cada pack para las apps.</p>
+<form class="set" id="setf" onsubmit="return false">
+<div><label for="s1">Carcasa (S/ por kg)</label><input id="s1" type="number" min="1" step="0.5" value="13"></div>
+<div><label for="s2">Proceso y empaque (S/ por kg)</label><input id="s2" type="number" min="0" step="0.5" value="4"></div>
+<div><label for="s3">Comisión de la app (%)</label><input id="s3" type="number" min="0" max="60" step="1" value="25"></div>
+<div><label for="s4">Régimen</label><select id="s4"><option value="1.18">Con IGV (18 %)</option><option value="1">Nuevo RUS, sin IGV</option></select></div>
+</form>
+<div class="alert" id="palert"></div>
+<div class="scroll"><table class="stack pt"><thead><tr><th>Corte</th><th class="n">Costo por kg</th><th class="n">Precio web por kg</th><th class="n">Ganancia por kg</th><th class="n">Margen</th><th class="n">Pack en app</th><th class="n">Precio en app</th><th class="n">Ganancia por pack</th></tr></thead><tbody id="ptb"></tbody></table></div>
+<p class="small" style="margin-top:10px">Costo por kg = precio de carcasa ÷ rendimiento del corte + proceso y empaque + trabajo extra del corte (limpieza, tiras, formado, secado del charqui). Es un costeo simple por rendimiento: en la práctica los cortes nobles cargan más costo y los de hueso menos. Margen sobre el precio sin IGV. No incluye delivery, alquiler ni sueldos: cúbrelos con la ganancia total de la semana. La caja incluye S/ 28 de chimichurri, termómetro y empaque.</p>
+
+<h3 style="margin-top:40px">Cómo entrar a Rappi y PedidosYa</h3>
+<p>No puedo registrar tu negocio en las apps: el alta la hace el titular, con su RUC, su cuenta bancaria y un contrato. Esto deja todo listo para que tome una tarde.</p>
+<ol class="steps">
+<li><b>Confirma la cobertura.</b> PedidosYa opera en Arequipa desde 2021; verifica en cada app que tus distritos tengan reparto y si aceptan carnes refrigeradas en la categoría de tiendas o market.</li>
+<li><b>Ten los papeles.</b> RUC activo, licencia municipal de funcionamiento, autorización sanitaria del punto de venta y constancia de que la carne viene de camal autorizado. El charqui y las hamburguesas envasados con marca pueden requerir registro sanitario de DIGESA: confírmalo antes de listarlos.</li>
+<li><b>Regístrate como aliado.</b> En la sección de aliados o socios de cada app; un ejecutivo te contacta con el contrato.</li>
+<li><b>Negocia la comisión.</b> Pregunta la tarifa con reparto de la app y con reparto propio, y si hay tarifa menor por exclusividad.</li>
+<li><b>Sube el catálogo.</b> Copia el archivo de abajo; las apps venden por unidad, por eso todo va en packs con peso fijo.</li>
+<li><b>Fotos.</b> Una foto por producto, cuadrada, fondo claro, el corte real empacado y otra emplatado.</li>
+<li><b>Empaque de frío.</b> Cortes al vacío, bolsa térmica con gel refrigerante y precinto; zona de reparto que no pase de 30 a 40 minutos.</li>
+<li><b>Lanzamiento.</b> Dos semanas con descuento en un producto gancho (tiras para saltado) y pide reseña en una tarjeta dentro de la bolsa.</li>
+</ol>
+<label for="csv">Catálogo para apps (CSV: categoría, producto, descripción, presentación, precio)</label>
+<textarea id="csv" readonly style="min-height:220px;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+<div class="acts"><button class="btn" type="button" id="csvcp">Copiar catálogo</button></div>
+<p class="small">Los precios del catálogo se actualizan con los valores de arriba. Algunas apps exigen el mismo precio que en tu tienda: revisa tu contrato.</p>
+</div></section>
 
 <section class="band" id="campanas" style="background:var(--card)"><div class="in">
 <h2>Campañas de venta en Arequipa</h2>
@@ -521,17 +595,24 @@ rack:'<path d="M30 80 L60 36 L200 36 L220 80 Z"/><g stroke="var(--fleece2)" stro
 pierna:'<path d="M30 70 Q30 26 110 20 Q190 18 214 44 Q226 60 200 70 L120 86 Q40 92 30 70Z"/><circle cx="196" cy="54" r="9" fill="var(--card)"/>',
 oso:'<circle cx="125" cy="50" r="38"/><circle cx="125" cy="50" r="12" fill="var(--card)"/>',
 molida:'<path d="M40 76 Q60 30 125 28 Q190 30 210 76 Z"/><g fill="var(--card)" opacity=".5"><circle cx="100" cy="56" r="4"/><circle cx="130" cy="46" r="4"/><circle cx="150" cy="62" r="4"/><circle cx="116" cy="68" r="4"/></g>',
+tiras:'<g transform="rotate(-8 125 50)"><rect x="40" y="22" width="150" height="11" rx="5"/><rect x="60" y="40" width="160" height="11" rx="5"/><rect x="35" y="58" width="140" height="11" rx="5"/><rect x="80" y="76" width="130" height="11" rx="5"/></g>',
+chuleta:'<path d="M60 50 Q60 18 120 18 Q180 18 186 46 Q190 78 130 82 Q70 84 60 50Z"/><rect x="150" y="42" width="80" height="12" rx="6" fill="var(--fleece2)"/>',
+costilla:'<g><rect x="30" y="30" width="55" height="40" rx="8"/><rect x="98" y="24" width="55" height="46" rx="8"/><rect x="166" y="32" width="55" height="40" rx="8"/></g><g fill="var(--fleece2)"><rect x="52" y="26" width="10" height="48" rx="4"/><rect x="120" y="20" width="10" height="54" rx="4"/><rect x="188" y="28" width="10" height="48" rx="4"/></g>',
 charqui:'<g transform="rotate(-6 125 50)"><rect x="40" y="30" width="170" height="16" rx="6"/><rect x="50" y="54" width="150" height="14" rx="6"/></g>'
 };
 const cuts=[
-{id:'lf',n:'Lomo fino',t:'El más tierno',d:'Centro del solomillo, sin cordón. Para medallones a la plancha o tataki sellado.',p:62,sh:'lomo'},
-{id:'fr',n:'French rack',t:'Para lucirse',d:'Costillar de 8 huesos limpios. Al horno con costra de hierbas, 58 °C al centro.',p:56,sh:'rack'},
-{id:'ll',n:'Lomo largo',t:'Parrilla',d:'Bife angosto de veta fina. Steaks de 2 cm, sellado fuerte y reposo de 5 min.',p:48,sh:'lomo'},
-{id:'pd',n:'Centro de pierna',t:'Versátil',d:'Deshuesado y limpio. Asado lento, escalopes o adobo arequipeño.',p:38,sh:'pierna'},
-{id:'os',n:'Osobuco',t:'Cocción lenta',d:'Corte transversal de pierna con caña. Para estofados y chairo.',p:29,sh:'oso'},
-{id:'mo',n:'Molida premium',t:'90/10',d:'Pierna y paleta molidas sin tendón. Hamburguesas y rocoto relleno.',p:27,sh:'molida'},
-{id:'hb',n:'Hamburguesas',t:'Listas para la plancha',d:'Discos de 150 g con sal de Maras y pimienta. Se cocinan en 4 minutos por lado.',p:34,sh:'oso'},
-{id:'ch',n:'Charqui artesanal',t:'Salado y oreado',d:'Elaborado de pulpa seleccionada. Para chairo, olluquito y ensaladas.',p:74,sh:'charqui'}
+{id:'lf',n:'Lomo fino',t:'El más tierno',d:'Centro del solomillo, sin cordón. Medallones a la plancha.',p:64,r:55,x:2,k:.5,sh:'lomo'},
+{id:'fr',n:'French rack',t:'Para lucirse',d:'Costillar de 8 huesos limpios, unos 0,8 kg. Al horno, 58 °C al centro.',p:56,r:60,x:2,k:.8,sh:'rack'},
+{id:'ll',n:'Lomo largo',t:'Parrilla',d:'Bife angosto. Steaks de 2 cm, sellado fuerte y reposo de 5 min.',p:48,r:65,x:1,k:.5,sh:'lomo'},
+{id:'sa',n:'Tiras para saltado',t:'Más pedido',d:'Pierna limpia cortada en tiras. Lomo saltado de alpaca en 10 minutos.',p:38,r:70,x:2,k:.5,sh:'tiras'},
+{id:'pd',n:'Centro de pierna',t:'Versátil',d:'Deshuesado y limpio. Asado, escalopes o adobo arequipeño.',p:34,r:70,x:0,k:1,sh:'pierna'},
+{id:'cu',n:'Chuletas',t:'Más pedido',d:'Chuletas de lomo con hueso, de 2 cm. A la plancha o a la piedra.',p:32,r:92,x:1,k:.5,sh:'chuleta'},
+{id:'co',n:'Costillar trozado',t:'Para chicharrón',d:'Costilla en trozos para chicharrón, frito o caldo.',p:26,r:95,x:0,k:1,sh:'costilla'},
+{id:'br',n:'Brazuelo trozado',t:'Para adobo y estofado',d:'Paleta con hueso en trozos. Adobo, estofado y picante.',p:25,r:95,x:0,k:1,sh:'pierna'},
+{id:'os',n:'Osobuco',t:'Cocción lenta',d:'Corte transversal de pierna con caña. Estofados y chairo.',p:26,r:95,x:1,k:1,sh:'oso'},
+{id:'mo',n:'Molida premium',t:'Más pedido',d:'Pulpa 90/10 sin tendón. Rocoto relleno, albóndigas y salsas.',p:28,r:100,x:2,k:.5,sh:'molida'},
+{id:'hb',n:'Hamburguesas',t:'Listas para la plancha',d:'Pack de 4 discos de 150 g con sal de Maras y pimienta.',p:36,r:100,x:6,k:.6,sh:'oso'},
+{id:'ch',n:'Charqui artesanal',t:'Salado y oreado',d:'Para chairo, olluquito y sarza. Unos 3 kg de carne fresca por kilo.',p:85,r:30,x:10,k:.25,sh:'charqui'}
 ];
 const zones=[['Cercado',0],['Yanahuara',0],['Cayma',0],['José Luis Bustamante y Rivero',0],['Sachaca',5],['Cerro Colorado',8],['Paucarpata',5],['Socabaya',8],['Mariano Melgar',5],['Recojo en tienda',0]];
 let st={q:{},z:0};
@@ -662,7 +743,7 @@ const be=mg?1/mg:0;
 $('rtip').textContent=b?`Con ${Math.round(mg*100)} % de margen necesitas un ROAS de ${be.toFixed(1)}× para no perder. ${net>=0?'La campaña se paga sola; prueba subir el ticket con combos.':'Sube el ticket con combos o mejora la conversión con respuestas rápidas en WhatsApp antes de aumentar presupuesto.'} Una parte de los clientes vuelve a comprar: ese valor no está en este cálculo.`:'Ingresa un presupuesto.'};
 $('estf').addEventListener('input',est);est();
 /* oferta */
-const stack=[['1 kg de lomo largo madurado 7 días',48],['French rack de 8 huesos, unos 0,8 kg',45],['1 kg de hamburguesas de alpaca',34],['Chimichurri de huacatay, 250 ml',15,1],['Termómetro digital de cocina',25,1],['Guía de cocción paso a paso con video',20,1],['Delivery refrigerado el día que elijas',10,1]];
+const stack=[['1 kg de lomo largo madurado 7 días',48],['French rack de 8 huesos, unos 0,8 kg',45],['4 hamburguesas de alpaca de 150 g',22],['Chimichurri de huacatay, 250 ml',15,1],['Termómetro digital de cocina',25,1],['Guía de cocción paso a paso con video',20,1],['Delivery refrigerado el día que elijas',10,1]];
 $('stack').innerHTML=stack.map(([n,v,b])=>`<div class="sk"><span>${b?'<b class="bon">Bono</b>':''}${n}</span><em>S/ ${v}</em></div>`).join('');
 $('sval').textContent='S/ '+stack.reduce((a,x)=>a+x[1],0);
 const nd=new Date();nd.setDate(nd.getDate()+((4-nd.getDay()+7)%7||(nd.getHours()>=18?7:0)));
@@ -716,6 +797,31 @@ const mk=[
 ];
 $('mkc').innerHTML=mk.map((c,i)=>`<div class="copy"><span class="tag">${c[0]}</span><blockquote>${c[1]}</blockquote><button class="btn ghost" type="button" data-mk="${i}">Copiar texto</button></div>`).join('');
 $('mkc').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b)copyText(mk[b.dataset.mk][1])});
+/* mercado y precios */
+const lad=[['Carcasa al productor','Perú, 2021',12,''],['Carne de alpaca en mercado','Arequipa, 2026',17,''],['Paqocha: brazuelo trozado','precio sugerido',25,'us'],['Paqocha: centro de pierna','precio sugerido',34,'us'],['Paqocha: lomo fino','precio sugerido',64,'us'],['Lomo de alpaca servido en restaurante','240 g a S/ 47',196,'rs']];
+$('ladder').innerHTML=lad.map(l=>`<div class="lr ${l[3]}"><span>${l[0]}<small>${l[1]}</small></span><i style="width:${(l[2]/196*100).toFixed(1)}%"></i><em>S/ ${l[2]}${l[2]===17?'':''}</em></div>`).join('');
+$('ladder').children[1].querySelector('em').textContent='S/ 15–17';
+const up9=v=>Math.ceil(v-0.9)+0.9;
+const packTxt=k=>k<1?(k*1000)+' g':k+' kg';
+const price=()=>{
+const cc=Math.max(1,num('s1')),pr=num('s2'),cm=Math.min(60,num('s3'))/100,g=Number($('s4').value)||1;
+const cost=c=>cc/(c.r/100)+pr+c.x;
+let rows=[],loss=[],csv=['categoria,producto,descripcion,presentacion,precio_soles'];
+const den=1/g-cm;
+cuts.forEach(c=>{const k=cost(c),net=c.p/g,gp=net-k,mg=gp/net;
+const app=den>0?up9(c.p*c.k/(g*den)):0,ga=app/g-app*cm-k*c.k;
+if(c.p/g-c.p*cm-k<0)loss.push(c.n);
+rows.push(`<tr><td>${c.n}</td><td class="n">S/ ${k.toFixed(2)}</td><td class="n">S/ ${c.p.toFixed(2)}</td><td class="n${gp<0?' neg':''}">S/ ${gp.toFixed(2)}</td><td class="n${gp<0?' neg':''}">${Math.round(mg*100)} %</td><td class="n">${packTxt(c.k)}</td><td class="n">S/ ${app.toFixed(2)}</td><td class="n${ga<0?' neg':''}">S/ ${ga.toFixed(2)}</td></tr>`);
+csv.push(['Carne de alpaca',c.n,'"'+c.d.replace(/"/g,"'")+'"',packTxt(c.k),app.toFixed(2)].join(','))});
+const byId=id=>cuts.find(c=>c.id===id);
+const ck=cost(byId('ll'))+.8*cost(byId('fr'))+.6*cost(byId('hb'))+28,cn=149/g,cg=cn-ck,capp=den>0?up9(149/(g*den)):0,cga=capp/g-capp*cm-ck;
+rows.push(`<tr class="cj"><td>Caja Parrillera Mistiana</td><td class="n">S/ ${ck.toFixed(2)}</td><td class="n">S/ 149.00</td><td class="n">S/ ${cg.toFixed(2)}</td><td class="n">${Math.round(cg/cn*100)} %</td><td class="n">1 caja</td><td class="n">S/ ${capp.toFixed(2)}</td><td class="n${cga<0?' neg':''}">S/ ${cga.toFixed(2)}</td></tr>`);
+csv.push(['Cajas','Caja Parrillera Mistiana','"Lomo largo, french rack, 4 hamburguesas, chimichurri de huacatay y termometro"','1 caja',capp.toFixed(2)].join(','));
+$('ptb').innerHTML=rows.join('');$('csv').value=csv.join('\n');
+const best=[...cuts].sort((a,b)=>(b.p/g-cost(b))-(a.p/g-cost(a)))[0];
+$('palert').textContent=(loss.length?`Con ${Math.round(cm*100)} % de comisión, cobrar en la app el mismo precio que en la web deja en pérdida: ${loss.join(', ')}. Usa los precios de la columna «Precio en app». `:`Con ${Math.round(cm*100)} % de comisión ningún corte pierde al mismo precio, pero la ganancia baja; usa los precios de la app. `)+`El corte que más deja por kilo es ${best.n} (S/ ${(best.p/g-cost(best)).toFixed(2)}).`};
+$('setf').addEventListener('input',price);$('setf').addEventListener('change',price);price();
+$('csvcp').addEventListener('click',()=>copyText($('csv').value));
 }
 </script>
 </body>
