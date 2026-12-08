@@ -33,13 +33,13 @@ const cuts=[
 {id:'lf',n:'Lomo fino',t:'El más tierno',d:'Centro del solomillo, sin cordón. Medallones a la plancha.',p:64,r:55,x:2,k:.5,sh:'lomo'},
 {id:'fr',n:'French rack',t:'Para lucirse',d:'Costillar de 8 huesos limpios, unos 0,8 kg. Al horno, 58 °C al centro.',p:56,r:60,x:2,k:.8,u:'rack',sh:'rack'},
 {id:'ll',n:'Lomo largo',t:'Parrilla',d:'Bife angosto. Steaks de 2 cm, sellado fuerte y reposo de 5 min.',p:48,r:65,x:1,k:.5,sh:'lomo'},
-{id:'sa',n:'Tiras para saltado',t:'Más pedido',d:'Pierna limpia cortada en tiras. Lomo saltado de alpaca en 10 minutos.',p:38,r:70,x:2,k:.5,sh:'tiras'},
+{id:'sa',n:'Tiras para saltado',t:'Para lomo saltado',d:'Pierna limpia cortada en tiras. Lomo saltado de alpaca en 10 minutos.',p:38,r:70,x:2,k:.5,sh:'tiras'},
 {id:'pd',n:'Centro de pierna',t:'Versátil',d:'Deshuesado y limpio. Asado, escalopes o adobo arequipeño.',p:34,r:70,x:0,k:1,sh:'pierna'},
-{id:'cu',n:'Chuletas',t:'Más pedido',d:'Chuletas de lomo con hueso, de 2 cm. A la plancha o a la piedra.',p:32,r:92,x:1,k:.5,sh:'chuleta'},
+{id:'cu',n:'Chuletas',t:'Para la plancha',d:'Chuletas de lomo con hueso, de 2 cm. A la plancha o a la piedra.',p:32,r:92,x:1,k:.5,sh:'chuleta'},
 {id:'co',n:'Costillar trozado',t:'Para chicharrón',d:'Costilla en trozos para chicharrón, frito o caldo.',p:26,r:95,x:0,k:1,sh:'costilla'},
 {id:'br',n:'Brazuelo trozado',t:'Para adobo y estofado',d:'Paleta con hueso en trozos. Adobo, estofado y picante.',p:25,r:95,x:0,k:1,sh:'pierna'},
 {id:'os',n:'Osobuco',t:'Cocción lenta',d:'Corte transversal de pierna con caña. Estofados y chairo.',p:26,r:95,x:1,k:1,sh:'oso'},
-{id:'mo',n:'Molida premium',t:'Más pedido',d:'Pulpa 90/10 sin tendón. Rocoto relleno, albóndigas y salsas.',p:28,r:100,x:2,k:.5,sh:'molida'},
+{id:'mo',n:'Molida de pulpa',t:'Para rocoto relleno',d:'Pulpa molida sin tendón. Rocoto relleno, albóndigas y salsas.',p:28,r:100,x:2,k:.5,sh:'molida'},
 {id:'hb',n:'Hamburguesas',t:'Listas para la plancha',d:'Pack de 4 discos de 150 g con sal de Maras y pimienta.',p:36,r:100,x:6,k:.6,u:'pack',sh:'oso'},
 {id:'ch',n:'Charqui artesanal',t:'Salado y oreado',d:'Para chairo, olluquito y sarza. Unos 3 kg de carne fresca por kilo.',p:85,r:30,x:10,k:.25,u:'bolsa',sh:'charqui'}
 ];
@@ -91,14 +91,14 @@ const posts=[
 <p>La alpaca deposita la grasa sobre todo en cavidad y subcutánea, no entre las fibras. Por eso la grasa intramuscular es baja y la pulpa limpia queda por debajo de 3 %. Para el comprador significa dos cosas: rendimiento alto de carne aprovechable y necesidad de técnica para no resecar.</p>
 <h3>Perfil de ácidos grasos</h3>
 <p>Los camélidos son pseudorumiantes: fermentan el forraje en el primer compartimento del estómago (C1), donde ocurre biohidrogenación parcial. Por eso su grasa contiene ácido linoleico conjugado (CLA) y ácido vaccénico, como en vacunos y ovinos. Los estudios en llamas y alpacas criadas a pasto describen una proporción de poliinsaturados relativamente alta frente a otras carnes rojas y una relación omega-6/omega-3 favorable cuando la alimentación es de pastos naturales.</p>
-<div class="note">Matiz importante: con tan poca grasa total, la cantidad absoluta de omega-3 o CLA por porción es pequeña. El argumento sólido es el bajo aporte de grasa saturada por gramo de proteína, no un efecto «funcional».</div>
+<div class="note">Con tan poca grasa total, la cantidad de omega-3 o CLA por porción es pequeña. Lo que esta carne aporta de forma clara es poca grasa saturada por cada gramo de proteína.</div>
 <h3>Hierro hemo y micronutrientes</h3>
-<p>El hierro de la carne es hierro hemo, que se absorbe varias veces mejor que el de vegetales. La alpaca aporta alrededor de 2,5 a 3,5 mg por 100 g. En un país donde la anemia infantil sigue siendo un problema de salud pública, es un argumento nutricional real, también para gestantes y deportistas. Aporta además zinc y vitamina B12.</p>
-<h3>Cómo comunicarlo sin exagerar</h3>
-<ul><li>Sí: «carne roja magra, alta en proteína y fuente de hierro».</li><li>Sí: «menos grasa que la mayoría de cortes de res y cerdo».</li><li>No: «cura», «previene enfermedades» o «sin colesterol». No es cierto y la publicidad de alimentos no puede atribuir propiedades curativas.</li></ul>
+<p>El hierro de la carne es hierro hemo, que se absorbe varias veces mejor que el de vegetales. La alpaca aporta alrededor de 2,5 a 3,5 mg por 100 g. En un país donde la anemia infantil sigue siendo un problema de salud pública, es un aporte que importa, también para gestantes y deportistas. Aporta además zinc y vitamina B12.</p>
+<h3>Qué puedes esperar de esta carne</h3>
+<ul><li>Una carne roja magra, alta en proteína y fuente de hierro.</li><li>Menos grasa que la mayoría de cortes de res y cerdo.</li><li>Colesterol parecido al de otras carnes: tiene, como toda carne. Ningún alimento cura ni previene enfermedades por sí solo; para una dieta específica, consulta a tu nutricionista.</li></ul>
 <p class="small">Referencias: Salvá et al., Meat Science 82 (2009) 450–455; Polidori et al., estudios sobre composición de carne de llama (2007); Tabla Peruana de Composición de Alimentos, INS-CENAN.</p>`},
 {id:'sanidad-sarcocistosis',k:['pd','sa'],t:'Sanidad: sarcocistosis y por qué importa el camal',m:'Inocuidad · 8 min',h:`
-<p>La principal objeción del consumidor urbano a la carne de alpaca es el «arrocillo». Conviene explicarlo con datos, porque bien manejado no es un problema para el producto formal.</p>
+<p>Mucha gente desconfía de la carne de alpaca por el «arrocillo». Aquí explicamos qué es, qué riesgo tiene y cómo se controla en la carne que pasa por camal.</p>
 <h3>Qué es</h3>
 <p>Son quistes de protozoarios del género <i>Sarcocystis</i>. En camélidos sudamericanos se describen sobre todo <i>S. aucheniae</i>, que forma macroquistes blancos visibles parecidos a granos de arroz, y <i>S. lamacanis</i>, de quistes microscópicos. El ciclo necesita un hospedador definitivo, el perro, que se infecta al comer carne o vísceras crudas y luego contamina pastos con sus heces.</p>
 <h3>Riesgo para el consumidor</h3>
@@ -106,10 +106,9 @@ const posts=[
 <h3>Qué hace el sistema formal</h3>
 <ul><li>El beneficio en camal autorizado incluye inspección veterinaria ante y post mortem; las carcasas con quistes visibles se decomisan.</li><li>La trazabilidad por lote permite saber de qué comunidad y fecha proviene cada pieza.</li><li>La cadena de frío evita además contaminación bacteriana de la superficie.</li></ul>
 <h3>Recomendación práctica para cocina</h3>
-<p>Para máxima seguridad, cocinar a término medio o más: 63 °C en el centro con 3 minutos de reposo, la referencia habitual para piezas enteras de carne roja. Los cortes muy tiernos (lomo fino, french rack) quedan jugosos en ese punto si se respeta el reposo. No recomendamos tartar ni carpaccio de alpaca.</p>
-<div class="note">En campañas, este tema se trabaja como prueba de confianza: «beneficio en camal autorizado, inspección veterinaria, lote en la etiqueta». No hace falta mencionar el parásito en un anuncio; sí explicarlo bien en el blog y en la atención por WhatsApp.</div>`},
-{id:'despiece-cortes',k:['lf','fr','ll'],t:'Despiece y cortes premium de la alpaca',m:'Carnicería · 10 min',h:`
-<p>Una alpaca adulta de saca pesa alrededor de 50 a 65 kg en pie y da una carcasa de unos 25 a 32 kg, con rendimientos cercanos al 50–58 % según edad, ayuno y faena. Los cortes premium son una fracción pequeña de esa carcasa: de ahí su precio.</p>
+<p>Para máxima seguridad, cocinar a término medio o más: 63 °C en el centro con 3 minutos de reposo, la referencia habitual para piezas enteras de carne roja. Los cortes muy tiernos (lomo fino, french rack) quedan jugosos en ese punto si se respeta el reposo. No recomendamos tartar ni carpaccio de alpaca.</p>`},
+{id:'despiece-cortes',k:['lf','fr','ll'],t:'Despiece: de dónde sale cada corte',m:'Carnicería · 10 min',h:`
+<p>Una alpaca adulta de saca pesa alrededor de 50 a 65 kg en pie y da una carcasa de unos 25 a 32 kg, con rendimientos cercanos al 50–58 % según edad, ayuno y faena. El lomo fino y el french rack son una fracción pequeña de esa carcasa: de ahí su precio.</p>
 <div class="scroll"><table><thead><tr><th>Corte</th><th>Región</th><th class="n">% aprox. de carcasa</th><th>Uso ideal</th></tr></thead><tbody>
 <tr><td>Lomo fino</td><td>Sublumbar, bajo las vértebras</td><td class="n">1–2 %</td><td>Medallones, plancha</td></tr>
 <tr><td>Lomo largo</td><td>Dorso, <i>longissimus</i></td><td class="n">5–7 %</td><td>Steaks, parrilla</td></tr>
@@ -119,10 +118,10 @@ const posts=[
 <tr><td>Cuello, falda y recortes</td><td>Varias</td><td class="n">15–20 %</td><td>Molida, charqui, embutidos</td></tr>
 </tbody></table></div>
 <p class="small">Porcentajes orientativos de despiece comercial; varían con el estilo de corte y el nivel de limpieza.</p>
-<h3>Qué hace «premium» a un corte</h3>
-<ul><li><b>Edad:</b> animales jóvenes (tuis o adultos de menos de 3 años) dan carne más tierna y de color rojo cereza.</li><li><b>Maduración:</b> 5 a 10 días al vacío entre 0 y 2 °C mejoran la terneza por acción de las calpaínas, sin sabores extraños.</li><li><b>Limpieza:</b> retirar fascia y cordón; un french rack con huesos limpios se vende por presentación.</li><li><b>Porcionado:</b> porciones constantes (180 o 220 g) son lo que pide un restaurante para costear su plato.</li></ul>
-<h3>Valorizar la carcasa entera</h3>
-<p>El negocio no se sostiene solo con lomos. La estrategia rentable es vender lomo y rack a restaurantes y consumidores premium, pierna a hogares, y transformar recortes en molida, hamburguesas y charqui, que tiene alta demanda en la cocina arequipeña.</p>`},
+<h3>Qué hace tierno a un corte</h3>
+<ul><li><b>Edad:</b> animales jóvenes (tuis o adultos de menos de 3 años) dan carne más tierna y de color rojo cereza.</li><li><b>Maduración:</b> 5 a 10 días al vacío entre 0 y 2 °C mejoran la terneza por acción de las calpaínas, sin sabores extraños.</li><li><b>Limpieza:</b> retirar fascia y cordón; un french rack con los huesos limpios se ve y se come mejor.</li><li><b>Porcionado:</b> porciones constantes (180 o 220 g) son lo que pide un restaurante para costear su plato.</li></ul>
+<h3>Los cortes económicos también son buenos</h3>
+<p>Brazuelo, costillar y osobuco tienen más colágeno y hueso: piden cocción lenta y dan el sabor del adobo, el chairo y el picante. La molida, las hamburguesas y el charqui aprovechan la pulpa que no sale en lomo, y por eso cuestan menos.</p>`},
 {id:'coccion-carne-magra',k:['sa','br','mo'],t:'Técnicas de cocción para una carne muy magra',m:'Cocina · 8 min',h:`
 <p>El error más común con la alpaca es tratarla como res marmoleada. Sin grasa intramuscular que la proteja, pasa de jugosa a seca en pocos grados.</p>
 <h3>Temperaturas internas de referencia</h3>
@@ -134,14 +133,13 @@ const posts=[
 <h3>Cinco reglas</h3>
 <ol><li>Sacar la carne del refrigerador 30 minutos antes.</li><li>Salmuera seca: sal 1 % del peso, 1 a 12 horas antes. Mejora jugosidad.</li><li>Sellado corto y fuerte; terminar a fuego bajo o en horno a 120–140 °C (sellado inverso).</li><li>Agregar grasa en la cocción: mantequilla con ajo y romero, o bañado con su jugo.</li><li>Reposo de 5 minutos por cada 2 cm de espesor.</li></ol>
 <h3>Recetas arequipeñas que funcionan con alpaca</h3>
-<ul><li><b>Adobo de alpaca:</b> pierna en cubos con chicha de jora, ají panca, comino y orégano; reposo de una noche y cocción lenta en olla de barro.</li><li><b>Rocoto relleno:</b> molida premium en lugar de res; el bajo contenido de grasa se compensa con el queso y el huevo.</li><li><b>Chairo:</b> charqui y osobuco con chuño, habas y trigo.</li><li><b>Chuleta a la piedra:</b> french rack porcionado, sellado en piedra caliente y servido con ensalada de solterito.</li></ul>`},
+<ul><li><b>Adobo de alpaca:</b> pierna en cubos con chicha de jora, ají panca, comino y orégano; reposo de una noche y cocción lenta en olla de barro.</li><li><b>Rocoto relleno:</b> molida de alpaca en lugar de res; el bajo contenido de grasa se compensa con el queso y el huevo.</li><li><b>Chairo:</b> charqui y osobuco con chuño, habas y trigo.</li><li><b>Chuleta a la piedra:</b> french rack porcionado, sellado en piedra caliente y servido con ensalada de solterito.</li></ul>`},
 {id:'sostenibilidad-origen',k:['ch','pd'],t:'Origen y sostenibilidad: la economía de la puna',m:'Origen · 6 min',h:`
 <p>El Perú concentra alrededor del 80 % de las alpacas del mundo. Puno, Cusco y Arequipa son las regiones con más animales; en Arequipa la producción se concentra en provincias altas como Caylloma, a más de 4 000 m de altitud.</p>
 <h3>Por qué la alpaca es una ganadería de bajo impacto</h3>
 <ul><li>Patas con almohadillas que compactan menos el suelo que las pezuñas de vacunos y ovinos.</li><li>Corta el pasto sin arrancarlo de raíz, lo que favorece la recuperación de los bofedales y pajonales.</li><li>Convierte eficientemente forrajes pobres de altura donde otras especies rinden poco.</li></ul>
 <h3>Carne y fibra van juntas</h3>
-<p>La mayoría de criadores son familias de comunidades altoandinas que viven de la fibra y de la carne. La carne aporta ingreso en la saca de animales adultos o de descarte de fibra. Pagar un precio justo por carcasas bien manejadas mejora la sanidad del rebaño y la economía familiar.</p>
-<div class="note">En la comunicación, el origen es el diferencial más difícil de copiar: provincia, comunidad, altitud y fecha de beneficio en la etiqueta. Solo afirma lo que puedas demostrar con tu cadena de proveedores.</div>`}
+<p>La mayoría de criadores son familias de comunidades altoandinas que viven de la fibra y de la carne. La carne aporta ingreso en la saca de animales adultos o de descarte de fibra. Pagar un precio justo por carcasas bien manejadas mejora la sanidad del rebaño y la economía familiar.</p>`}
 ];
 const pick=id=>{const p=posts.find(x=>x.id===id)||posts[0];const ck=(p.k||[]).map(k=>cuts.find(c=>c.id===k)).filter(Boolean);$('read').innerHTML=`<h2>${p.t}</h2><div class="meta">${p.m}</div>${p.h}<div class="bcta"><b>Pide los cortes de este artículo</b><div class="acts">${ck.map(c=>`<button class="btn ghost" type="button" data-add="${c.id}">+ ${c.n}</button>`).join('')}<a class="btn" href="#oferta">Ver la caja del sábado</a></div></div>`;document.querySelectorAll('#posts a').forEach(a=>a.setAttribute('aria-current',a.dataset.id===p.id?'true':'false'))};
 $('read').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b&&window.addCut)window.addCut(b.dataset.add)});
@@ -167,7 +165,7 @@ $('cal').innerHTML=cal.map(c=>`<li><div class="mo">${c[0]}<small>${c[1]}</small>
 const copies=[
 ['Hogares saludables','Carne roja, pero magra.\nLa alpaca tiene ≈ 2 g de grasa por 100 g y más hierro que la res. Lomo fino y pierna empacados al vacío, en tu casa de Arequipa en 24 h.\nPide por WhatsApp.'],
 ['Deportistas y gimnasios','22 g de proteína y hierro hemo en cada 100 g.\nCambia la pechuga de siempre por alpaca: magra, tierna y de la puna arequipeña. Packs semanales de 2 kg porcionados.'],
-['Restaurantes y chefs','Alpaca premium porcionada a tu receta.\nFrench rack limpio, lomo fino de 180 g, madurado al vacío, con lote y fecha de beneficio. Precio por volumen y entrega programada en Arequipa.'],
+['Restaurantes y chefs','Alpaca de Caylloma porcionada a tu receta.\nFrench rack limpio, lomo fino de 180 g, madurado al vacío, con lote y fecha de beneficio. Precio por volumen y entrega programada en Arequipa.'],
 ['Aniversario de Arequipa','Este 15 de agosto, el adobo va con alpaca.\nPierna de alpaca de Caylloma lista para tu adobo y tu rocoto relleno. Delivery gratis desde S/ 149.'],
 ['Regalo (Madre o Padre)','Un regalo que se cocina juntos.\nCaja con lomo fino, french rack y receta paso a paso. Tarjeta personalizada y entrega el día que elijas.']
 ];
@@ -191,8 +189,8 @@ $('estf').addEventListener('input',est);est();
 }
 if($('stack')){
 /* oferta */
-const stack=[['1 kg de lomo largo madurado 7 días',48],['1 french rack de 8 huesos, unos 0,8 kg',45],['4 hamburguesas de alpaca de 150 g',22],['Chimichurri de huacatay, 250 ml',15,1],['Termómetro digital de cocina',25,1],['Guía de cocción paso a paso con video',20,1],['Delivery refrigerado el sábado',10,1]];
-$('stack').innerHTML=stack.map(([n,v,b])=>`<div class="sk"><span>${b?'<b class="bon">Bono</b>':''}${n}</span><em>S/ ${v}</em></div>`).join('');
+const stack=[['1 kg de lomo largo madurado 7 días',48],['1 french rack de 8 huesos, unos 0,8 kg',45],['4 hamburguesas de alpaca de 150 g',22],['Chimichurri de huacatay, 250 ml',15,1],['Termómetro digital de cocina',25,1],['Guía de cocción paso a paso con video',0,1],['Delivery refrigerado el sábado',10,1]];
+$('stack').innerHTML=stack.map(([n,v,b])=>`<div class="sk"><span>${b?'<b class="bon">Bono</b>':''}${n}</span><em>${v?'S/ '+v:'Incluida'}</em></div>`).join('');
 $('sval').textContent='S/ '+stack.reduce((a,x)=>a+x[1],0);
 const nd=new Date();nd.setDate(nd.getDate()+((4-nd.getDay()+7)%7||(nd.getHours()>=18?7:0)));
 $('dead').textContent=nd.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})+', 18:00';
@@ -206,7 +204,7 @@ $('lmn').addEventListener('input',lm);lm();}
 if($('seq')){
 /* secuencia */
 const seq=[
-['Al instante','Palabra RECETARIO','¡Hola {nombre}! Aquí tienes tu recetario de 7 platos arequipeños con alpaca: {enlace}\n\nUna pregunta para recomendarte bien: ¿lo cocinarás para la familia, para una reunión o para tu dieta?'],
+['Al instante','Palabra RECETARIO','Hola {nombre}. Aquí tienes tu recetario de 7 platos arequipeños con alpaca: {enlace}\n\nUna pregunta para recomendarte bien: ¿lo cocinarás para la familia, para una reunión o para tu dieta?'],
 ['Tras su respuesta','Calificado','Perfecto. Para eso te recomiendo la Caja Parrillera Mistiana: lomo largo madurado, french rack, hamburguesas, chimichurri de huacatay y termómetro de regalo. S/ 149 con entrega el sábado y garantía «tierna o te la reponemos». ¿Te separo una? Esta semana quedan pocas.'],
 ['Día 1','Sin compra','{nombre}, ¿pudiste ver el recetario? El adobo de alpaca es el favorito. Si quieres, te separo la caja hoy y la pagas al recibir.'],
 ['Día 3','Sin compra','Último aviso de la semana: cerramos pedidos el jueves a las 18:00 porque el beneficio es semanal. ¿Te anoto para el sábado? Si no es el momento, dime y no te vuelvo a escribir.'],
@@ -247,7 +245,7 @@ const mk=[
 ['Facebook · origen','Esta carne viene de la puna de Caylloma, a más de 4 000 m.\nBeneficio en camal autorizado, inspección veterinaria y lote en cada etiqueta. Sabes de dónde viene lo que sirves.'],
 ['WhatsApp · estado','Reparto de este sábado: quedan cajas parrilleras y lomo fino.\nResponde a este estado con CAJA y te la separo.'],
 ['Google · publicación semanal','Caja Parrillera Mistiana a S/ 149: lomo largo, french rack, hamburguesas de alpaca y termómetro de cocina. Delivery refrigerado en Arequipa. Pide por WhatsApp.'],
-['WhatsApp · descripción del perfil','Carne de alpaca premium en Arequipa. Lomo fino, french rack, pierna y charqui de Caylloma. Camal autorizado, empaque al vacío, delivery en 24 h. Lun a sáb, 8:00 a 19:00.']
+['WhatsApp · descripción del perfil','Cortes de alpaca en Arequipa. Lomo fino, french rack, pierna y charqui de Caylloma. Camal autorizado, empaque al vacío, delivery en 24 h. Lun a sáb, 8:00 a 19:00.']
 ];
 $('mkc').innerHTML=mk.map((c,i)=>`<div class="copy"><span class="tag">${c[0]}</span><blockquote>${c[1]}</blockquote><button class="btn ghost" type="button" data-mk="${i}">Copiar texto</button></div>`).join('');
 $('mkc').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b)copyText(mk[b.dataset.mk][1])});
