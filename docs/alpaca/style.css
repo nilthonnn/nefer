@@ -44,7 +44,9 @@ nav.top a.l:hover{color:var(--wine)}
 .shop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:24px}
 .cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .cut{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.cut svg{width:100%;height:96px}
+.cut .ph{position:relative;margin:-16px -16px 4px;border-radius:13px 13px 0 0;overflow:hidden;aspect-ratio:300/170;background:#2a2326}
+.cut .ph svg,.cut .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.cut .ph .il{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;opacity:.6;letter-spacing:.02em}
 .cut .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cut .pr{font:700 20px "Familjen Grotesk",sans-serif;color:var(--wine);white-space:nowrap}
 .cut p{font-size:14px;color:var(--mute);margin:0}
