@@ -1,0 +1,249 @@
+{
+ "generado": "",
+ "dias": 30,
+ "fuentes": [
+  {
+   "id": "ieee-tpwrs",
+   "nombre": "IEEE Transactions on Power Systems",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=59",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-tpwrd",
+   "nombre": "IEEE Transactions on Power Delivery",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=61",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-tsg",
+   "nombre": "IEEE Transactions on Smart Grid",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=5165411",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-tia",
+   "nombre": "IEEE Transactions on Industry Applications",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=28",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-tec",
+   "nombre": "IEEE Transactions on Energy Conversion",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=60",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-pem",
+   "nombre": "IEEE Power & Energy Magazine",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8014",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-elec",
+   "nombre": "IEEE Electrification Magazine",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6508996",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "epsr",
+   "nombre": "Electric Power Systems Research (Elsevier)",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://www.sciencedirect.com/journal/electric-power-systems-research",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ijepes",
+   "nombre": "Int. Journal of Electrical Power & Energy Systems (Elsevier)",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://www.sciencedirect.com/journal/international-journal-of-electrical-power-and-energy-systems",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "jes",
+   "nombre": "Journal of Energy Storage (Elsevier)",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://www.sciencedirect.com/journal/journal-of-energy-storage",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "iet-gtd",
+   "nombre": "IET Generation, Transmission & Distribution",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ietresearch.onlinelibrary.wiley.com/journal/17518695",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "arxiv-eess-sy",
+   "nombre": "arXiv · Systems and Control (preprints)",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://arxiv.org/list/eess.SY/recent",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "nature-energy",
+   "nombre": "Nature Energy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://www.nature.com/nenergy/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-spectrum",
+   "nombre": "IEEE Spectrum · Energy",
+   "tipo": "noticia",
+   "idioma": "en",
+   "sitio": "https://spectrum.ieee.org/topic/energy/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "utility-dive",
+   "nombre": "Utility Dive",
+   "tipo": "noticia",
+   "idioma": "en",
+   "sitio": "https://www.utilitydive.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ess-news",
+   "nombre": "Energy-Storage.news",
+   "tipo": "noticia",
+   "idioma": "en",
+   "sitio": "https://www.energy-storage.news/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "pv-magazine",
+   "nombre": "pv magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "sitio": "https://www.pv-magazine.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "canary",
+   "nombre": "Canary Media",
+   "tipo": "noticia",
+   "idioma": "en",
+   "sitio": "https://www.canarymedia.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "pv-magazine-latam",
+   "nombre": "pv magazine Latinoamérica",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://www.pv-magazine-latam.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "periodico-energia",
+   "nombre": "El Periódico de la Energía",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://elperiodicodelaenergia.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "energiminas",
+   "nombre": "Energiminas (Perú)",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://energiminas.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "rumbo-minero",
+   "nombre": "Rumbo Minero (Perú)",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://www.rumbominero.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  }
+ ],
+ "items": []
+}

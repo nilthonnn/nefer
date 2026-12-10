@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""Actualidad diaria de Entreno Eléctrico: revistas y noticias de ingeniería
+eléctrica y energía, leídas de sus canales RSS/Atom.
+
+Solo biblioteca estándar. Lo corre una tarea diaria de GitHub Actions y deja
+docs/entreno/actualidad.json, que la app lee sin conexión.
+
+    python herramientas/actualidad.py              # trae, fusiona y escribe
+    python herramientas/actualidad.py --resumen    # además, tabla de fuentes
+
+Reglas:
+- Una fuente que falla no detiene a las demás: queda marcada con su error.
+- Solo enlaces http(s); el texto se guarda plano (sin HTML).
+- Se conserva lo de los últimos DIAS días, con tope por fuente y total.
+- No se inventa nada: título, fecha y resumen son los del canal de origen.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+FUENTES = RAIZ / "herramientas" / "fuentes-actualidad.json"
+SALIDA = RAIZ / "docs" / "entreno" / "actualidad.json"
+
+DIAS = 30
+POR_FUENTE = 60
+TOTAL = 600
+LARGO_RESUMEN = 300
+TOPE_BYTES = 5 * 1024 * 1024
+AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
+
+# ---------------------------------------------------------------- áreas
+# Mismas claves que AREAS en docs/entreno/index.html.
+AREAS = {
+    "prot": r"protec|relay|relé|rele\b|fault|falla|cortocircuit|short.circuit|breaker|interruptor|arc.flash|arco eléctrico|selectivi|coordinat",
+    "gen": r"generat|generador|grupo electr|solar|photovolt|fotovolt|\bpv\b|wind|eólic|eolic|hydro|hidroel|batter|baterí|storage|almacenamiento|bess|grid.forming|inverter|inversor|microgrid|microrred|renewable|renovable|hydrogen|hidrógeno|nuclear|reactor|smr\b",
+    "cal": r"power quality|calidad de (la )?energ|harmonic|armónic|flicker|\bsags?\b|hueco|voltage dip|thd|reactive|reactiva|power factor|factor de potencia",
+    "maq": r"transformer|transformador|motor|\bmachines?\b(?! learning)|máquina|\bdrives?\b|variador|vfd|rotor|stator|estator",
+    "tierra": r"\bground|earthing|puesta a tierra|tierra|lightning|rayo|pararrayo|surge|sobretens|touch voltage|step voltage",
+    "ctrl": r"scada|plc|control system|sistema de control|automation|automatiz|instrument|iec 61850|61850|sensor|digital twin|gemelo digital|cyber|ciberseg",
+    "ia": r"machine learning|deep learning|neural|red neuronal|artificial intelligence|inteligencia artificial|\bai\b|\bia\b|\bllm\b|reinforcement|data.driven|forecast|pronóstico",
+    "bt": r"low.voltage|baja tensión|cable|conductor|wiring|cableado|building|edificio|instalaci",
+    "pru": r"testing|ensayo|prueba|commissioning|puesta en servicio|inspection|inspección|diagnos|partial discharge|descarga parcial|thermograph|termograf",
+    "prof": r"regulat|regulaci|tariff|tarifa|market|mercado|policy|política|licita|auction|subasta|norma|standard|ley\b|decreto|osinergmin|minem|coes",
+    "fund": r"power flow|flujo de potencia|load flow|stability|estabilidad|frequency|frecuencia|inertia|inercia|transmission|transmisión|distribution|distribución|grid|red eléctrica|power system|sistema eléctrico",
+}
+_AREAS_RE = {k: re.compile(v, re.I) for k, v in AREAS.items()}
+_PERU_RE = re.compile(r"\bper[uú]\b|\bperuan|lima\b|osinergmin|minem|\bcoes\b|arequipa|cusco|piura|moquegua|seín\b|\bsein\b", re.I)
+
+
+def clasificar(texto: str) -> tuple[list[str], bool]:
+    """Devuelve (áreas que menciona el texto, si habla de Perú)."""
+    areas = [k for k, rx in _AREAS_RE.items() if rx.search(texto)]
+    return areas[:4], bool(_PERU_RE.search(texto))
+
+
+# ---------------------------------------------------------------- texto
+_ETIQUETA = re.compile(r"<[^>]+>")
+_ESPACIOS = re.compile(r"\s+")
+
+
+def texto_plano(s: str | None, largo: int | None = None) -> str:
+    if not s:
+        return ""
+    s = html.unescape(_ETIQUETA.sub(" ", s))
+    s = html.unescape(_ETIQUETA.sub(" ", s))  # a veces viene escapado dos veces
+    s = _ESPACIOS.sub(" ", s).strip()
+    if largo and len(s) > largo:
+        corte = s[:largo].rsplit(" ", 1)[0]
+        s = corte.rstrip(" ,.;:") + "…"
+    return s
+
+
+def url_segura(u: str | None) -> str:
+    u = (u or "").strip()
+    return u if re.match(r"^https?://[^\s<>\"']+$", u, re.I) else ""
+
+
+def fecha_iso(s: str | None) -> str:
+    """Fecha del canal → ISO-8601 UTC. Vacío si no se entiende."""
+    s = (s or "").strip()
+    if not s:
+        return ""
+    d = None
+    try:
+        d = parsedate_to_datetime(s)
+    except (TypeError, ValueError, IndexError):
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            m = re.match(r"(\d{4}-\d{2}-\d{2})", s)
+            if m:
+                d = datetime.fromisoformat(m.group(1))
+    if d is None:
+        return ""
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+_MESES = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                       "august", "september", "october", "november", "december"], 1)}
+_FECHA_TEXTO = re.compile(r"(available online|publication date)[:\s]+(\d{1,2})\s+([a-z]+)\s+(\d{4})", re.I)
+
+
+def fecha_del_texto(t: str) -> str:
+    """Canales sin fecha (ScienceDirect) la escriben en la descripción:
+    «Available online 9 December 2026» o «Publication date: 1 March 2027».
+    Se prefiere la de publicación en línea."""
+    hallazgos = {}
+    for m in _FECHA_TEXTO.finditer(t or ""):
+        mes = _MESES.get(m.group(3).lower())
+        if mes:
+            hallazgos.setdefault(m.group(1).lower(), f"{m.group(4)}-{mes:02d}-{int(m.group(2)):02d}T00:00:00Z")
+    return hallazgos.get("available online") or hallazgos.get("publication date") or ""
+
+
+# Hojas de servicio de las revistas IEEE, que el canal publica como artículos.
+_RELLENO = re.compile(r"^(table of contents|blank page|front cover|back cover|\d{4} index\b|ieee .*(information|information for authors|publication information)$|.*information for authors$|ieee women in engineering$|call for papers)", re.I)
+
+
+def es_relleno(titulo: str) -> bool:
+    return bool(_RELLENO.match(titulo.strip()))
+
+
+# ---------------------------------------------------------------- canal
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def _hijo(el, *nombres):
+    for h in el:
+        if _local(h.tag) in nombres:
+            return h
+    return None
+
+
+def _texto_hijo(el, *nombres) -> str:
+    for n in nombres:
+        h = _hijo(el, n)
+        if h is not None:
+            t = "".join(h.itertext())
+            if t.strip():
+                return t
+    return ""
+
+
+def parsear(xml: bytes | str) -> list[dict]:
+    """RSS 2.0, Atom o RDF (RSS 1.0) → [{titulo, url, fecha, resumen}]."""
+    if isinstance(xml, str):
+        xml = xml.encode("utf-8")
+    if b"<!ENTITY" in xml.upper():
+        raise ValueError("el canal declara entidades: se rechaza")
+    raiz = ET.fromstring(xml)
+    entradas = [e for e in raiz.iter() if _local(e.tag) in ("item", "entry")]
+    salida = []
+    for e in entradas:
+        titulo = texto_plano(_texto_hijo(e, "title"), 300)
+        url = ""
+        for h in e:
+            if _local(h.tag) != "link":
+                continue
+            rel = (h.get("rel") or "alternate").lower()
+            cand = h.get("href") or (h.text or "")
+            if rel == "alternate" and url_segura(cand):
+                url = url_segura(cand)
+                break
+        if not url:
+            url = url_segura(_texto_hijo(e, "guid", "id"))
+        if not url:
+            about = e.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about")
+            url = url_segura(about)
+        fecha = fecha_iso(_texto_hijo(e, "pubdate", "published", "updated", "date", "issued"))
+        crudo = texto_plano(_texto_hijo(e, "description", "summary", "encoded", "content", "abstract"))
+        resumen = texto_plano(crudo, LARGO_RESUMEN)
+        fecha = fecha or fecha_del_texto(crudo)
+        if titulo and url and not es_relleno(titulo):
+            salida.append({"titulo": titulo, "url": url, "fecha": fecha, "resumen": resumen})
+    return salida
+
+
+def es_del_tema(art: dict, tipo: str) -> bool:
+    """Las revistas se publican enteras; de las noticias solo lo que toca
+    algún área eléctrica (fuera gas, petróleo, impuestos y política)."""
+    return tipo == "investigacion" or bool(clasificar(art["titulo"] + " " + art["resumen"])[0])
+
+
+def pasa_filtro(art: dict, filtro: list[str] | None) -> bool:
+    if not filtro:
+        return True
+    t = (art["titulo"] + " " + art["resumen"]).lower()
+    return any(p.lower() in t for p in filtro)
+
+
+# ---------------------------------------------------------------- red
+def traer_url(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={
+        "User-Agent": AGENTE,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1",
+    })
+    with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310 (URLs fijas de fuentes-actualidad.json)
+        datos = r.read(TOPE_BYTES + 1)
+    if len(datos) > TOPE_BYTES:
+        raise ValueError("canal demasiado grande")
+    return datos
+
+
+# ---------------------------------------------------------------- fusión
+def ident(url: str) -> str:
+    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+
+
+def fusionar(previos: list[dict], nuevos: list[dict], ahora: datetime) -> list[dict]:
+    """Une por id, descarta lo viejo y aplica topes. Más reciente primero."""
+    por_id = {a["id"]: a for a in previos}
+    for a in nuevos:
+        viejo = por_id.get(a["id"])
+        if viejo:
+            a = {**a, "visto": viejo.get("visto", a["visto"])}
+        por_id[a["id"]] = a
+    limite = (ahora - timedelta(days=DIAS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    vivos = [a for a in por_id.values() if (a.get("fecha") or a.get("visto", "")) >= limite]
+    vivos.sort(key=lambda a: a.get("fecha") or a.get("visto", ""), reverse=True)
+    cuenta: dict[str, int] = {}
+    salida = []
+    for a in vivos:
+        n = cuenta.get(a["fuente"], 0)
+        if n >= POR_FUENTE:
+            continue
+        cuenta[a["fuente"]] = n + 1
+        salida.append(a)
+        if len(salida) >= TOTAL:
+            break
+    return salida
+
+
+def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora: datetime | None = None) -> dict:
+    ahora = ahora or datetime.now(timezone.utc)
+    sello = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
+    futuro = (ahora + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    previo = previo or {}
+    estados_previos = {f["id"]: f for f in previo.get("fuentes", [])}
+
+    def una(f):
+        # Se prueba la dirección principal y luego las alternativas: los
+        # medios cambian la ruta de su canal sin avisar.
+        error = ""
+        for url in [f["url"], *f.get("alternativas", [])]:
+            try:
+                todos = parsear(traer(url))
+                if not todos:
+                    raise ValueError("el canal no trae artículos")
+                arts = [a for a in todos if pasa_filtro(a, f.get("filtro")) and es_del_tema(a, f["tipo"])]
+                return f, arts, "", url
+            except Exception as ex:  # noqa: BLE001 — una fuente rota no tumba las demás
+                error = error or f"{type(ex).__name__}: {str(ex)[:160]}"
+        return f, [], error, ""
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        resultados = list(pool.map(una, fuentes))
+
+    nuevos, estados = [], []
+    for f, arts, error, usada in resultados:
+        for a in arts[:POR_FUENTE]:
+            areas, peru = clasificar(a["titulo"] + " " + a["resumen"])
+            fecha = a["fecha"] if a["fecha"] and a["fecha"] <= futuro else ""
+            nuevos.append({
+                "id": ident(a["url"]), "titulo": a["titulo"], "url": a["url"],
+                "fuente": f["id"], "tipo": f["tipo"], "idioma": f.get("idioma", "en"),
+                "fecha": fecha, "visto": sello, "resumen": a["resumen"],
+                "areas": areas, "peru": peru,
+            })
+        ant = estados_previos.get(f["id"], {})
+        estados.append({
+            "id": f["id"], "nombre": f["nombre"], "tipo": f["tipo"],
+            "idioma": f.get("idioma", "en"), "sitio": url_segura(f.get("sitio")),
+            "ok": not error, "n": len(arts), "error": error,
+            "canal": usada if usada != f["url"] else "",
+            "ultimo_ok": sello if not error else ant.get("ultimo_ok", ""),
+        })
+
+    return {"generado": sello, "dias": DIAS, "fuentes": estados,
+            "items": fusionar(previo.get("items", []), nuevos, ahora)}
+
+
+def tabla_resumen(datos: dict) -> str:
+    filas = ["| Fuente | Tipo | Estado | Artículos |", "|---|---|---|---|"]
+    for f in datos["fuentes"]:
+        estado = ("✅" + (f" (alternativa {f['canal']})" if f.get("canal") else "")) if f["ok"] else "❌ " + f["error"].replace("|", "/")
+        filas.append(f"| {f['nombre']} | {f['tipo']} | {estado} | {f['n']} |")
+    ok = sum(f["ok"] for f in datos["fuentes"])
+    items = datos["items"]
+    por_area = {k: sum(k in a["areas"] for a in items) for k in AREAS}
+    sin_area = [a for a in items if not a["areas"]]
+    peru = [a for a in items if a.get("peru")]
+    filas += ["", "#### Clasificación", "",
+              "Por área: " + ", ".join(f"{k} {n}" for k, n in sorted(por_area.items(), key=lambda x: -x[1])),
+              f"Sin área: {len(sin_area)} · Perú: {len(peru)} · sin fecha: {sum(not a['fecha'] for a in items)}", "",
+              "Sin fecha por fuente: " + ", ".join(f"{k} {n}" for k, n in sorted(
+                  {f: sum(1 for a in items if a["fuente"] == f and not a["fecha"]) for f in {a["fuente"] for a in items}}.items(),
+                  key=lambda x: -x[1]) if n), "",
+              "Perú: " + " · ".join(a["titulo"][:80] for a in peru[:10]), "",
+              "Sin área (muestra): " + " · ".join(a["titulo"][:80] for a in sin_area[:15])]
+    return (f"### Actualidad · {ok}/{len(datos['fuentes'])} fuentes respondieron, "
+            f"{len(datos['items'])} artículos guardados\n\n" + "\n".join(filas) + "\n")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--resumen", action="store_true", help="escribe la tabla de fuentes (y en GITHUB_STEP_SUMMARY)")
+    ap.add_argument("--salida", default=str(SALIDA))
+    args = ap.parse_args(argv)
+
+    fuentes = json.loads(FUENTES.read_text(encoding="utf-8"))["fuentes"]
+    salida = Path(args.salida)
+    previo = None
+    if salida.exists():
+        try:
+            previo = json.loads(salida.read_text(encoding="utf-8"))
+        except ValueError:
+            previo = None
+    datos = actualizar(fuentes, previo)
+    salida.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    if args.resumen:
+        t = tabla_resumen(datos)
+        print(t)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write(t)
+    ok = sum(f["ok"] for f in datos["fuentes"])
+    print(f"{ok}/{len(fuentes)} fuentes respondieron; {len(datos['items'])} artículos.", file=sys.stderr)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

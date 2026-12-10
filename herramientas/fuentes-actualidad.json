@@ -1,0 +1,32 @@
+{
+  "_nota": "Fuentes de la actualidad diaria de Entreno Eléctrico. tipo: investigacion | noticia. filtro: palabras que debe contener el título o el resumen (opcional, para fuentes muy amplias). Si una fuente deja de responder, queda marcada en actualidad.json y las demás siguen.",
+  "fuentes": [
+    { "id": "ieee-tpwrs", "nombre": "IEEE Transactions on Power Systems", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC59.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=59" },
+    { "id": "ieee-tpwrd", "nombre": "IEEE Transactions on Power Delivery", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC61.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=61" },
+    { "id": "ieee-tsg", "nombre": "IEEE Transactions on Smart Grid", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC5165411.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=5165411" },
+    { "id": "ieee-tia", "nombre": "IEEE Transactions on Industry Applications", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC28.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=28" },
+    { "id": "ieee-tec", "nombre": "IEEE Transactions on Energy Conversion", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC60.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=60" },
+    { "id": "ieee-pem", "nombre": "IEEE Power & Energy Magazine", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC8014.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8014" },
+    { "id": "ieee-elec", "nombre": "IEEE Electrification Magazine", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC6508996.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6508996" },
+    { "id": "epsr", "nombre": "Electric Power Systems Research (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/03787796", "sitio": "https://www.sciencedirect.com/journal/electric-power-systems-research" },
+    { "id": "ijepes", "nombre": "Int. Journal of Electrical Power & Energy Systems (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/01420615", "sitio": "https://www.sciencedirect.com/journal/international-journal-of-electrical-power-and-energy-systems" },
+    { "id": "jes", "nombre": "Journal of Energy Storage (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/2352152X", "sitio": "https://www.sciencedirect.com/journal/journal-of-energy-storage" },
+    { "id": "iet-gtd", "nombre": "IET Generation, Transmission & Distribution", "tipo": "investigacion", "idioma": "en", "url": "https://ietresearch.onlinelibrary.wiley.com/feed/17518695/most-recent", "sitio": "https://ietresearch.onlinelibrary.wiley.com/journal/17518695" },
+    { "id": "arxiv-eess-sy", "nombre": "arXiv · Systems and Control (preprints)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.arxiv.org/rss/eess.SY", "sitio": "https://arxiv.org/list/eess.SY/recent",
+      "filtro": ["power system", "power grid", "grid-forming", "inverter", "converter", "battery", "microgrid", "frequency", "voltage", "protection", "fault", "transformer", "generator", "renewable", "distribution network", "transmission"] },
+    { "id": "nature-energy", "nombre": "Nature Energy", "tipo": "investigacion", "idioma": "en", "url": "https://www.nature.com/nenergy.rss", "sitio": "https://www.nature.com/nenergy/" },
+
+    { "id": "ieee-spectrum", "nombre": "IEEE Spectrum · Energy", "tipo": "noticia", "idioma": "en", "url": "https://spectrum.ieee.org/feeds/topic/energy.rss", "sitio": "https://spectrum.ieee.org/topic/energy/" },
+    { "id": "utility-dive", "nombre": "Utility Dive", "tipo": "noticia", "idioma": "en", "url": "https://www.utilitydive.com/feeds/news/", "sitio": "https://www.utilitydive.com/" },
+    { "id": "ess-news", "nombre": "Energy-Storage.news", "tipo": "noticia", "idioma": "en", "url": "https://www.energy-storage.news/feed/", "sitio": "https://www.energy-storage.news/" },
+    { "id": "pv-magazine", "nombre": "pv magazine", "tipo": "noticia", "idioma": "en", "url": "https://www.pv-magazine.com/feed/", "sitio": "https://www.pv-magazine.com/" },
+    { "id": "canary", "nombre": "Canary Media", "tipo": "noticia", "idioma": "en", "url": "https://www.canarymedia.com/rss.rss", "sitio": "https://www.canarymedia.com/" },
+    { "id": "pv-magazine-latam", "nombre": "pv magazine Latinoamérica", "tipo": "noticia", "idioma": "es", "url": "https://www.pv-magazine-latam.com/feed/", "sitio": "https://www.pv-magazine-latam.com/" },
+    { "id": "periodico-energia", "nombre": "El Periódico de la Energía", "tipo": "noticia", "idioma": "es", "url": "https://elperiodicodelaenergia.com/feed/", "sitio": "https://elperiodicodelaenergia.com/" },
+    { "id": "energiminas", "nombre": "Energiminas (Perú)", "tipo": "noticia", "idioma": "es", "url": "https://energiminas.com/feed/", "sitio": "https://energiminas.com/",
+      "alternativas": ["https://energiminas.com/feed"],
+      "filtro": ["energía", "eléctric", "subestación", "transmisión", "generación", "solar", "eólic", "hidroeléctric", "baterí", "osinergmin", "coes", "minem", "potencia", "renovable"] },
+    { "id": "rumbo-minero", "nombre": "Rumbo Minero (Perú)", "tipo": "noticia", "idioma": "es", "url": "https://www.rumbominero.com/feed/", "sitio": "https://www.rumbominero.com/",
+      "filtro": ["energía", "eléctric", "subestación", "transmisión", "generación", "solar", "eólic", "hidroeléctric", "baterí", "línea", "osinergmin", "coes", "minem", "potencia"] }
+  ]
+}

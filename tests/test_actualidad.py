@@ -1,0 +1,182 @@
+"""Actualidad diaria: lectura de canales RSS/Atom/RDF, clasificación y fusión.
+
+Sin red: los canales son textos fijos y `traer` es una función falsa.
+"""
+import importlib.util
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("actualidad", RAIZ / "herramientas" / "actualidad.py")
+A = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(A)
+
+AHORA = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+
+RSS = """<?xml version="1.0"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>Revista</title>
+<item><title>Grid-forming inverters &amp; fault ride-through</title>
+<link>https://ejemplo.org/a1</link><pubDate>Tue, 08 Dec 2026 09:30:00 GMT</pubDate>
+<description>&lt;p&gt;Protection of &lt;b&gt;microgrids&lt;/b&gt; with grid-forming inverters.&lt;/p&gt;</description></item>
+<item><title>Enlace peligroso</title><link>javascript:alert(1)</link></item>
+<item><title>Subestación en Arequipa entra en servicio</title><link>https://ejemplo.org/a2</link>
+<pubDate>Wed, 09 Dec 2026 15:00:00 -0500</pubDate>
+<content:encoded><![CDATA[<p>El COES aprobó la puesta en servicio.</p>]]></content:encoded></item>
+</channel></rss>"""
+
+ATOM = """<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<entry><title type="html">Transformer &lt;i&gt;partial discharge&lt;/i&gt; diagnosis</title>
+<link rel="related" href="https://otro.org/x"/><link rel="alternate" href="https://ejemplo.org/b1"/>
+<updated>2026-12-07T10:00:00Z</updated><summary>Deep learning for transformer testing.</summary></entry>
+</feed>"""
+
+RDF = """<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/">
+<item rdf:about="https://arxiv.org/abs/2612.00001"><title>Frequency stability of low-inertia power systems</title>
+<link>https://arxiv.org/abs/2612.00001</link><dc:date>2026-12-09</dc:date>
+<description>We study inertia.</description></item>
+</rdf:RDF>"""
+
+
+def test_rss_texto_plano_fechas_y_enlaces_seguros():
+    arts = A.parsear(RSS)
+    assert [a["url"] for a in arts] == ["https://ejemplo.org/a1", "https://ejemplo.org/a2"]
+    a1, a2 = arts
+    assert a1["titulo"] == "Grid-forming inverters & fault ride-through"
+    assert a1["resumen"] == "Protection of microgrids with grid-forming inverters."
+    assert a1["fecha"] == "2026-12-08T09:30:00Z"
+    assert a2["fecha"] == "2026-12-09T20:00:00Z"
+    assert a2["resumen"] == "El COES aprobó la puesta en servicio."
+
+
+def test_atom_y_rdf():
+    (b,) = A.parsear(ATOM)
+    assert b["url"] == "https://ejemplo.org/b1"
+    assert b["titulo"] == "Transformer partial discharge diagnosis"
+    assert b["fecha"] == "2026-12-07T10:00:00Z"
+    (c,) = A.parsear(RDF)
+    assert c["url"] == "https://arxiv.org/abs/2612.00001"
+    assert c["fecha"] == "2026-12-09T00:00:00Z"
+
+
+def test_rechaza_entidades():
+    bomba = '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><rss><channel><item><title>&a;</title></item></channel></rss>'
+    with pytest.raises(ValueError):
+        A.parsear(bomba)
+
+
+def test_clasificar():
+    areas, peru = A.clasificar("Protection of microgrids with grid-forming inverters")
+    assert "prot" in areas and "gen" in areas and not peru
+    areas, peru = A.clasificar("Subestación en Arequipa: el COES aprobó la puesta en servicio")
+    assert peru and "pru" in areas
+    areas, _ = A.clasificar("Machine learning for data-driven forecasting")
+    assert "ia" in areas and "maq" not in areas
+    assert A.clasificar("Background on usage and passage")[0] == []
+
+
+def test_noticias_fuera_de_tema_y_peru_por_palabra_completa():
+    assert not A.clasificar("Grenergy advance GWh-scale solar-plus-storage, super project")[1]
+    assert A.clasificar("Perú aprueba el reglamento de generación distribuida")[1]
+    assert "gen" in A.clasificar("The AP1000 is ready: nuclear developers")[0]
+    gas = {"titulo": "Repsol ultima un acuerdo para explotar un yacimiento", "resumen": ""}
+    assert not A.es_del_tema(gas, "noticia") and A.es_del_tema(gas, "investigacion")
+
+
+def test_elsevier_fecha_en_el_texto_y_relleno_de_ieee():
+    rss = """<rss><channel><item><title>Adaptive relaying</title><link>https://www.sciencedirect.com/x</link>
+    <description>&lt;p&gt;Publication date: 1 March 2027&lt;/p&gt;&lt;p&gt;Source: EPSR, Volume 252&lt;/p&gt;&lt;p&gt;Available online 9 December 2026&lt;/p&gt;</description></item>
+    <item><title>Fault location</title><link>https://www.sciencedirect.com/y</link><description>Publication date: 5 November 2026</description></item>
+    <item><title>Table of Contents</title><link>https://ieeexplore.ieee.org/1</link></item>
+    <item><title>IEEE Transactions on Power Delivery Information for Authors</title><link>https://ieeexplore.ieee.org/2</link></item>
+    <item><title>IEEE Power &amp; Energy Society Information</title><link>https://ieeexplore.ieee.org/3</link></item>
+    <item><title>2026 Index IEEE Power and Energy Magazine</title><link>https://ieeexplore.ieee.org/4</link></item>
+    <item><title>Information theory for grid state estimation</title><link>https://ieeexplore.ieee.org/5</link></item>
+    </channel></rss>"""
+    arts = A.parsear(rss)
+    assert [a["titulo"] for a in arts] == ["Adaptive relaying", "Fault location", "Information theory for grid state estimation"]
+    assert arts[0]["fecha"] == "2026-12-09T00:00:00Z" and arts[1]["fecha"] == "2026-11-05T00:00:00Z"
+
+
+def test_resumen_recortado():
+    t = A.texto_plano("palabra " * 100, 50)
+    assert len(t) <= 51 and t.endswith("…")
+
+
+def test_actualizar_una_fuente_rota_no_tumba_las_demas_y_filtra():
+    fuentes = [
+        {"id": "r", "nombre": "R", "tipo": "investigacion", "url": "https://r/rss", "sitio": "https://r"},
+        {"id": "n", "nombre": "N", "tipo": "noticia", "idioma": "es", "url": "https://n/rss",
+         "sitio": "javascript:mal", "filtro": ["subestación"]},
+        {"id": "x", "nombre": "X", "tipo": "noticia", "url": "https://x/rss", "sitio": "https://x"},
+        {"id": "y", "nombre": "Y", "tipo": "investigacion", "url": "https://y/viejo", "sitio": "https://y",
+         "alternativas": ["https://y/roto", "https://y/rss"]},
+    ]
+
+    def traer(url):
+        if url == "https://x/rss":
+            raise OSError("sin respuesta")
+        if url == "https://y/viejo":
+            raise OSError("404")
+        if url == "https://y/roto":   # responde, pero vacío: se pasa a la siguiente
+            return b"<rss><channel><title>t</title></channel></rss>"
+        return {"https://r/rss": ATOM, "https://n/rss": RSS, "https://y/rss": RDF}[url].encode()
+
+    d = A.actualizar(fuentes, None, traer=traer, ahora=AHORA)
+    est = {f["id"]: f for f in d["fuentes"]}
+    assert est["r"]["ok"] and est["r"]["n"] == 1
+    assert est["n"]["ok"] and est["n"]["n"] == 1  # el filtro deja solo la subestación
+    assert est["n"]["sitio"] == ""
+    assert not est["x"]["ok"] and "sin respuesta" in est["x"]["error"]
+    assert est["y"]["ok"] and est["y"]["canal"] == "https://y/rss" and est["r"]["canal"] == ""
+    titulos = [a["titulo"] for a in d["items"] if a["fuente"] != "y"]
+    assert titulos == ["Subestación en Arequipa entra en servicio", "Transformer partial discharge diagnosis"]
+    sub = d["items"][0]
+    assert sub["peru"] and sub["tipo"] == "noticia" and sub["idioma"] == "es"
+    json.dumps(d)  # serializable
+
+
+def test_fusion_conserva_visto_descarta_viejo_y_aplica_topes(monkeypatch):
+    previos = [
+        {"id": "v", "titulo": "viejo", "url": "https://v", "fuente": "f", "fecha": "2026-10-01T00:00:00Z", "visto": "2026-10-01T00:00:00Z"},
+        {"id": "k", "titulo": "k", "url": "https://k", "fuente": "f", "fecha": "2026-12-05T00:00:00Z", "visto": "2026-12-05T01:00:00Z"},
+    ]
+    nuevos = [{"id": "k", "titulo": "k2", "url": "https://k", "fuente": "f", "fecha": "2026-12-05T00:00:00Z", "visto": "2026-12-10T12:00:00Z"}]
+    out = A.fusionar(previos, nuevos, AHORA)
+    assert [a["id"] for a in out] == ["k"]
+    assert out[0]["titulo"] == "k2" and out[0]["visto"] == "2026-12-05T01:00:00Z"
+
+    monkeypatch.setattr(A, "POR_FUENTE", 3)
+    muchos = [{"id": str(i), "titulo": str(i), "url": f"https://u/{i}", "fuente": "f",
+               "fecha": f"2026-12-0{i + 1}T00:00:00Z", "visto": ""} for i in range(6)]
+    out = A.fusionar([], muchos, AHORA)
+    assert [a["id"] for a in out] == ["5", "4", "3"]
+
+
+def test_fecha_futura_no_se_acepta():
+    rss = RSS.replace("Tue, 08 Dec 2026 09:30:00 GMT", "Tue, 08 Dec 2099 09:30:00 GMT")
+    f = [{"id": "r", "nombre": "R", "tipo": "noticia", "url": "u"}]
+    d = A.actualizar(f, None, traer=lambda u: rss.encode(), ahora=AHORA)
+    item = next(a for a in d["items"] if a["url"].endswith("a1"))
+    assert item["fecha"] == ""
+
+
+def test_archivos_del_repo_validos():
+    fuentes = json.loads((RAIZ / "herramientas" / "fuentes-actualidad.json").read_text(encoding="utf-8"))["fuentes"]
+    ids = [f["id"] for f in fuentes]
+    assert len(ids) == len(set(ids)) >= 10
+    for f in fuentes:
+        assert f["tipo"] in ("investigacion", "noticia")
+        assert A.url_segura(f["url"]) and A.url_segura(f["sitio"])
+        assert all(A.url_segura(u) for u in f.get("alternativas", []))
+    assert sum(f["tipo"] == "investigacion" for f in fuentes) >= 5
+    datos = json.loads((RAIZ / "docs" / "entreno" / "actualidad.json").read_text(encoding="utf-8"))
+    assert {"generado", "fuentes", "items"} <= set(datos)
+    for a in datos["items"]:
+        assert A.url_segura(a["url"])

@@ -62,6 +62,7 @@ jobs:
         run: |
           set -o pipefail
           python -m pytest -q -rf --tb=short \
+            tests/test_actualidad.py \
             tests/test_android.py \
             tests/test_build_extract.py \
             tests/test_codigos_qr.py \
@@ -324,6 +325,9 @@ jobs:
             tests/test_app_navegador.py \
             tests/test_autoguardado.py \
             tests/test_entregables_app.py \
+            tests/test_entreno.py \
+            tests/test_entreno_actualidad.py \
+            tests/test_entreno_tutor.py \
             tests/test_android_fixmate.py \
             tests/test_fixmate_app_navegador.py \
             tests/test_fixmate_armar_navegador.py \
