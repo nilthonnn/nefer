@@ -311,7 +311,6 @@ def tabla_resumen(datos: dict) -> str:
               "Sin fecha por fuente: " + ", ".join(f"{k} {n}" for k, n in sorted(
                   {f: sum(1 for a in items if a["fuente"] == f and not a["fecha"]) for f in {a["fuente"] for a in items}}.items(),
                   key=lambda x: -x[1]) if n), "",
-              "Sin fecha (muestra): " + " ‖ ".join(f"{a['titulo'][:60]} → {a['resumen'][:220]}" for a in items if not a["fecha"])[:900], "",
               "Perú: " + " · ".join(a["titulo"][:80] for a in peru[:10]), "",
               "Sin área (muestra): " + " · ".join(a["titulo"][:80] for a in sin_area[:15])]
     return (f"### Actualidad · {ok}/{len(datos['fuentes'])} fuentes respondieron, "

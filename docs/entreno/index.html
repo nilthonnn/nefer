@@ -1033,7 +1033,7 @@ function etiquetasArt(a) {
 function articuloHTML(a, corto) {
   const le = leido(a.id), gu = guardado(a.id);
   return `<article class="art ${le ? "leido" : ""}" data-art="${esc(a.id)}">
-    <div class="fila">${etiquetasArt(a)}<span class="peq">${esc(nombreFuente(a.fuente))}${fechaArt(a) ? " · " + esc(fechaArt(a)) : ""}</span></div>
+    <div class="fila">${etiquetasArt(a)}<span class="peq">${esc(nombreFuente(a.fuente))}${a.fecha ? " · " + esc(fechaArt(a)) : fechaArt(a) ? " · recogido " + esc(fechaArt(a)) : ""}</span></div>
     <h4><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" data-abre="${esc(a.id)}">${esc(a.titulo)}</a></h4>
     ${!corto && a.resumen ? `<p class="res">${esc(a.resumen)}</p>` : ""}
     <div class="fila"><button class="mini prim" data-estudia="${esc(a.id)}">Estudiar con el Tutor</button>

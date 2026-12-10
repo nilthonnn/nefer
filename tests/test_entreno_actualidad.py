@@ -103,6 +103,12 @@ def test_filtros_y_seguridad(pag):
     assert "HTTPError: 403" in pag.text_content("details")
 
 
+def test_sin_fecha_del_medio_dice_cuando_se_recogio(pag):
+    d = {**DATOS, "items": [{**art(9, "Sin fecha en el canal", "investigacion", areas=["prot"]), "fecha": "", "visto": "2026-12-10T10:41:00Z"}]}
+    pag.evaluate("d => { ponerActualidad(d); ir('actualidad'); }", d)
+    assert "recogido 2026-12-10" in pag.inner_text("#lista")
+
+
 def test_leido_y_guardado(pag):
     pag.evaluate("ir('actualidad')")
     pag.click("[data-lee=a4]")
