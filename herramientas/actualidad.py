@@ -45,7 +45,7 @@ AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
 # Mismas claves que AREAS en docs/entreno/index.html.
 AREAS = {
     "prot": r"protec|relay|relé|rele\b|fault|falla|cortocircuit|short.circuit|breaker|interruptor|arc.flash|arco eléctrico|selectivi|coordinat",
-    "gen": r"generat|generador|grupo electr|solar|photovolt|fotovolt|\bpv\b|wind|eólic|eolic|hydro|hidroel|batter|baterí|storage|almacenamiento|bess|grid.forming|inverter|inversor|microgrid|microrred|renewable|renovable|hydrogen|hidrógeno",
+    "gen": r"generat|generador|grupo electr|solar|photovolt|fotovolt|\bpv\b|wind|eólic|eolic|hydro|hidroel|batter|baterí|storage|almacenamiento|bess|grid.forming|inverter|inversor|microgrid|microrred|renewable|renovable|hydrogen|hidrógeno|nuclear|reactor|smr\b",
     "cal": r"power quality|calidad de (la )?energ|harmonic|armónic|flicker|\bsags?\b|hueco|voltage dip|thd|reactive|reactiva|power factor|factor de potencia",
     "maq": r"transformer|transformador|motor|\bmachines?\b(?! learning)|máquina|\bdrives?\b|variador|vfd|rotor|stator|estator",
     "tierra": r"\bground|earthing|puesta a tierra|tierra|lightning|rayo|pararrayo|surge|sobretens|touch voltage|step voltage",
@@ -57,7 +57,7 @@ AREAS = {
     "fund": r"power flow|flujo de potencia|load flow|stability|estabilidad|frequency|frecuencia|inertia|inercia|transmission|transmisión|distribution|distribución|grid|red eléctrica|power system|sistema eléctrico",
 }
 _AREAS_RE = {k: re.compile(v, re.I) for k, v in AREAS.items()}
-_PERU_RE = re.compile(r"per[uú]\b|peruan|lima\b|osinergmin|minem|\bcoes\b|arequipa|cusco|piura|moquegua|seín\b|\bsein\b", re.I)
+_PERU_RE = re.compile(r"\bper[uú]\b|\bperuan|lima\b|osinergmin|minem|\bcoes\b|arequipa|cusco|piura|moquegua|seín\b|\bsein\b", re.I)
 
 
 def clasificar(texto: str) -> tuple[list[str], bool]:
@@ -164,6 +164,12 @@ def parsear(xml: bytes | str) -> list[dict]:
     return salida
 
 
+def es_del_tema(art: dict, tipo: str) -> bool:
+    """Las revistas se publican enteras; de las noticias solo lo que toca
+    algún área eléctrica (fuera gas, petróleo, impuestos y política)."""
+    return tipo == "investigacion" or bool(clasificar(art["titulo"] + " " + art["resumen"])[0])
+
+
 def pasa_filtro(art: dict, filtro: list[str] | None) -> bool:
     if not filtro:
         return True
@@ -229,7 +235,7 @@ def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora:
                 todos = parsear(traer(url))
                 if not todos:
                     raise ValueError("el canal no trae artículos")
-                arts = [a for a in todos if pasa_filtro(a, f.get("filtro"))]
+                arts = [a for a in todos if pasa_filtro(a, f.get("filtro")) and es_del_tema(a, f["tipo"])]
                 return f, arts, "", url
             except Exception as ex:  # noqa: BLE001 — una fuente rota no tumba las demás
                 error = error or f"{type(ex).__name__}: {str(ex)[:160]}"
@@ -275,6 +281,9 @@ def tabla_resumen(datos: dict) -> str:
     filas += ["", "#### Clasificación", "",
               "Por área: " + ", ".join(f"{k} {n}" for k, n in sorted(por_area.items(), key=lambda x: -x[1])),
               f"Sin área: {len(sin_area)} · Perú: {len(peru)} · sin fecha: {sum(not a['fecha'] for a in items)}", "",
+              "Sin fecha por fuente: " + ", ".join(f"{k} {n}" for k, n in sorted(
+                  {f: sum(1 for a in items if a["fuente"] == f and not a["fecha"]) for f in {a["fuente"] for a in items}}.items(),
+                  key=lambda x: -x[1]) if n), "",
               "Perú: " + " · ".join(a["titulo"][:80] for a in peru[:10]), "",
               "Sin área (muestra): " + " · ".join(a["titulo"][:80] for a in sin_area[:15])]
     return (f"### Actualidad · {ok}/{len(datos['fuentes'])} fuentes respondieron, "

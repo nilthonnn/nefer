@@ -81,6 +81,14 @@ def test_clasificar():
     assert A.clasificar("Background on usage and passage")[0] == []
 
 
+def test_noticias_fuera_de_tema_y_peru_por_palabra_completa():
+    assert not A.clasificar("Grenergy advance GWh-scale solar-plus-storage, super project")[1]
+    assert A.clasificar("Perú aprueba el reglamento de generación distribuida")[1]
+    assert "gen" in A.clasificar("The AP1000 is ready: nuclear developers")[0]
+    gas = {"titulo": "Repsol ultima un acuerdo para explotar un yacimiento", "resumen": ""}
+    assert not A.es_del_tema(gas, "noticia") and A.es_del_tema(gas, "investigacion")
+
+
 def test_resumen_recortado():
     t = A.texto_plano("palabra " * 100, 50)
     assert len(t) <= 51 and t.endswith("…")
