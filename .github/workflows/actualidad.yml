@@ -1,0 +1,61 @@
+name: actualidad
+
+# Cada día recoge revistas y noticias de ingeniería eléctrica y energía
+# (herramientas/fuentes-actualidad.json) y deja docs/entreno/actualidad.json,
+# que la app Entreno Eléctrico lee sin conexión.
+#
+# En un PR solo informa qué fuentes responden (tabla en el resumen del job)
+# y no escribe nada. En main, si hubo cambios, los versiona.
+
+on:
+  schedule:
+    - cron: "41 10 * * *"   # 05:41 en Lima; minuto 41 para no caer en la congestión de :00
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - herramientas/actualidad.py
+      - herramientas/fuentes-actualidad.json
+      - .github/workflows/actualidad.yml
+
+concurrency:
+  group: actualidad-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recoger:
+    name: recoger revistas y noticias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para versionar docs/entreno/actualidad.json en main
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Falla solo si NINGUNA fuente respondió: una fuente caída queda
+      # marcada en el JSON y en la tabla, y las demás siguen.
+      - name: Recoger
+        run: python herramientas/actualidad.py --resumen
+
+      - name: Versionar en main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet -- docs/entreno/actualidad.json; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/entreno/actualidad.json
+          git commit -m "actualidad: revistas y noticias del $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

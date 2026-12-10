@@ -95,6 +95,19 @@
   .notas span { font-size:.78rem; background:var(--tarjeta); border:1px solid var(--regla); border-radius:99px; padding:.1rem .55rem; color:var(--tinta2); }
   .fuentes { font-size:.88rem; } .fuentes ol { padding-left:1.2rem; margin:.3rem 0; }
   button.mini { padding:.2rem .6rem; font-size:.82rem; border-radius:99px; }
+  .art { border-top:1px solid var(--regla); padding:.75rem 0; }
+  .art:first-of-type { border-top:none; }
+  .art h4 { margin:.15rem 0 .3rem; font-size:1rem; line-height:1.35; }
+  .art h4 a { color:var(--tinta); text-decoration:none; }
+  .art h4 a:hover { text-decoration:underline; }
+  .art.leido h4 a { color:var(--tinta2); font-weight:500; }
+  .art .res { margin:.2rem 0 .45rem; color:var(--tinta2); font-size:.92rem; }
+  .etq.inv { background:#E6F2E8; color:#1F5E2C; }
+  .etq.pe { background:#FBE6E6; color:#8A1C1C; }
+  @media (prefers-color-scheme: dark) { .etq.inv { background:#1C3022; color:#8FD19E; } .etq.pe { background:#3A1E1E; color:#F0A3A3; } }
+  .chips { display:flex; gap:.35rem; flex-wrap:wrap; margin:.3rem 0 .5rem; }
+  .chips button.activo { background:var(--acento); color:#fff; border-color:var(--acento); }
+  .destacado { border-left:4px solid var(--acento); padding-left:.75rem; }
   textarea { resize:vertical; }
   .toast { position:fixed; left:50%; bottom:5rem; transform:translateX(-50%); background:var(--tinta); color:var(--papel);
            padding:.6rem 1rem; border-radius:10px; font-size:.9rem; z-index:9; }
@@ -104,11 +117,11 @@
 <main id="app"></main>
 <nav class="pie" id="nav">
   <button data-v="inicio">Hoy</button>
+  <button data-v="actualidad">Actualidad</button>
   <button data-v="practica">Práctica</button>
-  <button data-v="progreso">Progreso</button>
   <button data-v="tutor">Tutor IA</button>
+  <button data-v="progreso">Progreso</button>
   <button data-v="proyectos">Proyectos</button>
-  <button data-v="metodo">Método</button>
 </nav>
 
 <script>
@@ -515,7 +528,7 @@ const TODOS = [
 const POR_ID = Object.fromEntries(TODOS.map(x => [x.id, x]));
 
 function nuevoEstado() { return { v:1, items:{}, dias:{}, errores:[], proyectos:{}, ajustes:{ hora:"07:00", n:10 }, sesion:null,
-  fsrs:{}, bitacora:[], ia:{}, tutor:null }; }
+  fsrs:{}, bitacora:[], ia:{}, tutor:null, lect:{ leidos:{}, guardados:{} } }; }
 let E = cargar();
 function cargar() { try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s && s.v === 1) return Object.assign(nuevoEstado(), s); } catch (e) {} return nuevoEstado(); }
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} }
@@ -693,6 +706,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => ir(b.dat
 
 function pintar() {
   if (E.sesion && vista === "sesion") return pintarSesion();
+  if (vista === "actualidad") return pintarActualidad();
   if (vista === "tutor") return window.pintarTutor ? window.pintarTutor() : (app.innerHTML = `<p>Cargando el tutor…</p>`);
   ({ inicio:pintarInicio, practica:pintarPractica, progreso:pintarProgreso, proyectos:pintarProyectos, metodo:pintarMetodo, sesion:pintarInicio }[vista] || pintarInicio)();
 }
@@ -716,6 +730,7 @@ function pintarInicio() {
   <header><p class="peq">${ahora().toLocaleDateString("es-PE", { weekday:"long", day:"numeric", month:"long" })}</p>
     <h1>Entreno Eléctrico</h1>
     <p class="sub">Quince minutos al día. Cálculos con datos nuevos, criterio de campo y repaso de lo que fallaste.</p></header>
+  ${primera ? "" : tarjetaNovedades()}
   <div class="kpis">
     <div class="kpi"><b id="racha">${racha()}</b><span>días seguidos</span></div>
     <div class="kpi"><b>${Object.values(E.dias).reduce((s,d) => s + (d.n||0), 0)}</b><span>ejercicios resueltos</span></div>
@@ -733,6 +748,7 @@ function pintarInicio() {
       <p>${E.ajustes.n} ejercicios · ${pend} repasos pendientes · foco de la semana: <strong>${NOMBRE_AREA[sem]}</strong>${debil && debil !== sem ? ` · refuerzo: <strong>${NOMBRE_AREA[debil]}</strong>` : ""}.</p>
       <button class="prim grande" id="empezar" data-modo="diaria">Empezar (≈15 min)</button>`}
   </section>
+  ${primera ? tarjetaNovedades() : ""}
   <section class="tarjeta"><div class="fila entre"><h3>Tutor IA</h3><span class="etq">FSRS · Internet</span></div>
     <p>Sesión guiada de 30–60 min: primeros principios, drills que esperan tu respuesta, radar de novedades con artículos actuales y bitácora.
     ${Object.values(E.fsrs || {}).filter(t => t.prox <= f0).length ? `<strong>${Object.values(E.fsrs).filter(t => t.prox <= f0).length} tarjeta(s) FSRS para repasar hoy.</strong>` : ""}</p>
@@ -742,11 +758,15 @@ function pintarInicio() {
     <p><strong>${esc(proy.t)}</strong> — ${esc(proy.d)}</p>
     <button id="verproy">Ver criterios</button></section>
   <section class="tarjeta"><h2>Mapa de competencias</h2>${barrasAreas()}
-    <p class="peq">El dominio sube cuando aciertas el mismo tema en días distintos. Un acierto aislado no basta.</p></section>`;
+    <p class="peq">El dominio sube cuando aciertas el mismo tema en días distintos. Un acierto aislado no basta.</p></section>
+  <p class="peq"><button class="mini" id="irmetodo">Cómo funciona el método</button></p>`;
   const b = $("#empezar"); if (b) b.onclick = () => iniciar(b.dataset.modo);
   const s = $("#seguir"); if (s) s.onclick = () => ir("sesion");
   $("#verproy").onclick = () => ir("proyectos");
   $("#irtutor").onclick = () => ir("tutor");
+  $("#irmetodo").onclick = () => ir("metodo");
+  enlazarArticulos();
+  const va = $("#veract"); if (va) va.onclick = () => ir("actualidad");
 }
 
 function iniciar(modo, area) {
@@ -837,7 +857,9 @@ function pintarProgreso() {
   for (let i = 0; i < 84; i++) { const d = sumarDias(inicio, i); const x = E.dias[d]; const n = !x ? 0 : x.completa ? (x.n >= 15 ? 3 : 2) : 1;
     celdas += `<i class="${n ? "n"+n : ""}" title="${d}${x ? ": " + x.n + " ejercicios" : ""}"></i>`; }
   const dias = Object.keys(E.dias).filter(d => E.dias[d].completa).length;
-  app.innerHTML = `<header><h1>Progreso</h1><p class="sub">La evidencia de lo que estás construyendo.</p></header>
+  const lecturas = Object.entries(E.dias).filter(([d]) => d > sumarDias(f0, -30)).reduce((s, [, x]) => s + (x.lecturas || 0), 0);
+  app.innerHTML = `<header><h1>Progreso</h1><p class="sub">La evidencia de lo que estás construyendo.</p>
+    <p class="peq">${lecturas} artículo(s) de actualidad leídos en los últimos 30 días.</p></header>
   <div class="kpis"><div class="kpi"><b>${dias}</b><span>sesiones completas</span></div>
     <div class="kpi"><b>${TODOS.filter(x => E.items[x.id] && E.items[x.id].caja >= 4).length}</b><span>temas consolidados</span></div>
     <div class="kpi"><b>${Object.keys(E.items).length}/${TODOS.length}</b><span>temas vistos</span></div></div>
@@ -901,7 +923,8 @@ function pintarMetodo() {
     <li><strong>Datos nuevos cada vez.</strong> Los ${GEN.length} cálculos generan valores distintos en cada repaso: no puedes memorizar la respuesta, solo el método.</li>
     <li><strong>Mezcla.</strong> Cálculo, concepto y caso de campo de áreas distintas en una sola sesión, como en el trabajo real.</li>
     <li><strong>Foco.</strong> Cada semana un área rota al frente y tus dos áreas más débiles reciben refuerzo.</li>
-    <li><strong>Proyectos.</strong> Lo que haces en la semana queda como evidencia que puedes mostrar.</li></ul></section>
+    <li><strong>Proyectos.</strong> Lo que haces en la semana queda como evidencia que puedes mostrar.</li>
+    <li><strong>Actualidad diaria.</strong> Cada mañana la app recoge lo nuevo de revistas (IEEE, Elsevier, IET, MDPI, arXiv, Nature Energy) y de medios de energía de Perú, la región y el mundo. La «lectura del día» sale de tus áreas débiles; con «Estudiar con el Tutor» la lees, la discutes y queda en tus repasos.</li></ul></section>
   <section class="tarjeta"><h2>Cómo usar la IA sin perder criterio</h2><ul class="lista">
     <li>Pídele que te explique, te pregunte y te revise; no que decida por ti.</li>
     <li>Exige fórmulas, supuestos y fuentes. Verifica todo valor normativo en el texto oficial.</li>
@@ -914,6 +937,187 @@ function pintarMetodo() {
     <p class="aviso">Los valores normativos que aparecen en los ejercicios van como dato del enunciado. Antes de usarlos en un proyecto, verifícalos en la norma vigente (CNE Utilización, CNE Suministro y las que apliquen).</p></section>
   <section class="tarjeta"><h2>Contenido</h2><p>${GEN.length} generadores de cálculo, ${PREG.length} preguntas de concepto, ${CASOS.length} casos de campo y ${PROYECTOS.length} proyectos, en ${AREAS.length} áreas.</p></section>`;
 }
+
+/* ============================================================
+   ACTUALIDAD — revistas y noticias del día
+   actualidad.json lo deja cada mañana una tarea de GitHub
+   (herramientas/actualidad.py) leyendo los canales RSS de las
+   revistas y medios. Aquí solo se lee, se ordena y se estudia.
+   ============================================================ */
+let ACT = null, ACT_ERROR = "";
+const FILTRO = { tipo:"todo", area:"", noLeidos:false, q:"", n:30 };
+
+function ponerActualidad(d) {
+  if (!d || !Array.isArray(d.items) || !Array.isArray(d.fuentes)) { ACT_ERROR = "El archivo de actualidad no es válido."; return; }
+  const seguro = u => /^https?:\/\//i.test(u || "") ? u : "";
+  ACT = { generado:d.generado || "", fuentes:d.fuentes,
+    items:d.items.filter(a => a && a.id && a.titulo && seguro(a.url)).map(a => ({ ...a, areas:Array.isArray(a.areas) ? a.areas : [] })) };
+  ACT_ERROR = "";
+  if (vista === "inicio" || vista === "actualidad") pintar();
+}
+function cargarActualidad() {
+  if (!location.protocol.startsWith("http")) return;
+  fetch("actualidad.json", { cache:"no-cache" }).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+    .then(ponerActualidad, e => { ACT_ERROR = "No se pudo cargar la actualidad (" + e.message + ")."; if (vista === "actualidad") pintar(); });
+}
+function lect() { return E.lect || (E.lect = { leidos:{}, guardados:{} }); }
+function leido(id) { return !!lect().leidos[id]; }
+function guardado(id) { return !!lect().guardados[id]; }
+function fechaArt(a) { return (a.fecha || a.visto || "").slice(0, 10); }
+function diasDesde(fiso) {
+  if (!fiso) return 99;
+  const [y,m,d] = fiso.split("-").map(Number), [Y,M,D] = hoy().split("-").map(Number);
+  return Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(y, m - 1, d)) / 864e5);
+}
+function nombreFuente(id) { const f = ACT && ACT.fuentes.find(x => x.id === id); return f ? f.nombre : id; }
+
+/* Prioridad: lo reciente, tus áreas débiles y el foco de la semana, la investigación y lo que pasa en Perú. */
+function puntaje(a) {
+  const f0 = hoy(), debiles = areasDebiles().slice(0, 2), foco = areaDeLaSemana(f0);
+  let p = Math.max(0, 10 - diasDesde(fechaArt(a)));
+  if (a.areas.some(x => debiles.includes(x))) p += 3;
+  if (a.areas.includes(foco)) p += 2;
+  if (a.tipo === "investigacion") p += 2;
+  if (a.peru) p += 3;
+  if (leido(a.id)) p -= 100;
+  return p;
+}
+function novedades(n) {
+  if (!ACT) return [];
+  return ACT.items.filter(a => !leido(a.id)).map(a => [puntaje(a), a]).sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]);
+}
+function lecturaDelDia() {
+  if (!ACT) return null;
+  return ACT.items.filter(a => a.tipo === "investigacion" && !leido(a.id)).map(a => [puntaje(a), a]).sort((x, y) => y[0] - x[0]).map(x => x[1])[0] || null;
+}
+function leidosHoy() { const d = E.dias[hoy()]; return d && d.lecturas || 0; }
+
+function marcarLeido(id, si = true) {
+  const L = lect();
+  if (si && !L.leidos[id]) { L.leidos[id] = hoy(); const d = E.dias[hoy()] || (E.dias[hoy()] = { n:0, ok:0 }); d.lecturas = (d.lecturas || 0) + 1; }
+  if (!si) delete L.leidos[id];
+  const lim = sumarDias(hoy(), -90);
+  for (const k in L.leidos) if (L.leidos[k] < lim) delete L.leidos[k];
+  guardar();
+}
+function alternarGuardado(a) {
+  const L = lect();
+  if (L.guardados[a.id]) delete L.guardados[a.id];
+  else L.guardados[a.id] = { id:a.id, titulo:a.titulo, url:a.url, fuente:a.fuente, tipo:a.tipo, fecha:a.fecha, resumen:a.resumen, areas:a.areas, peru:!!a.peru, guardado:hoy() };
+  guardar();
+}
+function buscarArt(id) { return (ACT && ACT.items.find(a => a.id === id)) || lect().guardados[id] || null; }
+
+function promptArticulo(a) {
+  return `Quiero estudiar este ${a.tipo === "investigacion" ? "artículo científico" : "artículo de noticias"} con método:
+«${a.titulo}» — ${nombreFuente(a.fuente)}${a.fecha ? ", " + a.fecha.slice(0, 10) : ""}
+${a.url}
+${a.resumen ? "Resumen del canal: " + a.resumen : ""}
+
+1) Ábrelo con web_fetch. Si no puedes leer el texto completo (muro de pago), trabaja con el resumen y la información pública, y dime con claridad qué no pudiste leer.
+2) Explícamelo como ingeniero de campo: el problema, el método, el resultado clave con sus números y las limitaciones. Sin jerga innecesaria, con una analogía física si ayuda.
+3) Qué cambia en mi práctica en Perú y qué no. Lo normativo márcalo [VERIFICAR EN NORMA/DATASHEET/CAMPO].
+4) Hazme 3 preguntas de comprensión, de una en una, esperando mi respuesta, y corrígeme.
+5) Al final programa_repaso con los conceptos clave según cómo respondí y guarda_bitacora con este artículo como fuente.`;
+}
+function estudiar(a) {
+  marcarLeido(a.id);
+  preguntarIA(promptArticulo(a), "▶ Estudiar: " + a.titulo);
+}
+
+function etiquetasArt(a) {
+  return `<span class="etq ${a.tipo === "investigacion" ? "inv" : ""}">${a.tipo === "investigacion" ? "Investigación" : "Noticia"}</span>
+    ${a.peru ? `<span class="etq pe">Perú</span>` : ""}
+    ${a.areas.slice(0, 2).map(x => NOMBRE_AREA[x] ? `<span class="etq">${esc(NOMBRE_AREA[x])}</span>` : "").join(" ")}`;
+}
+function articuloHTML(a, corto) {
+  const le = leido(a.id), gu = guardado(a.id);
+  return `<article class="art ${le ? "leido" : ""}" data-art="${esc(a.id)}">
+    <div class="fila">${etiquetasArt(a)}<span class="peq">${esc(nombreFuente(a.fuente))}${fechaArt(a) ? " · " + esc(fechaArt(a)) : ""}</span></div>
+    <h4><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" data-abre="${esc(a.id)}">${esc(a.titulo)}</a></h4>
+    ${!corto && a.resumen ? `<p class="res">${esc(a.resumen)}</p>` : ""}
+    <div class="fila"><button class="mini prim" data-estudia="${esc(a.id)}">Estudiar con el Tutor</button>
+      ${corto ? "" : `<button class="mini" data-lee="${esc(a.id)}">${le ? "✓ Leído" : "Marcar leído"}</button>
+      <button class="mini" data-guarda="${esc(a.id)}">${gu ? "★ Guardado" : "☆ Guardar"}</button>`}</div></article>`;
+}
+function enlazarArticulos() {
+  const repintar = () => pintar();
+  document.querySelectorAll("[data-abre]").forEach(x => x.addEventListener("click", () => { marcarLeido(x.dataset.abre); setTimeout(repintar, 50); }));
+  document.querySelectorAll("[data-estudia]").forEach(x => x.onclick = () => { const a = buscarArt(x.dataset.estudia); if (a) estudiar(a); });
+  document.querySelectorAll("[data-lee]").forEach(x => x.onclick = () => { marcarLeido(x.dataset.lee, !leido(x.dataset.lee)); repintar(); });
+  document.querySelectorAll("[data-guarda]").forEach(x => x.onclick = () => { const a = buscarArt(x.dataset.guarda); if (a) { alternarGuardado(a); repintar(); } });
+}
+
+function tarjetaNovedades() {
+  if (!ACT || !ACT.items.length) return "";
+  const lec = lecturaDelDia(), resto = novedades(4).filter(a => !lec || a.id !== lec.id).slice(0, 3);
+  if (!lec && !resto.length) return `<section class="tarjeta"><div class="fila entre"><h3>Lo nuevo de hoy</h3><span class="etq">${leidosHoy()} leído(s) hoy</span></div>
+    <p>Estás al día con lo que trajeron las revistas y las noticias. <button class="mini" id="veract">Ver Actualidad</button></p></section>`;
+  return `<section class="tarjeta"><div class="fila entre"><h3>Lo nuevo de hoy</h3><span class="etq">${leidosHoy()} leído(s) hoy</span></div>
+    ${lec ? `<div class="destacado"><p class="peq"><strong>Lectura del día</strong> · elegida por tus áreas débiles y lo más reciente</p>${articuloHTML(lec, false)}</div>` : ""}
+    ${resto.map(a => articuloHTML(a, true)).join("")}
+    <button id="veract">Ver toda la actualidad</button></section>`;
+}
+
+function filtrar() {
+  const q = FILTRO.q.trim().toLowerCase();
+  let base = FILTRO.tipo === "guardados" ? Object.values(lect().guardados).map(a => ({ ...a, areas:a.areas || [] })) : (ACT ? ACT.items : []);
+  return base.filter(a =>
+    (FILTRO.tipo === "todo" || FILTRO.tipo === "guardados" || a.tipo === FILTRO.tipo) &&
+    (!FILTRO.area || a.areas.includes(FILTRO.area)) &&
+    (!FILTRO.noLeidos || !leido(a.id)) &&
+    (!q || (a.titulo + " " + (a.resumen || "") + " " + nombreFuente(a.fuente)).toLowerCase().includes(q)))
+    .sort((x, y) => fechaArt(y).localeCompare(fechaArt(x)));
+}
+
+function pintarActualidad() {
+  const fuentes = ACT ? ACT.fuentes : [], ok = fuentes.filter(x => x.ok).length;
+  const lista = filtrar(), vistos = lista.slice(0, FILTRO.n);
+  const chip = (v, t) => `<button class="mini ${FILTRO.tipo === v ? "activo" : ""}" data-tipo="${v}">${t}</button>`;
+  const cuando = ACT && ACT.generado ? new Date(ACT.generado).toLocaleString("es-PE", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" }) : "";
+  app.innerHTML = `<header><h1>Actualidad</h1>
+    <p class="sub">Revistas científicas y noticias de ingeniería eléctrica y energía, recogidas cada mañana de sus fuentes. Lee, guarda y estudia con el Tutor.</p>
+    <p class="peq">${ACT ? (cuando ? `Actualizado el ${esc(cuando)} · ${ok} de ${fuentes.length} fuentes respondieron` : "La primera recolección aún no corre.") : esc(ACT_ERROR || "Cargando…")}</p></header>
+  <section class="tarjeta">
+    <div class="chips">${chip("todo", "Todo")}${chip("investigacion", "Investigación")}${chip("noticia", "Noticias")}${chip("guardados", "★ Guardados (" + Object.keys(lect().guardados).length + ")")}</div>
+    <div class="fila"><select id="farea"><option value="">Todas las áreas</option>${AREAS.map(a => `<option value="${a.id}" ${FILTRO.area === a.id ? "selected" : ""}>${esc(a.nombre)}</option>`).join("")}</select>
+      <input type="text" id="fq" placeholder="Buscar (p. ej. BESS, relé, COES)" value="${esc(FILTRO.q)}">
+      <label class="peq"><input type="checkbox" id="fno" ${FILTRO.noLeidos ? "checked" : ""}> Solo no leídos</label></div>
+  </section>
+  <section class="tarjeta" id="lista">
+    ${vistos.length ? vistos.map(a => articuloHTML(a, false)).join("")
+      : `<p>${ACT && ACT.items.length ? "Nada coincide con el filtro." : "Aún no hay artículos guardados en la app. La tarea diaria los recoge cada mañana; mientras tanto, pide al Tutor un radar con búsqueda en Internet o abre las fuentes de abajo."}</p>`}
+    ${lista.length > vistos.length ? `<button id="mas">Ver más (${lista.length - vistos.length})</button>` : ""}
+  </section>
+  <section class="tarjeta"><h3>Radar con el Tutor</h3>
+    <p>El Tutor revisa estas fuentes, busca en Internet lo que falte, te resume lo importante para tu práctica y te pregunta para fijarlo.</p>
+    <button id="radar">Hacer el radar de hoy</button></section>
+  <section class="tarjeta"><details><summary><strong>Fuentes (${fuentes.length})</strong></summary>
+    <ul class="lista">${fuentes.map(x => `<li>${x.ok ? "✅" : x.error === "aún no consultada" ? "⏳" : "⚠️"} ${x.sitio ? `<a href="${esc(x.sitio)}" target="_blank" rel="noopener noreferrer">${esc(x.nombre)}</a>` : esc(x.nombre)}
+      <span class="peq">· ${x.tipo === "investigacion" ? "revista" : "noticias"}${x.ok ? " · " + x.n + " artículos" : x.error ? " · " + esc(x.error) : ""}</span></li>`).join("")}</ul>
+    <p class="peq">Los títulos y resúmenes son los que publica cada medio. Las revistas de pago pueden mostrar solo el resumen; el texto completo suele estar en la biblioteca de tu colegio o universidad.</p></details></section>`;
+  document.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { FILTRO.tipo = b.dataset.tipo; FILTRO.n = 30; pintarActualidad(); });
+  $("#farea").onchange = e => { FILTRO.area = e.target.value; pintarActualidad(); };
+  $("#fno").onchange = e => { FILTRO.noLeidos = e.target.checked; pintarActualidad(); };
+  $("#fq").oninput = e => { FILTRO.q = e.target.value; clearTimeout(pintarActualidad.t);
+    pintarActualidad.t = setTimeout(() => { pintarActualidad(); const i = $("#fq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  const m = $("#mas"); if (m) m.onclick = () => { FILTRO.n += 30; pintarActualidad(); };
+  $("#radar").onclick = () => window.TUTOR && TUTOR.mensajeRadar ? preguntarIA(TUTOR.mensajeRadar(), "▶ Radar de novedades de hoy") : preguntarIA("Hazme un radar de novedades de ingeniería eléctrica y energía de los últimos 30 días, con fuentes, fechas y enlaces.", "▶ Radar de novedades");
+  enlazarArticulos();
+}
+
+/* Para el Tutor IA (herramienta consultar_actualidad). */
+function actualidadParaTutor(x) {
+  if (!ACT || !ACT.items.length) return { articulos:[], aviso:"La app aún no tiene artículos recogidos: usa web_search." };
+  const max = x.max || 8;
+  const cand = ACT.items.filter(a => (!x.area || a.areas.includes(x.area)) && (!x.tipo || a.tipo === x.tipo));
+  const orden = cand.map(a => [puntaje(a), a]).sort((p, q) => q[0] - p[0]).map(p => p[1]);   // lo no leído primero
+  return { generado:ACT.generado, total_en_app:ACT.items.length,
+    articulos:orden.slice(0, max).map(a => ({ titulo:a.titulo, medio:nombreFuente(a.fuente), tipo:a.tipo, fecha:fechaArt(a), url:a.url,
+      resumen_del_canal:a.resumen, areas:a.areas, peru:!!a.peru, ya_leido:leido(a.id) })) };
+}
+
+cargarActualidad();
 
 ir("inicio");
 </script>
