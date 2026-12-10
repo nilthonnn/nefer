@@ -268,6 +268,15 @@ def tabla_resumen(datos: dict) -> str:
         estado = ("✅" + (f" (alternativa {f['canal']})" if f.get("canal") else "")) if f["ok"] else "❌ " + f["error"].replace("|", "/")
         filas.append(f"| {f['nombre']} | {f['tipo']} | {estado} | {f['n']} |")
     ok = sum(f["ok"] for f in datos["fuentes"])
+    items = datos["items"]
+    por_area = {k: sum(k in a["areas"] for a in items) for k in AREAS}
+    sin_area = [a for a in items if not a["areas"]]
+    peru = [a for a in items if a.get("peru")]
+    filas += ["", "#### Clasificación", "",
+              "Por área: " + ", ".join(f"{k} {n}" for k, n in sorted(por_area.items(), key=lambda x: -x[1])),
+              f"Sin área: {len(sin_area)} · Perú: {len(peru)} · sin fecha: {sum(not a['fecha'] for a in items)}", "",
+              "Perú: " + " · ".join(a["titulo"][:80] for a in peru[:10]), "",
+              "Sin área (muestra): " + " · ".join(a["titulo"][:80] for a in sin_area[:15])]
     return (f"### Actualidad · {ok}/{len(datos['fuentes'])} fuentes respondieron, "
             f"{len(datos['items'])} artículos guardados\n\n" + "\n".join(filas) + "\n")
 

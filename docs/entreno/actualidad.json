@@ -212,17 +212,6 @@
    "ultimo_ok": ""
   },
   {
-   "id": "energia-estrategica",
-   "nombre": "Energía Estratégica",
-   "tipo": "noticia",
-   "idioma": "es",
-   "sitio": "https://www.energiaestrategica.com/",
-   "ok": false,
-   "n": 0,
-   "error": "aún no consultada",
-   "ultimo_ok": ""
-  },
-  {
    "id": "periodico-energia",
    "nombre": "El Periódico de la Energía",
    "tipo": "noticia",
@@ -239,17 +228,6 @@
    "tipo": "noticia",
    "idioma": "es",
    "sitio": "https://energiminas.com/",
-   "ok": false,
-   "n": 0,
-   "error": "aún no consultada",
-   "ultimo_ok": ""
-  },
-  {
-   "id": "osinergmin",
-   "nombre": "Osinergmin · noticias",
-   "tipo": "noticia",
-   "idioma": "es",
-   "sitio": "https://www.gob.pe/institucion/osinergmin/noticias",
    "ok": false,
    "n": 0,
    "error": "aún no consultada",
