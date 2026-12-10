@@ -1,0 +1,18 @@
+{
+  "name": "Entreno Eléctrico — práctica diaria de ingeniería eléctrica",
+  "short_name": "Entreno IE",
+  "description": "Sesión diaria de 15 minutos para ingenieros electricistas: cálculos con datos nuevos cada día, criterio de campo, repaso espaciado, proyectos semanales y tutor con IA. Sin conexión.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14324A",
+  "theme_color": "#14324A",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

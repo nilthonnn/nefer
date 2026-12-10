@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Entreno Eléctrico · práctica diaria de ingeniería eléctrica</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14324A">
+<meta name="description" content="Sesión diaria de 15 minutos para ingenieros electricistas: cálculos con datos nuevos cada día, criterio de campo, repaso espaciado, proyectos semanales y tutor con IA.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  :root { color-scheme: light dark;
+          --papel:#F3F4F2; --tinta:#16191B; --tinta2:#4E5860; --tinta3:#7C878E;
+          --regla:#D6DCDA; --acento:#1E4B6B; --acento-suave:#E3ECF3; --tarjeta:#FFFFFF;
+          --bien:#1F7A4D; --bien-suave:#E2F2E9; --mal:#B3261E; --mal-suave:#FBE6E4;
+          --ambar:#B7791F; --calor0:#E6EAE8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --papel:#14181A; --tinta:#E7ECEB; --tinta2:#A3AFB4; --tinta3:#7E8B92;
+            --regla:#2F383D; --acento:#6FA8CE; --acento-suave:#1E2B35; --tarjeta:#1C2225;
+            --bien:#5CC48D; --bien-suave:#183226; --mal:#F08A80; --mal-suave:#3A1F1D;
+            --ambar:#E5B75A; --calor0:#232B2F; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--papel); color:var(--tinta);
+         font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+         padding:1.2rem 1rem 6rem; }
+  main { max-width:42rem; margin:0 auto; display:flex; flex-direction:column; gap:1.1rem; }
+  h1 { font-size:clamp(1.5rem,1.2rem+1.6vw,2.1rem); line-height:1.1; margin:0; text-wrap:balance; }
+  h2 { font-size:1.1rem; margin:0 0 .5rem; }
+  h3 { font-size:1rem; margin:0 0 .3rem; }
+  p { margin:.3rem 0; }
+  .sub { color:var(--tinta2); }
+  .peq { font-size:.86rem; color:var(--tinta2); }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--regla); border-radius:14px; padding:1rem 1.1rem; }
+  .fila { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+  .entre { justify-content:space-between; }
+  button, .boton { font:inherit; border:1px solid var(--regla); background:var(--tarjeta); color:var(--tinta);
+           border-radius:10px; padding:.6rem 1rem; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.prim, .boton.prim { background:var(--acento); color:#fff; border-color:var(--acento); font-weight:600; }
+  @media (prefers-color-scheme: dark) { button.prim, .boton.prim { color:#0E1A22; } }
+  button:disabled { opacity:.5; cursor:default; }
+  button.grande { width:100%; padding:1rem; font-size:1.1rem; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  .kpi { background:var(--tarjeta); border:1px solid var(--regla); border-radius:12px; padding:.7rem; text-align:center; }
+  .kpi b { display:block; font-size:1.5rem; line-height:1.1; }
+  .kpi span { font-size:.8rem; color:var(--tinta2); }
+  .area { display:grid; grid-template-columns:minmax(8rem,12rem) 1fr 3.2rem; gap:.6rem; align-items:center; margin:.35rem 0; font-size:.92rem; }
+  .barra { height:.7rem; background:var(--calor0); border-radius:99px; overflow:hidden; }
+  .barra i { display:block; height:100%; background:var(--acento); border-radius:99px; }
+  .etq { display:inline-block; font-size:.75rem; padding:.1rem .5rem; border-radius:99px; background:var(--acento-suave); color:var(--acento); font-weight:600; }
+  .etq.calc { background:#FFF3D6; color:#7A4F00; }
+  @media (prefers-color-scheme: dark) { .etq.calc { background:#3A2E12; color:#F2C66B; } }
+  .opcion { display:block; width:100%; text-align:left; margin:.4rem 0; padding:.75rem .9rem; }
+  .opcion:disabled { opacity:1; }
+  .opcion.ok { border-color:var(--bien); background:var(--bien-suave); }
+  .opcion.no { border-color:var(--mal); background:var(--mal-suave); }
+  .enun { font-size:1.06rem; }
+  input[type=text], input[type=time], select, textarea { font:inherit; padding:.6rem .7rem; border:1px solid var(--regla);
+           border-radius:10px; background:var(--papel); color:var(--tinta); }
+  input.resp { width:11rem; font-size:1.1rem; }
+  .veredicto { border-radius:12px; padding:.8rem 1rem; margin-top:.8rem; }
+  .veredicto.ok { background:var(--bien-suave); border:1px solid var(--bien); }
+  .veredicto.no { background:var(--mal-suave); border:1px solid var(--mal); }
+  .pasos { margin:.4rem 0 0; padding-left:1.2rem; font-family:ui-monospace, "Cascadia Mono", Menlo, monospace; font-size:.88rem; }
+  .progreso { height:.4rem; background:var(--calor0); border-radius:99px; overflow:hidden; }
+  .progreso i { display:block; height:100%; background:var(--ambar); }
+  .calor { display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; gap:3px; justify-content:start; }
+  .calor i { width:13px; height:13px; border-radius:3px; background:var(--calor0); display:block; }
+  .calor i.n1 { background:#9CC3DD; } .calor i.n2 { background:#4F8DB8; } .calor i.n3 { background:#1E4B6B; }
+  @media (prefers-color-scheme: dark) { .calor i.n1 { background:#24465C; } .calor i.n2 { background:#3D7499; } .calor i.n3 { background:#6FA8CE; } }
+  nav.pie { position:fixed; left:0; right:0; bottom:0; background:var(--tarjeta); border-top:1px solid var(--regla);
+            display:flex; justify-content:center; gap:.2rem; padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom)); z-index:5; }
+  nav.pie button { border:none; background:none; font-size:.82rem; padding:.45rem .7rem; color:var(--tinta2); border-radius:8px; }
+  nav.pie button.activo { color:var(--acento); background:var(--acento-suave); font-weight:700; }
+  ul.lista { padding-left:1.1rem; margin:.3rem 0; }
+  ul.lista li { margin:.25rem 0; }
+  details { margin:.4rem 0; }
+  summary { cursor:pointer; font-weight:600; }
+  .aviso { border-left:4px solid var(--ambar); padding:.5rem .8rem; background:var(--tarjeta); border-radius:6px; font-size:.92rem; }
+  .oculto { display:none !important; }
+  .chk { display:flex; gap:.5rem; align-items:flex-start; margin:.3rem 0; }
+  .toast { position:fixed; left:50%; bottom:5rem; transform:translateX(-50%); background:var(--tinta); color:var(--papel);
+           padding:.6rem 1rem; border-radius:10px; font-size:.9rem; z-index:9; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="pie" id="nav">
+  <button data-v="inicio">Hoy</button>
+  <button data-v="practica">Práctica</button>
+  <button data-v="progreso">Progreso</button>
+  <button data-v="proyectos">Proyectos</button>
+  <button data-v="metodo">Método</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   Entreno Eléctrico — práctica diaria para ingenieros electricistas
+   Todo corre en el equipo. El progreso se guarda en localStorage.
+   ============================================================ */
+
+const AREAS = [
+  { id:"fund",   nombre:"Circuitos y fundamentos" },
+  { id:"bt",     nombre:"Instalaciones y conductores" },
+  { id:"prot",   nombre:"Protecciones y cortocircuito" },
+  { id:"tierra", nombre:"Puesta a tierra y seguridad" },
+  { id:"maq",    nombre:"Motores y transformadores" },
+  { id:"cal",    nombre:"Calidad de energía y FP" },
+  { id:"gen",    nombre:"Grupos, transferencia y FV" },
+  { id:"pru",    nombre:"Pruebas y mantenimiento" },
+  { id:"prof",   nombre:"Práctica profesional" },
+  { id:"ia",     nombre:"IA y herramientas digitales" },
+];
+const NOMBRE_AREA = Object.fromEntries(AREAS.map(a => [a.id, a.nombre]));
+
+/* ---------- utilidades numéricas ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+const entre = (r, a, b, paso = 1) => a + paso * Math.floor(r() * (Math.floor((b - a) / paso) + 1));
+const R3 = Math.sqrt(3);
+// Coma decimal y espacio fino de miles: «1 234,5». Sin depender del idioma del equipo.
+function f(x, d = 2) { return Number(x).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: d })
+  .replace(/,/g, "\u202F").replace(".", ","); }
+// Acepta «134,2», «134.2», «1 234,5», «1.234,5» y «1,234.5». Un solo separador es siempre decimal.
+function leerNumero(s) {
+  s = String(s).trim().replace(/[\s\u202F\u00A0]/g, "");
+  const punto = s.lastIndexOf("."), coma = s.lastIndexOf(",");
+  if (punto >= 0 && coma >= 0) { const dec = punto > coma ? "." : ","; const mil = dec === "." ? "," : ".";
+    s = s.split(mil).join("").replace(dec, "."); }
+  else if ((s.match(/[.,]/g) || []).length > 1) s = s.replace(/[.,]/g, "");
+  else s = s.replace(",", ".");
+  const x = Number(s); return s === "" || !isFinite(x) ? null : x;
+}
+
+/* ============================================================
+   GENERADORES DE CÁLCULO — datos nuevos en cada repaso.
+   Cada uno devuelve: enunciado, respuesta, unidad, pasos.
+   Las constantes normativas no se inventan: si un cálculo
+   depende de un criterio, el criterio va en el enunciado.
+   ============================================================ */
+const STD_IN = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630,800,1000,1250,1600];
+const RHO_CU = 0.0175;
+
+const GEN = [
+  { id:"i3f", area:"fund", titulo:"Corriente de una carga trifásica", gen(r) {
+    const P = pick(r,[15,22,30,45,55,75,90,110,150,200]), V = pick(r,[220,380,400,440,460]), fp = pick(r,[0.8,0.85,0.88,0.9,0.92,0.95]);
+    const I = P*1000/(R3*V*fp);
+    return { enun:`Una carga trifásica equilibrada consume ${P} kW a ${V} V con factor de potencia ${f(fp)}. ¿Cuál es la corriente de línea?`,
+      resp:I, unidad:"A", pasos:["I = P / (√3 · V · fp)", `I = ${f(P*1000,0)} / (1,732 · ${V} · ${f(fp)}) = ${f(I,1)} A`] }; } },
+  { id:"triangulo", area:"fund", titulo:"Triángulo de potencias", gen(r) {
+    const P = entre(r,20,400,5), Q = entre(r,10,300,5); const S = Math.hypot(P,Q);
+    return { enun:`Un tablero mide P = ${P} kW y Q = ${Q} kvar (inductivo). ¿Cuál es la potencia aparente S?`,
+      resp:S, unidad:"kVA", pasos:["S = √(P² + Q²)", `S = √(${P}² + ${Q}²) = ${f(S,1)} kVA`, `fp = P/S = ${f(P/S,3)}`] }; } },
+  { id:"zrl", area:"fund", titulo:"Circuito RL serie a 60 Hz", gen(r) {
+    const V = pick(r,[120,220,230]), R = entre(r,5,40), L = entre(r,20,150,5); const XL = 2*Math.PI*60*L/1000, Z = Math.hypot(R,XL), I = V/Z;
+    return { enun:`Un circuito serie de R = ${R} Ω y L = ${L} mH se conecta a ${V} V, 60 Hz. ¿Qué corriente circula?`,
+      resp:I, unidad:"A", pasos:["X_L = 2π·f·L", `X_L = 2π·60·${f(L/1000,3)} = ${f(XL,2)} Ω`, `Z = √(R² + X_L²) = ${f(Z,2)} Ω`, `I = V/Z = ${V}/${f(Z,2)} = ${f(I,2)} A`, `Ángulo: la corriente atrasa ${f(Math.atan(XL/R)*180/Math.PI,1)}°`] }; } },
+  { id:"dv3f", area:"bt", titulo:"Caída de tensión trifásica", gen(r) {
+    const I = entre(r,20,180,5), L = entre(r,30,250,10), S = pick(r,[10,16,25,35,50,70,95].filter(s => I/s >= 1.5 && I/s <= 6)), cos = pick(r,[0.85,0.9,0.95]), V = 380;
+    const dV = R3*I*L*RHO_CU*cos/S, pct = dV/V*100;
+    return { enun:`Alimentador trifásico de cobre a ${V} V: I = ${I} A, longitud ${L} m, sección ${S} mm², cos φ = ${f(cos)}. Con ρ = 0,0175 Ω·mm²/m y despreciando la reactancia, ¿cuál es la caída de tensión en %?`,
+      resp:pct, unidad:"%", pasos:["ΔV = √3 · I · L · ρ · cos φ / S", `ΔV = 1,732 · ${I} · ${L} · 0,0175 · ${f(cos)} / ${S} = ${f(dV,2)} V`, `ΔV% = ${f(dV,2)} / ${V} · 100 = ${f(pct,2)} %`, "Compárala con el límite que fija el proyecto y la norma aplicable. Para tramos largos con secciones grandes, la reactancia ya no es despreciable."] }; } },
+  { id:"dv1f", area:"bt", titulo:"Caída de tensión monofásica", gen(r) {
+    const I = entre(r,6,40), L = entre(r,15,90,5), S = pick(r,[2.5,4,6,10,16]), V = 220;
+    const dV = 2*I*L*RHO_CU/S, pct = dV/V*100;
+    return { enun:`Circuito monofásico de cobre a ${V} V, carga resistiva de ${I} A a ${L} m del tablero, conductor de ${f(S,1)} mm². Con ρ = 0,0175 Ω·mm²/m, ¿cuál es la caída de tensión en %?`,
+      resp:pct, unidad:"%", pasos:["ΔV = 2 · I · L · ρ / S   (ida y vuelta, cos φ = 1)", `ΔV = 2 · ${I} · ${L} · 0,0175 / ${f(S,1)} = ${f(dV,2)} V`, `ΔV% = ${f(dV,2)} / ${V} · 100 = ${f(pct,2)} %`] }; } },
+  { id:"ampreq", area:"bt", titulo:"Capacidad requerida con factores de corrección", gen(r) {
+    const Ib = entre(r,30,250,5), Ft = pick(r,[0.82,0.87,0.91,0.94]), Fa = pick(r,[0.7,0.8,0.65,0.75]);
+    const Iz = Ib/(Ft*Fa);
+    return { enun:`Un circuito tiene una corriente de diseño de ${Ib} A. Por temperatura ambiente el factor es ${f(Ft)} y por agrupamiento ${f(Fa)}. ¿Qué capacidad mínima de tabla (en condiciones de referencia) debe tener el conductor?`,
+      resp:Iz, unidad:"A", pasos:["I_tabla ≥ I_b / (F_t · F_a)", `I_tabla ≥ ${Ib} / (${f(Ft)} · ${f(Fa)}) = ${f(Iz,1)} A`, "Con ese valor entras a la tabla del fabricante o de la norma y eliges la sección inmediata superior."] }; } },
+  { id:"md", area:"bt", titulo:"Máxima demanda y corriente del alimentador", gen(r) {
+    const CI = entre(r,40,300,5), fd = pick(r,[0.5,0.6,0.65,0.7,0.75,0.8]), fp = 0.9, V = 380;
+    const MD = CI*fd, I = MD*1000/(R3*V*fp);
+    return { enun:`Un edificio tiene ${CI} kW de carga instalada y un factor de demanda global de ${f(fd)}. Con fp 0,9 a ${V} V trifásico, ¿qué corriente debe llevar el alimentador?`,
+      resp:I, unidad:"A", pasos:["MD = CI · fd", `MD = ${CI} · ${f(fd)} = ${f(MD,1)} kW`, "I = MD / (√3 · V · fp)", `I = ${f(MD*1000,0)} / (1,732 · ${V} · 0,9) = ${f(I,1)} A`] }; } },
+  { id:"icctr", area:"prot", titulo:"Cortocircuito en bornes de un transformador", gen(r) {
+    const S = pick(r,[100,160,250,315,400,500,630,800,1000,1250,1600]), V = pick(r,[380,400,440,460]), uk = pick(r,[4,4.5,5,5.5,6]);
+    const In = S*1000/(R3*V), Icc = In/(uk/100)/1000;
+    return { enun:`Transformador de ${S} kVA, secundario ${V} V, u_k = ${f(uk,1)} %. Suponiendo red aguas arriba de potencia infinita, ¿cuál es la corriente de cortocircuito trifásica en bornes de BT?`,
+      resp:Icc, unidad:"kA", pasos:["I_n = S / (√3 · V)", `I_n = ${f(S*1000,0)} / (1,732 · ${V}) = ${f(In,0)} A`, "I_cc = I_n / u_k", `I_cc = ${f(In,0)} / ${f(uk/100,3)} = ${f(Icc,2)} kA`, "Es un valor por exceso (red infinita): sirve para verificar que la capacidad de ruptura de los interruptores principales alcance."] }; } },
+  { id:"interruptor", area:"prot", titulo:"Calibre normalizado del interruptor", gen(r) {
+    const Ib = entre(r,12,420,1), k = 1.25, req = Ib*k; const In = STD_IN.find(x => x >= req - 1e-9);
+    return { enun:`El criterio del proyecto pide que el interruptor sea al menos el 125 % de la corriente de una carga continua de ${Ib} A. Con la serie normalizada ${STD_IN.slice(2,20).join(", ")} A…, ¿qué calibre eliges?`,
+      resp:In, unidad:"A", tol:0, pasos:[`I_mín = 1,25 · ${Ib} = ${f(req,1)} A`, `El calibre normalizado inmediato superior es ${In} A.`, "Luego compruebas que el conductor quede protegido: I_n del interruptor ≤ capacidad corregida del conductor."] }; } },
+  { id:"rvarilla", area:"tierra", titulo:"Resistencia de una varilla de tierra", gen(r) {
+    const rho = pick(r,[30,50,80,100,150,200,300,500]), L = pick(r,[1.5,2.4,3.0]), dmm = pick(r,[15.9,19.1]);
+    const a = dmm/2000, R = rho/(2*Math.PI*L)*(Math.log(4*L/a)-1);
+    return { enun:`Una varilla vertical de ${f(L,1)} m y ${f(dmm,1)} mm de diámetro se hinca en un terreno de resistividad ${rho} Ω·m (uniforme). Con la fórmula de Dwight, ¿cuál es su resistencia a tierra?`,
+      resp:R, unidad:"Ω", pasos:["R = ρ / (2π·L) · [ln(4L/a) − 1],  a = radio", `R = ${rho} / (2π·${f(L,1)}) · [ln(4·${f(L,1)}/${f(a,5)}) − 1]`, `R = ${f(R,1)} Ω`, "Duplicar la longitud baja mucho más la resistencia que duplicar el diámetro. Si no alcanzas el valor exigido: más varillas espaciadas, mejorar el terreno o malla."] }; } },
+  { id:"cuerpo", area:"tierra", titulo:"Corriente a través del cuerpo", gen(r) {
+    const V = pick(r,[110,220,230]), Rc = pick(r,[1000,1500,2000]), Rz = pick(r,[0,500,1000,3000]);
+    const I = V/(Rc+Rz)*1000;
+    return { enun:`Una persona toca una masa energizada a ${V} V respecto a tierra. Estima la corriente por el cuerpo con resistencia del cuerpo ${Rc} Ω y resistencia de calzado y piso ${Rz} Ω.`,
+      resp:I, unidad:"mA", pasos:["I = V / (R_cuerpo + R_calzado/piso)", `I = ${V} / (${Rc} + ${Rz}) = ${f(I,1)} mA`, "Decenas de mA pueden causar fibrilación ventricular en tiempos cortos: por eso el diferencial de 30 mA y una puesta a tierra efectiva."] }; } },
+  { id:"intr", area:"maq", titulo:"Corriente nominal de un transformador", gen(r) {
+    const S = pick(r,[50,75,100,160,250,400,630,1000]), V2 = pick(r,[220,380,400,440,460]), V1 = pick(r,[10000,13200,22900]);
+    const I2 = S*1000/(R3*V2), I1 = S*1000/(R3*V1);
+    return { enun:`Un transformador trifásico de ${S} kVA, ${f(V1/1000,1)} kV / ${V2} V. ¿Cuál es la corriente nominal del lado de baja tensión?`,
+      resp:I2, unidad:"A", pasos:["I_n = S / (√3 · V)", `I_BT = ${f(S*1000,0)} / (1,732 · ${V2}) = ${f(I2,1)} A`, `(lado AT: ${f(I1,2)} A)`] }; } },
+  { id:"imotor", area:"maq", titulo:"Corriente nominal de un motor", gen(r) {
+    const P = pick(r,[5.5,7.5,11,15,18.5,22,30,37,45,55,75,90]), V = pick(r,[380,440,460]), eta = pick(r,[0.88,0.9,0.92,0.94]), fp = pick(r,[0.82,0.85,0.86,0.88]);
+    const I = P*1000/(R3*V*eta*fp);
+    return { enun:`Motor de inducción de ${f(P,1)} kW (potencia en el eje), ${V} V, rendimiento ${f(eta)} y fp ${f(fp)}. ¿Qué corriente absorbe a plena carga?`,
+      resp:I, unidad:"A", pasos:["La potencia de placa es mecánica: P_eléctrica = P_eje / η", "I = P_eje / (√3 · V · η · fp)", `I = ${f(P*1000,0)} / (1,732 · ${V} · ${f(eta)} · ${f(fp)}) = ${f(I,1)} A`, "Siempre que tengas la placa, usa la corriente de placa: la fórmula es para verificar o anticipar."] }; } },
+  { id:"desliz", area:"maq", titulo:"Velocidad síncrona y deslizamiento", gen(r) {
+    const p = pick(r,[2,4,6,8]), ns = 120*60/p, n = Math.round(ns*(1 - pick(r,[0.015,0.02,0.025,0.03,0.04,0.05])));
+    const s = (ns-n)/ns*100;
+    return { enun:`Un motor de ${p} polos a 60 Hz gira a ${n} rpm con carga. ¿Cuál es su deslizamiento en %?`,
+      resp:s, unidad:"%", pasos:["n_s = 120 · f / p", `n_s = 120 · 60 / ${p} = ${ns} rpm`, "s = (n_s − n) / n_s", `s = (${ns} − ${n}) / ${ns} = ${f(s,2)} %`] }; } },
+  { id:"ydelta", area:"maq", titulo:"Arranque estrella-triángulo", gen(r) {
+    const In = entre(r,20,180,2), k = pick(r,[6,6.5,7,7.5]); const Id = In*k, Iy = Id/3;
+    return { enun:`Un motor de ${In} A nominales tiene una corriente de arranque directo de ${f(k,1)} · I_n. ¿Qué corriente de línea toma al arrancar en estrella-triángulo?`,
+      resp:Iy, unidad:"A", pasos:[`I_arranque directo = ${f(k,1)} · ${In} = ${f(Id,0)} A`, "En estrella cada devanado recibe V/√3 → la corriente de línea y el par bajan a 1/3", `I_Y = ${f(Id,0)} / 3 = ${f(Iy,0)} A`, "Ojo: el par también cae a 1/3. Si la carga necesita par de arranque alto, el motor no acelera."] }; } },
+  { id:"perdtr", area:"maq", titulo:"Pérdidas de un transformador a carga parcial", gen(r) {
+    const P0 = pick(r,[0.6,0.9,1.1,1.4,1.8]), Pcc = pick(r,[4,6,8,10,12]), c = pick(r,[0.4,0.5,0.6,0.75,0.9]);
+    const P = P0 + Pcc*c*c;
+    return { enun:`Un transformador tiene pérdidas en vacío de ${f(P0,1)} kW y pérdidas en carga nominales de ${f(Pcc,1)} kW. ¿Cuáles son sus pérdidas totales cuando trabaja al ${f(c*100,0)} % de su potencia nominal?`,
+      resp:P, unidad:"kW", pasos:["P = P₀ + P_cc · (S/S_n)²", `P = ${f(P0,1)} + ${f(Pcc,1)} · ${f(c,2)}² = ${f(P,2)} kW`, "Las pérdidas en vacío no dependen de la carga: un transformador sobredimensionado pierde energía todo el año."] }; } },
+  { id:"qc", area:"cal", titulo:"Banco de condensadores para corregir el FP", gen(r) {
+    const P = entre(r,50,800,10), fp1 = pick(r,[0.7,0.72,0.75,0.78,0.8,0.82]), fp2 = pick(r,[0.92,0.95,0.96,0.98]);
+    const t1 = Math.tan(Math.acos(fp1)), t2 = Math.tan(Math.acos(fp2)), Qc = P*(t1-t2);
+    return { enun:`Una planta demanda ${P} kW con fp ${f(fp1)}. ¿Cuántos kvar de condensadores necesita para llegar a fp ${f(fp2)}?`,
+      resp:Qc, unidad:"kvar", pasos:["Q_c = P · (tan φ₁ − tan φ₂)", `tan φ₁ = ${f(t1,3)},  tan φ₂ = ${f(t2,3)}`, `Q_c = ${P} · (${f(t1,3)} − ${f(t2,3)}) = ${f(Qc,1)} kvar`, "Antes de instalar, mide armónicos: un banco puede entrar en resonancia con la red."] }; } },
+  { id:"ifp", area:"cal", titulo:"Corriente liberada al corregir el FP", gen(r) {
+    const I1 = entre(r,80,600,10), fp1 = pick(r,[0.7,0.75,0.8]), fp2 = pick(r,[0.95,0.97,0.98]);
+    const I2 = I1*fp1/fp2;
+    return { enun:`Un alimentador lleva ${I1} A con fp ${f(fp1)}. Si se compensa a fp ${f(fp2)} sin cambiar la potencia activa, ¿qué corriente llevará?`,
+      resp:I2, unidad:"A", pasos:["Con P y V constantes: I · fp = constante", `I₂ = I₁ · fp₁ / fp₂ = ${I1} · ${f(fp1)} / ${f(fp2)} = ${f(I2,1)} A`, `Se libera ${f((1-I2/I1)*100,1)} % de corriente; las pérdidas I²R bajan ${f((1-(I2/I1)**2)*100,1)} %.`] }; } },
+  { id:"perdlinea", area:"cal", titulo:"Pérdidas Joule en un alimentador", gen(r) {
+    const I = entre(r,50,300,10), L = entre(r,50,400,10), S = pick(r,[35,50,70,95,120,150]);
+    const R = RHO_CU*L/S, P = 3*I*I*R;
+    return { enun:`Alimentador trifásico de cobre de ${L} m y ${S} mm² por fase, con ${I} A. Con ρ = 0,0175 Ω·mm²/m, ¿cuántos watts se pierden en calor?`,
+      resp:P, unidad:"W", pasos:["R_fase = ρ · L / S", `R = 0,0175 · ${L} / ${S} = ${f(R,4)} Ω`, "P = 3 · I² · R", `P = 3 · ${I}² · ${f(R,4)} = ${f(P,0)} W`] }; } },
+  { id:"genkva", area:"gen", titulo:"Potencia de placa de un grupo en altura", gen(r) {
+    const kW = entre(r,40,400,10), fp = 0.8, m = pick(r,[10,15,20,25]), h = pick(r,[2300,2800,3400,3800,4300]), d = pick(r,[3,3.5,4]);
+    const kva0 = kW/fp*(1+m/100), red = d*(h-1000)/300/100, kva = kva0/(1-red);
+    return { enun:`Debes alimentar ${kW} kW a fp 0,8 con un margen de reserva del ${m} %. El grupo irá a ${h} m s. n. m. y el fabricante indica un derrateo de ${f(d,1)} % por cada 300 m sobre 1000 m. ¿Qué potencia de placa (kVA, a nivel del mar) necesitas como mínimo?`,
+      resp:kva, unidad:"kVA", pasos:[`kVA en sitio = ${kW} / 0,8 · (1 + ${m}/100) = ${f(kva0,1)} kVA`, `Derrateo = ${f(d,1)} % · (${h} − 1000) / 300 = ${f(red*100,1)} %`, `kVA de placa = ${f(kva0,1)} / (1 − ${f(red,3)}) = ${f(kva,1)} kVA`, "Luego eliges el modelo comercial superior y verificas el arranque del motor más grande (caída de tensión transitoria)."] }; } },
+  { id:"autonomia", area:"gen", titulo:"Autonomía de un grupo electrógeno", gen(r) {
+    const T = pick(r,[200,300,400,500,800,1000]), util = pick(r,[0.9,0.95]), c = entre(r,8,65,1);
+    const h = T*util/c;
+    return { enun:`Un grupo tiene un tanque de ${T} L, del que se aprovecha el ${f(util*100,0)} %. A la carga actual consume ${c} L/h según la curva del fabricante. ¿Cuántas horas de autonomía tiene?`,
+      resp:h, unidad:"h", pasos:["t = V_útil / consumo", `t = ${T} · ${f(util)} / ${c} = ${f(h,1)} h`] }; } },
+  { id:"fv", area:"gen", titulo:"Número de paneles fotovoltaicos", gen(r) {
+    const E = entre(r,2000,15000,500), Wp = pick(r,[450,500,550,600]), HSP = pick(r,[4,4.5,5,5.5,6]), PR = pick(r,[0.7,0.75,0.8]);
+    const n = Math.ceil(E/(Wp*HSP*PR));
+    return { enun:`Una carga consume ${f(E,0)} Wh/día. Con paneles de ${Wp} Wp, ${f(HSP,1)} horas solares pico y un rendimiento global del sistema (PR) de ${f(PR)}, ¿cuántos paneles necesitas (número entero)?`,
+      resp:n, unidad:"paneles", tol:0, pasos:["N = E / (Wp · HSP · PR)", `N = ${f(E,0)} / (${Wp} · ${f(HSP,1)} · ${f(PR)}) = ${f(E/(Wp*HSP*PR),2)}`, `Redondeas hacia arriba: ${n} paneles`] }; } },
+  { id:"bateria", area:"gen", titulo:"Capacidad de un banco de baterías", gen(r) {
+    const E = entre(r,1500,12000,500), dias = pick(r,[1,2,3]), V = pick(r,[12,24,48]), DoD = pick(r,[0.5,0.8,0.9]);
+    const Ah = E*dias/(V*DoD);
+    return { enun:`Un sistema aislado consume ${f(E,0)} Wh/día y debe tener ${dias} día(s) de autonomía. Banco a ${V} V con profundidad de descarga admisible de ${f(DoD*100,0)} %. ¿Qué capacidad necesitas (despreciando pérdidas)?`,
+      resp:Ah, unidad:"Ah", pasos:["C = E · días / (V · DoD)", `C = ${f(E,0)} · ${dias} / (${V} · ${f(DoD)}) = ${f(Ah,0)} Ah`, "En la práctica sumas pérdidas del inversor y corrección por temperatura."] }; } },
+  { id:"disp", area:"pru", titulo:"Disponibilidad de un equipo", gen(r) {
+    const MTBF = entre(r,150,2500,50), MTTR = entre(r,2,48,1);
+    const A = MTBF/(MTBF+MTTR)*100;
+    return { enun:`Un grupo electrógeno tiene MTBF = ${MTBF} h y MTTR = ${MTTR} h. ¿Cuál es su disponibilidad inherente?`,
+      resp:A, unidad:"%", pasos:["A = MTBF / (MTBF + MTTR)", `A = ${MTBF} / (${MTBF} + ${MTTR}) = ${f(A,2)} %`, "Para subirla: menos fallas (MTBF) o reparaciones más rápidas (repuestos, diagnóstico, MTTR)."] }; } },
+  { id:"ip", area:"pru", titulo:"Índice de polarización", gen(r) {
+    const R1 = entre(r,20,900,10), k = pick(r,[1.1,1.4,1.8,2.2,2.8,3.5]); const R10 = Math.round(R1*k);
+    const IP = R10/R1;
+    return { enun:`En una prueba de aislamiento a un motor se lee ${R1} MΩ al minuto y ${R10} MΩ a los 10 minutos. ¿Cuál es el índice de polarización?`,
+      resp:IP, unidad:"", pasos:["IP = R₁₀ / R₁", `IP = ${R10} / ${R1} = ${f(IP,2)}`, "IEEE 43 recomienda IP ≥ 2,0 para aislamientos clase B, F y H. Un IP bajo sugiere humedad o contaminación."] }; } },
+  { id:"costo", area:"prof", titulo:"Costo de energía de una carga", gen(r) {
+    const P = pick(r,[5.5,11,15,22,37,55]), h = entre(r,6,24,2), d = pick(r,[26,30]), t = pick(r,[0.45,0.52,0.6,0.68]), carga = pick(r,[0.6,0.75,0.9]);
+    const E = P*carga*h*d, C = E*t;
+    return { enun:`Una bomba de ${f(P,1)} kW trabaja al ${f(carga*100,0)} % de carga, ${h} h/día, ${d} días al mes. Con energía a S/ ${f(t)} por kWh, ¿cuánto cuesta al mes (sin cargos fijos)?`,
+      resp:C, unidad:"S/", pasos:["E = P · carga · h · días", `E = ${f(P,1)} · ${f(carga)} · ${h} · ${d} = ${f(E,0)} kWh`, `Costo = ${f(E,0)} · ${f(t)} = S/ ${f(C,2)}`] }; } },
+  { id:"iaverif", area:"ia", titulo:"Verifica la cifra que te dio la IA", gen(r) {
+    const S = pick(r,[250,400,630,1000]), V = pick(r,[380,400,440]), uk = pick(r,[4,5,6]);
+    const In = S*1000/(R3*V), Icc = In/(uk/100)/1000, falso = Icc*pick(r,[R3,1/R3,0.1,10]);
+    return { enun:`Un asistente de IA te dice: «la corriente de cortocircuito en bornes de BT de un transformador de ${S} kVA, ${V} V, u_k ${uk} % es ${f(falso,2)} kA». Calcula tú el valor correcto (red infinita aguas arriba).`,
+      resp:Icc, unidad:"kA", pasos:[`I_n = ${f(S*1000,0)} / (1,732 · ${V}) = ${f(In,0)} A`, `I_cc = I_n / u_k = ${f(In,0)} / ${f(uk/100,2)} = ${f(Icc,2)} kA`, `La IA se equivocó en un factor de ${f(falso/Icc,3)}: error típico de √3, de unidades o de decimales. Nunca copies una cifra sin un orden de magnitud propio.`] }; } },
+];
+
+/* ============================================================
+   PREGUNTAS DE CONCEPTO Y CASOS DE CAMPO
+   ok = índice de la respuesta correcta (las opciones se barajan).
+   ============================================================ */
+const PREG = [
+  // ---- fundamentos
+  { id:"f1", area:"fund", p:"En un sistema trifásico equilibrado conectado en estrella, la tensión de línea respecto a la de fase es:", o:["√3 veces mayor y desfasada 30°","Igual en módulo, desfasada 120°","3 veces mayor y en fase","√2 veces mayor"], ok:0, e:"V_L = √3 · V_F, con 30° de desfase. 380 V entre fases corresponden a 220 V fase-neutro." },
+  { id:"f2", area:"fund", p:"Una carga con fp 0,8 inductivo. ¿Qué ocurre con la corriente respecto a la tensión?", o:["Atrasa unos 36,9°","Adelanta unos 36,9°","Atrasa 53,1°","Está en fase"], ok:0, e:"φ = arccos 0,8 = 36,87°. Inductivo: la corriente atrasa." },
+  { id:"f3", area:"fund", p:"En un sistema 3F+N con cargas desequilibradas, la corriente del neutro es:", o:["La suma fasorial de las corrientes de fase","La suma aritmética de las corrientes de fase","Siempre cero","El promedio de las corrientes de fase"], ok:0, e:"Es la suma vectorial. Con cargas equilibradas lineales vale cero; con desequilibrio o armónicos triples, no." },
+  { id:"f4", area:"fund", p:"En un circuito RLC serie en resonancia:", o:["La impedancia es mínima e igual a R","La impedancia es máxima","La corriente es mínima","X_L = 0"], ok:0, e:"X_L = X_C se cancelan; Z = R y la corriente es máxima. En condensadores de compensación con armónicos esto puede ser peligroso." },
+  { id:"f5", area:"fund", p:"La potencia reactiva:", o:["No produce trabajo útil, pero ocupa capacidad de conductores y transformadores","No circula por los conductores","Se mide en kW","Solo existe en circuitos de corriente continua"], ok:0, e:"La reactiva va y viene entre fuente y carga, carga corriente y produce pérdidas I²R." },
+  // ---- instalaciones
+  { id:"b1", area:"bt", p:"¿Cuál de estos factores NO afecta la capacidad de corriente de un conductor?", o:["El color del aislamiento","La temperatura ambiente","El agrupamiento con otros circuitos","El método de instalación (ducto, bandeja, enterrado)"], ok:0, e:"La capacidad depende de cómo se disipa el calor: temperatura, agrupamiento, instalación y tipo de aislamiento (su temperatura máxima), no su color." },
+  { id:"b2", area:"bt", p:"Si duplicas la longitud de un alimentador con la misma corriente y sección, la caída de tensión:", o:["Se duplica","Se reduce a la mitad","Se cuadruplica","No cambia"], ok:0, e:"ΔV es proporcional a L · I / S." },
+  { id:"b3", area:"bt", p:"¿Por qué un conductor que soporta la corriente sin calentarse puede igual ser incorrecto?", o:["Porque en tramos largos la caída de tensión puede superar el límite","Porque los conductores gruesos se calientan más","Porque la caída de tensión no depende de la longitud","Porque el interruptor no lo permite"], ok:0, e:"Se dimensiona por capacidad, por caída de tensión y por cortocircuito; manda el más exigente." },
+  { id:"b4", area:"bt", p:"El factor de demanda es:", o:["La relación entre la demanda máxima y la carga instalada","La relación entre la potencia activa y la aparente","La relación entre la demanda promedio y la máxima","El margen de reserva del alimentador"], ok:0, e:"fd = MD / CI. La relación demanda promedio / máxima es el factor de carga." },
+  { id:"b5", area:"bt", p:"Comparado con el cobre de igual sección, un conductor de aluminio:", o:["Tiene mayor resistencia y menor capacidad de corriente","Tiene menor resistencia","Tiene la misma capacidad pero pesa más","No requiere terminales especiales"], ok:0, e:"La resistividad del aluminio es ~1,6 veces la del cobre. Requiere terminales bimetálicos y torque controlado." },
+  { id:"b6", area:"bt", p:"El objetivo principal de un cuadro de cargas es:", o:["Determinar la máxima demanda y balancear fases para dimensionar alimentador y protecciones","Llevar el inventario de luminarias","Calcular el costo de la obra","Definir los colores de los conductores"], ok:0, e:"Del cuadro de cargas salen la MD, la corriente de diseño, el balance de fases y la base del alimentador." },
+  // ---- protecciones
+  { id:"p1", area:"prot", p:"Dos interruptores en serie son selectivos cuando, ante una falla aguas abajo:", o:["Abre solo el más cercano a la falla","Abren ambos a la vez","Abre primero el de aguas arriba","Ninguno abre"], ok:0, e:"La selectividad deja sin servicio la menor parte posible de la instalación." },
+  { id:"p2", area:"prot", p:"La capacidad de ruptura (Icu/Icn) de un interruptor debe ser:", o:["Mayor o igual a la corriente de cortocircuito presunta en su punto de instalación","Igual a su corriente nominal","Menor que la corriente de cortocircuito para que actúe","Igual a la corriente de arranque del motor"], ok:0, e:"Un interruptor que interrumpe por encima de su capacidad puede explotar." },
+  { id:"p3", area:"prot", p:"Para proteger con un interruptor termomagnético miniatura un circuito con alta corriente de arranque (transformador o motor), la curva más adecuada suele ser:", o:["Curva D (magnético 10–20 I_n)","Curva B (magnético 3–5 I_n)","Curva Z","Da igual la curva"], ok:0, e:"IEC 60898: B 3–5 I_n, C 5–10 I_n, D 10–20 I_n." },
+  { id:"p4", area:"prot", p:"Un interruptor diferencial de 30 mA protege principalmente contra:", o:["Choque eléctrico a personas (protección adicional)","Sobrecargas","Cortocircuitos entre fases","Sobretensiones atmosféricas"], ok:0, e:"Detecta la corriente que se fuga a tierra. No protege contra sobrecargas salvo que sea combinado (RCBO)." },
+  { id:"p5", area:"prot", p:"¿Qué limita principalmente la corriente de cortocircuito en bornes de BT de un transformador alimentado por una red fuerte?", o:["La impedancia de cortocircuito u_k del transformador","La resistencia de puesta a tierra","El calibre del interruptor general","El factor de potencia de la carga"], ok:0, e:"I_cc ≈ I_n / u_k. Un transformador con u_k = 4 % da unas 25 veces I_n." },
+  { id:"p6", area:"prot", p:"El código ANSI 87 corresponde a la protección:", o:["Diferencial","De sobrecorriente temporizada","De subtensión","De potencia inversa"], ok:0, e:"50/51 sobrecorriente, 27 subtensión, 32 potencia inversa, 87 diferencial." },
+  { id:"p7", area:"prot", p:"Un relé térmico de motor se ajusta normalmente a:", o:["La corriente nominal de placa del motor","El doble de la corriente nominal","La corriente de arranque","La capacidad del conductor"], ok:0, e:"Se ajusta a la I_n de placa (con el factor de servicio, según el fabricante del motor)." },
+  // ---- tierra y seguridad
+  { id:"t1", area:"tierra", p:"La puesta a tierra de protección sirve principalmente para:", o:["Limitar tensiones de contacto y permitir que la protección actúe ante una falla a masa","Mejorar el factor de potencia","Reducir el consumo de energía","Eliminar los armónicos"], ok:0, e:"Da camino a la corriente de falla para que dispare la protección y limita la tensión de las masas." },
+  { id:"t2", area:"tierra", p:"El método más usado para medir la resistencia de un electrodo con telurómetro de 3 picas es:", o:["Caída de potencial (pica de tensión al ~62 % de la distancia)","Wenner de 4 picas","Megóhmetro a 1000 V","Pinza amperimétrica de corriente alterna"], ok:0, e:"Wenner sirve para medir resistividad del terreno, no la resistencia del electrodo." },
+  { id:"t3", area:"tierra", p:"Según las reglas de oro, después de cortar las fuentes y bloquearlas/señalizarlas, lo siguiente es:", o:["Verificar ausencia de tensión","Poner a tierra y en cortocircuito","Empezar a trabajar","Retirar la señalización"], ok:0, e:"1 Cortar, 2 Bloquear y señalizar, 3 Verificar ausencia de tensión, 4 Poner a tierra y en cortocircuito, 5 Delimitar la zona." },
+  { id:"t4", area:"tierra", p:"Al usar un detector de tensión para verificar ausencia de tensión:", o:["Se prueba antes y después en una fuente energizada conocida","Basta con que la batería esté nueva","Se prueba solo después","No hace falta probarlo si es nuevo"], ok:0, e:"Probar–verificar–probar: así sabes que el «cero» no es un detector malogrado." },
+  { id:"t5", area:"tierra", p:"En un esquema TN-S:", o:["Neutro y conductor de protección van separados en todo el recorrido","Neutro y protección van en un solo conductor","No hay conductor de protección","Las masas se conectan a una tierra independiente sin unión con el neutro"], ok:0, e:"TN-S: N y PE separados; la unión N-PE se hace en un solo punto, en el origen." },
+  { id:"t6", area:"tierra", p:"Para bajar la resistencia de una varilla, ¿qué es más efectivo?", o:["Aumentar su longitud","Aumentar su diámetro","Pintarla","Usar una varilla de mayor sección pero igual longitud"], ok:0, e:"La resistencia depende del logaritmo del diámetro y casi inversamente de la longitud." },
+  { id:"t7", area:"tierra", p:"En arco eléctrico, ¿cuál medida reduce más la energía incidente?", o:["Reducir el tiempo de despeje de la protección","Usar guantes de cuero comunes","Pintar el tablero","Aumentar el calibre de los conductores"], ok:0, e:"La energía crece con el tiempo de despeje y baja con la distancia. Ajustes de mantenimiento, relés de arco o trabajo remoto ayudan." },
+  // ---- máquinas
+  { id:"m1", area:"maq", p:"Un motor de inducción trabajando en vacío tiene:", o:["Factor de potencia bajo","Factor de potencia unitario","Deslizamiento alto","Corriente igual a la de arranque"], ok:0, e:"Absorbe casi solo corriente de magnetización: fp bajo. Motores sobredimensionados empeoran el fp de la planta." },
+  { id:"m2", area:"maq", p:"La corriente de arranque directo de un motor de inducción suele estar entre:", o:["5 y 8 veces la nominal","1 y 2 veces la nominal","20 y 30 veces la nominal","Igual a la nominal"], ok:0, e:"Por eso importan el método de arranque y la selección de curva del interruptor y del grupo electrógeno." },
+  { id:"m3", area:"maq", p:"Para poner dos transformadores en paralelo, ¿qué condición NO es estrictamente necesaria?", o:["Que tengan la misma potencia nominal","Igual relación de transformación","Mismo grupo de conexión","Impedancias de cortocircuito similares"], ok:0, e:"Pueden tener potencias distintas (dentro de cierto rango) si u_k es similar; si no, se reparten mal la carga." },
+  { id:"m4", area:"maq", p:"Las pérdidas en vacío de un transformador son principalmente:", o:["Pérdidas en el núcleo, casi constantes con la carga","Pérdidas en el cobre, proporcionales a la carga","Pérdidas mecánicas","Pérdidas dieléctricas del aceite"], ok:0, e:"Histéresis y corrientes parásitas en el hierro: existen mientras esté energizado." },
+  { id:"m5", area:"maq", p:"Para invertir el sentido de giro de un motor trifásico:", o:["Se intercambian dos fases cualesquiera","Se invierte el neutro","Se intercambian las tres fases en rotación","Se cambia la frecuencia"], ok:0, e:"Cambia la secuencia de fases y con ello el sentido del campo giratorio." },
+  { id:"m6", area:"maq", p:"Un variador de frecuencia, por debajo de la velocidad base, mantiene aproximadamente constante:", o:["La relación V/f para conservar el flujo","La tensión","La corriente de arranque","El deslizamiento en porcentaje"], ok:0, e:"Con V/f constante el flujo y el par disponible se mantienen." },
+  { id:"m7", area:"maq", p:"Un transformador Dyn11 indica que:", o:["El secundario está en estrella con neutro y desfasado 30° respecto al primario en triángulo","El primario está en estrella","Tiene 11 derivaciones","No tiene desfase entre AT y BT"], ok:0, e:"D primario triángulo, y secundario estrella, n neutro accesible, 11 índice horario (11 × 30° = 330°)." },
+  // ---- calidad de energía
+  { id:"c1", area:"cal", p:"Si compensas la reactiva en bornes de un motor, la corriente se reduce:", o:["En el alimentador aguas arriba del condensador","Solo dentro del motor","En ningún tramo","Solo en el transformador de la distribuidora"], ok:0, e:"El condensador entrega la reactiva localmente: todo lo que está aguas arriba descarga corriente." },
+  { id:"c2", area:"cal", p:"El principal riesgo de instalar condensadores en una planta con muchos variadores es:", o:["Resonancia paralela con la inductancia de la red, que amplifica armónicos","Que bajen demasiado el consumo","Que aumente la frecuencia de la red","Ninguno"], ok:0, e:"Se usa banco con reactancias de desintonía o filtros, previa medición de armónicos." },
+  { id:"c3", area:"cal", p:"En un sistema 3F+N con muchas computadoras y luminarias LED (cargas no lineales monofásicas):", o:["El neutro puede llevar más corriente que las fases por los armónicos triples","El neutro siempre lleva cero","El neutro lleva la mitad de la corriente de fase","Los armónicos se anulan en el neutro"], ok:0, e:"Los armónicos 3, 9, 15… están en fase en las tres fases y se suman en el neutro." },
+  { id:"c4", area:"cal", p:"Un banco de condensadores fijo y grande en una planta que de noche casi no tiene carga puede causar:", o:["Sobretensión y factor de potencia capacitivo","Disparo de diferenciales por fuga","Bajo factor de potencia inductivo","Nada"], ok:0, e:"Por eso se usan bancos automáticos por pasos." },
+  { id:"c5", area:"cal", p:"Una distorsión armónica de tensión elevada puede provocar:", o:["Calentamiento adicional de motores y transformadores y fallas de electrónica","Ahorro de energía","Mejor factor de potencia","Menor corriente en el neutro"], ok:0, e:"Las pérdidas crecen con la frecuencia; algunos equipos fallan o disparan sin causa aparente." },
+  // ---- generación
+  { id:"g1", area:"gen", p:"Un grupo electrógeno de 500 kVA de placa (fp 0,8) entrega como máximo, en potencia activa:", o:["400 kW","500 kW","625 kW","320 kW"], ok:0, e:"P = S · fp = 500 · 0,8. El motor diésel está dimensionado para esos kW." },
+  { id:"g2", area:"gen", p:"En un tablero de transferencia automática red-grupo, el enclavamiento mecánico y eléctrico sirve para:", o:["Impedir que red y grupo queden conectados a la vez sin sincronismo","Arrancar el grupo más rápido","Medir la energía","Reducir el ruido del grupo"], ok:0, e:"Un paralelo no deseado destruye el grupo o realimenta la red (peligro para los linieros)." },
+  { id:"g3", area:"gen", p:"Para cerrar un grupo en paralelo con otro o con la red, NO es condición:", o:["Que tengan la misma potencia nominal","Misma secuencia de fases","Tensión y frecuencia iguales","Ángulo de fase prácticamente igual"], ok:0, e:"Secuencia, tensión, frecuencia y ángulo; la potencia puede ser distinta y el reparto se controla." },
+  { id:"g4", area:"gen", p:"La corriente de cortocircuito sostenida de un grupo electrógeno, comparada con la de un transformador de igual potencia, es:", o:["Mucho menor, y depende del sistema de excitación","Mucho mayor","Igual","Infinita"], ok:0, e:"Tras la subtransitoria cae a pocas veces I_n (con PMG o AREP puede sostener ~3 I_n). Hay que verificar que las protecciones disparen alimentados solo por el grupo." },
+  { id:"g5", area:"gen", p:"Operar un grupo diésel muchas horas a muy baja carga provoca:", o:["Wet stacking: combustible sin quemar y hollín en el escape","Mejor rendimiento","Menos mantenimiento","Sobretensión"], ok:0, e:"Se recomienda operar con una carga mínima o pruebas periódicas con banco de carga." },
+  { id:"g6", area:"gen", p:"A mayor altitud, un motor diésel de aspiración natural:", o:["Pierde potencia por la menor densidad del aire","Gana potencia","No cambia","Consume menos combustible a igual potencia"], ok:0, e:"Clave en minas de altura: siempre usa la curva de derrateo del fabricante." },
+  { id:"g7", area:"gen", p:"Las horas solares pico (HSP) representan:", o:["La energía solar diaria expresada como horas equivalentes a 1000 W/m²","Las horas de luz del día","Las horas de máxima temperatura","La vida útil del panel"], ok:0, e:"5 HSP = 5 kWh/m² por día." },
+  { id:"g8", area:"gen", p:"Un inversor FV conectado a red, cuando la red se cae:", o:["Se desconecta por la protección anti-isla","Sigue alimentando la red","Aumenta su potencia","Se convierte en grupo electrógeno"], ok:0, e:"La anti-isla protege a quienes trabajan en la red. Para respaldo se necesita un inversor híbrido con transferencia." },
+  { id:"g9", area:"gen", p:"Al dimensionar un grupo que arranca un motor grande, lo que suele mandar es:", o:["La caída de tensión transitoria en el arranque","La potencia en régimen del motor","El tamaño del tanque","El color del grupo"], ok:0, e:"Se compara la kVA de arranque del motor con la capacidad del alternador según la caída de tensión admisible." },
+  // ---- pruebas y mantenimiento
+  { id:"r1", area:"pru", p:"Para medir el aislamiento de un motor de 440 V, la tensión de prueba DC recomendada por IEEE 43 es:", o:["500 V DC","5000 V DC","50 V DC","10 kV DC"], ok:0, e:"IEEE 43: devanados de menos de 1000 V → 500 V DC." },
+  { id:"r2", area:"pru", p:"El índice de polarización (IP) es:", o:["La relación entre la resistencia de aislamiento a 10 minutos y a 1 minuto","La resistencia a 1 minuto","La corriente de fuga","La relación entre tensión y corriente de prueba"], ok:0, e:"IP = R₁₀/R₁. Un IP bajo indica humedad o suciedad." },
+  { id:"r3", area:"pru", p:"Una inspección termográfica de tableros se hace:", o:["Con el equipo energizado y con carga significativa","Con el tablero desenergizado","De noche sin carga","Solo en equipos nuevos"], ok:0, e:"Sin corriente no hay calentamiento que detectar. Anota la carga en el momento de la medición." },
+  { id:"r4", area:"pru", p:"El mantenimiento predictivo se basa en:", o:["Medir la condición del equipo y actuar cuando la tendencia lo indica","Cambiar piezas por calendario","Reparar cuando falla","Comprar equipos nuevos"], ok:0, e:"Vibraciones, termografía, análisis de aceite, aislamiento: intervenir antes de la falla." },
+  { id:"r5", area:"pru", p:"Al medir la resistencia de devanados de un motor, un desequilibrio notable entre fases indica:", o:["Conexiones flojas o espiras en cortocircuito","Que el motor está bien","Bajo aislamiento a tierra","Rodamientos dañados"], ok:0, e:"Se compara fase a fase con un micro-ohmímetro o puente." },
+  { id:"r6", area:"pru", p:"Antes de energizar por primera vez una instalación nueva, lo correcto es:", o:["Completar y documentar las pruebas: aislamiento, continuidad, tierra, secuencia de fases, ajuste de protecciones","Energizar y ver si dispara","Solo revisar visualmente","Esperar a que el cliente lo pida"], ok:0, e:"El protocolo de pruebas firmado es tu evidencia técnica y legal." },
+  // ---- práctica profesional
+  { id:"x1", area:"prof", p:"Una buena memoria de cálculo debe incluir:", o:["Datos de entrada, supuestos, normas, fórmulas, resultados y conclusiones trazables","Solo los resultados finales","Solo el plano","Solo el presupuesto"], ok:0, e:"Otro ingeniero debe poder reproducir cada número." },
+  { id:"x2", area:"prof", p:"El diagrama unifilar:", o:["Representa el sistema con una línea por circuito, con equipos, protecciones y conexiones principales","Muestra el recorrido físico de cada conductor","Es el plano de arquitectura","Solo se usa en alta tensión"], ok:0, e:"Es el documento más importante para operar, mantener y analizar fallas." },
+  { id:"x3", area:"prof", p:"El cliente te pide energizar un tablero sin completar las pruebas para «no atrasar la obra». Lo correcto es:", o:["Explicar el riesgo por escrito y no energizar hasta tener las pruebas","Energizar si el cliente firma","Energizar de noche","Energizar y probar después"], ok:0, e:"Tu firma y tu colegiatura responden. Documenta, comunica y no cedas en seguridad." },
+  { id:"x4", area:"prof", p:"Un metrado es:", o:["La cuantificación de materiales y partidas de la obra","La medición de la resistencia de tierra","El cálculo de caída de tensión","El listado de proveedores"], ok:0, e:"Base del presupuesto: debe salir de los planos y especificaciones." },
+  { id:"x5", area:"prof", p:"Cuando una norma y la hoja técnica del fabricante difieren para un mismo equipo:", o:["Se cumple la norma y se respetan además los límites del fabricante; manda el criterio más exigente","Se ignora la norma","Se ignora al fabricante","Se elige lo más barato"], ok:0, e:"La norma fija mínimos; el fabricante, los límites del equipo." },
+  { id:"x6", area:"prof", p:"Te piden firmar un protocolo de pruebas que no presenciaste:", o:["No lo firmas; presencias la prueba o se repite","Lo firmas si el técnico es de confianza","Lo firmas con fecha anterior","Lo firmas y lo revisas después"], ok:0, e:"Firmar lo que no se verificó es un riesgo ético y legal." },
+  // ---- IA
+  { id:"a1", area:"ia", p:"La mejor forma de pedirle un cálculo eléctrico a una IA es:", o:["Dar todos los datos y la norma, pedir fórmulas y supuestos explícitos, y verificar con un cálculo propio","Preguntar solo el resultado","Copiar la respuesta directo a la memoria","No dar datos para que la IA los suponga"], ok:0, e:"La IA acelera, pero tú respondes: exige trazabilidad y contrasta el orden de magnitud." },
+  { id:"a2", area:"ia", p:"Una IA te cita «Artículo X del CNE» con un valor numérico. Antes de usarlo:", o:["Lo verificas en el texto oficial vigente de la norma","Lo usas, la IA no se equivoca","Le preguntas a otra IA","Lo usas si suena razonable"], ok:0, e:"Los modelos pueden inventar artículos y valores (alucinación). La fuente es el texto oficial." },
+  { id:"a3", area:"ia", p:"pandapower (Python) sirve para:", o:["Flujo de potencia, cortocircuito IEC 60909 y estudios de redes","Dibujar planos de arquitectura","Calcular la planilla de sueldos","Programar PLC"], ok:0, e:"Es una herramienta libre para estudiar redes; la IA puede ayudarte a escribir el modelo." },
+  { id:"a4", area:"ia", p:"Antes de pegar planos o datos de un cliente en una IA:", o:["Revisas la confidencialidad y las políticas de tu empresa, y anonimizas","No pasa nada, son solo datos","Los subes a cualquier herramienta gratuita","Pides permiso a la IA"], ok:0, e:"Los datos del cliente no son tuyos: trata la confidencialidad como un requisito técnico." },
+  { id:"a5", area:"ia", p:"¿Cuál es un buen uso de la IA para un ingeniero que hace mantenimiento?", o:["Redactar un borrador de procedimiento o checklist que luego revisas con el manual del fabricante","Decidir sola si un equipo se puede energizar","Firmar informes","Reemplazar las pruebas de campo"], ok:0, e:"Borradores, explicaciones, código y resúmenes: sí. Decisiones de seguridad y firma: tuyas." },
+  { id:"a6", area:"ia", p:"Automatizar tu cuadro de cargas en una hoja de cálculo o script te da sobre todo:", o:["Reproducibilidad y menos errores de transcripción","Resultados distintos cada vez","Menos responsabilidad","Nada útil"], ok:0, e:"Cambias un dato y todo se recalcula igual. Con IA puedes escribir el script, pero revisa cada fórmula." },
+];
+
+const CASOS = [
+  { id:"k1", area:"gen", p:"Caso de campo: falla la red, el grupo arranca y alcanza su velocidad, pero el TTA no transfiere la carga. ¿Qué revisas primero?", o:["Que tensión y frecuencia del grupo estén dentro de la ventana de aceptación del controlador y los temporizadores de transferencia","Cambiar el interruptor de la red","Reemplazar las baterías","Cargar más combustible"], ok:0, e:"El controlador solo transfiere con el grupo dentro de su ventana de tensión/frecuencia y tras el tiempo de calentamiento. Luego: bobinas de cierre y enclavamientos." },
+  { id:"k2", area:"prot", p:"Caso de campo: cada mañana dispara el interruptor del alimentador al arrancar un compresor grande. ¿Qué haces?", o:["Compruebas el ajuste magnético o de corto retardo frente a la corriente de arranque real y el método de arranque","Subes el calibre del interruptor sin más","Puenteas el interruptor","Cambias el conductor por uno más delgado"], ok:0, e:"Mide la corriente de arranque (pinza con captura de pico). Ajusta o cambia el arranque, sin dejar desprotegido el conductor." },
+  { id:"k3", area:"prot", p:"Caso de campo: en una oficina con muchas computadoras, el diferencial de 30 mA dispara sin causa aparente. Lo más probable es:", o:["Suma de corrientes de fuga de las fuentes (filtros EMI); hay que repartir circuitos o usar un diferencial adecuado","Que el diferencial sobra y hay que quitarlo","Un cortocircuito franco","Sobrecarga del alimentador"], ok:0, e:"Mide la fuga con pinza de fuga. Nunca elimines el diferencial." },
+  { id:"k4", area:"maq", p:"Caso de campo: un motor se calienta y sus corrientes difieren 10 % entre fases. Lo primero es:", o:["Medir el desequilibrio de tensión de alimentación","Cambiar los rodamientos","Subir el ajuste del térmico","Añadir un condensador"], ok:0, e:"Un desequilibrio de tensión pequeño produce un desequilibrio de corriente varias veces mayor y calentamiento. Luego: conexiones y devanados." },
+  { id:"k5", area:"cal", p:"Caso de campo: una planta tiene fp 0,72 y la distribuidora la penaliza por reactiva. Antes de comprar el banco:", o:["Mides el perfil de carga y los armónicos durante al menos una semana","Instalas el banco más grande disponible","Cambias todos los motores","Pides subir la tensión"], ok:0, e:"La medición define tamaño, pasos y si hace falta desintonía." },
+  { id:"k6", area:"pru", p:"Caso de campo: tras la temporada de lluvias, un motor de bombeo da 0,8 MΩ en la prueba de aislamiento. ¿Qué haces?", o:["No lo energizas: lo secas (calefacción o baja tensión controlada) y repites la prueba","Lo arrancas para que se seque solo","Lo descartas de inmediato","Subes la tensión de prueba para que mejore"], ok:0, e:"Un aislamiento húmedo puede fallar a tierra al energizar. Seca, repite IR e IP, registra la tendencia." },
+  { id:"k7", area:"tierra", p:"Caso de campo: en un subtablero de un sistema TN-S encuentras el neutro unido a la barra de tierra. ¿Qué implica?", o:["Es un error: la unión N-PE debe hacerse en un solo punto (origen); aquí crea corrientes por el PE","Es correcto, mejora la tierra","Es obligatorio en todos los tableros","No importa"], ok:0, e:"Varias uniones N-PE hacen circular corriente por tuberías y blindajes y engañan a los diferenciales." },
+  { id:"k8", area:"gen", p:"Caso de campo: un cliente quiere conectar un grupo portátil a su tablero con un cable «macho-macho» en un tomacorriente. Respondes:", o:["No: puede realimentar la red y electrocutar a quien trabaje en ella; se necesita un dispositivo de transferencia","Sí, si el interruptor general está apagado","Sí, es lo más práctico","Sí, de día"], ok:0, e:"Además las clavijas expuestas quedan energizadas. Siempre transferencia con enclavamiento." },
+  { id:"k9", area:"maq", p:"Caso de campo: tras cambiar el transformador de una planta, varios motores giran al revés. La causa:", o:["Se invirtió la secuencia de fases en la conexión","La frecuencia cambió","El transformador es más grande","Falta el neutro"], ok:0, e:"Antes de energizar cargas, verifica la secuencia de fases con un secuencímetro." },
+  { id:"k10", area:"gen", p:"Caso de campo: un grupo en paralelo con la red dispara por potencia inversa (ANSI 32). Significa que:", o:["El grupo está absorbiendo potencia activa: se está motorizando","Está sobrecargado","Tiene baja tensión","Le falta combustible siempre"], ok:0, e:"Revisa el control de carga (gobernador), el combustible y el reparto. La 32 protege al motor primario." },
+  { id:"k11", area:"pru", p:"Caso de campo: un grupo standby falla al arrancar con frecuencia por batería baja. Lo primero:", o:["Revisar el cargador de baterías, los bornes y probar la batería bajo carga","Cambiar el motor de arranque","Dejar el grupo funcionando siempre","Desconectar el cargador"], ok:0, e:"La mayoría de fallas de arranque de grupos de respaldo son de batería y carga. Registra la tensión en arranque." },
+  { id:"k12", area:"prof", p:"Caso de campo: detectas que una memoria de cálculo ya aprobada por otro ingeniero tiene un conductor subdimensionado. Haces:", o:["Lo comunicas por escrito con el cálculo que lo demuestra, a quien corresponda, antes de que se ejecute","Te quedas callado para no generar conflicto","Lo corriges sin avisar","Esperas a que falle"], ok:0, e:"Es una cuestión de seguridad. Comunica con respeto y evidencia." },
+];
+
+const HABITOS = [
+  "Antes de calcular, estima el orden de magnitud. Si el resultado se aleja 10 veces, algo está mal.",
+  "Lee hoy una página de la norma que más usas. Anota un artículo que no conocías.",
+  "Toma la placa de un equipo que tengas cerca y deduce su corriente nominal sin mirarla.",
+  "Escribe en tres líneas cómo le explicarías la selectividad a un técnico nuevo.",
+  "Revisa un unifilar de tu trabajo y busca un punto donde no sepas la corriente de cortocircuito.",
+  "Las cinco reglas de oro no son burocracia: repásalas en voz alta antes de cada intervención.",
+  "Pídele a una IA que te tome un examen oral de 5 preguntas sobre el tema que menos dominas.",
+  "Mira la curva de un interruptor de tu tablero: ¿en qué tiempo dispara a 10 I_n?",
+  "Cada informe que entregas es tu portafolio. Hoy mejora uno: datos, supuestos y conclusiones claros.",
+  "Busca una falla que hayas visto y escribe su causa raíz con los 5 porqués.",
+  "Llama o escribe a un ingeniero con más experiencia y hazle una sola pregunta concreta.",
+  "Repite un cálculo de ayer sin mirar los pasos. Lo que no recuerdas es lo que toca repasar.",
+  "Revisa la hoja técnica de un equipo que instalaste: ¿cumple con la altitud y temperatura del sitio?",
+  "Haz un diagrama a mano alzada del recorrido de la corriente de falla a tierra en tu instalación.",
+  "Mide algo hoy (tensión, corriente, temperatura) y compáralo con lo que esperabas calcular.",
+  "Sentirse inseguro no es falta de capacidad: es la señal de que te importa hacerlo bien. Practica y mide.",
+];
+
+const PROYECTOS = [
+  { t:"Cuadro de cargas completo", d:"De una vivienda u oficina real: cargas, factor de demanda, máxima demanda, balance de fases, alimentador e interruptor general.", c:["Lista de cargas con potencia y fase","Máxima demanda justificada","Desequilibrio entre fases calculado","Alimentador por capacidad y caída de tensión","Interruptor general y de cada circuito"] },
+  { t:"Memoria de cálculo de un alimentador", d:"Un alimentador real o propuesto: capacidad con factores de corrección, caída de tensión, verificación por cortocircuito y protección.", c:["Datos de entrada y supuestos","Normas citadas con artículo verificado","Capacidad corregida","Caída de tensión","Coordinación conductor–protección"] },
+  { t:"Unifilar de un tablero que conoces", d:"Levanta en campo un tablero y dibújalo (a mano o en CAD) con calibres, protecciones y cargas.", c:["Todas las salidas identificadas","Calibres y curvas de protecciones","Secciones de conductores","Puesta a tierra dibujada","Observaciones de lo que no cumple"] },
+  { t:"Cortocircuito por el método de impedancias", d:"Calcula Icc en el tablero general y en un subtablero de una instalación alimentada por transformador.", c:["Impedancia de red, transformador y cables","Icc en dos puntos","Comparación con la capacidad de ruptura","Conclusión: ¿cumplen los interruptores?"] },
+  { t:"Coordinación de dos niveles de protección", d:"Dibuja las curvas t–I de un interruptor general y uno derivado y comprueba la selectividad.", c:["Curvas del fabricante sobrepuestas","Icc máxima y mínima marcadas","Zona de selectividad identificada","Ajustes propuestos"] },
+  { t:"Dimensionamiento de un grupo electrógeno", d:"Para una carga con un motor grande, a la altitud de tu zona.", c:["Cuadro de cargas del grupo","Arranque del motor mayor y caída transitoria","Derrateo por altitud del fabricante","Modelo comercial elegido y justificado","Transferencia y protecciones"] },
+  { t:"Diseño o medición de una puesta a tierra", d:"Mide la resistencia de un pozo existente o diseña uno con la resistividad del terreno.", c:["Método de medición o fórmula usada","Resistividad considerada","Resultado vs valor exigido","Mejora propuesta si no cumple","Registro fotográfico o croquis"] },
+  { t:"Plan de mantenimiento de un grupo", d:"Plan PM1–PM4 de un grupo real, con frecuencias, actividades, repuestos y registros.", c:["Actividades por nivel","Frecuencias en horas y tiempo","Repuestos y consumibles","Formato de registro","Indicadores (MTBF, disponibilidad)"] },
+  { t:"Script de caída de tensión con ayuda de IA", d:"Pide a una IA un script en Python u hoja de cálculo que lea circuitos de un CSV y calcule caída de tensión. Verifícalo a mano.", c:["Script funcionando","Tres casos verificados a mano","Errores de la IA detectados y corregidos","Explicación de cada fórmula"] },
+  { t:"Red de 4 barras en pandapower", d:"Modela una red simple (transformador, dos alimentadores, cargas) y corre flujo de potencia y cortocircuito.", c:["Modelo con datos reales o razonables","Tensiones en barras","Cargabilidad de líneas","Icc en cada barra","Comparación con un cálculo manual"] },
+  { t:"Análisis de un recibo de electricidad", d:"Toma un recibo real con reactiva: energía, potencia, factor de potencia y propuesta de compensación con ahorro estimado.", c:["Lectura de cada concepto del recibo","fp calculado","kvar del banco","Ahorro y retorno estimados"] },
+  { t:"Sistema fotovoltaico aislado", d:"Para una carga rural: consumo diario, paneles, baterías, controlador e inversor.", c:["Consumo diario justificado","HSP del lugar con fuente","Número de paneles","Capacidad de baterías","Selección de inversor y protecciones DC"] },
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const CLAVE = "entreno-ie-v1";
+const INTERVALO = [0, 1, 3, 7, 16, 35];   // días por caja (1..5)
+const TODOS = [
+  ...GEN.map(g => ({ id:"g:"+g.id, area:g.area, tipo:"calc", ref:g })),
+  ...PREG.map(q => ({ id:"q:"+q.id, area:q.area, tipo:"conc", ref:q })),
+  ...CASOS.map(q => ({ id:"c:"+q.id, area:q.area, tipo:"caso", ref:q })),
+];
+const POR_ID = Object.fromEntries(TODOS.map(x => [x.id, x]));
+
+function nuevoEstado() { return { v:1, items:{}, dias:{}, errores:[], proyectos:{}, ajustes:{ hora:"07:00", n:10 }, sesion:null }; }
+let E = cargar();
+function cargar() { try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s && s.v === 1) return Object.assign(nuevoEstado(), s); } catch (e) {} return nuevoEstado(); }
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} }
+
+/* ---------- fechas (hora local) ---------- */
+let RELOJ = null;   // las pruebas pueden fijar la fecha
+function ahora() { return RELOJ ? new Date(RELOJ) : new Date(); }
+function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function hoy() { return iso(ahora()); }
+function sumarDias(s, n) { const [y,m,d] = s.split("-").map(Number); return iso(new Date(y, m-1, d+n)); }
+function semanaISO(s) { const [y,m,d] = s.split("-").map(Number); const t = new Date(Date.UTC(y,m-1,d)); const dia = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dia); const ini = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - ini) / 864e5 + 1) / 7); }
+
+/* ============================================================
+   REPASO ESPACIADO (cajas de Leitner) Y MÉTRICAS
+   ============================================================ */
+function registrar(id, acierto, fecha) {
+  const it = E.items[id] || { caja:0, aciertos:0, fallos:0 };
+  if (acierto) { it.caja = Math.min(5, it.caja + 1); it.aciertos++; }
+  else { it.caja = 1; it.fallos++; }
+  it.ultimo = fecha; it.prox = sumarDias(fecha, INTERVALO[it.caja]);
+  E.items[id] = it;
+}
+function dominio(area) {
+  const xs = TODOS.filter(x => x.area === area);
+  const suma = xs.reduce((s, x) => s + ((E.items[x.id] || {}).caja || 0), 0);
+  return Math.round(100 * suma / (5 * xs.length));
+}
+function precision(area) {
+  let a = 0, t = 0;
+  for (const x of TODOS) if (!area || x.area === area) { const it = E.items[x.id]; if (it) { a += it.aciertos; t += it.aciertos + it.fallos; } }
+  return t ? Math.round(100 * a / t) : null;
+}
+function nivel(p) { return p < 20 ? "Inicial" : p < 40 ? "En desarrollo" : p < 60 ? "Competente" : p < 80 ? "Sólido" : "Experto"; }
+function areasDebiles() {
+  return AREAS.map(a => ({ id:a.id, p: precision(a.id), d: dominio(a.id) }))
+    .sort((x, y) => ((x.p ?? 50) - (y.p ?? 50)) || (x.d - y.d)).map(x => x.id);
+}
+function areaDeLaSemana(f) { return AREAS[semanaISO(f) % AREAS.length].id; }
+function racha() {
+  let n = 0, d = hoy();
+  if (!E.dias[d] || !E.dias[d].completa) d = sumarDias(d, -1);
+  while (E.dias[d] && E.dias[d].completa) { n++; d = sumarDias(d, -1); }
+  return n;
+}
+
+/* ---------- armar la sesión del día ---------- */
+function armarSesion(fecha, modo, area) {
+  const r = mulberry32(hash(fecha + (modo||"") + (area||"") + Object.keys(E.items).length));
+  const N = modo === "diag" ? 20 : (E.ajustes.n || 10);
+  const cola = []; const usado = new Set();
+  const meter = x => { if (x && !usado.has(x.id) && cola.length < N) { usado.add(x.id); cola.push({ id:x.id, seed:Math.floor(r()*1e9) }); } };
+  const baraja = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+  if (modo === "diag") {
+    for (const a of AREAS) {
+      const xs = TODOS.filter(x => x.area === a.id);
+      meter(baraja(xs.filter(x => x.tipo === "calc"))[0] || baraja(xs)[1]);
+      meter(baraja(xs.filter(x => x.tipo !== "calc"))[0]);
+    }
+    return baraja(cola);
+  }
+  let base = area ? TODOS.filter(x => x.area === area) : TODOS;
+  // 1. lo que toca repasar
+  const vence = baraja(base.filter(x => E.items[x.id] && E.items[x.id].prox <= fecha))
+    .sort((a, b) => E.items[a.id].prox.localeCompare(E.items[b.id].prox) || E.items[a.id].caja - E.items[b.id].caja);
+  vence.slice(0, Math.ceil(N * 0.6)).forEach(meter);
+  const orden = area ? [area] : [areaDeLaSemana(fecha), ...areasDebiles()];
+  const rango = x => orden.indexOf(x.area) < 0 ? 99 : orden.indexOf(x.area);
+  // 2. al menos 3 cálculos (o un tercio de la sesión): lo nuevo y lo flojo primero, de las áreas prioritarias
+  const nCalc = () => cola.filter(c => POR_ID[c.id].tipo === "calc").length;
+  for (const x of baraja(base.filter(x => x.tipo === "calc" && !usado.has(x.id)))
+      .sort((a,b) => (((E.items[a.id]||{}).caja||0) - ((E.items[b.id]||{}).caja||0)) || (rango(a) - rango(b)))) {
+    if (nCalc() >= Math.max(3, Math.round(N / 3)) || cola.length >= N) break; meter(x);
+  }
+  // 3. nuevo, priorizando el área de la semana y las más débiles (hasta 3 por área)
+  const nuevos = baraja(base.filter(x => !E.items[x.id]));
+  for (const a of orden) {
+    for (const x of nuevos.filter(x => x.area === a)) {
+      if (cola.length >= N || cola.filter(c => POR_ID[c.id].area === a).length >= 3) break; meter(x);
+    }
+  }
+  // 4. completar con lo más flojo
+  baraja(base).sort((a,b) => ((E.items[a.id]||{}).caja||0) - ((E.items[b.id]||{}).caja||0)).forEach(meter);
+  return baraja(cola);
+}
+
+/* ---------- instanciar un ítem ---------- */
+function instancia(c) {
+  const x = POR_ID[c.id]; const r = mulberry32(c.seed);
+  if (x.tipo === "calc") { const p = x.ref.gen(r); return Object.assign({ tipo:"calc", titulo:x.ref.titulo, area:x.area }, p); }
+  const q = x.ref; const idx = q.o.map((_, i) => i);
+  for (let i = idx.length-1; i > 0; i--) { const j = Math.floor(r()*(i+1)); [idx[i],idx[j]] = [idx[j],idx[i]]; }
+  return { tipo:x.tipo, area:x.area, enun:q.p, opciones:idx.map(i => q.o[i]), correcta:idx.indexOf(q.ok), expl:q.e };
+}
+function esCorrecta(inst, valor) {
+  if (inst.tipo !== "calc") return valor === inst.correcta;
+  const x = leerNumero(valor); if (x === null) return false;
+  if (inst.tol === 0) return Math.abs(x - inst.resp) < 1e-6;
+  if (Math.abs(x - inst.resp) <= 0.02 * Math.abs(inst.resp)) return true;
+  // También vale el resultado bien redondeado, si conserva al menos dos cifras significativas.
+  const dec = (String(valor).trim().match(/[.,](\d+)$/) || [, ""])[1].length, k = Math.pow(10, dec);
+  return Math.abs(x) * k >= 10 && Math.abs(x - Math.round(inst.resp * k) / k) < 1e-9;
+}
+
+/* ============================================================
+   TUTOR CON IA — prepara la consulta; la decisión es tuya.
+   ============================================================ */
+function promptError(inst, tuya) {
+  const correcta = inst.tipo === "calc" ? `${f(inst.resp, 3)} ${inst.unidad}` : inst.opciones[inst.correcta];
+  const tu = inst.tipo === "calc" ? `${tuya} ${inst.unidad}` : inst.opciones[tuya];
+  const sol = inst.tipo === "calc" ? inst.pasos.join("\n") : inst.expl;
+  return `Soy ingeniero electricista colegiado en Perú y estoy entrenando todos los días para ganar seguridad en el ejercicio profesional. Fallé este ejercicio (${NOMBRE_AREA[inst.area]}):
+
+${inst.enun}
+
+Mi respuesta: ${tu}
+Respuesta correcta: ${correcta}
+Solución de referencia:
+${sol}
+
+Por favor:
+1. Explícame el concepto de fondo como lo haría un ingeniero senior a uno junior.
+2. Dime cuál es el error más probable que cometí.
+3. Cuéntame un caso real de campo donde este concepto importa.
+4. Dame 2 ejercicios parecidos, con la respuesta al final.
+Si mencionas normas (CNE, IEC, IEEE, NFPA), di qué sección revisar y recuérdame verificarla en el texto oficial vigente.`;
+}
+function promptPlan() {
+  const filas = AREAS.map(a => `- ${a.nombre}: dominio ${dominio(a.id)} %, precisión ${precision(a.id) ?? "sin datos"}${precision(a.id) === null ? "" : " %"}`).join("\n");
+  const errs = E.errores.slice(-8).map(e => `- ${e.enun.slice(0, 140)}`).join("\n") || "- (sin errores registrados)";
+  return `Soy ingeniero electricista titulado y colegiado en Perú. Siento que todavía no estoy listo para ejercer con seguridad y entreno 15 minutos al día. Este es mi progreso:
+
+${filas}
+
+Racha actual: ${racha()} días. Últimos errores:
+${errs}
+
+Hazme un plan para los próximos 7 días (30 a 45 minutos diarios) que:
+1. Ataque mis dos áreas más débiles con teoría breve, un ejercicio resuelto y uno para mí.
+2. Incluya una actividad práctica en campo o con documentos reales (planos, placas, recibos, protocolos).
+3. Proponga un mini entregable al final de la semana que pueda mostrar en mi portafolio.
+4. Termine con 5 preguntas de autoevaluación.
+Sé concreto y realista. Si citas normas, indica qué verificar en el texto oficial.`;
+}
+function promptProyecto(p) {
+  return `Soy ingeniero electricista en Perú y este es mi proyecto de práctica de la semana: «${p.t}». ${p.d}
+
+Criterios de terminado:
+${p.c.map(x => "- " + x).join("\n")}
+
+Actúa como mi mentor: 1) dame un plan de trabajo en pasos, 2) dime qué datos debo levantar o conseguir, 3) qué errores comunes cometen los ingenieros jóvenes en esto, y 4) cuando te pegue mi trabajo, revísalo con estos criterios como lo haría un supervisor exigente. No inventes valores normativos: si hace falta uno, dime qué artículo verificar.`;
+}
+function abrirIA(texto) {
+  const hecho = () => aviso("Consulta copiada. Pégala en tu asistente de IA si no se abrió solo.");
+  try { navigator.clipboard.writeText(texto).then(hecho, hecho); } catch (e) { hecho(); }
+  try { window.open("https://claude.ai/new?q=" + encodeURIComponent(texto), "_blank", "noopener"); } catch (e) {}
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+let vista = "inicio";
+function aviso(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function ir(v) { vista = v; document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("activo", b.dataset.v === v)); pintar(); window.scrollTo(0, 0); }
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => ir(b.dataset.v));
+
+function pintar() {
+  if (E.sesion && vista === "sesion") return pintarSesion();
+  ({ inicio:pintarInicio, practica:pintarPractica, progreso:pintarProgreso, proyectos:pintarProyectos, metodo:pintarMetodo, sesion:pintarInicio }[vista] || pintarInicio)();
+}
+
+function barrasAreas() {
+  return AREAS.map(a => { const d = dominio(a.id);
+    return `<div class="area"><span>${a.nombre}</span><span class="barra"><i style="width:${d}%"></i></span><span class="peq">${d} %</span></div>`;
+  }).join("");
+}
+
+function pintarInicio() {
+  const f0 = hoy(), dia = E.dias[f0], hecho = dia && dia.completa;
+  const primera = Object.keys(E.items).length === 0;
+  const sem = areaDeLaSemana(f0), debil = areasDebiles()[0];
+  const pend = TODOS.filter(x => E.items[x.id] && E.items[x.id].prox <= f0).length;
+  const proy = PROYECTOS[semanaISO(f0) % PROYECTOS.length];
+  const hab = HABITOS[hash(f0) % HABITOS.length];
+  if (E.sesion && E.sesion.i >= E.sesion.cola.length) { E.sesion = null; guardar(); }   // terminada sin ver el resumen
+  const enCurso = !!E.sesion;
+  app.innerHTML = `
+  <header><p class="peq">${ahora().toLocaleDateString("es-PE", { weekday:"long", day:"numeric", month:"long" })}</p>
+    <h1>Entreno Eléctrico</h1>
+    <p class="sub">Quince minutos al día. Cálculos con datos nuevos, criterio de campo y repaso de lo que fallaste.</p></header>
+  <div class="kpis">
+    <div class="kpi"><b id="racha">${racha()}</b><span>días seguidos</span></div>
+    <div class="kpi"><b>${Object.values(E.dias).reduce((s,d) => s + (d.n||0), 0)}</b><span>ejercicios resueltos</span></div>
+    <div class="kpi"><b>${precision() ?? "—"}${precision() === null ? "" : " %"}</b><span>precisión</span></div>
+  </div>
+  <section class="tarjeta">
+    ${primera ? `<h2>Empieza con un diagnóstico</h2>
+      <p>20 preguntas, dos por área, unos 25 minutos. No es un examen: sirve para que las próximas sesiones ataquen lo que más necesitas.</p>
+      <button class="prim grande" id="empezar" data-modo="diag">Hacer el diagnóstico</button>`
+    : enCurso ? `<h2>Tienes una sesión a medias</h2><p>Vas en ${E.sesion.i} de ${E.sesion.cola.length}.</p>
+      <button class="prim grande" id="seguir">Continuar</button>`
+    : hecho ? `<h2>✓ Sesión de hoy completa</h2><p>${dia.ok} de ${dia.n} correctas. Mañana te esperan ${TODOS.filter(x => E.items[x.id] && E.items[x.id].prox <= sumarDias(f0,1)).length} repasos.</p>
+      <button class="grande" id="empezar" data-modo="extra">Una ronda extra</button>`
+    : `<h2>Sesión de hoy</h2>
+      <p>${E.ajustes.n} ejercicios · ${pend} repasos pendientes · foco de la semana: <strong>${NOMBRE_AREA[sem]}</strong>${debil && debil !== sem ? ` · refuerzo: <strong>${NOMBRE_AREA[debil]}</strong>` : ""}.</p>
+      <button class="prim grande" id="empezar" data-modo="diaria">Empezar (≈15 min)</button>`}
+  </section>
+  <section class="tarjeta"><h3>Hábito del día</h3><p>${esc(hab)}</p></section>
+  <section class="tarjeta"><div class="fila entre"><h3>Proyecto de la semana</h3><span class="etq">semana ${semanaISO(f0)}</span></div>
+    <p><strong>${esc(proy.t)}</strong> — ${esc(proy.d)}</p>
+    <button id="verproy">Ver criterios</button></section>
+  <section class="tarjeta"><h2>Mapa de competencias</h2>${barrasAreas()}
+    <p class="peq">El dominio sube cuando aciertas el mismo tema en días distintos. Un acierto aislado no basta.</p></section>`;
+  const b = $("#empezar"); if (b) b.onclick = () => iniciar(b.dataset.modo);
+  const s = $("#seguir"); if (s) s.onclick = () => ir("sesion");
+  $("#verproy").onclick = () => ir("proyectos");
+}
+
+function iniciar(modo, area) {
+  const f0 = hoy();
+  E.sesion = { fecha:f0, modo, area:area || null, cola:armarSesion(f0, modo, area), i:0, ok:0, fallos:[] };
+  guardar(); ir("sesion");
+}
+
+let INST = null;
+function pintarSesion() {
+  const S = E.sesion;
+  if (S.i >= S.cola.length) return pintarFin();
+  const c = S.cola[S.i]; INST = instancia(c);
+  const etq = INST.tipo === "calc" ? `<span class="etq calc">cálculo</span>` : INST.tipo === "caso" ? `<span class="etq">caso de campo</span>` : `<span class="etq">concepto</span>`;
+  const repaso = E.items[c.id] ? ` · repaso (caja ${E.items[c.id].caja})` : " · nuevo";
+  app.innerHTML = `
+  <div class="fila entre"><span class="peq">${S.i+1} de ${S.cola.length}${repaso}</span><button id="salir">Salir</button></div>
+  <div class="progreso"><i style="width:${100*S.i/S.cola.length}%"></i></div>
+  <section class="tarjeta" id="ejercicio">
+    <div class="fila">${etq}<span class="peq">${NOMBRE_AREA[INST.area]}${INST.titulo ? " · " + esc(INST.titulo) : ""}</span></div>
+    <p class="enun">${esc(INST.enun)}</p>
+    ${INST.tipo === "calc"
+      ? `<form id="fcalc" class="fila" autocomplete="off"><input class="resp" id="valor" type="text" inputmode="decimal" placeholder="Tu resultado" aria-label="Tu resultado">
+           <span>${esc(INST.unidad)}</span><button class="prim" type="submit">Comprobar</button></form>
+         <p class="peq">Se acepta ±2 % por redondeo. Usa coma o punto decimal.</p>`
+      : INST.opciones.map((o, i) => `<button class="opcion" data-i="${i}">${esc(o)}</button>`).join("")}
+    <div id="resultado"></div>
+  </section>`;
+  $("#salir").onclick = () => { guardar(); ir("inicio"); };
+  if (INST.tipo === "calc") {
+    $("#valor").focus();
+    $("#fcalc").onsubmit = ev => { ev.preventDefault(); const v = $("#valor").value; if (leerNumero(v) === null) { aviso("Escribe un número."); return; } responder(v); };
+  } else document.querySelectorAll(".opcion").forEach(b => b.onclick = () => responder(Number(b.dataset.i)));
+}
+
+function responder(valor) {
+  const S = E.sesion; const c = S.cola[S.i]; const ok = esCorrecta(INST, valor);
+  registrar(c.id, ok, S.fecha);
+  if (ok) S.ok++;
+  else { E.errores.push({ fecha:S.fecha, id:c.id, enun:INST.enun, tuya: INST.tipo === "calc" ? String(valor) : INST.opciones[valor],
+                          correcta: INST.tipo === "calc" ? `${f(INST.resp,3)} ${INST.unidad}` : INST.opciones[INST.correcta] });
+         if (E.errores.length > 200) E.errores = E.errores.slice(-200); S.fallos.push(INST.enun); }
+  const d = E.dias[S.fecha] || (E.dias[S.fecha] = { n:0, ok:0 }); d.n++; if (ok) d.ok++;
+  S.i++;
+  if (S.i >= S.cola.length) { if (S.modo !== "practica") d.completa = true; if (S.modo === "diag") E.diag = S.fecha; }
+  guardar();
+  if (INST.tipo !== "calc") document.querySelectorAll(".opcion").forEach((b, i) => { b.disabled = true; if (i === INST.correcta) b.classList.add("ok"); else if (i === valor) b.classList.add("no"); });
+  else { $("#valor").disabled = true; document.querySelector("#fcalc button").disabled = true; }
+  const detalle = INST.tipo === "calc"
+    ? `<p>Respuesta: <strong>${f(INST.resp, 3)} ${esc(INST.unidad)}</strong></p><ol class="pasos">${INST.pasos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>`
+    : `<p>${esc(INST.expl)}</p>`;
+  $("#resultado").innerHTML = `<div class="veredicto ${ok ? "ok" : "no"}"><strong>${ok ? "Correcto." : "No es correcto."}</strong> ${ok ? "Volverá en unos días con otros datos." : "Volverá mañana."}${detalle}</div>
+    <div class="fila" style="margin-top:.8rem"><button class="prim" id="sig">${S.i >= S.cola.length ? "Ver resumen" : "Siguiente"}</button>
+    <button id="ia">Explícamelo con IA</button></div>`;
+  $("#sig").onclick = () => pintarSesion();
+  $("#ia").onclick = () => abrirIA(promptError(INST, valor));
+  $("#sig").focus();
+}
+
+function pintarFin() {
+  const S = E.sesion; const fallados = S.fallos || [];
+  E.sesion = null; guardar();
+  app.innerHTML = `
+  <header><h1>${S.modo === "diag" ? "Diagnóstico terminado" : "Sesión terminada"}</h1>
+  <p class="sub">${S.ok} de ${S.cola.length} correctas · racha de ${racha()} día(s).</p></header>
+  ${S.modo === "diag" ? `<section class="tarjeta"><h2>Tu punto de partida</h2>${barrasAreas()}<p>Desde mañana, cada sesión empieza por tus dos áreas más débiles: <strong>${areasDebiles().slice(0,2).map(a => NOMBRE_AREA[a]).join("</strong> y <strong>")}</strong>.</p></section>` : ""}
+  ${fallados.length ? `<section class="tarjeta"><h2>Para repasar</h2><ul class="lista">${fallados.map(e => `<li>${esc(e.slice(0,160))}${e.length > 160 ? "…" : ""}</li>`).join("")}</ul>
+    <p class="peq">Estos vuelven mañana. Si quieres entenderlos a fondo, pide un plan a la IA.</p><button id="plan">Pedir plan semanal a la IA</button></section>` : ""}
+  <section class="tarjeta"><p>${esc(HABITOS[hash(S.fecha + "fin") % HABITOS.length])}</p></section>
+  <button class="prim grande" id="volver">Volver al inicio</button>`;
+  $("#volver").onclick = () => ir("inicio");
+  const p = $("#plan"); if (p) p.onclick = () => abrirIA(promptPlan());
+}
+
+function pintarPractica() {
+  app.innerHTML = `<header><h1>Práctica libre</h1><p class="sub">Diez ejercicios de un área. No cuenta como sesión diaria, pero sí mueve tu repaso.</p></header>
+  <section class="tarjeta">${AREAS.map(a => `<div class="fila entre" style="margin:.4rem 0"><span>${a.nombre} <span class="peq">· ${TODOS.filter(x => x.area === a.id).length} ítems · ${nivel(dominio(a.id))}</span></span>
+    <button data-a="${a.id}">Practicar</button></div>`).join("")}</section>
+  <section class="tarjeta"><h2>Cuaderno de errores</h2>
+  ${E.errores.length ? `<ul class="lista">${E.errores.slice(-15).reverse().map(e => `<li><span class="peq">${e.fecha}</span> ${esc(e.enun.slice(0,150))}${e.enun.length > 150 ? "…" : ""}<br><span class="peq">Tú: ${esc(e.tuya)} · Correcto: ${esc(e.correcta)}</span></li>`).join("")}</ul>`
+    : `<p class="peq">Todavía no hay errores. Aparecerán aquí para que veas tus patrones.</p>`}</section>`;
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => iniciar("practica", b.dataset.a));
+}
+
+function pintarProgreso() {
+  const f0 = hoy(); let celdas = "";
+  const inicio = sumarDias(f0, -83 - ((new Date(f0+"T12:00").getDay() + 6) % 7) + 6);
+  for (let i = 0; i < 84; i++) { const d = sumarDias(inicio, i); const x = E.dias[d]; const n = !x ? 0 : x.completa ? (x.n >= 15 ? 3 : 2) : 1;
+    celdas += `<i class="${n ? "n"+n : ""}" title="${d}${x ? ": " + x.n + " ejercicios" : ""}"></i>`; }
+  const dias = Object.keys(E.dias).filter(d => E.dias[d].completa).length;
+  app.innerHTML = `<header><h1>Progreso</h1><p class="sub">La evidencia de lo que estás construyendo.</p></header>
+  <div class="kpis"><div class="kpi"><b>${dias}</b><span>sesiones completas</span></div>
+    <div class="kpi"><b>${TODOS.filter(x => E.items[x.id] && E.items[x.id].caja >= 4).length}</b><span>temas consolidados</span></div>
+    <div class="kpi"><b>${Object.keys(E.items).length}/${TODOS.length}</b><span>temas vistos</span></div></div>
+  <section class="tarjeta"><h2>Últimas 12 semanas</h2><div class="calor" id="calor">${celdas}</div></section>
+  <section class="tarjeta"><h2>Por área</h2>
+    ${AREAS.map(a => { const d = dominio(a.id), p = precision(a.id);
+      return `<div class="area"><span>${a.nombre}<br><span class="peq">${nivel(d)}${p === null ? "" : " · precisión " + p + " %"}</span></span><span class="barra"><i style="width:${d}%"></i></span><span class="peq">${d} %</span></div>`; }).join("")}
+    <button id="plan">Pedir a la IA un plan para mis áreas débiles</button></section>
+  <section class="tarjeta"><h2>Recordatorio diario</h2>
+    <p>Descarga un evento que se repite cada día en tu calendario (Google, Outlook, el del teléfono).</p>
+    <div class="fila"><input type="time" id="hora" value="${E.ajustes.hora}"><button id="ics">Descargar recordatorio</button></div>
+    <p class="peq" style="margin-top:.6rem">Ejercicios por sesión:
+      <select id="nses">${[5,10,15,20].map(n => `<option ${n === E.ajustes.n ? "selected" : ""}>${n}</option>`).join("")}</select></p></section>
+  <section class="tarjeta"><h2>Tus datos</h2><p class="peq">Todo se guarda solo en este equipo. Exporta una copia para pasarla a otro teléfono o computadora.</p>
+    <div class="fila"><button id="exp">Exportar progreso</button><label class="boton">Importar<input type="file" id="imp" accept="application/json" class="oculto"></label>
+    <button id="borrar">Borrar todo</button></div></section>`;
+  $("#plan").onclick = () => abrirIA(promptPlan());
+  $("#hora").onchange = e => { E.ajustes.hora = e.target.value; guardar(); };
+  $("#nses").onchange = e => { E.ajustes.n = Number(e.target.value); guardar(); };
+  $("#ics").onclick = () => descargar("entreno-electrico.ics", ics(E.ajustes.hora), "text/calendar");
+  $("#exp").onclick = () => descargar(`entreno-electrico-${hoy()}.json`, JSON.stringify(E, null, 1), "application/json");
+  $("#imp").onchange = e => { const fl = e.target.files[0]; if (!fl) return; fl.text().then(t => { const s = JSON.parse(t); if (s.v !== 1 || !s.items) throw 0; E = Object.assign(nuevoEstado(), s); guardar(); aviso("Progreso importado."); pintar(); }).catch(() => aviso("Ese archivo no es un respaldo válido.")); };
+  $("#borrar").onclick = () => { if (confirm("¿Borrar todo el progreso de este equipo?")) { E = nuevoEstado(); guardar(); ir("inicio"); } };
+}
+
+function ics(hora) {
+  const [h, m] = (hora || "07:00").split(":"); const d = sumarDias(hoy(), 1).replace(/-/g, "");
+  const st = ahora().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Entreno Electrico//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    "UID:entreno-electrico-diario@nefer", "DTSTAMP:" + st, `DTSTART:${d}T${h}${m}00`, "DURATION:PT20M", "RRULE:FREQ=DAILY",
+    "SUMMARY:Entreno Eléctrico — 15 minutos", "DESCRIPTION:Sesión diaria: cálculos\\, criterio de campo y repaso.",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Entreno Eléctrico","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+function descargar(nombre, texto, tipo) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type:tipo })); a.download = nombre;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function pintarProyectos() {
+  const f0 = hoy(), actual = semanaISO(f0) % PROYECTOS.length;
+  app.innerHTML = `<header><h1>Proyectos semanales</h1>
+    <p class="sub">La práctica diaria entrena el razonamiento; los proyectos construyen tu portafolio. Uno por semana, con criterios de terminado.</p></header>
+  ${PROYECTOS.map((p, i) => { const st = E.proyectos[i] || { c:[] };
+    return `<section class="tarjeta"><details ${i === actual ? "open" : ""}><summary>${i === actual ? "▶ " : ""}${st.hecho ? "✓ " : ""}${esc(p.t)}</summary>
+      <p>${esc(p.d)}</p>
+      ${p.c.map((c, j) => `<label class="chk"><input type="checkbox" data-p="${i}" data-c="${j}" ${st.c.includes(j) ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")}
+      <div class="fila" style="margin-top:.5rem"><button data-ia="${i}">Pedir mentoría a la IA</button>${st.hecho ? `<span class="peq">terminado el ${st.hecho}</span>` : ""}</div></details></section>`; }).join("")}`;
+  document.querySelectorAll("[data-p]").forEach(b => b.onchange = () => {
+    const i = Number(b.dataset.p), j = Number(b.dataset.c); const st = E.proyectos[i] || (E.proyectos[i] = { c:[] });
+    st.c = b.checked ? [...new Set([...st.c, j])] : st.c.filter(x => x !== j);
+    st.hecho = st.c.length === PROYECTOS[i].c.length ? (st.hecho || hoy()) : null; guardar(); pintarProyectos();
+  });
+  document.querySelectorAll("[data-ia]").forEach(b => b.onclick = () => abrirIA(promptProyecto(PROYECTOS[Number(b.dataset.ia)])));
+}
+
+function pintarMetodo() {
+  app.innerHTML = `<header><h1>El método</h1></header>
+  <section class="tarjeta"><h2>Por qué funciona</h2><ul class="lista">
+    <li><strong>Recuperación activa.</strong> Resolver sin mirar fija más que releer.</li>
+    <li><strong>Repaso espaciado.</strong> Cada tema vive en una caja del 1 al 5. Si aciertas, sube y vuelve más tarde (1, 3, 7, 16 y 35 días); si fallas, vuelve mañana.</li>
+    <li><strong>Datos nuevos cada vez.</strong> Los ${GEN.length} cálculos generan valores distintos en cada repaso: no puedes memorizar la respuesta, solo el método.</li>
+    <li><strong>Mezcla.</strong> Cálculo, concepto y caso de campo de áreas distintas en una sola sesión, como en el trabajo real.</li>
+    <li><strong>Foco.</strong> Cada semana un área rota al frente y tus dos áreas más débiles reciben refuerzo.</li>
+    <li><strong>Proyectos.</strong> Lo que haces en la semana queda como evidencia que puedes mostrar.</li></ul></section>
+  <section class="tarjeta"><h2>Cómo usar la IA sin perder criterio</h2><ul class="lista">
+    <li>Pídele que te explique, te pregunte y te revise; no que decida por ti.</li>
+    <li>Exige fórmulas, supuestos y fuentes. Verifica todo valor normativo en el texto oficial.</li>
+    <li>Haz siempre tu propio orden de magnitud antes de aceptar un número.</li>
+    <li>No subas datos confidenciales de clientes sin anonimizar.</li>
+    <li>El botón «Explícamelo con IA» copia una consulta completa y abre Claude; puedes pegarla en el asistente que prefieras.</li></ul></section>
+  <section class="tarjeta"><h2>Lo que la app no reemplaza</h2>
+    <p>La seguridad profesional se construye con práctica deliberada <em>y</em> con campo: acompaña a un ingeniero con experiencia, pide revisar tus memorias, participa en pruebas y puestas en marcha, y lee el texto vigente de la norma que aplicas. Esta app te da el hábito diario y la evidencia de tu avance.</p>
+    <p class="aviso">Los valores normativos que aparecen en los ejercicios van como dato del enunciado. Antes de usarlos en un proyecto, verifícalos en la norma vigente (CNE Utilización, CNE Suministro y las que apliquen).</p></section>
+  <section class="tarjeta"><h2>Contenido</h2><p>${GEN.length} generadores de cálculo, ${PREG.length} preguntas de concepto, ${CASOS.length} casos de campo y ${PROYECTOS.length} proyectos, en ${AREAS.length} áreas.</p></section>`;
+}
+
+ir("inicio");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
