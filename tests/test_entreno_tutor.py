@@ -191,3 +191,22 @@ def test_validacion_de_entradas(pag):
 def test_markdown_no_inyecta_html(pag):
     html = pag.evaluate("TUTOR.md('<img src=x onerror=alert(1)> **negrita** [enlace](javascript:alert(1))')")
     assert "<img" not in html and "<strong>negrita</strong>" in html and "href=\"javascript" not in html
+
+
+def test_explicame_con_ia_va_al_tutor(pag):
+    """Con clave, «Explícamelo con IA» abre el tutor con el ejercicio fallado, sin salir de la app."""
+    pag.respuestas.append((200, sse([inicio("m1"), *texto(0, "Tu error fue de unidades."), *fin("end_turn")])))
+    pag.evaluate("ir('inicio')")
+    pag.click("#empezar")
+    enun = pag.evaluate("INST.enun")
+    if pag.evaluate("INST.tipo") == "calc":
+        pag.fill("#valor", "1")
+        pag.click("#fcalc button")
+    else:
+        pag.click(f'.opcion[data-i="{pag.evaluate("(INST.correcta + 1) % INST.opciones.length")}"]')
+    pag.click("#ia")
+    _esperar_fin(pag)
+    assert pag.evaluate("vista") == "tutor"
+    assert enun in pag.pedidos[0]["messages"][0]["content"]
+    assert "Explícame este error" in pag.inner_text(".burbuja.yo")
+    assert "Tu error fue de unidades" in pag.inner_text("#chat")

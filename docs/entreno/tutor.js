@@ -466,6 +466,6 @@ function pintarTutor() {
   $("#msg").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#fmsg").requestSubmit(); };
 }
 
-window.TUTOR = { calcularExpresion, fsrsRepasar, fsrsIntervalo, tarjetasPendientes, validar, ejecutar, md, turno, SISTEMA, HERRAMIENTAS };
+window.TUTOR = { listo:() => !!(sdk() && leerClave()), calcularExpresion, fsrsRepasar, fsrsIntervalo, tarjetasPendientes, validar, ejecutar, md, turno, SISTEMA, HERRAMIENTAS };
 window.pintarTutor = pintarTutor;
 if (typeof vista !== "undefined" && vista === "tutor") pintarTutor();

@@ -3,7 +3,7 @@
 - Cada generador de cálculo da, con cualquier semilla, una respuesta finita y
   positiva, la acepta con coma o punto y rechaza un 10 % de error.
 - Las preguntas tienen la correcta en `ok` y al menos tres opciones.
-- El diagnóstico recorre las diez áreas, deja la racha en 1 y programa los
+- El diagnóstico recorre todas las áreas, dos preguntas por área, deja la racha en 1 y programa los
   repasos; al día siguiente la sesión trae repasos y al menos tres cálculos.
 - El repaso espaciado sube de caja al acertar y vuelve a la 1 al fallar.
 - El recordatorio .ics se repite cada día a la hora elegida.
@@ -86,15 +86,16 @@ def _responder(p, bien):
 
 def test_diagnostico_y_dia_siguiente(pag):
     pag.click("#empezar")
+    n_areas = pag.evaluate("AREAS.length")
     areas = pag.evaluate("new Set(E.sesion.cola.map(c => POR_ID[c.id].area)).size")
-    assert areas == 10
-    for k in range(20):
+    assert areas == n_areas
+    for k in range(2 * n_areas):
         _responder(pag, k % 2 == 0)
     assert "Diagnóstico terminado" in pag.inner_text("h1")
     pag.click("#volver")
     estado = pag.evaluate("({ racha: racha(), dia: E.dias['2026-12-10'], vistos: Object.keys(E.items).length })")
-    assert estado["racha"] == 1 and estado["dia"]["completa"] and estado["dia"]["n"] == 20
-    assert estado["vistos"] == 20
+    assert estado["racha"] == 1 and estado["dia"]["completa"] and estado["dia"]["n"] == 2 * n_areas
+    assert estado["vistos"] == 2 * n_areas
 
     pag.evaluate("RELOJ = new Date(2026, 11, 11, 8).getTime(); ir('inicio')")
     pag.click("#empezar")
@@ -127,7 +128,7 @@ def test_sesion_a_medias_se_retoma(pag):
     pag.reload()
     pag.evaluate("RELOJ = new Date(2026, 11, 10, 9).getTime(); ir('inicio')")
     pag.click("#seguir")
-    assert pag.inner_text(".peq").startswith("2 de 20")
+    assert pag.inner_text(".peq").startswith("2 de " + str(2 * pag.evaluate("AREAS.length")))
 
 
 def test_recordatorio_diario(pag):

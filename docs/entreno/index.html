@@ -128,6 +128,7 @@ const AREAS = [
   { id:"gen",    nombre:"Grupos, transferencia y FV" },
   { id:"pru",    nombre:"Pruebas y mantenimiento" },
   { id:"prof",   nombre:"Práctica profesional" },
+  { id:"ctrl",   nombre:"Control, PLC e instrumentación" },
   { id:"ia",     nombre:"IA y herramientas digitales" },
 ];
 const NOMBRE_AREA = Object.fromEntries(AREAS.map(a => [a.id, a.nombre]));
@@ -284,6 +285,61 @@ const GEN = [
     const IP = R10/R1;
     return { enun:`En una prueba de aislamiento a un motor se lee ${R1} MΩ al minuto y ${R10} MΩ a los 10 minutos. ¿Cuál es el índice de polarización?`,
       resp:IP, unidad:"", pasos:["IP = R₁₀ / R₁", `IP = ${R10} / ${R1} = ${f(IP,2)}`, "IEEE 43 recomienda IP ≥ 2,0 para aislamientos clase B, F y H. Un IP bajo sugiere humedad o contaminación."] }; } },
+  { id:"iccgen", area:"gen", titulo:"Cortocircuito en bornes de un grupo electrógeno", gen(r) {
+    const S = pick(r,[100,200,300,500,750,1000,1500]), V = pick(r,[380,400,440,480]), xd = pick(r,[0.1,0.12,0.15,0.18]);
+    const In = S*1000/(R3*V), Ik = In/xd/1000;
+    return { enun:`Grupo de ${S} kVA, ${V} V, X''d = ${f(xd)} pu, sin red en paralelo. ¿Cuál es la corriente subtransitoria trifásica en bornes (E'' ≈ 1 pu)?`,
+      resp:Ik, unidad:"kA", pasos:["I_n = S / (√3 · V)", `I_n = ${f(S*1000,0)} / (1,732 · ${V}) = ${f(In,1)} A`, "Ik'' = I_n / X''d", `Ik'' = ${f(In,1)} / ${f(xd)} = ${f(Ik,2)} kA`, "Dura pocos ciclos: luego manda X'd y, en régimen, X_d (> 1 pu). Con excitación shunt la corriente puede caer por debajo de I_n."] }; } },
+  { id:"sensib", area:"prot", titulo:"Sensibilidad con el grupo como única fuente", gen(r) {
+    const S = pick(r,[200,300,500,750,1000]), V = pick(r,[380,400,440]), k = 3, ks = pick(r,[1.2,1.3,1.5]);
+    const In = S*1000/(R3*V), Ikmin = k*In, aj = Ikmin/ks;
+    return { enun:`El fabricante de un grupo de ${S} kVA, ${V} V garantiza ${k}·I_n sostenidos durante 10 s en cortocircuito (excitación PMG). Con un margen de seguridad de ${f(ks,1)}, ¿cuál es el ajuste máximo del disparo de corto retardo de su interruptor para que vea una falla en bornes?`,
+      resp:aj, unidad:"A", pasos:[`I_n = ${f(S*1000,0)} / (1,732 · ${V}) = ${f(In,1)} A`, `Ik_mín = ${k} · I_n = ${f(Ikmin,0)} A`, "I_ajuste ≤ Ik_mín / k_s", `I_ajuste ≤ ${f(Ikmin,0)} / ${f(ks,1)} = ${f(aj,0)} A`, "Con la red se verifica capacidad de ruptura; con el grupo, sensibilidad. Un ajuste pensado para la red puede no disparar nunca con el grupo. [VERIFICAR curva del fabricante]"] }; } },
+  { id:"iec51", area:"prot", titulo:"Tiempo de disparo, curva IEC normal inversa", gen(r) {
+    const Is = pick(r,[100,150,200,300,400]), TMS = pick(r,[0.05,0.1,0.15,0.2,0.3]), M = pick(r,[2,3,4,5,8,10]);
+    const t = TMS*0.14/(Math.pow(M,0.02)-1);
+    return { enun:`Un relé 51 con curva IEC normal inversa tiene arranque I_s = ${Is} A y TMS = ${f(TMS)}. ¿En cuánto tiempo dispara con una falla de ${M*Is} A?`,
+      resp:t, unidad:"s", pasos:["t = TMS · 0,14 / ((I/I_s)^0,02 − 1)   (IEC 60255, normal inversa)", `I/I_s = ${M*Is} / ${Is} = ${M}`, `t = ${f(TMS)} · 0,14 / (${M}^0,02 − 1) = ${f(t,3)} s`, "El TMS escala el tiempo de forma proporcional: es la perilla para coordinar con el relé de aguas abajo."] }; } },
+  { id:"ctvk", area:"prot", titulo:"Tensión que debe desarrollar un TC sin saturar", gen(r) {
+    const prim = pick(r,[200,300,400,600]), N = prim/5, If = pick(r,[8,10,15,20]), Rct = pick(r,[0.2,0.3,0.5]), L = pick(r,[20,40,60,80]), Sc = pick(r,[2.5,4]), Rb = pick(r,[0.05,0.1,0.2]);
+    const Rl = 2*RHO_CU*L/Sc, Is = If*1000/N, Vk = Is*(Rct+Rl+Rb);
+    return { enun:`Un TC ${prim}/5 A alimenta un relé (carga ${f(Rb,2)} Ω) por ${L} m de cable de cobre de ${f(Sc,1)} mm² (ida y vuelta). R_TC = ${f(Rct,1)} Ω. Para una falla de ${If} kA, ¿qué tensión secundaria debe desarrollar el TC (sin factor de asimetría)?`,
+      resp:Vk, unidad:"V", pasos:[`I_sec = ${If}000 / ${N} = ${f(Is,1)} A`, `R_cable = 2 · 0,0175 · ${L} / ${f(Sc,1)} = ${f(Rl,3)} Ω`, "V = I_sec · (R_TC + R_cable + R_relé)", `V = ${f(Is,1)} · (${f(Rct,1)} + ${f(Rl,3)} + ${f(Rb,2)}) = ${f(Vk,1)} V`, "La tensión de codo del TC debe superar este valor con margen; si satura, el relé ve menos corriente y dispara tarde o no dispara."] }; } },
+  { id:"batido", area:"gen", titulo:"Sincronoscopio: periodo de una vuelta", gen(r) {
+    const df = pick(r,[0.05,0.1,0.15,0.2,0.25,0.5]); const T = 1/df;
+    return { enun:`Al sincronizar, el grupo está a ${f(60+df,2)} Hz y la barra a 60 Hz. ¿Cuántos segundos tarda el sincronoscopio en dar una vuelta completa?`,
+      resp:T, unidad:"s", pasos:["Δf = f_grupo − f_barra", `Δf = ${f(df,2)} Hz`, "T = 1 / Δf", `T = ${f(T,1)} s`, "Gira en sentido «rápido» porque el grupo va más rápido. Con un deslizamiento lento, la orden de cierre se da un poco antes de las 12 para compensar el tiempo de cierre del interruptor."] }; } },
+  { id:"droop", area:"gen", titulo:"Frecuencia con regulación por droop", gen(r) {
+    const d = pick(r,[3,4,5]), Pn = pick(r,[200,400,500,800,1000]), c = pick(r,[0.25,0.5,0.6,0.75,1]); const P = Pn*c;
+    const fr = 60 - d/100*60*c;
+    return { enun:`Un grupo de ${Pn} kW con droop de ${d} % está ajustado para 60 Hz en vacío. ¿Qué frecuencia tendrá entregando ${f(P,0)} kW?`,
+      resp:fr, unidad:"Hz", pasos:["f = f_vacío − droop · f_n · P/P_n", `f = 60 − ${f(d/100,2)} · 60 · ${f(P,0)}/${Pn} = ${f(fr,2)} Hz`, "El droop hace que grupos en paralelo se repartan la carga activa de forma estable; para recuperar 60 Hz se corre la consigna (o se usa control isócrono con reparto)."] }; } },
+  { id:"dipmotor", area:"gen", titulo:"Caída de tensión al arrancar un motor con el grupo", gen(r) {
+    const Sg = pick(r,[200,300,500,750,1000]), P = pick(r,[22,30,45,55,75,90,110]), k = pick(r,[6,7]), xd = pick(r,[0.15,0.2,0.25]);
+    const Sarr = k*P/(0.93*0.86), dip = 100*Sarr*xd/(Sg + Sarr*xd);
+    return { enun:`Un grupo de ${Sg} kVA (X'd = ${f(xd)} pu) arranca en directo un motor de ${P} kW (η = 0,93, fp = 0,86, I_arr = ${k}·I_n). Estima la caída transitoria de tensión en % con la aproximación ΔV = S_arr·X'd / (S_g + S_arr·X'd).`,
+      resp:dip, unidad:"%", pasos:["S_arr = k · P / (η · fp)", `S_arr = ${k} · ${P} / (0,93 · 0,86) = ${f(Sarr,1)} kVA`, `ΔV = ${f(Sarr,1)} · ${f(xd)} / (${Sg} + ${f(Sarr,1)} · ${f(xd)}) = ${f(dip,1)} %`, "Es una estimación: el límite admisible y la respuesta real (regulador, motor) salen de la herramienta de dimensionamiento del fabricante. [VERIFICAR EN DATASHEET]"] }; } },
+  { id:"bessaut", area:"gen", titulo:"Autonomía de un BESS", gen(r) {
+    const Eb = pick(r,[100,200,500,1000]), DoD = pick(r,[0.8,0.9,0.95]), eta = pick(r,[0.88,0.9,0.92]), P = pick(r,[50,100,200,250]);
+    const t = Eb*DoD*eta/P;
+    return { enun:`Un BESS de ${Eb} kWh nominales opera con profundidad de descarga de ${f(DoD*100,0)} % y eficiencia de descarga (batería + inversor) de ${f(eta*100,0)} %. ¿Cuántas horas sostiene una carga de ${P} kW?`,
+      resp:t, unidad:"h", pasos:["t = E · DoD · η / P", `t = ${Eb} · ${f(DoD)} · ${f(eta)} / ${P} = ${f(t,2)} h`, "Verifica también que la potencia del inversor y la tasa C admisible soporten esa carga."] }; } },
+  { id:"crate", area:"gen", titulo:"Tasa C de un banco de baterías", gen(r) {
+    const Eb = pick(r,[200,500,1000,2000]), P = pick(r,[100,250,500,1000].filter(p => p <= Eb*2));
+    const C = P/Eb;
+    return { enun:`Un BESS de ${Eb} kWh descarga a ${P} kW constantes. ¿A qué tasa C trabaja?`,
+      resp:C, unidad:"C", pasos:["C = P / E", `C = ${P} / ${Eb} = ${f(C,2)} C`, `Equivale a descargarse en unas ${f(1/C,1)} h. Tasas altas calientan y envejecen más la batería: compara con la hoja técnica.`] }; } },
+  { id:"escala420", area:"ctrl", titulo:"Escalado de una señal de 4–20 mA", gen(r) {
+    const max = pick(r,[10,16,25,40,100]), x = entre(r,1,max-1), I = 4 + 16*x/max;
+    if (r() < 0.5) return { enun:`Un transmisor de presión de 0 a ${max} bar con salida 4–20 mA mide ${x} bar. ¿Qué corriente entrega?`,
+      resp:I, unidad:"mA", pasos:["I = 4 + 16 · (x − mín)/(máx − mín)", `I = 4 + 16 · ${x}/${max} = ${f(I,2)} mA`] };
+    const Ir = Math.round(I*100)/100, xv = (Ir-4)/16*max;
+    return { enun:`Un transmisor de 0 a ${max} bar (4–20 mA) entrega ${f(Ir,2)} mA. ¿Qué presión mide?`,
+      resp:xv, unidad:"bar", pasos:["x = mín + (I − 4)/16 · (máx − mín)", `x = (${f(Ir,2)} − 4)/16 · ${max} = ${f(xv,2)} bar`, "Por debajo de ~3,8 mA la señal indica cable cortado o falla del transmisor: por eso el «cero vivo» de 4 mA."] }; } },
+  { id:"pt100", area:"ctrl", titulo:"Resistencia de una PT100", gen(r) {
+    const T = entre(r,20,200,5), R = 100*(1+0.00385*T);
+    return { enun:`¿Qué resistencia esperas medir en una PT100 a ${T} °C (aproximación lineal, α = 0,00385 /°C)?`,
+      resp:R, unidad:"Ω", pasos:["R = R₀ · (1 + α · T)", `R = 100 · (1 + 0,00385 · ${T}) = ${f(R,2)} Ω`, "Con 2 hilos la resistencia del cable se suma a la lectura: por eso se usan 3 o 4 hilos."] }; } },
   { id:"costo", area:"prof", titulo:"Costo de energía de una carga", gen(r) {
     const P = pick(r,[5.5,11,15,22,37,55]), h = entre(r,6,24,2), d = pick(r,[26,30]), t = pick(r,[0.45,0.52,0.6,0.68]), carga = pick(r,[0.6,0.75,0.9]);
     const E = P*carga*h*d, C = E*t;
@@ -375,6 +431,24 @@ const PREG = [
   { id:"a4", area:"ia", p:"Antes de pegar planos o datos de un cliente en una IA:", o:["Revisas la confidencialidad y las políticas de tu empresa, y anonimizas","No pasa nada, son solo datos","Los subes a cualquier herramienta gratuita","Pides permiso a la IA"], ok:0, e:"Los datos del cliente no son tuyos: trata la confidencialidad como un requisito técnico." },
   { id:"a5", area:"ia", p:"¿Cuál es un buen uso de la IA para un ingeniero que hace mantenimiento?", o:["Redactar un borrador de procedimiento o checklist que luego revisas con el manual del fabricante","Decidir sola si un equipo se puede energizar","Firmar informes","Reemplazar las pruebas de campo"], ok:0, e:"Borradores, explicaciones, código y resúmenes: sí. Decisiones de seguridad y firma: tuyas." },
   { id:"a6", area:"ia", p:"Automatizar tu cuadro de cargas en una hoja de cálculo o script te da sobre todo:", o:["Reproducibilidad y menos errores de transcripción","Resultados distintos cada vez","Menos responsabilidad","Nada útil"], ok:0, e:"Cambias un dato y todo se recalcula igual. Con IA puedes escribir el script, pero revisa cada fórmula." },
+  // ---- generación y sincronismo (ampliación)
+  { id:"g10", area:"gen", p:"Con el grupo como única fuente, la verificación crítica de las protecciones es:", o:["Sensibilidad: que el ajuste quede por debajo de la corriente de falla mínima que el grupo sostiene","Capacidad de ruptura frente a la Ik de la red","Solo la sobrecarga térmica","Ninguna, el grupo se protege solo"], ok:0, e:"La red da Ik alta (se verifica ruptura); el grupo da Ik baja y decreciente (se verifica que la protección la vea)." },
+  { id:"g11", area:"gen", p:"Un alternador con excitación shunt ante un cortocircuito franco en bornes:", o:["Pierde excitación porque cae la tensión que alimenta al regulador, y la corriente decae","Sostiene 3·I_n indefinidamente","Aumenta la corriente con el tiempo","No aporta corriente de falla"], ok:0, e:"PMG o AREP alimentan la excitación de forma independiente y sostienen la corriente unos segundos. [VERIFICAR EN DATASHEET]" },
+  { id:"g12", area:"gen", p:"El droop de velocidad en grupos en paralelo sirve para:", o:["Repartir la carga activa de forma estable entre ellos","Repartir la potencia reactiva","Subir la tensión","Evitar la sincronización"], ok:0, e:"La reactiva se reparte con el regulador de tensión (droop de tensión o compensación de corriente cruzada)." },
+  { id:"g13", area:"gen", p:"Al sincronizar manualmente con el sincronoscopio girando lento en sentido «rápido», das la orden de cierre:", o:["Un poco antes de las 12, para compensar el tiempo de cierre del interruptor","Exactamente a las 6","Cuando gire lo más rápido posible","En cualquier posición"], ok:0, e:"A las 12 el ángulo es cero. El relé 25 (verificación de sincronismo) debe supervisar el cierre." },
+  { id:"g14", area:"gen", p:"Un BESS que descarga a 0,5 C se vacía (de lleno a la profundidad de descarga útil) en aproximadamente:", o:["2 horas","30 minutos","5 horas","0,5 horas"], ok:0, e:"t ≈ 1/C. A 2 C serían 30 minutos." },
+  { id:"g15", area:"gen", p:"Un inversor «grid-forming», a diferencia de uno «grid-following»:", o:["Establece tensión y frecuencia por sí mismo y puede operar en isla","Necesita siempre una red fuerte para seguir su fase","No puede cargar baterías","Solo funciona con paneles solares"], ok:0, e:"El grid-following se engancha a una red existente (PLL); el grid-forming la crea y aporta estabilidad en redes débiles." },
+  // ---- protecciones (ampliación)
+  { id:"p8", area:"prot", p:"En una curva IEC normal inversa, si duplicas el TMS:", o:["El tiempo de disparo se duplica para la misma corriente","El arranque se duplica","El tiempo se reduce a la mitad","No cambia nada"], ok:0, e:"El TMS es un multiplicador de tiempo; la corriente de arranque se ajusta aparte." },
+  { id:"p9", area:"prot", p:"Si un TC de protección se satura durante una falla:", o:["El relé ve menos corriente de la real y puede disparar tarde o no disparar","El relé dispara antes","No tiene efecto en relés digitales","Aumenta la corriente primaria"], ok:0, e:"Por eso se verifica la tensión de codo frente a la carga del secundario (cable + relé) y la falla máxima." },
+  { id:"p10", area:"prot", p:"Con corriente circulando por el primario, el secundario de un TC:", o:["Nunca se abre: se cortocircuita antes de desconectar el instrumento","Se puede abrir sin riesgo","Debe dejarse abierto para medir tensión","Se conecta a tierra por ambos extremos"], ok:0, e:"Abierto, el TC genera tensiones muy altas: riesgo para personas y para el aislamiento." },
+  // ---- control e instrumentación
+  { id:"n1", area:"ctrl", p:"La ventaja del «cero vivo» de una señal 4–20 mA es que:", o:["Permite distinguir un valor mínimo real (4 mA) de un cable cortado (0 mA)","Consume menos energía","Evita el uso de blindaje","Permite usar cualquier calibre de cable"], ok:0, e:"Además, al ser corriente, la señal no se degrada con la resistencia del cable dentro del límite del lazo." },
+  { id:"n2", area:"ctrl", p:"Un pulsador de parada de emergencia se cablea como:", o:["Contacto normalmente cerrado (falla segura): un cable cortado provoca la parada","Contacto normalmente abierto","Entrada analógica","Solo por red de comunicación"], ok:0, e:"Diseño a falla segura; las funciones de seguridad van por relé o PLC de seguridad, no solo por el programa estándar." },
+  { id:"n3", area:"ctrl", p:"Para evitar lazos de tierra en señales analógicas blindadas, normalmente:", o:["Se conecta el blindaje a tierra en un solo extremo (o se usan aisladores de señal)","Se conecta el blindaje a tierra en ambos extremos","Se elimina el blindaje","Se usa el blindaje como conductor de retorno"], ok:0, e:"Dos tierras a distinto potencial hacen circular corriente por el blindaje e introducen ruido en la medición." },
+  { id:"n4", area:"ctrl", p:"Un enclavamiento de seguridad crítico (por ejemplo, impedir el cierre de dos fuentes en paralelo) debe:", o:["Existir también en hardware (mecánico o eléctrico), no solo en el programa del PLC","Depender solo del HMI","Implementarse solo con un temporizador","Ser opcional si el PLC es confiable"], ok:0, e:"El software puede fallar, ser forzado o modificado; el enclavamiento físico sigue actuando." },
+  { id:"n5", area:"ctrl", p:"Una PT100 a 0 °C mide:", o:["100 Ω","0 Ω","1000 Ω","10 Ω"], ok:0, e:"PT100: 100 Ω a 0 °C; PT1000: 1000 Ω." },
+  { id:"n6", area:"ctrl", p:"El watchdog de un controlador sirve para:", o:["Detectar que el programa dejó de ejecutarse y llevar las salidas a un estado seguro","Acelerar el ciclo de escaneo","Registrar alarmas en el HMI","Medir la temperatura del gabinete"], ok:0, e:"Si el ciclo no se completa a tiempo, el controlador pasa a falla y sus salidas a estado definido." },
 ];
 
 const CASOS = [
@@ -390,6 +464,8 @@ const CASOS = [
   { id:"k10", area:"gen", p:"Caso de campo: un grupo en paralelo con la red dispara por potencia inversa (ANSI 32). Significa que:", o:["El grupo está absorbiendo potencia activa: se está motorizando","Está sobrecargado","Tiene baja tensión","Le falta combustible siempre"], ok:0, e:"Revisa el control de carga (gobernador), el combustible y el reparto. La 32 protege al motor primario." },
   { id:"k11", area:"pru", p:"Caso de campo: un grupo standby falla al arrancar con frecuencia por batería baja. Lo primero:", o:["Revisar el cargador de baterías, los bornes y probar la batería bajo carga","Cambiar el motor de arranque","Dejar el grupo funcionando siempre","Desconectar el cargador"], ok:0, e:"La mayoría de fallas de arranque de grupos de respaldo son de batería y carga. Registra la tensión en arranque." },
   { id:"k12", area:"prof", p:"Caso de campo: detectas que una memoria de cálculo ya aprobada por otro ingeniero tiene un conductor subdimensionado. Haces:", o:["Lo comunicas por escrito con el cálculo que lo demuestra, a quien corresponda, antes de que se ejecute","Te quedas callado para no generar conflicto","Lo corriges sin avisar","Esperas a que falle"], ok:0, e:"Es una cuestión de seguridad. Comunica con respeto y evidencia." },
+  { id:"k13", area:"gen", p:"Caso de campo: al cerrar un grupo en paralelo con la barra se escuchó un golpe fuerte, el eje vibró y el grupo disparó. Lo más probable:", o:["Cierre fuera de sincronismo (ángulo o deslizamiento excesivos); revisar el relé 25 y el procedimiento antes de reintentar","Sobrecarga normal del grupo","Falla del cargador de baterías","Combustible contaminado"], ok:0, e:"Un cierre fuera de fase produce par y corriente transitorios enormes: puede dañar acoplamiento, eje y devanados. Inspecciona antes de reintentar." },
+  { id:"k14", area:"ctrl", p:"Caso de campo: la lectura de un transmisor de 4–20 mA en el PLC muestra −25 % de escala de forma permanente. Lo primero es:", o:["Medir la corriente del lazo: probablemente es 0 mA por cable cortado, fusible o transmisor sin alimentación","Recalibrar el PLC","Cambiar el rango en el programa","Ignorarlo, es ruido"], ok:0, e:"Con 0 mA, el escalado lineal da (0 − 4)/16 = −25 %. Es la firma de un lazo abierto." },
 ];
 
 const HABITOS = [
@@ -489,7 +565,7 @@ function racha() {
 /* ---------- armar la sesión del día ---------- */
 function armarSesion(fecha, modo, area) {
   const r = mulberry32(hash(fecha + (modo||"") + (area||"") + Object.keys(E.items).length));
-  const N = modo === "diag" ? 20 : (E.ajustes.n || 10);
+  const N = modo === "diag" ? 2 * AREAS.length : (E.ajustes.n || 10);
   const cola = []; const usado = new Set();
   const meter = x => { if (x && !usado.has(x.id) && cola.length < N) { usado.add(x.id); cola.push({ id:x.id, seed:Math.floor(r()*1e9) }); } };
   const baraja = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
@@ -593,6 +669,11 @@ ${p.c.map(x => "- " + x).join("\n")}
 
 Actúa como mi mentor: 1) dame un plan de trabajo en pasos, 2) dime qué datos debo levantar o conseguir, 3) qué errores comunes cometen los ingenieros jóvenes en esto, y 4) cuando te pegue mi trabajo, revísalo con estos criterios como lo haría un supervisor exigente. No inventes valores normativos: si hace falta uno, dime qué artículo verificar.`;
 }
+// Con el Tutor IA configurado, la consulta va al tutor dentro de la app; si no, se copia para pegarla en Claude.
+function preguntarIA(texto, visible) {
+  if (window.TUTOR && TUTOR.listo()) { ir("tutor"); TUTOR.turno(texto, visible); }
+  else abrirIA(texto);
+}
 function abrirIA(texto) {
   const hecho = () => aviso("Consulta copiada. Pégala en tu asistente de IA si no se abrió solo.");
   try { navigator.clipboard.writeText(texto).then(hecho, hecho); } catch (e) { hecho(); }
@@ -642,7 +723,7 @@ function pintarInicio() {
   </div>
   <section class="tarjeta">
     ${primera ? `<h2>Empieza con un diagnóstico</h2>
-      <p>20 preguntas, dos por área, unos 25 minutos. No es un examen: sirve para que las próximas sesiones ataquen lo que más necesitas.</p>
+      <p>${2 * AREAS.length} preguntas, dos por área, unos 25 minutos. No es un examen: sirve para que las próximas sesiones ataquen lo que más necesitas.</p>
       <button class="prim grande" id="empezar" data-modo="diag">Hacer el diagnóstico</button>`
     : enCurso ? `<h2>Tienes una sesión a medias</h2><p>Vas en ${E.sesion.i} de ${E.sesion.cola.length}.</p>
       <button class="prim grande" id="seguir">Continuar</button>`
@@ -721,7 +802,7 @@ function responder(valor) {
     <div class="fila" style="margin-top:.8rem"><button class="prim" id="sig">${S.i >= S.cola.length ? "Ver resumen" : "Siguiente"}</button>
     <button id="ia">Explícamelo con IA</button></div>`;
   $("#sig").onclick = () => pintarSesion();
-  $("#ia").onclick = () => abrirIA(promptError(INST, valor));
+  $("#ia").onclick = () => preguntarIA(promptError(INST, valor), "▶ Explícame este error: " + INST.enun.slice(0, 90) + "…");
   $("#sig").focus();
 }
 
@@ -737,7 +818,7 @@ function pintarFin() {
   <section class="tarjeta"><p>${esc(HABITOS[hash(S.fecha + "fin") % HABITOS.length])}</p></section>
   <button class="prim grande" id="volver">Volver al inicio</button>`;
   $("#volver").onclick = () => ir("inicio");
-  const p = $("#plan"); if (p) p.onclick = () => abrirIA(promptPlan());
+  const p = $("#plan"); if (p) p.onclick = () => preguntarIA(promptPlan(), "▶ Plan semanal para mis áreas débiles");
 }
 
 function pintarPractica() {
@@ -773,7 +854,7 @@ function pintarProgreso() {
   <section class="tarjeta"><h2>Tus datos</h2><p class="peq">Todo se guarda solo en este equipo. Exporta una copia para pasarla a otro teléfono o computadora.</p>
     <div class="fila"><button id="exp">Exportar progreso</button><label class="boton">Importar<input type="file" id="imp" accept="application/json" class="oculto"></label>
     <button id="borrar">Borrar todo</button></div></section>`;
-  $("#plan").onclick = () => abrirIA(promptPlan());
+  $("#plan").onclick = () => preguntarIA(promptPlan(), "▶ Plan semanal para mis áreas débiles");
   $("#hora").onchange = e => { E.ajustes.hora = e.target.value; guardar(); };
   $("#nses").onchange = e => { E.ajustes.n = Number(e.target.value); guardar(); };
   $("#ics").onclick = () => descargar("entreno-electrico.ics", ics(E.ajustes.hora), "text/calendar");
@@ -809,7 +890,7 @@ function pintarProyectos() {
     st.c = b.checked ? [...new Set([...st.c, j])] : st.c.filter(x => x !== j);
     st.hecho = st.c.length === PROYECTOS[i].c.length ? (st.hecho || hoy()) : null; guardar(); pintarProyectos();
   });
-  document.querySelectorAll("[data-ia]").forEach(b => b.onclick = () => abrirIA(promptProyecto(PROYECTOS[Number(b.dataset.ia)])));
+  document.querySelectorAll("[data-ia]").forEach(b => b.onclick = () => { const pr = PROYECTOS[Number(b.dataset.ia)]; preguntarIA(promptProyecto(pr), "▶ Mentoría del proyecto: " + pr.t); });
 }
 
 function pintarMetodo() {
