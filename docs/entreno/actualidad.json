@@ -36,6 +36,28 @@
    "ultimo_ok": ""
   },
   {
+   "id": "ieee-tia",
+   "nombre": "IEEE Transactions on Industry Applications",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=28",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-tec",
+   "nombre": "IEEE Transactions on Energy Conversion",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=60",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
    "id": "epsr",
    "nombre": "Electric Power Systems Research (Elsevier)",
    "tipo": "investigacion",

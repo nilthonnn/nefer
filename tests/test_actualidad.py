@@ -92,12 +92,16 @@ def test_actualizar_una_fuente_rota_no_tumba_las_demas_y_filtra():
         {"id": "n", "nombre": "N", "tipo": "noticia", "idioma": "es", "url": "https://n/rss",
          "sitio": "javascript:mal", "filtro": ["subestación"]},
         {"id": "x", "nombre": "X", "tipo": "noticia", "url": "https://x/rss", "sitio": "https://x"},
+        {"id": "y", "nombre": "Y", "tipo": "investigacion", "url": "https://y/viejo", "sitio": "https://y",
+         "alternativas": ["https://y/roto", "https://y/rss"]},
     ]
 
     def traer(url):
         if url == "https://x/rss":
             raise OSError("sin respuesta")
-        return {"https://r/rss": ATOM, "https://n/rss": RSS}[url].encode()
+        if url in ("https://y/viejo", "https://y/roto"):
+            raise OSError("404")
+        return {"https://r/rss": ATOM, "https://n/rss": RSS, "https://y/rss": RDF}[url].encode()
 
     d = A.actualizar(fuentes, None, traer=traer, ahora=AHORA)
     est = {f["id"]: f for f in d["fuentes"]}
@@ -105,7 +109,8 @@ def test_actualizar_una_fuente_rota_no_tumba_las_demas_y_filtra():
     assert est["n"]["ok"] and est["n"]["n"] == 1  # el filtro deja solo la subestación
     assert est["n"]["sitio"] == ""
     assert not est["x"]["ok"] and "sin respuesta" in est["x"]["error"]
-    titulos = [a["titulo"] for a in d["items"]]
+    assert est["y"]["ok"] and est["y"]["canal"] == "https://y/rss" and est["r"]["canal"] == ""
+    titulos = [a["titulo"] for a in d["items"] if a["fuente"] != "y"]
     assert titulos == ["Subestación en Arequipa entra en servicio", "Transformer partial discharge diagnosis"]
     sub = d["items"][0]
     assert sub["peru"] and sub["tipo"] == "noticia" and sub["idioma"] == "es"
@@ -144,6 +149,7 @@ def test_archivos_del_repo_validos():
     for f in fuentes:
         assert f["tipo"] in ("investigacion", "noticia")
         assert A.url_segura(f["url"]) and A.url_segura(f["sitio"])
+        assert all(A.url_segura(u) for u in f.get("alternativas", []))
     assert sum(f["tipo"] == "investigacion" for f in fuentes) >= 5
     datos = json.loads((RAIZ / "docs" / "entreno" / "actualidad.json").read_text(encoding="utf-8"))
     assert {"generado", "fuentes", "items"} <= set(datos)

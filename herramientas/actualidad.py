@@ -221,17 +221,22 @@ def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora:
     estados_previos = {f["id"]: f for f in previo.get("fuentes", [])}
 
     def una(f):
-        try:
-            arts = [a for a in parsear(traer(f["url"])) if pasa_filtro(a, f.get("filtro"))]
-            return f, arts, ""
-        except Exception as ex:  # noqa: BLE001 — una fuente rota no tumba las demás
-            return f, [], f"{type(ex).__name__}: {str(ex)[:160]}"
+        # Se prueba la dirección principal y luego las alternativas: los
+        # medios cambian la ruta de su canal sin avisar.
+        error = ""
+        for url in [f["url"], *f.get("alternativas", [])]:
+            try:
+                arts = [a for a in parsear(traer(url)) if pasa_filtro(a, f.get("filtro"))]
+                return f, arts, "", url
+            except Exception as ex:  # noqa: BLE001 — una fuente rota no tumba las demás
+                error = error or f"{type(ex).__name__}: {str(ex)[:160]}"
+        return f, [], error, ""
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         resultados = list(pool.map(una, fuentes))
 
     nuevos, estados = [], []
-    for f, arts, error in resultados:
+    for f, arts, error, usada in resultados:
         for a in arts[:POR_FUENTE]:
             areas, peru = clasificar(a["titulo"] + " " + a["resumen"])
             fecha = a["fecha"] if a["fecha"] and a["fecha"] <= futuro else ""
@@ -246,6 +251,7 @@ def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora:
             "id": f["id"], "nombre": f["nombre"], "tipo": f["tipo"],
             "idioma": f.get("idioma", "en"), "sitio": url_segura(f.get("sitio")),
             "ok": not error, "n": len(arts), "error": error,
+            "canal": usada if usada != f["url"] else "",
             "ultimo_ok": sello if not error else ant.get("ultimo_ok", ""),
         })
 
@@ -256,7 +262,7 @@ def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora:
 def tabla_resumen(datos: dict) -> str:
     filas = ["| Fuente | Tipo | Estado | Artículos |", "|---|---|---|---|"]
     for f in datos["fuentes"]:
-        estado = "✅" if f["ok"] else "❌ " + f["error"].replace("|", "/")
+        estado = ("✅" + (f" (alternativa {f['canal']})" if f.get("canal") else "")) if f["ok"] else "❌ " + f["error"].replace("|", "/")
         filas.append(f"| {f['nombre']} | {f['tipo']} | {estado} | {f['n']} |")
     ok = sum(f["ok"] for f in datos["fuentes"])
     return (f"### Actualidad · {ok}/{len(datos['fuentes'])} fuentes respondieron, "
