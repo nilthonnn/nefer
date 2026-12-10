@@ -58,6 +58,28 @@
    "ultimo_ok": ""
   },
   {
+   "id": "ieee-pem",
+   "nombre": "IEEE Power & Energy Magazine",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8014",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "ieee-elec",
+   "nombre": "IEEE Electrification Magazine",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6508996",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
    "id": "epsr",
    "nombre": "Electric Power Systems Research (Elsevier)",
    "tipo": "investigacion",
@@ -206,6 +228,28 @@
    "tipo": "noticia",
    "idioma": "es",
    "sitio": "https://elperiodicodelaenergia.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "energiminas",
+   "nombre": "Energiminas (Perú)",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://energiminas.com/",
+   "ok": false,
+   "n": 0,
+   "error": "aún no consultada",
+   "ultimo_ok": ""
+  },
+  {
+   "id": "osinergmin",
+   "nombre": "Osinergmin · noticias",
+   "tipo": "noticia",
+   "idioma": "es",
+   "sitio": "https://www.gob.pe/institucion/osinergmin/noticias",
    "ok": false,
    "n": 0,
    "error": "aún no consultada",

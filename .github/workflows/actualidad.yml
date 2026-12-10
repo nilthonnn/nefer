@@ -43,6 +43,15 @@ jobs:
       - name: Recoger
         run: python herramientas/actualidad.py --resumen
 
+      # Para revisar los datos reales (clasificación, fechas) sin esperar a main.
+      - name: Guardar el resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: actualidad
+          path: docs/entreno/actualidad.json
+          retention-days: 7
+
       - name: Versionar en main
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |

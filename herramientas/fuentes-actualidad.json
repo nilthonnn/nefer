@@ -6,6 +6,8 @@
     { "id": "ieee-tsg", "nombre": "IEEE Transactions on Smart Grid", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC5165411.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=5165411" },
     { "id": "ieee-tia", "nombre": "IEEE Transactions on Industry Applications", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC28.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=28" },
     { "id": "ieee-tec", "nombre": "IEEE Transactions on Energy Conversion", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC60.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=60" },
+    { "id": "ieee-pem", "nombre": "IEEE Power & Energy Magazine", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC8014.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8014" },
+    { "id": "ieee-elec", "nombre": "IEEE Electrification Magazine", "tipo": "investigacion", "idioma": "en", "url": "https://ieeexplore.ieee.org/rss/TOC6508996.XML", "sitio": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6508996" },
     { "id": "epsr", "nombre": "Electric Power Systems Research (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/03787796", "sitio": "https://www.sciencedirect.com/journal/electric-power-systems-research" },
     { "id": "ijepes", "nombre": "Int. Journal of Electrical Power & Energy Systems (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/01420615", "sitio": "https://www.sciencedirect.com/journal/international-journal-of-electrical-power-and-energy-systems" },
     { "id": "jes", "nombre": "Journal of Energy Storage (Elsevier)", "tipo": "investigacion", "idioma": "en", "url": "https://rss.sciencedirect.com/publication/science/2352152X", "sitio": "https://www.sciencedirect.com/journal/journal-of-energy-storage" },
@@ -22,6 +24,11 @@
     { "id": "pv-magazine-latam", "nombre": "pv magazine Latinoamérica", "tipo": "noticia", "idioma": "es", "url": "https://www.pv-magazine-latam.com/feed/", "sitio": "https://www.pv-magazine-latam.com/" },
     { "id": "energia-estrategica", "nombre": "Energía Estratégica", "tipo": "noticia", "idioma": "es", "url": "https://www.energiaestrategica.com/feed/", "alternativas": ["https://www.energiaestrategica.com/feed", "https://www.energiaestrategica.com/rss", "https://www.energiaestrategica.com/?feed=rss2"], "sitio": "https://www.energiaestrategica.com/" },
     { "id": "periodico-energia", "nombre": "El Periódico de la Energía", "tipo": "noticia", "idioma": "es", "url": "https://elperiodicodelaenergia.com/feed/", "sitio": "https://elperiodicodelaenergia.com/" },
+    { "id": "energiminas", "nombre": "Energiminas (Perú)", "tipo": "noticia", "idioma": "es", "url": "https://energiminas.com/feed/", "sitio": "https://energiminas.com/",
+      "alternativas": ["https://energiminas.com/feed"],
+      "filtro": ["energía", "eléctric", "subestación", "transmisión", "generación", "solar", "eólic", "hidroeléctric", "baterí", "osinergmin", "coes", "minem", "potencia", "renovable"] },
+    { "id": "osinergmin", "nombre": "Osinergmin · noticias", "tipo": "noticia", "idioma": "es", "url": "https://www.gob.pe/institucion/osinergmin/noticias.rss", "sitio": "https://www.gob.pe/institucion/osinergmin/noticias",
+      "alternativas": ["https://www.gob.pe/institucion/osinergmin/noticias.atom"] },
     { "id": "rumbo-minero", "nombre": "Rumbo Minero (Perú)", "tipo": "noticia", "idioma": "es", "url": "https://www.rumbominero.com/feed/", "sitio": "https://www.rumbominero.com/",
       "filtro": ["energía", "eléctric", "subestación", "transmisión", "generación", "solar", "eólic", "hidroeléctric", "baterí", "línea", "osinergmin", "coes", "minem", "potencia"] }
   ]
