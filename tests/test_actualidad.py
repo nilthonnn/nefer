@@ -99,8 +99,10 @@ def test_actualizar_una_fuente_rota_no_tumba_las_demas_y_filtra():
     def traer(url):
         if url == "https://x/rss":
             raise OSError("sin respuesta")
-        if url in ("https://y/viejo", "https://y/roto"):
+        if url == "https://y/viejo":
             raise OSError("404")
+        if url == "https://y/roto":   # responde, pero vacío: se pasa a la siguiente
+            return b"<rss><channel><title>t</title></channel></rss>"
         return {"https://r/rss": ATOM, "https://n/rss": RSS, "https://y/rss": RDF}[url].encode()
 
     d = A.actualizar(fuentes, None, traer=traer, ahora=AHORA)

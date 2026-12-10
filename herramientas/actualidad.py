@@ -226,7 +226,10 @@ def actualizar(fuentes: list[dict], previo: dict | None, traer=traer_url, ahora:
         error = ""
         for url in [f["url"], *f.get("alternativas", [])]:
             try:
-                arts = [a for a in parsear(traer(url)) if pasa_filtro(a, f.get("filtro"))]
+                todos = parsear(traer(url))
+                if not todos:
+                    raise ValueError("el canal no trae artículos")
+                arts = [a for a in todos if pasa_filtro(a, f.get("filtro"))]
                 return f, arts, "", url
             except Exception as ex:  # noqa: BLE001 — una fuente rota no tumba las demás
                 error = error or f"{type(ex).__name__}: {str(ex)[:160]}"

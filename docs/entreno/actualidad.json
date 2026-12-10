@@ -102,17 +102,6 @@
    "ultimo_ok": ""
   },
   {
-   "id": "mdpi-energies",
-   "nombre": "Energies (MDPI, acceso abierto)",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "sitio": "https://www.mdpi.com/journal/energies",
-   "ok": false,
-   "n": 0,
-   "error": "aún no consultada",
-   "ultimo_ok": ""
-  },
-  {
    "id": "arxiv-eess-sy",
    "nombre": "arXiv · Systems and Control (preprints)",
    "tipo": "investigacion",
@@ -151,17 +140,6 @@
    "tipo": "noticia",
    "idioma": "en",
    "sitio": "https://www.utilitydive.com/",
-   "ok": false,
-   "n": 0,
-   "error": "aún no consultada",
-   "ultimo_ok": ""
-  },
-  {
-   "id": "tdworld",
-   "nombre": "T&D World",
-   "tipo": "noticia",
-   "idioma": "en",
-   "sitio": "https://www.tdworld.com/",
    "ok": false,
    "n": 0,
    "error": "aún no consultada",
