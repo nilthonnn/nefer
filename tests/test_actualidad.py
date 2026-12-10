@@ -89,6 +89,21 @@ def test_noticias_fuera_de_tema_y_peru_por_palabra_completa():
     assert not A.es_del_tema(gas, "noticia") and A.es_del_tema(gas, "investigacion")
 
 
+def test_elsevier_fecha_en_el_texto_y_relleno_de_ieee():
+    rss = """<rss><channel><item><title>Adaptive relaying</title><link>https://www.sciencedirect.com/x</link>
+    <description>&lt;p&gt;Publication date: 1 March 2027&lt;/p&gt;&lt;p&gt;Source: EPSR, Volume 252&lt;/p&gt;&lt;p&gt;Available online 9 December 2026&lt;/p&gt;</description></item>
+    <item><title>Fault location</title><link>https://www.sciencedirect.com/y</link><description>Publication date: 5 November 2026</description></item>
+    <item><title>Table of Contents</title><link>https://ieeexplore.ieee.org/1</link></item>
+    <item><title>IEEE Transactions on Power Delivery Information for Authors</title><link>https://ieeexplore.ieee.org/2</link></item>
+    <item><title>IEEE Power &amp; Energy Society Information</title><link>https://ieeexplore.ieee.org/3</link></item>
+    <item><title>2026 Index IEEE Power and Energy Magazine</title><link>https://ieeexplore.ieee.org/4</link></item>
+    <item><title>Information theory for grid state estimation</title><link>https://ieeexplore.ieee.org/5</link></item>
+    </channel></rss>"""
+    arts = A.parsear(rss)
+    assert [a["titulo"] for a in arts] == ["Adaptive relaying", "Fault location", "Information theory for grid state estimation"]
+    assert arts[0]["fecha"] == "2026-12-09T00:00:00Z" and arts[1]["fecha"] == "2026-11-05T00:00:00Z"
+
+
 def test_resumen_recortado():
     t = A.texto_plano("palabra " * 100, 50)
     assert len(t) <= 51 and t.endswith("…")

@@ -110,6 +110,31 @@ def fecha_iso(s: str | None) -> str:
     return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+_MESES = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                       "august", "september", "october", "november", "december"], 1)}
+_FECHA_TEXTO = re.compile(r"(available online|publication date)[:\s]+(\d{1,2})\s+([a-z]+)\s+(\d{4})", re.I)
+
+
+def fecha_del_texto(t: str) -> str:
+    """Canales sin fecha (ScienceDirect) la escriben en la descripción:
+    «Available online 9 December 2026» o «Publication date: 1 March 2027».
+    Se prefiere la de publicación en línea."""
+    hallazgos = {}
+    for m in _FECHA_TEXTO.finditer(t or ""):
+        mes = _MESES.get(m.group(3).lower())
+        if mes:
+            hallazgos.setdefault(m.group(1).lower(), f"{m.group(4)}-{mes:02d}-{int(m.group(2)):02d}T00:00:00Z")
+    return hallazgos.get("available online") or hallazgos.get("publication date") or ""
+
+
+# Hojas de servicio de las revistas IEEE, que el canal publica como artículos.
+_RELLENO = re.compile(r"^(table of contents|blank page|front cover|back cover|\d{4} index\b|ieee .*(information|information for authors|publication information)$|.*information for authors$|ieee women in engineering$|call for papers)", re.I)
+
+
+def es_relleno(titulo: str) -> bool:
+    return bool(_RELLENO.match(titulo.strip()))
+
+
 # ---------------------------------------------------------------- canal
 def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].lower()
@@ -158,8 +183,10 @@ def parsear(xml: bytes | str) -> list[dict]:
             about = e.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about")
             url = url_segura(about)
         fecha = fecha_iso(_texto_hijo(e, "pubdate", "published", "updated", "date", "issued"))
-        resumen = texto_plano(_texto_hijo(e, "description", "summary", "encoded", "content", "abstract"), LARGO_RESUMEN)
-        if titulo and url:
+        crudo = texto_plano(_texto_hijo(e, "description", "summary", "encoded", "content", "abstract"))
+        resumen = texto_plano(crudo, LARGO_RESUMEN)
+        fecha = fecha or fecha_del_texto(crudo)
+        if titulo and url and not es_relleno(titulo):
             salida.append({"titulo": titulo, "url": url, "fecha": fecha, "resumen": resumen})
     return salida
 
