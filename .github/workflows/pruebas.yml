@@ -165,6 +165,7 @@ jobs:
             tests/test_app_navegador.py \
             tests/test_modelo_migracion.py \
             tests/test_entreno.py \
+            tests/test_entreno_tutor.py \
             tests/test_equipos.py \
             tests/test_anulacion.py \
             tests/test_ordenes.py \

@@ -71,7 +71,8 @@
   @media (prefers-color-scheme: dark) { .calor i.n1 { background:#24465C; } .calor i.n2 { background:#3D7499; } .calor i.n3 { background:#6FA8CE; } }
   nav.pie { position:fixed; left:0; right:0; bottom:0; background:var(--tarjeta); border-top:1px solid var(--regla);
             display:flex; justify-content:center; gap:.2rem; padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom)); z-index:5; }
-  nav.pie button { border:none; background:none; font-size:.82rem; padding:.45rem .7rem; color:var(--tinta2); border-radius:8px; }
+  nav.pie button { border:none; background:none; font-size:.82rem; padding:.45rem .55rem; color:var(--tinta2); border-radius:8px; }
+  @media (max-width:400px) { nav.pie button { font-size:.74rem; padding:.45rem .35rem; } }
   nav.pie button.activo { color:var(--acento); background:var(--acento-suave); font-weight:700; }
   ul.lista { padding-left:1.1rem; margin:.3rem 0; }
   ul.lista li { margin:.25rem 0; }
@@ -80,6 +81,21 @@
   .aviso { border-left:4px solid var(--ambar); padding:.5rem .8rem; background:var(--tarjeta); border-radius:6px; font-size:.92rem; }
   .oculto { display:none !important; }
   .chk { display:flex; gap:.5rem; align-items:flex-start; margin:.3rem 0; }
+  .chat { max-height:62vh; overflow-y:auto; display:flex; flex-direction:column; gap:.7rem; padding:.2rem; }
+  .burbuja { border-radius:12px; padding:.7rem .9rem; border:1px solid var(--regla); overflow-wrap:anywhere; }
+  .burbuja.yo { background:var(--acento-suave); align-self:flex-end; max-width:90%; }
+  .burbuja.ia { background:var(--papel); }
+  .burbuja h2, .burbuja h3, .burbuja h4, .burbuja h5 { margin:.7rem 0 .3rem; }
+  .burbuja table { border-collapse:collapse; font-size:.88rem; margin:.4rem 0; }
+  .burbuja th, .burbuja td { border:1px solid var(--regla); padding:.3rem .5rem; text-align:left; vertical-align:top; }
+  .burbuja blockquote { margin:.4rem 0; padding-left:.8rem; border-left:3px solid var(--acento); color:var(--tinta2); }
+  .scroll { overflow-x:auto; }
+  pre.cod { background:var(--tarjeta); border:1px solid var(--regla); border-radius:8px; padding:.6rem; overflow-x:auto; font-size:.85rem; white-space:pre-wrap; }
+  .notas { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.4rem; }
+  .notas span { font-size:.78rem; background:var(--tarjeta); border:1px solid var(--regla); border-radius:99px; padding:.1rem .55rem; color:var(--tinta2); }
+  .fuentes { font-size:.88rem; } .fuentes ol { padding-left:1.2rem; margin:.3rem 0; }
+  button.mini { padding:.2rem .6rem; font-size:.82rem; border-radius:99px; }
+  textarea { resize:vertical; }
   .toast { position:fixed; left:50%; bottom:5rem; transform:translateX(-50%); background:var(--tinta); color:var(--papel);
            padding:.6rem 1rem; border-radius:10px; font-size:.9rem; z-index:9; }
 </style>
@@ -90,6 +106,7 @@
   <button data-v="inicio">Hoy</button>
   <button data-v="practica">Práctica</button>
   <button data-v="progreso">Progreso</button>
+  <button data-v="tutor">Tutor IA</button>
   <button data-v="proyectos">Proyectos</button>
   <button data-v="metodo">Método</button>
 </nav>
@@ -421,7 +438,8 @@ const TODOS = [
 ];
 const POR_ID = Object.fromEntries(TODOS.map(x => [x.id, x]));
 
-function nuevoEstado() { return { v:1, items:{}, dias:{}, errores:[], proyectos:{}, ajustes:{ hora:"07:00", n:10 }, sesion:null }; }
+function nuevoEstado() { return { v:1, items:{}, dias:{}, errores:[], proyectos:{}, ajustes:{ hora:"07:00", n:10 }, sesion:null,
+  fsrs:{}, bitacora:[], ia:{}, tutor:null }; }
 let E = cargar();
 function cargar() { try { const s = JSON.parse(localStorage.getItem(CLAVE)); if (s && s.v === 1) return Object.assign(nuevoEstado(), s); } catch (e) {} return nuevoEstado(); }
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} }
@@ -594,6 +612,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => ir(b.dat
 
 function pintar() {
   if (E.sesion && vista === "sesion") return pintarSesion();
+  if (vista === "tutor") return window.pintarTutor ? window.pintarTutor() : (app.innerHTML = `<p>Cargando el tutor…</p>`);
   ({ inicio:pintarInicio, practica:pintarPractica, progreso:pintarProgreso, proyectos:pintarProyectos, metodo:pintarMetodo, sesion:pintarInicio }[vista] || pintarInicio)();
 }
 
@@ -633,6 +652,10 @@ function pintarInicio() {
       <p>${E.ajustes.n} ejercicios · ${pend} repasos pendientes · foco de la semana: <strong>${NOMBRE_AREA[sem]}</strong>${debil && debil !== sem ? ` · refuerzo: <strong>${NOMBRE_AREA[debil]}</strong>` : ""}.</p>
       <button class="prim grande" id="empezar" data-modo="diaria">Empezar (≈15 min)</button>`}
   </section>
+  <section class="tarjeta"><div class="fila entre"><h3>Tutor IA</h3><span class="etq">FSRS · Internet</span></div>
+    <p>Sesión guiada de 30–60 min: primeros principios, drills que esperan tu respuesta, radar de novedades con artículos actuales y bitácora.
+    ${Object.values(E.fsrs || {}).filter(t => t.prox <= f0).length ? `<strong>${Object.values(E.fsrs).filter(t => t.prox <= f0).length} tarjeta(s) FSRS para repasar hoy.</strong>` : ""}</p>
+    <button id="irtutor">Abrir el tutor</button></section>
   <section class="tarjeta"><h3>Hábito del día</h3><p>${esc(hab)}</p></section>
   <section class="tarjeta"><div class="fila entre"><h3>Proyecto de la semana</h3><span class="etq">semana ${semanaISO(f0)}</span></div>
     <p><strong>${esc(proy.t)}</strong> — ${esc(proy.d)}</p>
@@ -642,6 +665,7 @@ function pintarInicio() {
   const b = $("#empezar"); if (b) b.onclick = () => iniciar(b.dataset.modo);
   const s = $("#seguir"); if (s) s.onclick = () => ir("sesion");
   $("#verproy").onclick = () => ir("proyectos");
+  $("#irtutor").onclick = () => ir("tutor");
 }
 
 function iniciar(modo, area) {
@@ -802,7 +826,8 @@ function pintarMetodo() {
     <li>Exige fórmulas, supuestos y fuentes. Verifica todo valor normativo en el texto oficial.</li>
     <li>Haz siempre tu propio orden de magnitud antes de aceptar un número.</li>
     <li>No subas datos confidenciales de clientes sin anonimizar.</li>
-    <li>El botón «Explícamelo con IA» copia una consulta completa y abre Claude; puedes pegarla en el asistente que prefieras.</li></ul></section>
+    <li>El botón «Explícamelo con IA» copia una consulta completa y abre Claude; puedes pegarla en el asistente que prefieras.</li>
+    <li>El <strong>Tutor IA</strong> es un agente: consulta tu progreso, busca y lee artículos en Internet (con fuente y fecha), calcula cada número con una calculadora exacta en vez de «de memoria» y programa tus repasos con FSRS según tu desempeño real.</li></ul></section>
   <section class="tarjeta"><h2>Lo que la app no reemplaza</h2>
     <p>La seguridad profesional se construye con práctica deliberada <em>y</em> con campo: acompaña a un ingeniero con experiencia, pide revisar tus memorias, participa en pruebas y puestas en marcha, y lee el texto vigente de la norma que aplicas. Esta app te da el hábito diario y la evidencia de tu avance.</p>
     <p class="aviso">Los valores normativos que aparecen en los ejercicios van como dato del enunciado. Antes de usarlos en un proyecto, verifícalos en la norma vigente (CNE Utilización, CNE Suministro y las que apliquen).</p></section>
@@ -810,6 +835,10 @@ function pintarMetodo() {
 }
 
 ir("inicio");
+</script>
+<script src="vendor/anthropic-sdk.js"></script>
+<script src="tutor.js"></script>
+<script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
