@@ -110,6 +110,8 @@
   .chips { display:flex; gap:.35rem; flex-wrap:wrap; margin:.3rem 0 .5rem; }
   .chips button.activo { background:var(--acento); color:#fff; border-color:var(--acento); }
   .destacado { border-left:4px solid var(--acento); padding-left:.75rem; }
+  .gratis { margin-top:.6rem; padding:.6rem .75rem; border-radius:10px; background:var(--acento-suave); font-size:.92rem; }
+  .gratis ul { margin:.3rem 0; }
   textarea { resize:vertical; }
   .toast { position:fixed; left:50%; bottom:5rem; transform:translateX(-50%); background:var(--tinta); color:var(--papel);
            padding:.6rem 1rem; border-radius:10px; font-size:.9rem; z-index:9; }
@@ -970,7 +972,81 @@ function fechaArt(a) { return (a.fecha || a.visto || "").slice(0, 10); }
 // Una revista trae el número vigente con fechas de hace meses: lo nuevo es lo que acaba de entrar al canal.
 function recienteArt(a) { return ((a.tipo === "investigacion" ? a.visto || a.fecha : a.fecha || a.visto) || "").slice(0, 10); }
 function abierto(a) { return !!a.oa_url || a.tipo !== "investigacion"; }
-function urlAcademico(a) { return "https://scholar.google.com/scholar?q=" + encodeURIComponent('"' + a.titulo + '"'); }
+
+/* ---------- Texto completo legal: lo mismo que herramientas/texto_completo.py, desde el teléfono ----------
+   Solo catálogos abiertos (OpenAlex, Semantic Scholar). Nunca bibliotecas sombra. */
+const PROHIBIDOS = /sci-hub|scihub|libgen|library\.lol|annas-archive|z-lib|zlibrary|singlelogin|booksc\./i;
+const VERSION_OA = { publishedVersion:"publicada", acceptedVersion:"aceptada", submittedVersion:"preprint" };
+const NOMBRE_VERSION = { publicada:"versión publicada", aceptada:"manuscrito aceptado", preprint:"preprint", desconocida:"versión abierta" };
+function doiDe(t) { const m = String(t || "").match(/\b10\.\d{4,9}\/[^\s"<>?#&]+/); return m ? m[0].replace(/[.,;)]+$/, "").toLowerCase() : ""; }
+function palabras(t) { return new Set(String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)); }
+function mismoTitulo(a, b) { const A = palabras(a), B = palabras(b); if (!A.size) return false;
+  let c = 0; for (const w of A) if (B.has(w)) c++; return c / new Set([...A, ...B]).size >= 0.85; }
+async function buscarTextoCompleto(titulo, doi) {
+  doi = doiDe(doi); const versiones = [], errores = []; let autor = "", tituloOk = titulo || "";
+  const poner = (fuente, url, tipo, donde) => { if (!/^https?:\/\//i.test(url || "") || PROHIBIDOS.test(url) || versiones.some(v => v.url === url)) return;
+    versiones.push({ fuente, url, tipo, donde:donde || "" }); };
+  const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  try {
+    let w = null;
+    if (doi) { try { w = await json("https://api.openalex.org/works/doi:" + doi); } catch (e) { if (!/404/.test(e.message)) throw e; } }
+    if (!w || (titulo && !mismoTitulo(titulo, w.title))) {
+      const r = await json("https://api.openalex.org/works?per-page=3&search=" + encodeURIComponent((titulo || doi).slice(0, 250)));
+      w = (r.results || []).find(x => mismoTitulo(titulo || x.title, x.title)) || null;
+    }
+    if (w) {
+      tituloOk = tituloOk || w.title; doi = doi || doiDe(w.doi);
+      const c = (w.authorships || []).find(x => x.is_corresponding) || (w.authorships || [])[0];
+      autor = c && c.author ? c.author.display_name || "" : "";
+      for (const l of w.locations || []) if (l && l.is_oa) {
+        const tipo = VERSION_OA[l.version] || "desconocida", donde = (l.source || {}).display_name;
+        poner("OpenAlex", l.pdf_url, tipo, donde); poner("OpenAlex", l.landing_page_url, tipo, donde); }
+    }
+  } catch (e) { errores.push("OpenAlex: " + e.message); }
+  try {
+    const campos = "fields=title,openAccessPdf,externalIds";
+    let p = null;
+    if (doi) p = await json("https://api.semanticscholar.org/graph/v1/paper/DOI:" + doi + "?" + campos).catch(e => { if (/404/.test(e.message)) return null; throw e; });
+    else if (tituloOk) p = ((await json("https://api.semanticscholar.org/graph/v1/paper/search/match?" + campos + "&query=" + encodeURIComponent(tituloOk.slice(0, 250)))).data || [])[0];
+    if (p && (!tituloOk || mismoTitulo(tituloOk, p.title))) {
+      poner("Semantic Scholar", (p.openAccessPdf || {}).url, "desconocida", "PDF abierto");
+      if ((p.externalIds || {}).ArXiv) poner("arXiv", "https://arxiv.org/pdf/" + p.externalIds.ArXiv, "preprint", "arXiv");
+    }
+  } catch (e) { errores.push("Semantic Scholar: " + e.message); }
+  const orden = { publicada:0, aceptada:1, preprint:2, desconocida:3 };
+  versiones.sort((x, y) => orden[x.tipo] - orden[y.tipo] || (/\.pdf$/i.test(y.url) - /\.pdf$/i.test(x.url)));
+  return { titulo:tituloOk, doi, autor, versiones, errores };
+}
+function enlacesManual(titulo, doi) {
+  const q = encodeURIComponent(titulo ? '"' + titulo + '"' : doi);
+  return [["Google Académico", "https://scholar.google.com/scholar?q=" + q], ["CORE (repositorios)", "https://core.ac.uk/search?q=" + q],
+          ["BASE", "https://www.base-search.net/Search/Results?lookfor=" + q], ["ALICIA · CONCYTEC (Perú)", "https://alicia.concytec.gob.pe/vufind/Search/Results?lookfor=" + q]];
+}
+function correoAutor(titulo, doi, autor) {
+  const saludo = autor ? "Dear Dr. " + autor.trim().split(/\s+/).pop() + "," : "Dear authors,";
+  const asunto = "Request for a copy of your article: " + titulo.slice(0, 120);
+  const cuerpo = saludo + "\n\nI am a practising electrical engineer in Peru and I am studying your article “" + titulo + "”" + (doi ? " (DOI: " + doi + ")" : "") +
+    ". I do not have access to it through a subscription. Could you kindly share a copy of the paper (or the accepted manuscript) for my personal study?\n\n" +
+    "Thank you very much for your work.\n\nBest regards,\n[Tu nombre]\n[CIP n.º …]";
+  return { asunto, cuerpo, mailto:"mailto:?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(cuerpo) };
+}
+async function abrirBusquedaGratis(a, caja) {
+  caja.hidden = false; caja.innerHTML = `<p class="peq">Buscando en catálogos abiertos (OpenAlex, Semantic Scholar)…</p>`;
+  let r;
+  try { r = await buscarTextoCompleto(a.titulo, a.doi || doiDe(a.url)); } catch (e) { r = { titulo:a.titulo, doi:a.doi || "", autor:"", versiones:[], errores:[e.message] }; }
+  const c = correoAutor(r.titulo || a.titulo, r.doi, r.autor);
+  caja.innerHTML = (r.versiones.length
+    ? `<p><strong>Versiones gratuitas y legales</strong> <span class="peq">(sin comprobar desde el teléfono: si una no abre, prueba la siguiente)</span></p><ul class="lista">${
+        r.versiones.map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(NOMBRE_VERSION[v.tipo])}${v.donde ? " · " + esc(v.donde) : ""}</a> <span class="peq">vía ${esc(v.fuente)}</span></li>`).join("")}</ul>
+       <p class="peq">El manuscrito aceptado tiene el mismo contenido revisado que la revista, sin su maquetación. Un preprint es anterior a la revisión: contrasta sus cifras.</p>`
+    : `<p>No hay una versión gratuita en los catálogos abiertos${r.errores.length ? " (o no respondieron: " + esc(r.errores.join("; ")) + ")" : ""}.</p>`) +
+    `<p class="peq">Buscar a mano: ${enlacesManual(r.titulo || a.titulo, r.doi).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join(" · ")}</p>
+     <p class="peq">Los autores casi siempre envían su artículo si se lo pides${r.autor ? " (autor de contacto: <strong>" + esc(r.autor) + "</strong>; su correo está en la primera página del artículo)" : ""}.</p>
+     <div class="fila"><a class="boton mini" href="${esc(c.mailto)}">✉️ Pedir al autor</a><button class="mini" data-copiar-correo>Copiar el correo</button></div>`;
+  const cp = caja.querySelector("[data-copiar-correo]");
+  if (cp) cp.onclick = () => { const t = "Subject: " + c.asunto + "\n\n" + c.cuerpo;
+    try { navigator.clipboard.writeText(t).then(() => aviso("Correo copiado"), () => aviso("No se pudo copiar")); } catch (e) { aviso("No se pudo copiar"); } };
+}
 function diasDesde(fiso) {
   if (!fiso) return 99;
   const [y,m,d] = fiso.split("-").map(Number), [Y,M,D] = hoy().split("-").map(Number);
@@ -1012,7 +1088,7 @@ function alternarGuardado(a) {
   const L = lect();
   if (L.guardados[a.id]) delete L.guardados[a.id];
   else L.guardados[a.id] = { id:a.id, titulo:a.titulo, url:a.url, fuente:a.fuente, tipo:a.tipo, fecha:a.fecha, visto:a.visto, resumen:a.resumen,
-    abstract:a.abstract || "", oa_url:a.oa_url || "", acceso:a.acceso || "", areas:a.areas, peru:!!a.peru, guardado:hoy() };
+    abstract:a.abstract || "", oa_url:a.oa_url || "", acceso:a.acceso || "", doi:a.doi || "", areas:a.areas, peru:!!a.peru, guardado:hoy() };
   guardar();
 }
 function buscarArt(id) { return (ACT && ACT.items.find(a => a.id === id)) || lect().guardados[id] || null; }
@@ -1049,16 +1125,19 @@ function articuloHTML(a, corto) {
     ${!corto && a.resumen ? `<p class="res">${esc(a.resumen)}</p>` : ""}
     ${!corto && a.abstract && a.abstract.length > (a.resumen || "").length ? `<details class="res"><summary>Resumen completo de los autores</summary><p>${esc(a.abstract)}</p></details>` : ""}
     <div class="fila">${a.oa_url ? `<a class="boton mini prim" href="${esc(a.oa_url)}" target="_blank" rel="noopener noreferrer" data-abre="${esc(a.id)}">📄 Leer gratis</a>` : ""}
-      ${a.tipo === "investigacion" && !a.oa_url && !corto ? `<a class="boton mini" href="${esc(urlAcademico(a))}" target="_blank" rel="noopener noreferrer">Buscar versión gratuita</a>` : ""}
+      ${a.tipo === "investigacion" && !a.oa_url && !corto ? `<button class="mini" data-gratis="${esc(a.id)}">Buscar versión gratuita</button>` : ""}
       <button class="mini ${a.oa_url ? "" : "prim"}" data-estudia="${esc(a.id)}">Estudiar con el Tutor</button>
       ${corto ? "" : `<button class="mini" data-lee="${esc(a.id)}">${le ? "✓ Leído" : "Marcar leído"}</button>
-      <button class="mini" data-guarda="${esc(a.id)}">${gu ? "★ Guardado" : "☆ Guardar"}</button>`}</div></article>`;
+      <button class="mini" data-guarda="${esc(a.id)}">${gu ? "★ Guardado" : "☆ Guardar"}</button>`}</div>
+    ${a.tipo === "investigacion" && !a.oa_url && !corto ? `<div class="gratis" hidden></div>` : ""}</article>`;
 }
 function enlazarArticulos() {
   const repintar = () => pintar();
   document.querySelectorAll("[data-abre]").forEach(x => x.addEventListener("click", () => { marcarLeido(x.dataset.abre); setTimeout(repintar, 50); }));
   document.querySelectorAll("[data-estudia]").forEach(x => x.onclick = () => { const a = buscarArt(x.dataset.estudia); if (a) estudiar(a); });
   document.querySelectorAll("[data-lee]").forEach(x => x.onclick = () => { marcarLeido(x.dataset.lee, !leido(x.dataset.lee)); repintar(); });
+  document.querySelectorAll("[data-gratis]").forEach(x => x.onclick = () => { const a = buscarArt(x.dataset.gratis);
+    const caja = x.closest(".art").querySelector(".gratis"); if (a && caja) abrirBusquedaGratis(a, caja); });
   document.querySelectorAll("[data-guarda]").forEach(x => x.onclick = () => { const a = buscarArt(x.dataset.guarda); if (a) { alternarGuardado(a); repintar(); } });
 }
 
@@ -1109,7 +1188,7 @@ function pintarActualidad() {
   <section class="tarjeta"><details><summary><strong>Fuentes (${fuentes.length})</strong></summary>
     <ul class="lista">${fuentes.map(x => `<li>${x.ok ? "✅" : x.error === "aún no consultada" ? "⏳" : "⚠️"} ${x.sitio ? `<a href="${esc(x.sitio)}" target="_blank" rel="noopener noreferrer">${esc(x.nombre)}</a>` : esc(x.nombre)}
       <span class="peq">· ${x.tipo === "investigacion" ? "revista" : "noticias"}${x.ok ? " · " + x.n + " artículos" : x.error ? " · " + esc(x.error) : ""}</span></li>`).join("")}</ul>
-    <p class="peq">Los títulos y resúmenes son los que publica cada medio y, en las revistas, los de los autores (vía OpenAlex). «Leer gratis» lleva a una versión legal y gratuita del artículo (repositorio de la universidad, preprint o revista abierta) que se comprobó que abre. Si un artículo es de pago, «Buscar versión gratuita» lo busca en Google Académico; también puedes pedirlo en la biblioteca de tu colegio o universidad o escribir al autor, que suele enviarlo.</p></details></section>`;
+    <p class="peq">Los títulos y resúmenes son los que publica cada medio y, en las revistas, los de los autores (vía OpenAlex). «Leer gratis» lleva a una versión legal y gratuita del artículo (repositorio de la universidad, preprint o revista abierta) que se comprobó que abre. Si un artículo es de pago, «Buscar versión gratuita» lo busca en catálogos abiertos y, si no hay copia, te deja los buscadores (incluido ALICIA de CONCYTEC) y un correo listo para pedírselo al autor, que casi siempre lo envía. Solo vías legales: la app no usa bibliotecas sombra.</p></details></section>`;
   document.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { FILTRO.tipo = b.dataset.tipo; FILTRO.n = 30; pintarActualidad(); });
   $("#farea").onchange = e => { FILTRO.area = e.target.value; pintarActualidad(); };
   $("#fno").onchange = e => { FILTRO.noLeidos = e.target.checked; pintarActualidad(); };
@@ -1128,7 +1207,7 @@ function actualidadParaTutor(x) {
   const orden = cand.map(a => [puntaje(a), a]).sort((p, q) => q[0] - p[0]).map(p => p[1]);   // lo no leído primero
   return { generado:ACT.generado, total_en_app:ACT.items.length,
     articulos:orden.slice(0, max).map(a => ({ titulo:a.titulo, medio:nombreFuente(a.fuente), tipo:a.tipo, fecha:fechaArt(a), url:a.url,
-      version_gratuita:a.oa_url || "", acceso:a.tipo === "investigacion" ? (a.oa_url ? "abierto" : a.acceso || "por confirmar") : "libre",
+      doi:a.doi || "", version_gratuita:a.oa_url || "", acceso:a.tipo === "investigacion" ? (a.oa_url ? "abierto" : a.acceso || "por confirmar") : "libre",
       resumen:a.abstract || a.resumen, areas:a.areas, peru:!!a.peru, ya_leido:leido(a.id) })) };
 }
 
