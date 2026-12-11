@@ -59,6 +59,7 @@ CONSERVAR = ("abstract", "oa_url", "acceso", "oa_tipo", "oa_intentos", "doi")
 # ---------------------------------------------------------------- áreas
 # Mismas claves que AREAS en docs/entreno/index.html.
 AREAS = {
+    "seg": r"arc.flash|arco eléctrico|nfpa 70e|70e\b|electrical safety|seguridad eléctrica|lockout|bloqueo y etiquetado|electrocu|electrical injur|shock hazard",
     "prot": r"protec|relay|relé|rele\b|fault|falla|cortocircuit|short.circuit|breaker|interruptor|arc.flash|arco eléctrico|selectivi|coordinat",
     "gen": r"generat|generador|grupo electr|solar|photovolt|fotovolt|\bpv\b|wind|eólic|eolic|hydro|hidroel|batter|baterí|storage|almacenamiento|bess|grid.forming|inverter|inversor|microgrid|microrred|renewable|renovable|hydrogen|hidrógeno|nuclear|reactor|smr\b",
     "cal": r"power quality|calidad de (la )?energ|harmonic|armónic|flicker|\bsags?\b|hueco|voltage dip|thd|reactive|reactiva|power factor|factor de potencia",
