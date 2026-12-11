@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from collections import Counter
 import urllib.error
@@ -39,8 +40,8 @@ FUENTES = RAIZ / "herramientas" / "fuentes-actualidad.json"
 SALIDA = RAIZ / "docs" / "entreno" / "actualidad.json"
 
 DIAS = 30
-POR_FUENTE = 60
-TOPE_TIPO = {"investigacion": 450, "noticia": 250}   # las revistas no desplazan a las noticias
+POR_FUENTE = 40
+TOPE_TIPO = {"investigacion": 550, "noticia": 300}   # las revistas no desplazan a las noticias
 LARGO_RESUMEN = 300
 TOPE_BYTES = 5 * 1024 * 1024
 AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
@@ -50,7 +51,7 @@ AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
 # universidad, preprint, revista abierta) y da su resumen real.
 OPENALEX = "https://api.openalex.org/works"
 REINTENTOS_OA = 5          # días que se vuelve a buscar un artículo aún no indexado
-LARGO_ABSTRACT = 1500
+LARGO_ABSTRACT = 1200
 PLAZO_OA = 12 * 60         # segundos para enriquecer; lo que no alcance queda para mañana
 CLAVE_OPENALEX = os.environ.get("OPENALEX_API_KEY", "")   # opcional: más consultas por día
 CONSERVAR = ("abstract", "oa_url", "acceso", "oa_tipo", "oa_intentos", "doi")
@@ -351,18 +352,34 @@ def abstract_de(inv: dict | None) -> str:
     return " ".join(w for _, w in pos)
 
 
+_TURNO = threading.Lock()
+_PROXIMA = [0.0]
+INTERVALO_OA = 0.35        # segundos entre consultas a OpenAlex (todas las hebras juntas)
+
+
+def _esperar_turno(pausa: float = 0.0) -> None:
+    """Un solo ritmo para todas las hebras: OpenAlex corta (429) si se le pide de golpe."""
+    with _TURNO:
+        ahora = time.monotonic()
+        _PROXIMA[0] = max(_PROXIMA[0], ahora) + INTERVALO_OA + pausa
+        espera = _PROXIMA[0] - ahora - INTERVALO_OA
+    if espera > 0:
+        time.sleep(espera)
+
+
 def traer_json(url: str, intentos: int = 3):
     """OpenAlex limita las consultas por segundo: ante 429 o 503 se espera y se reintenta."""
     if CLAVE_OPENALEX and url.startswith(OPENALEX):
         url += ("&" if "?" in url else "?") + "api_key=" + urllib.parse.quote(CLAVE_OPENALEX)
     for i in range(intentos):
+        _esperar_turno()
         try:
             return json.loads(traer_url(url))
         except urllib.error.HTTPError as ex:
             if ex.code not in (429, 503) or i == intentos - 1:
                 raise
             espera = ex.headers.get("Retry-After") if ex.headers else None
-            time.sleep(min(10.0, float(espera)) if espera and espera.isdigit() else 2.0 * (i + 1))
+            _esperar_turno(min(20.0, float(espera)) if espera and espera.isdigit() else 5.0 * (i + 1))
 
 
 def consultar_openalex(item: dict, traer=traer_json) -> dict | None:
@@ -494,8 +511,19 @@ def enriquecer_todos(items: list[dict], consultar=None, probar=probar_enlace, tr
         except Exception as ex:  # noqa: BLE001 — OpenAlex caído o saturado: se reintenta mañana
             ERRORES_OA[f"{type(ex).__name__} {getattr(ex, 'code', '')}".strip()] += 1
             return a
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        salida = list(pool.map(uno, items))
+    # Se atiende alternando fuentes, lo más nuevo primero: si no alcanza el
+    # tiempo, todas las revistas avanzan un poco cada día.
+    rango: Counter = Counter()
+    orden = []
+    for i, a in enumerate(items):
+        if pendiente(a):
+            orden.append((rango[a["fuente"]], i))
+            rango[a["fuente"]] += 1
+    resultado = list(items)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for i, r in zip([i for _, i in sorted(orden)], pool.map(uno, [items[i] for _, i in sorted(orden)])):
+            resultado[i] = r
+    salida = resultado
     if reloj() > fin:
         ERRORES_OA["sin tiempo: quedan para mañana"] += sum(pendiente(a) and not a.get("oa_intentos") for a in salida)
     return salida
