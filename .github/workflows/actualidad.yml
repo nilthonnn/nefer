@@ -28,7 +28,7 @@ jobs:
   recoger:
     name: recoger revistas y noticias
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write   # solo para versionar docs/entreno/actualidad.json en main
     steps:

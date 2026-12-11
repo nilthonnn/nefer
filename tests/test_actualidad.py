@@ -136,8 +136,9 @@ def test_actualizar_una_fuente_rota_no_tumba_las_demas_y_filtra():
     assert not est["x"]["ok"] and "sin respuesta" in est["x"]["error"]
     assert est["y"]["ok"] and est["y"]["canal"] == "https://y/rss" and est["r"]["canal"] == ""
     titulos = [a["titulo"] for a in d["items"] if a["fuente"] != "y"]
-    assert titulos == ["Subestación en Arequipa entra en servicio", "Transformer partial discharge diagnosis"]
-    sub = d["items"][0]
+    # la revista cuenta desde que está en el canal (hoy), la noticia por su fecha (ayer)
+    assert titulos == ["Transformer partial discharge diagnosis", "Subestación en Arequipa entra en servicio"]
+    sub = next(a for a in d["items"] if a["tipo"] == "noticia")
     assert sub["peru"] and sub["tipo"] == "noticia" and sub["idioma"] == "es"
     json.dumps(d)  # serializable
 
@@ -180,3 +181,84 @@ def test_archivos_del_repo_validos():
     assert {"generado", "fuentes", "items"} <= set(datos)
     for a in datos["items"]:
         assert A.url_segura(a["url"])
+
+
+# ---------------------------------------------------------------- acceso abierto
+def _item(**k):
+    base = {"id": "i", "titulo": "Adaptive protection of inverter-dominated feeders", "url": "https://www.sciencedirect.com/science/article/pii/S1",
+            "fuente": "epsr", "tipo": "investigacion", "fecha": "", "visto": "2026-12-10T00:00:00Z",
+            "resumen": "Publication date: May 2027 Source: EPSR Author(s): A. B.", "areas": [], "peru": False, "doi": ""}
+    return {**base, **k}
+
+
+OPENALEX_ABIERTO = {
+    "title": "Adaptive protection of inverter-dominated feeders", "doi": "https://doi.org/10.1016/j.epsr.2026.1",
+    "abstract_inverted_index": {"We": [0], "propose": [1], "adaptive": [2], "relay": [3], "settings.": [4]},
+    "open_access": {"is_oa": True, "oa_status": "green", "oa_url": "https://repo.uni.edu/landing"},
+    "best_oa_location": {"pdf_url": "https://repo.uni.edu/paper.pdf", "landing_page_url": "https://repo.uni.edu/landing"},
+}
+
+
+def test_doi_y_resumen_invertido():
+    assert A.doi_de("https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70516?af=R") == "10.1049/gtd2.70516"
+    assert A.doi_de("sin doi") == ""
+    assert A.abstract_de({"b": [1], "a": [0], "c": [2, 3]}) == "a b c c"
+    assert A.mismo_titulo("Adaptive Protection: of Feeders", "adaptive protection of feeders")
+    assert not A.mismo_titulo("Adaptive protection of feeders", "Battery degradation models")
+
+
+def test_enriquecer_da_pdf_verificado_y_resumen_real():
+    probados = []
+    def probar(u):
+        probados.append(u)
+        return u.endswith("landing")       # el PDF no abre; la página del repositorio sí
+    it = A.enriquecer(_item(), consultar=lambda x: OPENALEX_ABIERTO, probar=probar)
+    assert it["acceso"] == "abierto" and it["oa_url"] == "https://repo.uni.edu/landing" and it["oa_tipo"] == "green"
+    assert probados == ["https://repo.uni.edu/paper.pdf", "https://repo.uni.edu/landing"]
+    assert it["resumen"] == "We propose adaptive relay settings." and it["abstract"] == it["resumen"]
+    assert "prot" in it["areas"] and it["doi"] == "10.1016/j.epsr.2026.1"
+
+
+def test_enriquecer_de_pago_reintentos_y_arxiv():
+    cerrado = {**OPENALEX_ABIERTO, "open_access": {"is_oa": False}, "best_oa_location": None}
+    assert A.enriquecer(_item(), consultar=lambda x: cerrado, probar=lambda u: True)["acceso"] == "pago"
+    # sin indexar todavía: se reintenta, y tras varios días se da por de pago
+    it = A.enriquecer(_item(), consultar=lambda x: None, probar=lambda u: True)
+    assert "acceso" not in it and it["oa_intentos"] == 1
+    it = A.enriquecer({**it, "oa_intentos": A.REINTENTOS_OA - 1}, consultar=lambda x: None, probar=lambda u: True)
+    assert it["acceso"] == "pago"
+    ax = A.enriquecer(_item(url="https://arxiv.org/abs/2612.1"), consultar=None, probar=None)
+    assert ax["oa_url"] == "https://arxiv.org/pdf/2612.1" and ax["acceso"] == "abierto"
+    noticia = _item(tipo="noticia")
+    assert A.enriquecer(noticia, consultar=None, probar=None) is noticia
+    # un enlace inseguro de OpenAlex no se usa
+    malo = {**OPENALEX_ABIERTO, "best_oa_location": {"pdf_url": "javascript:alert(1)"}, "open_access": {"is_oa": True}}
+    assert A.enriquecer(_item(), consultar=lambda x: malo, probar=lambda u: True)["acceso"] == "pago"
+
+
+def test_consultar_openalex_por_doi_y_por_titulo():
+    pedidos = []
+    def traer(url):
+        pedidos.append(url)
+        if "/doi:" in url:
+            return {"title": "Otro artículo distinto"}
+        return {"results": [{"title": "Nada que ver"}, OPENALEX_ABIERTO]}
+    w = A.consultar_openalex(_item(doi="10.1016/j.epsr.2026.1"), traer=traer)
+    assert w is OPENALEX_ABIERTO
+    assert pedidos[0] == "https://api.openalex.org/works/doi:10.1016/j.epsr.2026.1"
+    assert pedidos[1].startswith("https://api.openalex.org/works?search=Adaptive%20protection")
+
+
+def test_la_fusion_conserva_lo_enriquecido():
+    viejo = A.enriquecer(_item(), consultar=lambda x: OPENALEX_ABIERTO, probar=lambda u: True)
+    nuevo = _item(visto="2026-12-11T00:00:00Z")          # el canal lo vuelve a traer al día siguiente
+    (a,) = A.fusionar([viejo], [nuevo], AHORA)
+    assert a["acceso"] == "abierto" and a["oa_url"] and a["abstract"]
+    assert a["resumen"] == "We propose adaptive relay settings."
+    assert a["visto"] == "2026-12-10T00:00:00Z"
+
+
+def test_revista_con_fecha_vieja_sigue_mientras_este_en_el_canal():
+    revista = _item(id="r", fecha="2026-06-01T00:00:00Z", visto="2026-12-09T00:00:00Z")
+    noticia = _item(id="n", tipo="noticia", fecha="2026-06-01T00:00:00Z", visto="2026-12-09T00:00:00Z")
+    assert [a["id"] for a in A.fusionar([], [revista, noticia], AHORA)] == ["r"]
