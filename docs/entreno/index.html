@@ -94,7 +94,9 @@
   .notas { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.4rem; }
   .notas span { font-size:.78rem; background:var(--tarjeta); border:1px solid var(--regla); border-radius:99px; padding:.1rem .55rem; color:var(--tinta2); }
   .fuentes { font-size:.88rem; } .fuentes ol { padding-left:1.2rem; margin:.3rem 0; }
-  button.mini { padding:.2rem .6rem; font-size:.82rem; border-radius:99px; }
+  button.mini, .boton.mini { padding:.2rem .6rem; font-size:.82rem; border-radius:99px; }
+  a.boton { display:inline-block; text-decoration:none; }
+  details.res summary { cursor:pointer; font-size:.88rem; }
   .art { border-top:1px solid var(--regla); padding:.75rem 0; }
   .art:first-of-type { border-top:none; }
   .art h4 { margin:.15rem 0 .3rem; font-size:1rem; line-height:1.35; }
@@ -951,7 +953,8 @@ function ponerActualidad(d) {
   if (!d || !Array.isArray(d.items) || !Array.isArray(d.fuentes)) { ACT_ERROR = "El archivo de actualidad no es válido."; return; }
   const seguro = u => /^https?:\/\//i.test(u || "") ? u : "";
   ACT = { generado:d.generado || "", fuentes:d.fuentes,
-    items:d.items.filter(a => a && a.id && a.titulo && seguro(a.url)).map(a => ({ ...a, areas:Array.isArray(a.areas) ? a.areas : [] })) };
+    items:d.items.filter(a => a && a.id && a.titulo && seguro(a.url)).map(a => ({ ...a, oa_url:seguro(a.oa_url),
+      areas:Array.isArray(a.areas) ? a.areas : [] })) };
   ACT_ERROR = "";
   if (vista === "inicio" || vista === "actualidad") pintar();
 }
@@ -964,6 +967,10 @@ function lect() { return E.lect || (E.lect = { leidos:{}, guardados:{} }); }
 function leido(id) { return !!lect().leidos[id]; }
 function guardado(id) { return !!lect().guardados[id]; }
 function fechaArt(a) { return (a.fecha || a.visto || "").slice(0, 10); }
+// Una revista trae el número vigente con fechas de hace meses: lo nuevo es lo que acaba de entrar al canal.
+function recienteArt(a) { return ((a.tipo === "investigacion" ? a.visto || a.fecha : a.fecha || a.visto) || "").slice(0, 10); }
+function abierto(a) { return !!a.oa_url || a.tipo !== "investigacion"; }
+function urlAcademico(a) { return "https://scholar.google.com/scholar?q=" + encodeURIComponent('"' + a.titulo + '"'); }
 function diasDesde(fiso) {
   if (!fiso) return 99;
   const [y,m,d] = fiso.split("-").map(Number), [Y,M,D] = hoy().split("-").map(Number);
@@ -974,7 +981,8 @@ function nombreFuente(id) { const f = ACT && ACT.fuentes.find(x => x.id === id);
 /* Prioridad: lo reciente, tus áreas débiles y el foco de la semana, la investigación y lo que pasa en Perú. */
 function puntaje(a) {
   const f0 = hoy(), debiles = areasDebiles().slice(0, 2), foco = areaDeLaSemana(f0);
-  let p = Math.max(0, 10 - diasDesde(fechaArt(a)));
+  let p = Math.max(0, 10 - diasDesde(recienteArt(a)));
+  if (a.tipo === "investigacion" && a.oa_url) p += 3;      // se puede leer entero, gratis
   if (a.areas.some(x => debiles.includes(x))) p += 3;
   if (a.areas.includes(foco)) p += 2;
   if (a.tipo === "investigacion") p += 2;
@@ -1003,7 +1011,8 @@ function marcarLeido(id, si = true) {
 function alternarGuardado(a) {
   const L = lect();
   if (L.guardados[a.id]) delete L.guardados[a.id];
-  else L.guardados[a.id] = { id:a.id, titulo:a.titulo, url:a.url, fuente:a.fuente, tipo:a.tipo, fecha:a.fecha, resumen:a.resumen, areas:a.areas, peru:!!a.peru, guardado:hoy() };
+  else L.guardados[a.id] = { id:a.id, titulo:a.titulo, url:a.url, fuente:a.fuente, tipo:a.tipo, fecha:a.fecha, visto:a.visto, resumen:a.resumen,
+    abstract:a.abstract || "", oa_url:a.oa_url || "", acceso:a.acceso || "", areas:a.areas, peru:!!a.peru, guardado:hoy() };
   guardar();
 }
 function buscarArt(id) { return (ACT && ACT.items.find(a => a.id === id)) || lect().guardados[id] || null; }
@@ -1011,10 +1020,11 @@ function buscarArt(id) { return (ACT && ACT.items.find(a => a.id === id)) || lec
 function promptArticulo(a) {
   return `Quiero estudiar este ${a.tipo === "investigacion" ? "artículo científico" : "artículo de noticias"} con método:
 «${a.titulo}» — ${nombreFuente(a.fuente)}${a.fecha ? ", " + a.fecha.slice(0, 10) : ""}
-${a.url}
-${a.resumen ? "Resumen del canal: " + a.resumen : ""}
+Página del editor: ${a.url}
+${a.oa_url ? "Versión gratuita y legal (léela primero): " + a.oa_url : "No tiene versión gratuita conocida: puede ser de pago."}
+${a.abstract ? "Resumen de los autores: " + a.abstract : a.resumen ? "Resumen del canal: " + a.resumen : ""}
 
-1) Ábrelo con web_fetch. Si no puedes leer el texto completo (muro de pago), trabaja con el resumen y la información pública, y dime con claridad qué no pudiste leer.
+1) ${a.oa_url ? "Lee la versión gratuita con web_fetch" : "Intenta abrirlo con web_fetch; si hay muro de pago, busca con web_search una versión gratuita y legal (preprint en arXiv, repositorio de la universidad, página del autor)"}. Si no puedes leer el texto completo, trabaja con el resumen y dime con claridad qué no pudiste leer.
 2) Explícamelo como ingeniero de campo: el problema, el método, el resultado clave con sus números y las limitaciones. Sin jerga innecesaria, con una analogía física si ayuda.
 3) Qué cambia en mi práctica en Perú y qué no. Lo normativo márcalo [VERIFICAR EN NORMA/DATASHEET/CAMPO].
 4) Hazme 3 preguntas de comprensión, de una en una, esperando mi respuesta, y corrígeme.
@@ -1027,6 +1037,7 @@ function estudiar(a) {
 
 function etiquetasArt(a) {
   return `<span class="etq ${a.tipo === "investigacion" ? "inv" : ""}">${a.tipo === "investigacion" ? "Investigación" : "Noticia"}</span>
+    ${a.tipo === "investigacion" ? a.oa_url ? `<span class="etq inv">Acceso abierto</span>` : a.acceso === "pago" ? `<span class="etq calc">De pago</span>` : "" : ""}
     ${a.peru ? `<span class="etq pe">Perú</span>` : ""}
     ${a.areas.slice(0, 2).map(x => NOMBRE_AREA[x] ? `<span class="etq">${esc(NOMBRE_AREA[x])}</span>` : "").join(" ")}`;
 }
@@ -1036,7 +1047,10 @@ function articuloHTML(a, corto) {
     <div class="fila">${etiquetasArt(a)}<span class="peq">${esc(nombreFuente(a.fuente))}${a.fecha ? " · " + esc(fechaArt(a)) : fechaArt(a) ? " · recogido " + esc(fechaArt(a)) : ""}</span></div>
     <h4><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" data-abre="${esc(a.id)}">${esc(a.titulo)}</a></h4>
     ${!corto && a.resumen ? `<p class="res">${esc(a.resumen)}</p>` : ""}
-    <div class="fila"><button class="mini prim" data-estudia="${esc(a.id)}">Estudiar con el Tutor</button>
+    ${!corto && a.abstract && a.abstract.length > (a.resumen || "").length ? `<details class="res"><summary>Resumen completo de los autores</summary><p>${esc(a.abstract)}</p></details>` : ""}
+    <div class="fila">${a.oa_url ? `<a class="boton mini prim" href="${esc(a.oa_url)}" target="_blank" rel="noopener noreferrer" data-abre="${esc(a.id)}">📄 Leer gratis</a>` : ""}
+      ${a.tipo === "investigacion" && !a.oa_url && !corto ? `<a class="boton mini" href="${esc(urlAcademico(a))}" target="_blank" rel="noopener noreferrer">Buscar versión gratuita</a>` : ""}
+      <button class="mini ${a.oa_url ? "" : "prim"}" data-estudia="${esc(a.id)}">Estudiar con el Tutor</button>
       ${corto ? "" : `<button class="mini" data-lee="${esc(a.id)}">${le ? "✓ Leído" : "Marcar leído"}</button>
       <button class="mini" data-guarda="${esc(a.id)}">${gu ? "★ Guardado" : "☆ Guardar"}</button>`}</div></article>`;
 }
@@ -1063,11 +1077,11 @@ function filtrar() {
   const q = FILTRO.q.trim().toLowerCase();
   let base = FILTRO.tipo === "guardados" ? Object.values(lect().guardados).map(a => ({ ...a, areas:a.areas || [] })) : (ACT ? ACT.items : []);
   return base.filter(a =>
-    (FILTRO.tipo === "todo" || FILTRO.tipo === "guardados" || a.tipo === FILTRO.tipo) &&
+    (FILTRO.tipo === "todo" || FILTRO.tipo === "guardados" || (FILTRO.tipo === "abierto" ? a.tipo === "investigacion" && !!a.oa_url : a.tipo === FILTRO.tipo)) &&
     (!FILTRO.area || a.areas.includes(FILTRO.area)) &&
     (!FILTRO.noLeidos || !leido(a.id)) &&
     (!q || (a.titulo + " " + (a.resumen || "") + " " + nombreFuente(a.fuente)).toLowerCase().includes(q)))
-    .sort((x, y) => fechaArt(y).localeCompare(fechaArt(x)));
+    .sort((x, y) => recienteArt(y).localeCompare(recienteArt(x)));
 }
 
 function pintarActualidad() {
@@ -1079,7 +1093,7 @@ function pintarActualidad() {
     <p class="sub">Revistas científicas y noticias de ingeniería eléctrica y energía, recogidas cada mañana de sus fuentes. Lee, guarda y estudia con el Tutor.</p>
     <p class="peq">${ACT ? (cuando ? `Actualizado el ${esc(cuando)} · ${ok} de ${fuentes.length} fuentes respondieron` : "La primera recolección aún no corre.") : esc(ACT_ERROR || "Cargando…")}</p></header>
   <section class="tarjeta">
-    <div class="chips">${chip("todo", "Todo")}${chip("investigacion", "Investigación")}${chip("noticia", "Noticias")}${chip("guardados", "★ Guardados (" + Object.keys(lect().guardados).length + ")")}</div>
+    <div class="chips">${chip("todo", "Todo")}${chip("investigacion", "Investigación")}${chip("abierto", "📄 Acceso abierto")}${chip("noticia", "Noticias")}${chip("guardados", "★ Guardados (" + Object.keys(lect().guardados).length + ")")}</div>
     <div class="fila"><select id="farea"><option value="">Todas las áreas</option>${AREAS.map(a => `<option value="${a.id}" ${FILTRO.area === a.id ? "selected" : ""}>${esc(a.nombre)}</option>`).join("")}</select>
       <input type="text" id="fq" placeholder="Buscar (p. ej. BESS, relé, COES)" value="${esc(FILTRO.q)}">
       <label class="peq"><input type="checkbox" id="fno" ${FILTRO.noLeidos ? "checked" : ""}> Solo no leídos</label></div>
@@ -1095,7 +1109,7 @@ function pintarActualidad() {
   <section class="tarjeta"><details><summary><strong>Fuentes (${fuentes.length})</strong></summary>
     <ul class="lista">${fuentes.map(x => `<li>${x.ok ? "✅" : x.error === "aún no consultada" ? "⏳" : "⚠️"} ${x.sitio ? `<a href="${esc(x.sitio)}" target="_blank" rel="noopener noreferrer">${esc(x.nombre)}</a>` : esc(x.nombre)}
       <span class="peq">· ${x.tipo === "investigacion" ? "revista" : "noticias"}${x.ok ? " · " + x.n + " artículos" : x.error ? " · " + esc(x.error) : ""}</span></li>`).join("")}</ul>
-    <p class="peq">Los títulos y resúmenes son los que publica cada medio. Las revistas de pago pueden mostrar solo el resumen; el texto completo suele estar en la biblioteca de tu colegio o universidad.</p></details></section>`;
+    <p class="peq">Los títulos y resúmenes son los que publica cada medio y, en las revistas, los de los autores (vía OpenAlex). «Leer gratis» lleva a una versión legal y gratuita del artículo (repositorio de la universidad, preprint o revista abierta) que se comprobó que abre. Si un artículo es de pago, «Buscar versión gratuita» lo busca en Google Académico; también puedes pedirlo en la biblioteca de tu colegio o universidad o escribir al autor, que suele enviarlo.</p></details></section>`;
   document.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { FILTRO.tipo = b.dataset.tipo; FILTRO.n = 30; pintarActualidad(); });
   $("#farea").onchange = e => { FILTRO.area = e.target.value; pintarActualidad(); };
   $("#fno").onchange = e => { FILTRO.noLeidos = e.target.checked; pintarActualidad(); };
@@ -1114,7 +1128,8 @@ function actualidadParaTutor(x) {
   const orden = cand.map(a => [puntaje(a), a]).sort((p, q) => q[0] - p[0]).map(p => p[1]);   // lo no leído primero
   return { generado:ACT.generado, total_en_app:ACT.items.length,
     articulos:orden.slice(0, max).map(a => ({ titulo:a.titulo, medio:nombreFuente(a.fuente), tipo:a.tipo, fecha:fechaArt(a), url:a.url,
-      resumen_del_canal:a.resumen, areas:a.areas, peru:!!a.peru, ya_leido:leido(a.id) })) };
+      version_gratuita:a.oa_url || "", acceso:a.tipo === "investigacion" ? (a.oa_url ? "abierto" : a.acceso || "por confirmar") : "libre",
+      resumen:a.abstract || a.resumen, areas:a.areas, peru:!!a.peru, ya_leido:leido(a.id) })) };
 }
 
 cargarActualidad();

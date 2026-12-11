@@ -28,7 +28,7 @@ jobs:
   recoger:
     name: recoger revistas y noticias
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write   # solo para versionar docs/entreno/actualidad.json en main
     steps:
@@ -41,6 +41,9 @@ jobs:
       # Falla solo si NINGUNA fuente respondió: una fuente caída queda
       # marcada en el JSON y en la tabla, y las demás siguen.
       - name: Recoger
+        env:
+          # Opcional: con una clave gratuita de OpenAlex hay más consultas por día.
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python herramientas/actualidad.py --resumen
 
       # Para revisar los datos reales (clasificación, fechas) sin esperar a main.

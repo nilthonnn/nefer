@@ -112,7 +112,7 @@ const HERRAMIENTAS = [
     description:"Devuelve el progreso real del ingeniero en la app: dominio y precisión por área (0–100 %), racha de días, errores recientes del cuaderno, tarjetas FSRS vencidas hoy y bitácoras recientes. Llámala al inicio de cada sesión para auto-asignar el tema según brechas.",
     input_schema:{ type:"object", properties:{}, required:[] } },
   { name:"consultar_actualidad", eager_input_streaming:true,
-    description:"Devuelve los artículos de revistas científicas (IEEE, Elsevier, IET, arXiv, Nature Energy) y noticias de energía que la app recogió de sus canales RSS en los últimos 30 días: título, medio, fecha, enlace, resumen del canal, áreas y si el ingeniero ya lo leyó. Úsala ANTES de web_search en el Radar y cuando pregunte por novedades. El resumen es el del canal: para afirmar algo del contenido, lee el artículo con web_fetch.",
+    description:"Devuelve los artículos de revistas científicas (IEEE, Elsevier, IET, arXiv, Nature Energy) y noticias de energía que la app recogió de sus canales RSS en los últimos 30 días: título, medio, fecha, enlace, resumen del canal, áreas y si el ingeniero ya lo leyó. Úsala ANTES de web_search en el Radar y cuando pregunte por novedades. Si trae version_gratuita, lee esa con web_fetch (la página del editor suele tener muro de pago). Para afirmar algo del contenido, léelo; el resumen es el de los autores o el del canal.",
     input_schema:{ type:"object", properties:{
       area:{ type:"string", enum:IDS_AREA, description:"Filtrar por área" },
       tipo:{ type:"string", enum:["investigacion", "noticia"], description:"Revistas o noticias" },

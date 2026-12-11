@@ -157,7 +157,7 @@ def test_herramienta_del_tutor(pag):
 
 def test_sin_articulos_muestra_las_fuentes():
     from playwright.sync_api import sync_playwright
-    vacio = json.loads((APP / "actualidad.json").read_text(encoding="utf-8"))
+    vacio = {**json.loads((APP / "actualidad.json").read_text(encoding="utf-8")), "items": []}
     with sync_playwright() as pw:
         nav = pw.chromium.launch(**opciones())
         p = nav.new_page()
@@ -171,3 +171,40 @@ def test_sin_articulos_muestra_las_fuentes():
         assert "Lo nuevo de hoy" not in p.inner_text("main")   # sin artículos no hay tarjeta vacía en Hoy
         assert not errores, errores
         nav.close()
+
+
+def test_acceso_abierto_y_de_pago(pag):
+    abierto = {**art(20, "Open grid-forming study", "investigacion", areas=["gen"]), "acceso": "abierto",
+               "oa_url": "https://repo.uni.edu/paper.pdf", "abstract": "We study grid-forming inverters in weak grids. " * 10}
+    pago = {**art(21, "Closed relay study", "investigacion", areas=["prot"]), "acceso": "pago"}
+    malo = {**art(22, "Bad oa link", "investigacion", areas=["prot"]), "oa_url": "javascript:alert(1)"}
+    pag.evaluate("d => { ponerActualidad(d); ir('actualidad'); }", {**DATOS, "items": [abierto, pago, malo]})
+    a20 = pag.locator("[data-art=a20]")
+    leer = a20.locator("a", has_text="Leer gratis")
+    assert leer.get_attribute("href") == "https://repo.uni.edu/paper.pdf"
+    assert "Acceso abierto" in a20.inner_text()
+    assert "Resumen completo de los autores" in a20.inner_text()
+    a21 = pag.locator("[data-art=a21]")
+    assert "De pago" in a21.inner_text()
+    busca = a21.locator("a", has_text="Buscar versión gratuita").get_attribute("href")
+    assert busca.startswith("https://scholar.google.com/scholar?q=") and "Closed%20relay%20study" in busca
+    assert pag.locator("[data-art=a22] a", has_text="Leer gratis").count() == 0   # enlace inseguro descartado
+    pag.click("[data-tipo=abierto]")
+    assert pag.locator("#lista .art").count() == 1
+    # leer gratis cuenta como leído (sin salir a Internet: se cancela la navegación)
+    pag.evaluate("document.querySelector('[data-art=a20] a[data-abre]').addEventListener('click', e => e.preventDefault())")
+    pag.locator("[data-art=a20] a", has_text="Leer gratis").click()
+    pag.wait_for_function("E.lect.leidos.a20 === '2026-12-10'")
+    # el tutor recibe la versión gratuita
+    pag.evaluate("ir('actualidad')")
+    q = pag.evaluate("promptArticulo(buscarArt('a20'))")
+    assert "https://repo.uni.edu/paper.pdf" in q and "We study grid-forming" in q
+    r = pag.evaluate("TUTOR.ejecutar('consultar_actualidad', {tipo: 'investigacion'}).salida.articulos")
+    assert {x["titulo"]: x["acceso"] for x in r} == {"Open grid-forming study": "abierto", "Closed relay study": "pago", "Bad oa link": "por confirmar"}
+
+
+def test_lectura_del_dia_prefiere_lo_que_se_puede_leer(pag):
+    cerrado = {**art(30, "Closed protection paper", "investigacion", areas=["prot"]), "acceso": "pago"}
+    abierto = {**art(31, "Open protection paper", "investigacion", areas=["prot"]), "oa_url": "https://arxiv.org/pdf/1"}
+    pag.evaluate("d => { ponerActualidad(d); ir('inicio'); }", {**DATOS, "items": [cerrado, abierto]})
+    assert "Open protection paper" in pag.locator(".destacado").inner_text()
