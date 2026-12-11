@@ -154,6 +154,7 @@ def test_fusion_conserva_visto_descarta_viejo_y_aplica_topes(monkeypatch):
     assert out[0]["titulo"] == "k2" and out[0]["visto"] == "2026-12-05T01:00:00Z"
 
     monkeypatch.setattr(A, "POR_FUENTE", 3)
+    monkeypatch.setitem(A.TOPE_TIPO, "noticia", 250)
     muchos = [{"id": str(i), "titulo": str(i), "url": f"https://u/{i}", "fuente": "f",
                "fecha": f"2026-12-0{i + 1}T00:00:00Z", "visto": ""} for i in range(6)]
     out = A.fusionar([], muchos, AHORA)
@@ -211,7 +212,7 @@ def test_enriquecer_da_pdf_verificado_y_resumen_real():
     probados = []
     def probar(u):
         probados.append(u)
-        return u.endswith("landing")       # el PDF no abre; la página del repositorio sí
+        return 200 if u.endswith("landing") else 404     # el PDF no abre; la página del repositorio sí
     it = A.enriquecer(_item(), consultar=lambda x: OPENALEX_ABIERTO, probar=probar)
     assert it["acceso"] == "abierto" and it["oa_url"] == "https://repo.uni.edu/landing" and it["oa_tipo"] == "green"
     assert probados == ["https://repo.uni.edu/paper.pdf", "https://repo.uni.edu/landing"]
@@ -221,11 +222,11 @@ def test_enriquecer_da_pdf_verificado_y_resumen_real():
 
 def test_enriquecer_de_pago_reintentos_y_arxiv():
     cerrado = {**OPENALEX_ABIERTO, "open_access": {"is_oa": False}, "best_oa_location": None}
-    assert A.enriquecer(_item(), consultar=lambda x: cerrado, probar=lambda u: True)["acceso"] == "pago"
+    assert A.enriquecer(_item(), consultar=lambda x: cerrado, probar=lambda u: 200)["acceso"] == "pago"
     # sin indexar todavía: se reintenta, y tras varios días se da por de pago
-    it = A.enriquecer(_item(), consultar=lambda x: None, probar=lambda u: True)
+    it = A.enriquecer(_item(), consultar=lambda x: None, probar=lambda u: 200)
     assert "acceso" not in it and it["oa_intentos"] == 1
-    it = A.enriquecer({**it, "oa_intentos": A.REINTENTOS_OA - 1}, consultar=lambda x: None, probar=lambda u: True)
+    it = A.enriquecer({**it, "oa_intentos": A.REINTENTOS_OA - 1}, consultar=lambda x: None, probar=lambda u: 200)
     assert it["acceso"] == "pago"
     ax = A.enriquecer(_item(url="https://arxiv.org/abs/2612.1"), consultar=None, probar=None)
     assert ax["oa_url"] == "https://arxiv.org/pdf/2612.1" and ax["acceso"] == "abierto"
@@ -233,7 +234,7 @@ def test_enriquecer_de_pago_reintentos_y_arxiv():
     assert A.enriquecer(noticia, consultar=None, probar=None) is noticia
     # un enlace inseguro de OpenAlex no se usa
     malo = {**OPENALEX_ABIERTO, "best_oa_location": {"pdf_url": "javascript:alert(1)"}, "open_access": {"is_oa": True}}
-    assert A.enriquecer(_item(), consultar=lambda x: malo, probar=lambda u: True)["acceso"] == "pago"
+    assert A.enriquecer(_item(), consultar=lambda x: malo, probar=lambda u: 200)["acceso"] == "pago"
 
 
 def test_consultar_openalex_por_doi_y_por_titulo():
@@ -250,7 +251,7 @@ def test_consultar_openalex_por_doi_y_por_titulo():
 
 
 def test_la_fusion_conserva_lo_enriquecido():
-    viejo = A.enriquecer(_item(), consultar=lambda x: OPENALEX_ABIERTO, probar=lambda u: True)
+    viejo = A.enriquecer(_item(), consultar=lambda x: OPENALEX_ABIERTO, probar=lambda u: 200)
     nuevo = _item(visto="2026-12-11T00:00:00Z")          # el canal lo vuelve a traer al día siguiente
     (a,) = A.fusionar([viejo], [nuevo], AHORA)
     assert a["acceso"] == "abierto" and a["oa_url"] and a["abstract"]
@@ -262,3 +263,32 @@ def test_revista_con_fecha_vieja_sigue_mientras_este_en_el_canal():
     revista = _item(id="r", fecha="2026-06-01T00:00:00Z", visto="2026-12-09T00:00:00Z")
     noticia = _item(id="n", tipo="noticia", fecha="2026-06-01T00:00:00Z", visto="2026-12-09T00:00:00Z")
     assert [a["id"] for a in A.fusionar([], [revista, noticia], AHORA)] == ["r"]
+
+
+def test_editor_que_bloquea_robots_y_topes_por_tipo(monkeypatch):
+    gold = {**OPENALEX_ABIERTO, "open_access": {"is_oa": True, "oa_status": "gold"},
+            "best_oa_location": {"pdf_url": "https://wiley.com/x.pdf", "landing_page_url": "https://doi.org/10.1049/x"}}
+    it = A.enriquecer(_item(), consultar=lambda x: gold, probar=lambda u: 403)
+    assert it["acceso"] == "abierto" and it["oa_url"] == "https://doi.org/10.1049/x"
+    verde = {**gold, "open_access": {"is_oa": True, "oa_status": "green"}}
+    assert A.enriquecer(_item(), consultar=lambda x: verde, probar=lambda u: 403)["acceso"] == "pago"
+    assert A.enriquecer(_item(), consultar=lambda x: gold, probar=lambda u: 404)["acceso"] == "pago"
+    monkeypatch.setitem(A.TOPE_TIPO, "investigacion", 2)
+    monkeypatch.setattr(A, "POR_FUENTE", 99)
+    revistas = [_item(id=f"r{i}", fuente=f"f{i}", visto=f"2026-12-10T0{i}:00:00Z") for i in range(5)]
+    noticias = [_item(id=f"n{i}", tipo="noticia", fuente=f"g{i}", fecha="2026-12-01T00:00:00Z") for i in range(3)]
+    out = A.fusionar([], revistas + noticias, AHORA)
+    assert [a["id"] for a in out] == ["r4", "r3", "n0", "n1", "n2"]
+
+
+def test_openalex_saturado_se_reintenta(monkeypatch):
+    import urllib.error
+    llamadas = []
+    def traer(url):
+        llamadas.append(url)
+        if len(llamadas) < 3:
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"Retry-After": "0"}, None)
+        return b'{"ok": 1}'
+    monkeypatch.setattr(A, "traer_url", traer)
+    monkeypatch.setattr(A.time, "sleep", lambda s: None)
+    assert A.traer_json("https://api.openalex.org/works?search=x") == {"ok": 1} and len(llamadas) == 3

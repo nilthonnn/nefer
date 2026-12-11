@@ -23,6 +23,8 @@ import json
 import os
 import re
 import sys
+import time
+from collections import Counter
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,7 +40,7 @@ SALIDA = RAIZ / "docs" / "entreno" / "actualidad.json"
 
 DIAS = 30
 POR_FUENTE = 60
-TOTAL = 600
+TOPE_TIPO = {"investigacion": 450, "noticia": 250}   # las revistas no desplazan a las noticias
 LARGO_RESUMEN = 300
 TOPE_BYTES = 5 * 1024 * 1024
 AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
@@ -264,16 +266,16 @@ def fusionar(previos: list[dict], nuevos: list[dict], ahora: datetime) -> list[d
     limite = (ahora - timedelta(days=DIAS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     vivos = [a for a in por_id.values() if vigencia(a) >= limite]
     vivos.sort(key=vigencia, reverse=True)
-    cuenta: dict[str, int] = {}
+    cuenta: Counter = Counter()
+    por_tipo: Counter = Counter()
     salida = []
     for a in vivos:
-        n = cuenta.get(a["fuente"], 0)
-        if n >= POR_FUENTE:
+        tipo = a.get("tipo", "noticia")
+        if cuenta[a["fuente"]] >= POR_FUENTE or por_tipo[tipo] >= TOPE_TIPO.get(tipo, 250):
             continue
-        cuenta[a["fuente"]] = n + 1
+        cuenta[a["fuente"]] += 1
+        por_tipo[tipo] += 1
         salida.append(a)
-        if len(salida) >= TOTAL:
-            break
     return salida
 
 
@@ -347,8 +349,16 @@ def abstract_de(inv: dict | None) -> str:
     return " ".join(w for _, w in pos)
 
 
-def traer_json(url: str):
-    return json.loads(traer_url(url))
+def traer_json(url: str, intentos: int = 4):
+    """OpenAlex limita las consultas por segundo: ante 429 o 503 se espera y se reintenta."""
+    for i in range(intentos):
+        try:
+            return json.loads(traer_url(url))
+        except urllib.error.HTTPError as ex:
+            if ex.code not in (429, 503) or i == intentos - 1:
+                raise
+            espera = ex.headers.get("Retry-After") if ex.headers else None
+            time.sleep(min(30.0, float(espera)) if espera and espera.isdigit() else 2.0 * (i + 1))
 
 
 def consultar_openalex(item: dict, traer=traer_json) -> dict | None:
@@ -369,16 +379,22 @@ def consultar_openalex(item: dict, traer=traer_json) -> dict | None:
     return None
 
 
-def probar_enlace(url: str) -> bool:
-    """¿Abre? Se pide el primer trozo, como lo haría el navegador."""
+BLOQUEO_DE_ROBOTS = (401, 403, 429, 503)
+ABIERTO_POR_EDITOR = ("gold", "diamond", "hybrid", "bronze")
+
+
+def probar_enlace(url: str) -> int:
+    """Código HTTP al pedir el primer trozo, como lo haría el navegador (0: no hubo respuesta)."""
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Range": "bytes=0-4095",
                                                "Accept": "application/pdf,text/html;q=0.9,*/*;q=0.5"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:  # noqa: S310
             r.read(4096)
-            return r.status < 400
+            return r.status
+    except urllib.error.HTTPError as ex:
+        return ex.code
     except Exception:  # noqa: BLE001
-        return False
+        return 0
 
 
 def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -> dict:
@@ -407,19 +423,32 @@ def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -
         u = url_segura(u)
         if u and u not in candidatos:
             candidatos.append(u)
+    bloqueados = []
     for u in candidatos if oa.get("is_oa") else []:
-        if probar(u):
+        codigo = probar(u)
+        if 200 <= codigo < 400:
             return {**it, "acceso": "abierto", "oa_url": u, "oa_tipo": oa.get("oa_status", "")}
+        if codigo in BLOQUEO_DE_ROBOTS:
+            bloqueados.append(u)
+    # Editores como Wiley bloquean a los robots, no a las personas: si el
+    # catálogo dice que el editor lo publica abierto, se ofrece su página.
+    if bloqueados and oa.get("oa_status") in ABIERTO_POR_EDITOR:
+        pagina = url_segura(mejor.get("landing_page_url")) or bloqueados[0]
+        return {**it, "acceso": "abierto", "oa_url": pagina, "oa_tipo": oa.get("oa_status", "")}
     return {**it, "acceso": "pago"}
+
+
+ERRORES_OA: Counter = Counter()
 
 
 def enriquecer_todos(items: list[dict], consultar=consultar_openalex, probar=probar_enlace) -> list[dict]:
     def uno(a):
         try:
             return enriquecer(a, consultar, probar)
-        except Exception:  # noqa: BLE001 — OpenAlex caído o saturado: se reintenta mañana
+        except Exception as ex:  # noqa: BLE001 — OpenAlex caído o saturado: se reintenta mañana
+            ERRORES_OA[f"{type(ex).__name__} {getattr(ex, 'code', '')}".strip()] += 1
             return a
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         return list(pool.map(uno, items))
 
 
@@ -437,6 +466,7 @@ def tabla_resumen(datos: dict) -> str:
     filas += ["", "#### Acceso a los artículos científicos", "",
               f"Abiertos y verificados: {sum(a.get('acceso') == 'abierto' for a in inv)} · de pago: {sum(a.get('acceso') == 'pago' for a in inv)}"
               f" · por confirmar: {sum(not a.get('acceso') for a in inv)} · con resumen real: {sum(bool(a.get('abstract')) for a in inv)} de {len(inv)}", "",
+              "Errores al consultar OpenAlex: " + (", ".join(f"{k} ×{n}" for k, n in ERRORES_OA.items()) or "ninguno"), "",
               "Muestra de enlaces abiertos: " + " · ".join(a["oa_url"] for a in inv if a.get("oa_url"))[:900]]
     por_area = {k: sum(k in a["areas"] for a in items) for k in AREAS}
     sin_area = [a for a in items if not a["areas"]]
