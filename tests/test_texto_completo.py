@@ -127,3 +127,14 @@ def test_el_skill_existe_y_prohibe_bibliotecas_sombra():
     for prohibido in ("Sci-Hub", "LibGen", "Anna's Archive", "Z-Library"):
         assert prohibido in skill
     assert "herramientas/texto_completo.py" in skill
+
+
+def test_arxiv_respeta_su_ritmo_y_reintenta():
+    llamadas, dormidas = [], []
+    def traer(url):
+        llamadas.append(url)
+        if len(llamadas) == 1:
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+        return b"ok"
+    assert T.traer_arxiv("https://export.arxiv.org/api/query?x", traer, dormir=dormidas.append) == b"ok"
+    assert len(llamadas) == 2 and any(d >= 5 for d in dormidas)

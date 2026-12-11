@@ -28,6 +28,8 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 from pathlib import Path
@@ -39,6 +41,28 @@ S2 = "https://api.semanticscholar.org/graph/v1/paper"
 ARXIV = "https://export.arxiv.org/api/query"
 UNPAYWALL = "https://api.unpaywall.org/v2"
 CORE = "https://api.core.ac.uk/v3/search/works"
+
+# arXiv pide no más de una consulta cada 3 segundos; si no, responde 429.
+_ARXIV_TURNO = threading.Lock()
+_ARXIV_ULTIMA = [0.0]
+
+
+def traer_arxiv(url: str, traer=None, intentos: int = 3, dormir=time.sleep) -> bytes:
+    traer = traer or A.traer_url
+    for i in range(intentos):
+        with _ARXIV_TURNO:
+            espera = _ARXIV_ULTIMA[0] + 3.1 - time.monotonic()
+            if espera > 0:
+                dormir(espera)
+            _ARXIV_ULTIMA[0] = time.monotonic()
+            try:
+                return traer(url)
+            except urllib.error.HTTPError as ex:
+                if ex.code not in (429, 503) or i == intentos - 1:
+                    raise
+                dormir(5.0 * (i + 1))
+    raise RuntimeError("inalcanzable")
+
 
 # Dominios que no se ofrecen nunca, aunque un catálogo los devolviera.
 PROHIBIDOS = re.compile(r"sci-hub|scihub|libgen|library\.lol|annas-archive|z-lib|zlibrary|singlelogin|booksc\.", re.I)
@@ -96,7 +120,7 @@ def de_arxiv(titulo: str, arxiv_id: str, versiones: list[dict], traer_texto) -> 
     if not titulo:
         return
     q = urllib.parse.quote(f'ti:"{titulo[:200]}"')
-    for e in A.parsear(traer_texto(f"{ARXIV}?search_query={q}&max_results=3")):
+    for e in A.parsear(traer_arxiv(f"{ARXIV}?search_query={q}&max_results=3", traer_texto)):
         if A.mismo_titulo(titulo, e["titulo"]) and "/abs/" in e["url"]:
             _agregar(versiones, "arXiv", e["url"].replace("/abs/", "/pdf/").replace("http://", "https://"), "preprint", "arXiv")
             return
