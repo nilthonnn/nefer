@@ -78,6 +78,8 @@ def test_clasificar():
     assert peru and "pru" in areas
     areas, _ = A.clasificar("Machine learning for data-driven forecasting")
     assert "ia" in areas and "maq" not in areas
+    areas, _ = A.clasificar("Arc flash hazard and NFPA 70E electrical safety programs")
+    assert "seg" in areas
     assert A.clasificar("Background on usage and passage")[0] == []
 
 
