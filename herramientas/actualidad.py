@@ -51,6 +51,8 @@ AGENTE = "nefer-actualidad/1.0 (+https://github.com/nilthonnn/nefer)"
 OPENALEX = "https://api.openalex.org/works"
 REINTENTOS_OA = 5          # días que se vuelve a buscar un artículo aún no indexado
 LARGO_ABSTRACT = 1500
+PLAZO_OA = 12 * 60         # segundos para enriquecer; lo que no alcance queda para mañana
+CLAVE_OPENALEX = os.environ.get("OPENALEX_API_KEY", "")   # opcional: más consultas por día
 CONSERVAR = ("abstract", "oa_url", "acceso", "oa_tipo", "oa_intentos", "doi")
 
 # ---------------------------------------------------------------- áreas
@@ -349,8 +351,10 @@ def abstract_de(inv: dict | None) -> str:
     return " ".join(w for _, w in pos)
 
 
-def traer_json(url: str, intentos: int = 4):
+def traer_json(url: str, intentos: int = 3):
     """OpenAlex limita las consultas por segundo: ante 429 o 503 se espera y se reintenta."""
+    if CLAVE_OPENALEX and url.startswith(OPENALEX):
+        url += ("&" if "?" in url else "?") + "api_key=" + urllib.parse.quote(CLAVE_OPENALEX)
     for i in range(intentos):
         try:
             return json.loads(traer_url(url))
@@ -358,7 +362,7 @@ def traer_json(url: str, intentos: int = 4):
             if ex.code not in (429, 503) or i == intentos - 1:
                 raise
             espera = ex.headers.get("Retry-After") if ex.headers else None
-            time.sleep(min(30.0, float(espera)) if espera and espera.isdigit() else 2.0 * (i + 1))
+            time.sleep(min(10.0, float(espera)) if espera and espera.isdigit() else 2.0 * (i + 1))
 
 
 def consultar_openalex(item: dict, traer=traer_json) -> dict | None:
@@ -388,7 +392,7 @@ def probar_enlace(url: str) -> int:
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Range": "bytes=0-4095",
                                                "Accept": "application/pdf,text/html;q=0.9,*/*;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=8) as r:  # noqa: S310
             r.read(4096)
             return r.status
     except urllib.error.HTTPError as ex:
@@ -423,6 +427,7 @@ def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -
         u = url_segura(u)
         if u and u not in candidatos:
             candidatos.append(u)
+    candidatos = candidatos[:2]
     bloqueados = []
     for u in candidatos if oa.get("is_oa") else []:
         codigo = probar(u)
@@ -441,15 +446,59 @@ def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -
 ERRORES_OA: Counter = Counter()
 
 
-def enriquecer_todos(items: list[dict], consultar=consultar_openalex, probar=probar_enlace) -> list[dict]:
-    def uno(a):
+def pendiente(a: dict) -> bool:
+    return a.get("tipo") == "investigacion" and a.get("acceso") not in ("abierto", "pago")
+
+
+def por_doi_en_lote(dois: list[str], traer=traer_json) -> dict:
+    """Hasta 50 DOI por consulta: una sola petición en vez de cincuenta."""
+    encontrados = {}
+    for i in range(0, len(dois), 50):
+        lote = dois[i:i + 50]
+        q = urllib.parse.quote("doi:" + "|".join(lote), safe=":|/")
         try:
-            return enriquecer(a, consultar, probar)
+            r = traer(f"{OPENALEX}?filter={q}&per-page=50") or {}
+        except Exception as ex:  # noqa: BLE001
+            ERRORES_OA[f"lote {type(ex).__name__} {getattr(ex, 'code', '')}".strip()] += 1
+            continue
+        for w in r.get("results", []):
+            d = doi_de(w.get("doi"))
+            if d:
+                encontrados[d] = w
+    return encontrados
+
+
+def enriquecer_todos(items: list[dict], consultar=None, probar=probar_enlace, traer=traer_json,
+                     plazo: float = PLAZO_OA, reloj=time.monotonic) -> list[dict]:
+    fin = reloj() + plazo
+    pend = [a for a in items if pendiente(a)]
+    lote = por_doi_en_lote(sorted({a["doi"] for a in pend if a.get("doi")}), traer) if consultar is None else {}
+
+    def consultar_con_lote(it):
+        w = lote.get(it.get("doi", ""))
+        if w and mismo_titulo(it["titulo"], w.get("title") or ""):
+            return w
+        return consultar_openalex({**it, "doi": ""}, traer)   # sin DOI o no indexado por DOI: por título
+
+    hechos = Counter()
+
+    def uno(a):
+        if not pendiente(a) or reloj() > fin:
+            return a
+        try:
+            r = enriquecer(a, consultar or consultar_con_lote, probar)
+            hechos[r.get("acceso") or "por confirmar"] += 1
+            if sum(hechos.values()) % 50 == 0:
+                print(f"  acceso abierto: {dict(hechos)} · errores {dict(ERRORES_OA)}", file=sys.stderr, flush=True)
+            return r
         except Exception as ex:  # noqa: BLE001 — OpenAlex caído o saturado: se reintenta mañana
             ERRORES_OA[f"{type(ex).__name__} {getattr(ex, 'code', '')}".strip()] += 1
             return a
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        return list(pool.map(uno, items))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        salida = list(pool.map(uno, items))
+    if reloj() > fin:
+        ERRORES_OA["sin tiempo: quedan para mañana"] += sum(pendiente(a) and not a.get("oa_intentos") for a in salida)
+    return salida
 
 
 def tabla_resumen(datos: dict) -> str:

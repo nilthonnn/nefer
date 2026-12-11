@@ -292,3 +292,23 @@ def test_openalex_saturado_se_reintenta(monkeypatch):
     monkeypatch.setattr(A, "traer_url", traer)
     monkeypatch.setattr(A.time, "sleep", lambda s: None)
     assert A.traer_json("https://api.openalex.org/works?search=x") == {"ok": 1} and len(llamadas) == 3
+
+
+def test_enriquecer_todos_por_lote_de_doi_y_con_plazo():
+    con_doi = _item(id="a", doi="10.1016/j.epsr.2026.1")
+    sin_doi = _item(id="b", titulo="Battery degradation under fast charging")
+    noticia = _item(id="c", tipo="noticia")
+    pedidos = []
+    def traer(url):
+        pedidos.append(url)
+        if "filter=doi:" in url:
+            return {"results": [OPENALEX_ABIERTO]}
+        return {"results": [{**OPENALEX_ABIERTO, "title": "Battery degradation under fast charging",
+                             "doi": None, "open_access": {"is_oa": False}}]}
+    out = A.enriquecer_todos([con_doi, sin_doi, noticia], probar=lambda u: 200, traer=traer)
+    assert [a.get("acceso") for a in out] == ["abierto", "pago", None]
+    assert sum("filter=doi:" in u for u in pedidos) == 1 and sum("search=" in u for u in pedidos) == 1
+    # sin tiempo: nada se consulta y todo queda pendiente para mañana
+    t = iter([0, 100, 100, 100, 100, 100, 100])
+    out = A.enriquecer_todos([sin_doi], probar=lambda u: 200, traer=traer, plazo=10, reloj=lambda: next(t))
+    assert "acceso" not in out[0]
