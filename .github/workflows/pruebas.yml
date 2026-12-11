@@ -63,6 +63,7 @@ jobs:
           set -o pipefail
           python -m pytest -q -rf --tb=short \
             tests/test_actualidad.py \
+            tests/test_texto_completo.py \
             tests/test_android.py \
             tests/test_build_extract.py \
             tests/test_codigos_qr.py \

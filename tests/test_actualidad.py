@@ -305,10 +305,10 @@ def test_enriquecer_todos_por_lote_de_doi_y_con_plazo():
             return {"results": [OPENALEX_ABIERTO]}
         return {"results": [{**OPENALEX_ABIERTO, "title": "Battery degradation under fast charging",
                              "doi": None, "open_access": {"is_oa": False}}]}
-    out = A.enriquecer_todos([con_doi, sin_doi, noticia], probar=lambda u: 200, traer=traer)
+    out = A.enriquecer_todos([con_doi, sin_doi, noticia], probar=lambda u: 200, traer=traer, extra=None)
     assert [a.get("acceso") for a in out] == ["abierto", "pago", None]
     assert sum("filter=doi:" in u for u in pedidos) == 1 and sum("search=" in u for u in pedidos) == 1
     # sin tiempo: nada se consulta y todo queda pendiente para mañana
     t = iter([0, 100, 100, 100, 100, 100, 100])
-    out = A.enriquecer_todos([sin_doi], probar=lambda u: 200, traer=traer, plazo=10, reloj=lambda: next(t))
+    out = A.enriquecer_todos([sin_doi], probar=lambda u: 200, traer=traer, plazo=10, reloj=lambda: next(t), extra=None)
     assert "acceso" not in out[0]

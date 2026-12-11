@@ -46,6 +46,19 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python herramientas/actualidad.py --resumen
 
+      # Fuera del cron diario: comprueba con datos reales el buscador de texto
+      # completo legal y que los catálogos dejen consultar desde el navegador
+      # (cabecera CORS), que es lo que usa la app en el teléfono.
+      - name: Probar el texto completo legal
+        if: github.event_name != 'schedule'
+        run: |
+          python herramientas/texto_completo.py --doi 10.1109/tpwrs.2026.3705983 | head -30
+          python herramientas/texto_completo.py --titulo "Fast and Scalable Newton-Raphson Power Flow Analysis via Hierarchical Parallelism and Graph Node-Based Hash Storage" | head -30
+          for u in "https://api.openalex.org/works/doi:10.1109/tpwrs.2026.3705983" \
+                   "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1109/tpwrs.2026.3705983?fields=title"; do
+            echo "CORS $u"; curl -s -o /dev/null -D - -H "Origin: https://nilthonnn.github.io" "$u" | grep -i -E "^HTTP|access-control-allow-origin" || true
+          done
+
       # Para revisar los datos reales (clasificación, fechas) sin esperar a main.
       - name: Guardar el resultado
         if: always()

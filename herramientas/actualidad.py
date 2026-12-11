@@ -418,7 +418,7 @@ def probar_enlace(url: str) -> int:
         return 0
 
 
-def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -> dict:
+def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace, extra=None) -> dict:
     """Busca la versión gratuita y el resumen real de un artículo científico."""
     if item.get("tipo") != "investigacion" or item.get("acceso") in ("abierto", "pago"):
         return item
@@ -457,6 +457,11 @@ def enriquecer(item: dict, consultar=consultar_openalex, probar=probar_enlace) -
     if bloqueados and oa.get("oa_status") in ABIERTO_POR_EDITOR:
         pagina = url_segura(mejor.get("landing_page_url")) or bloqueados[0]
         return {**it, "acceso": "abierto", "oa_url": pagina, "oa_tipo": oa.get("oa_status", "")}
+    # OpenAlex no conoce copia abierta: Semantic Scholar y arXiv (preprints de
+    # artículos IEEE, sobre todo). Solo se ofrece si el enlace abre.
+    for v in (extra(it) if extra else [])[:3]:
+        if 200 <= probar(v["url"]) < 400:
+            return {**it, "acceso": "abierto", "oa_url": v["url"], "oa_tipo": v["tipo"]}
     return {**it, "acceso": "pago"}
 
 
@@ -485,8 +490,14 @@ def por_doi_en_lote(dois: list[str], traer=traer_json) -> dict:
     return encontrados
 
 
+def _extra_legal(it: dict) -> list[dict]:
+    import texto_completo   # aquí para no importarse en círculo
+    # Con las funciones de ESTE módulo: un solo ritmo de consultas para todo.
+    return texto_completo.versiones_extra(it.get("doi", ""), it["titulo"], traer_json, traer_url)
+
+
 def enriquecer_todos(items: list[dict], consultar=None, probar=probar_enlace, traer=traer_json,
-                     plazo: float = PLAZO_OA, reloj=time.monotonic) -> list[dict]:
+                     plazo: float = PLAZO_OA, reloj=time.monotonic, extra=_extra_legal) -> list[dict]:
     fin = reloj() + plazo
     pend = [a for a in items if pendiente(a)]
     lote = por_doi_en_lote(sorted({a["doi"] for a in pend if a.get("doi")}), traer) if consultar is None else {}
@@ -503,7 +514,7 @@ def enriquecer_todos(items: list[dict], consultar=None, probar=probar_enlace, tr
         if not pendiente(a) or reloj() > fin:
             return a
         try:
-            r = enriquecer(a, consultar or consultar_con_lote, probar)
+            r = enriquecer(a, consultar or consultar_con_lote, probar, extra)
             hechos[r.get("acceso") or "por confirmar"] += 1
             if sum(hechos.values()) % 50 == 0:
                 print(f"  acceso abierto: {dict(hechos)} · errores {dict(ERRORES_OA)}", file=sys.stderr, flush=True)
