@@ -191,7 +191,8 @@ def test_acceso_abierto_y_de_pago(pag):
     assert pag.locator("[data-art=a22] a", has_text="Leer gratis").count() == 0   # enlace inseguro descartado
     pag.click("[data-tipo=abierto]")
     assert pag.locator("#lista .art").count() == 1
-    # leer gratis cuenta como leído
+    # leer gratis cuenta como leído (sin salir a Internet: se cancela la navegación)
+    pag.evaluate("document.querySelector('[data-art=a20] a[data-abre]').addEventListener('click', e => e.preventDefault())")
     pag.locator("[data-art=a20] a", has_text="Leer gratis").click()
     pag.wait_for_function("E.lect.leidos.a20 === '2026-12-10'")
     # el tutor recibe la versión gratuita
