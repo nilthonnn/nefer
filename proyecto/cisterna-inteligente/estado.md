@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | 2 — Validación (guion listo, entrevistas pendientes) |
+| Etapa actual | **PAUSADO** por decisión del usuario (2026-12-12) |
 | Puerta Etapa 1 | PASA CONDICIONAL (falta verificar "ya gastan dinero") |
 | Puerta Etapa 2 | Pendiente: ≥ 3/10 con adelanto o anotados con precio; ≥ 4/10 con gasto real |
 
