@@ -314,3 +314,12 @@ def test_enriquecer_todos_por_lote_de_doi_y_con_plazo():
     t = iter([0, 100, 100, 100, 100, 100, 100])
     out = A.enriquecer_todos([sin_doi], probar=lambda u: 200, traer=traer, plazo=10, reloj=lambda: next(t), extra=None)
     assert "acceso" not in out[0]
+
+
+def test_fusion_reclasifica_con_el_abstract():
+    ahora = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    viejo = {"id": "x", "titulo": "Field study", "url": "https://e.org/x", "fuente": "epsr", "tipo": "investigacion",
+             "fecha": "", "visto": "2026-12-10T00:00:00Z", "resumen": "r", "areas": ["pru"],
+             "abstract": "Arc flash incident energy and NFPA 70E electrical safety in mines."}
+    sal = A.fusionar([viejo], [], ahora)
+    assert "seg" in sal[0]["areas"]
