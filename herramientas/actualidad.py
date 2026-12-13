@@ -279,6 +279,8 @@ def fusionar(previos: list[dict], nuevos: list[dict], ahora: datetime) -> list[d
             continue
         cuenta[a["fuente"]] += 1
         por_tipo[tipo] += 1
+        if a.get("abstract"):                # reclasifica con las áreas vigentes (p. ej. una área nueva)
+            a = {**a, "areas": clasificar(a["titulo"] + " " + a["abstract"])[0]}
         salida.append(a)
     return salida
 
