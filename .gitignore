@@ -27,3 +27,8 @@ local.properties
 
 # El manual de LadderLab se publica como descarga
 !docs/ladder/descargas/*.pdf
+
+# Asistente de investigación: PDFs, texto extraído y pendientes son locales
+papers_pdf/
+.cache_txt/
+pendientes.csv
