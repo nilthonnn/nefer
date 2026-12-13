@@ -13,6 +13,8 @@
 
 - 2026-12-12: El usuario descarta la Cisterna Inteligente (A/A2). Ideas nuevas en 01b-ideas-nuevas.md; recomendada G (Casa Tranquila, adulto mayor).
 
+- 2026-12-13: Con skills externas (validate-idea, evaluating-startup-ideas) se re-evaluó la cartera. Nueva principal: D · SST Express + NFC (4.20). PantallaMenú baja a 3.85 (conveniencia, no urgencia).
+
 ## Pendientes
 - [ ] Guion Mom Test (8 preguntas) para A/A2, B y C.
 - [ ] 10 entrevistas: 6 viviendas con cisterna (Cerro Colorado, Cayma), 2 gasfiteros, 2 bodegas.
