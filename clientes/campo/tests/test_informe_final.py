@@ -155,7 +155,7 @@ def test_excel_una_hoja_por_documento(final):
     assert "Observado: Panal con polvo, se limpió" in fotos.values()
     assert "Verificación de estados de alerta" in " ".join(v for v in hojas["Check-list baterías"].values() if isinstance(v, str))
     estilos = z.read("xl/styles.xml").decode()
-    assert "Arial" in estilos and "wrapText" in estilos
+    assert "Cambria" in estilos and "Arial" not in estilos and "wrapText" in estilos
 
 
 def test_botones_de_word_y_excel(final):
