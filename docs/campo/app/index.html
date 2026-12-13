@@ -3845,7 +3845,7 @@ var CAMPO = (function () {
     // estado se pone aqui y en ningun otro sitio.
     if (proyectos.actual()) proyectos.marcarExportado();
     var archivo = null;
-    try { archivo = new File([blob], nombre, { type: "application/zip" }); } catch (e) { /* File viejo */ }
+    try { archivo = new File([blob], nombre, { type: blob.type || "application/zip" }); } catch (e) { /* File viejo */ }
 
     if (archivo && navigator.canShare && navigator.share &&
         navigator.canShare({ files: [archivo] })) {
@@ -4398,6 +4398,29 @@ MANT.modelo = (function () {
           ["Ruido industrial", "Exposición al ruido", [8, "M"], ["Uso de orejeras / tapones"], [5, "B"]]]]
       ]
     },
+    // El aviso del sistema de mantenimiento, en el idioma del papel.
+    aviso: {
+      titulo: "Notification For Plant Maintenance",
+      recordatorio: "Remember HIRA before you start the task",
+      // Texto largo modelo para una inspección rutinaria con limpieza de
+      // radiador. Sale sólo si el técnico lo pide, y se edita antes de usarlo.
+      textoModelo: [
+        "EQUIPO REQUIERE INSPECCIÓN COMPLETA Y LIMPIEZA DE RADIADOR.",
+        "PROPÓSITO: Mantener el grupo electrógeno disponible y confiable mediante la inspección rutinaria y la limpieza del radiador.",
+        "CONDICIONES / RESTRICCIONES: Equipo fuera de servicio, bloqueado y señalizado durante la intervención.",
+        "CONDICIONES DE SEGURIDAD: IPERC CONTINUO DE ACUERDO A PETS. Bloqueo y etiquetado, verificación de energía cero y EPP completo.",
+        "RECURSOS: 1 técnico electricista y 1 técnico mecánico.",
+        "HERRAMIENTAS: Caja de herramientas, hidrolavadora, desengrasante, paños absorbentes.",
+        "INSTRUMENTOS: Multímetro, pinza amperimétrica, probador de baterías.",
+        "TIEMPO: 6,5 h",
+        "PROCESO:",
+        "1. Coordinar con el área, aplicar bloqueo y verificar energía cero.",
+        "2. Inspección del motor: niveles, fugas, fajas, pernos y conexiones.",
+        "3. Inspección del generador y del tablero de control.",
+        "4. Limpieza y lavado del radiador.",
+        "5. Arranque y prueba de funcionamiento; registrar parámetros.",
+        "6. Retirar bloqueo, orden y limpieza del área y entrega del equipo."].join("\n")
+    },
     ot: {
       titulo: "Ficha de trabajo para Mantenimiento",
       // Desviaciones: cada fila es una causa impresa, con su duración y la
@@ -4677,7 +4700,30 @@ MANT.modelo = (function () {
       inicio: "", fin: "",       // "AAAA-MM-DDTHH:MM", hora local del equipo
       horasHombre: null,         // «Trabajo Total»
       empleado: "",              // N° de empleado
-      personas: 1                // HH = duración × personas; sólo para el aviso
+      personas: 1,               // HH = duración × personas; sólo para el aviso
+      claseCapacidad: "",        // «Clase Capacidad» de la ficha
+      textoLargo: ""             // «Texto Largo» de la operación
+    };
+  }
+
+  // Una línea de «Lista de Materiales» de la ficha.
+  function material() { return { numero: "", descripcion: "", cantidad: null, unidad: "" }; }
+
+  /* El aviso del sistema de mantenimiento («Notification For Plant
+     Maintenance»). El N° de aviso es `ot.aviso`; lo que el aviso repite de la
+     OT (ubicación, descripción, autor, contador, firmas) no se guarda dos
+     veces: si aquí está vacío, el documento lo toma de la OT. */
+  function aviso() {
+    return {
+      codigo: "", planta: "", ubicacionFuncional: "", inicioRequerido: "",
+      descUbicacion: "", equipoNr: "", equipoDesc: "", grupoPlanificador: "",
+      indicadorABC: "", ubicacion: "", puestoPrincipal: "",
+      tarea: "", prioridad: "", reportadoPor: "",
+      textoLargo: "",
+      partes: "", danos: "", causas: "",          // Notification Item Feedback
+      averia: null,                               // Breakdown S/N
+      paradaInicio: "", paradaFin: "",            // "AAAA-MM-DDTHH:MM"
+      contador: null, contadorFecha: ""
     };
   }
 
@@ -4694,6 +4740,11 @@ MANT.modelo = (function () {
       puestoTrabajo: "", fechaInicioExtrema: "", fechaRequerida: "",
       hojaRuta: "", impacto: "", autorAviso: "", planValorContador: "",
       operaciones: [operacion("0010"), operacion("0020")],
+      maf: "",                   // «Detalle MAF»
+      // «Condición y Restricciones»: estado de operación, llena/vacía
+      // (FUL/EMP), acceso restringido (S/N) y trabajo sobre/bajo (ABV/BLW).
+      condiciones: { estadoOperacion: "", llenaVacia: "", accesoRestringido: null, sobreBajo: "" },
+      materiales: [],
       demoras: [],
       observaciones: "",
       defectoReco: "",
@@ -4778,6 +4829,7 @@ MANT.modelo = (function () {
       equipo: equipo(t),          // copia de la placa usada en ESTE informe
       placaConfirmada: null,      // {fecha, tecnico} cuando el técnico la confirma
       ot: ordenTrabajo(),
+      aviso: aviso(),
       informe: informe(),
       baterias: [],
       fotos: [],                  // {casilla, foto (id en `fotos`), texto}
@@ -4834,6 +4886,7 @@ MANT.modelo = (function () {
       return rellenar(operacion(op && op.numero), op);
     });
     o.demoras = o.demoras.map(function (d) { return rellenar(demora(), d); });
+    o.materiales = o.materiales.map(function (x) { var r = rellenar(material(), x); r.cantidad = numero(r.cantidad); return r; });
     o.horometroSalida = numero(o.horometroSalida);
     return o;
   }
@@ -4882,6 +4935,7 @@ MANT.modelo = (function () {
     m.equipo = nEquipo(m.equipo);
     m.equipo.tag = m.tag;         // la placa del informe es la del TAG del informe
     m.ot = nOT(m.ot);
+    m.aviso.contador = numero(m.aviso.contador);
     m.informe = nInforme(m.informe);
     m.baterias = m.baterias.map(nChecklist);
     ["soh", "soc", "voltaje", "ccaMedido", "resistenciaMOhm"].forEach(function (k) {
@@ -4901,6 +4955,30 @@ MANT.modelo = (function () {
      `modelos.ts`, cada pieza con su `equipoTag`. Aquí se arman a partir del
      proyecto, todas con el mismo TAG. Las firmas sin nombre no cuentan. */
   function firmaKit(f) { return f && f.nombre ? clon(f) : undefined; }
+
+  /* Lo que imprime el aviso: lo propio y, si está vacío, lo que ya dice la
+     OT. No escribe nada en el proyecto. */
+  function vistaAviso(x) {
+    var m = nMantenimiento(x), a = m.aviso, o = m.ot;
+    function o2(v, w) { return v !== "" && v !== null && v !== undefined ? v : w; }
+    return {
+      numero: o.aviso, codigo: a.codigo, planta: a.planta,
+      ubicacionFuncional: o2(a.ubicacionFuncional, o.ubicacionTecnica),
+      inicioRequerido: o2(a.inicioRequerido, o.fechaRequerida),
+      descUbicacion: o2(a.descUbicacion, o.denomEquipo),
+      equipoNr: a.equipoNr, equipoDesc: a.equipoDesc,
+      grupoPlanificador: a.grupoPlanificador, indicadorABC: a.indicadorABC,
+      ubicacion: a.ubicacion, puestoPrincipal: o2(a.puestoPrincipal, o.puestoTrabajo),
+      tarea: o2(a.tarea, o.descripcion), prioridad: a.prioridad,
+      reportadoPor: o2(a.reportadoPor, o.autorAviso),
+      textoLargo: a.textoLargo,
+      partes: a.partes, danos: a.danos, causas: a.causas,
+      averia: a.averia, paradaInicio: a.paradaInicio, paradaFin: a.paradaFin,
+      contador: o2(a.contador, o.horometroSalida),
+      contadorFecha: o2(a.contadorFecha, o.fechaHoraContador),
+      firmas: { ejecutor: o.firmas.tecnico, supervisor: o.firmas.supervisor }
+    };
+  }
 
   function aKit(x) {
     var m = nMantenimiento(x);
@@ -4935,6 +5013,7 @@ MANT.modelo = (function () {
     ITEMS_REPUESTOS: ITEMS_REPUESTOS, ITEMS_SERVICIO: ITEMS_SERVICIO,
     tag: tag, numero: numero, clon: clon, rellenar: rellenar,
     equipo: equipo, operacion: operacion, demora: demora, firma: firma,
+    material: material, aviso: aviso, vistaAviso: vistaAviso,
     ordenTrabajo: ordenTrabajo, prueba: prueba, informe: informe,
     probador: probador, checklist: checklist, mantenimiento: mantenimiento,
     seguridad: seguridad, instrumento: instrumento,
@@ -6997,6 +7076,7 @@ MANT.ordenes = (function () {
               [b + "trabajo", "Trabajo (h)", "num"], [b + "duracion", "Duración (h)", "num"],
               [b + "cantidad", "Cantidad", "num"], [b + "fechaProg", "Fecha programada", "fecha"],
               [b + "horaProg", "Hora inicio prog."]]) +
+      campos([[b + "claseCapacidad", "Clase capacidad"], [b + "textoLargo", "Texto largo de la operación", "area"]]) +
       '<p class="m-sub">Tarea real (resumen HH)</p>' +
       campos([[b + "inicio", "Inicio", "dt"], [b + "fin", "Fin", "dt"],
               [b + "personas", "Personas", "num"], [b + "horasHombre", "Trabajo total (HH)", "num"],
@@ -7004,6 +7084,47 @@ MANT.ordenes = (function () {
       '<div class="m-sn" style="margin-top:.4rem">' +
       '<button type="button" data-accion="ahora" data-ruta="' + b + 'inicio">Inicio = ahora</button>' +
       '<button type="button" data-accion="ahora" data-ruta="' + b + 'fin">Fin = ahora</button></div></div>';
+  }
+
+  /* Lo que la ficha trae debajo de las operaciones: detalle MAF, condición y
+     restricciones, y la lista de materiales. */
+  function pintarFichaExtra() {
+    return campos([["ot.maf", "Detalle MAF", "area"],
+                   ["ot.condiciones.estadoOperacion", "Estado operación"],
+                   ["ot.condiciones.llenaVacia", "Llena / vacía (FUL / EMP)"],
+                   ["ot.condiciones.sobreBajo", "Trabajo sobre / bajo (ABV / BLW)"]]) +
+      sn("ot.condiciones.accesoRestringido", "Acceso restringido", "Sí", "No") +
+      '<p class="m-sub">Lista de materiales</p>' +
+      m.ot.materiales.map(function (x, i) {
+        var b = "ot.materiales." + i + ".";
+        return '<div class="m-op">' + campos([[b + "numero", "N° material"], [b + "descripcion", "Descripción"],
+          [b + "cantidad", "Cantidad", "num"], [b + "unidad", "Unidad"]]) +
+          '<button type="button" class="ghost m-borrar" data-accion="quitar-material" data-i="' + i + '">Quitar</button></div>';
+      }).join("") + '<button type="button" data-accion="agregar-material">+ Agregar material</button>';
+  }
+
+  /* El aviso del sistema de mantenimiento. Lo vacío se toma de la OT al
+     imprimir; el texto largo modelo sólo entra si el técnico lo pide. */
+  function pintarAviso(conNumero) {
+    return '<p class="m-nota-sn">Lo que deje vacío sale con lo que ya dice la OT (ubicación, descripción, autor, contador y firmas).</p>' +
+      campos((conNumero ? [["ot.aviso", "Notification No. · N° de aviso"]] : []).concat([
+        ["aviso.codigo", "Notification Code · tipo de aviso"], ["aviso.planta", "Plant · planta"],
+        ["aviso.ubicacionFuncional", "Functional Location · ubicación técnica"],
+        ["aviso.inicioRequerido", "Required Start · inicio requerido", "fecha"],
+        ["aviso.descUbicacion", "Func. Loc. Description"], ["aviso.equipoNr", "Equipment Nr."],
+        ["aviso.equipoDesc", "Equip. Desc."], ["aviso.grupoPlanificador", "Planner Grp."],
+        ["aviso.indicadorABC", "ABC ind."], ["aviso.ubicacion", "Location"],
+        ["aviso.puestoPrincipal", "Main WC · puesto de trabajo"],
+        ["aviso.tarea", "Task Description · descripción"], ["aviso.prioridad", "Priority · prioridad"],
+        ["aviso.reportadoPor", "Reported By · reportado por"],
+        ["aviso.textoLargo", "Task Description - Long Text · texto largo", "area"]])) +
+      '<div class="m-sn"><button type="button" data-accion="aviso-modelo">Usar texto modelo (inspección + limpieza de radiador)</button></div>' +
+      '<p class="m-sub">Notification Item Feedback</p>' +
+      campos([["aviso.partes", "Object Parts · partes"], ["aviso.danos", "Damages · daños"], ["aviso.causas", "Causes · causas"]]) +
+      '<p class="m-sub">Down Time Details · parada</p>' +
+      sn("aviso.averia", "Breakdown · ¿hubo avería?", "Y · Sí", "N · No") +
+      campos([["aviso.paradaInicio", "Inicio de parada", "dt"], ["aviso.paradaFin", "Fin de parada", "dt"],
+              ["aviso.contador", "Counter Read · horómetro", "num"], ["aviso.contadorFecha", "Fecha y hora de lectura", "dt"]]);
   }
 
   function pintarDemoras() {
@@ -7211,8 +7332,12 @@ MANT.ordenes = (function () {
       '<details class="m-criterio"><summary>Firmas del informe (empresa y cliente)</summary>' +
       firmaUI("informe.firmas.empresa.0", "Por la empresa · 1") + firmaUI("informe.firmas.empresa.1", "Por la empresa · 2") +
       firmaUI("informe.firmas.cliente.0", "Por el cliente · 1") + firmaUI("informe.firmas.cliente.1", "Por el cliente · 2") + "</details>" +
-      '<p class="m-sub">Entregar</p><div class="m-sn">' +
+      '<p class="m-sub">Entregar el informe final</p>' +
+      '<p class="m-nota-sn">Aviso, ficha de trabajo, informe técnico, check-list, IPERC y fotos: el mismo contenido en los tres formatos.</p>' +
+      '<div class="m-sn">' +
       '<button type="button" class="primary" data-doc="todo">PDF completo</button>' +
+      '<button type="button" data-doc-formato="docx">Word (.docx)</button>' +
+      '<button type="button" data-doc-formato="xlsx">Excel (.xlsx)</button></div><div class="m-sn">' +
       '<button type="button" data-accion="wa-copiar">Copiar reporte de WhatsApp</button>' +
       '<button type="button" data-accion="wa-compartir">Compartir</button></div>' +
       '<p class="m-nota-sn" id="m-o-doc-estado" role="status"></p><p class="m-nota-sn" id="m-o-wa-estado" role="status"></p>' +
@@ -7220,7 +7345,8 @@ MANT.ordenes = (function () {
       '<details class="m-criterio"><summary>Ítems del informe técnico (3.x, 4.x, 5.x)</summary>' + pintarInforme() + "</details>" +
       '<details class="m-criterio"><summary>Datos de la OT para la oficina (operaciones y desviaciones)</summary>' +
       m.ot.operaciones.map(pintarOperacion).join("") +
-      '<button type="button" data-accion="agregar-operacion">+ Agregar operación</button>' + pintarDemoras() + "</details>";
+      '<button type="button" data-accion="agregar-operacion">+ Agregar operación</button>' + pintarFichaExtra() + pintarDemoras() + "</details>" +
+      '<details class="m-criterio"><summary>Aviso de mantenimiento (Notification)</summary>' + pintarAviso(true) + "</details>";
   }
 
   function abrirCamaraGuia(idc) {
@@ -7289,8 +7415,12 @@ MANT.ordenes = (function () {
       ["ot.hojaRuta", "Hoja de ruta"], ["ot.impacto", "Impacto"], ["ot.autorAviso", "Autor del aviso"],
       ["ot.planValorContador", "N° plan valor contador"]]));
 
+    html += grupo("Aviso de mantenimiento (Notification)", pintarAviso(false));
+
     html += grupo("Operaciones", m.ot.operaciones.map(pintarOperacion).join("") +
       '<button type="button" data-accion="agregar-operacion">+ Agregar operación</button>');
+
+    html += grupo("Ficha: MAF, condiciones y materiales", pintarFichaExtra());
 
     html += grupo("Desviaciones", pintarDemoras());
 
@@ -7321,15 +7451,19 @@ MANT.ordenes = (function () {
       firmaUI("informe.firmas.cliente.0", "Por el cliente · 1") +
       firmaUI("informe.firmas.cliente.1", "Por el cliente · 2"));
 
-    html += grupo("Documentos PDF (formatos)",
+    html += grupo("Documentos: PDF, Word y Excel",
       '<p class="m-nota-sn">Siguen el papel sección por sección, con firmas y fotos. Lo vacío sale en blanco.</p>' +
       '<div class="m-sn">' +
+      '<button type="button" data-doc="aviso">Aviso (Notification)</button>' +
       '<button type="button" data-doc="informe">Informe técnico</button>' +
       '<button type="button" data-doc="ficha">Ficha de trabajo</button>' +
       '<button type="button" data-doc="baterias"' + (m.baterias.length ? "" : " disabled") + '>Check-list de baterías</button>' +
       '<button type="button" data-doc="iperc"' + (m.iperc.filas.length ? "" : " disabled") + '>IPERC continuo</button>' +
       '<button type="button" data-doc="anexo">Anexo fotográfico</button>' +
       '<button type="button" class="primary" data-doc="todo">Todo en un PDF</button></div>' +
+      '<p class="m-sub">Informe final completo, editable</p><div class="m-sn">' +
+      '<button type="button" data-doc-formato="docx">Word (.docx)</button>' +
+      '<button type="button" data-doc-formato="xlsx">Excel (.xlsx)</button></div>' +
       '<p class="m-nota-sn" id="m-o-doc-estado" role="status"></p>');
     html += grupo("Reporte para WhatsApp",
       '<textarea class="salida" id="m-o-wa" readonly aria-label="Reporte para WhatsApp"></textarea>' +
@@ -7464,10 +7598,17 @@ MANT.ordenes = (function () {
       }
       tocar(); pintar(); return;
     }
+    if (b.dataset.docFormato) {
+      var fmt = b.dataset.docFormato, estF = $("#m-o-doc-estado");
+      estF.textContent = fmt === "docx" ? "armando el Word…" : "armando el Excel…";
+      MANT.documentos[fmt](m).then(function (blob) {
+        estF.textContent = "";
+        R.entregar(blob, MANT.documentos.nombre(m, null, fmt), function (t) { estF.textContent = t || ""; });
+      }, function (e) { estF.textContent = "no se pudo armar: " + ((e && e.message) || "error"); });
+      return;
+    }
     if (b.dataset.doc) {
-      var cuales = b.dataset.doc === "todo"
-        ? ["informe", "ficha"].concat(m.baterias.length ? ["baterias"] : []).concat(m.iperc.filas.length ? ["iperc"] : []).concat(["anexo"])
-        : [b.dataset.doc];
+      var cuales = b.dataset.doc === "todo" ? MANT.documentos.todos(m) : [b.dataset.doc];
       var est = $("#m-o-doc-estado");
       est.textContent = "armando el PDF…";
       MANT.documentos.pdf(m, cuales).then(function (blob) {
@@ -7601,6 +7742,13 @@ MANT.ordenes = (function () {
       m.ot.demoras.push(M.demora()); tocar(); pintar();
     } else if (acc === "quitar-demora") {
       m.ot.demoras.splice(Number(b.dataset.i), 1); tocar(); pintar();
+    } else if (acc === "agregar-material") {
+      m.ot.materiales.push(M.material()); tocar(); pintar();
+    } else if (acc === "quitar-material") {
+      m.ot.materiales.splice(Number(b.dataset.i), 1); tocar(); pintar();
+    } else if (acc === "aviso-modelo") {
+      if (m.aviso.textoLargo && !window.confirm("Ya hay texto largo. ¿Reemplazarlo por el modelo?")) return;
+      m.aviso.textoLargo = M.FORMATO.aviso.textoModelo; tocar(); pintar();
     } else if (acc === "abrir-todo") {
       desplegar(!todoAbierto); pintar();
     }
@@ -13394,6 +13542,20 @@ MANT.documentos = (function () {
     if (f.fecha) L.texto("Fecha: " + fecha(f.fecha), x, y + 34, 7, false);
   }
 
+  // Sección 7: lo escrito, lo observado en las fotos y la lectura del probador.
+  function observacionesInforme(m) {
+    var obs = [m.informe.observaciones || m.ot.observaciones];
+    Object.keys(m.estados || {}).forEach(function (k) {
+      var es = m.estados[k], cas = M.casilla(k);
+      if (es && (es.estado === "FALLA" || es.estado === "OBS")) {
+        obs.push((es.estado === "FALLA" ? "Falla" : "Observado") + " · " + (cas ? cas[2] : k) + (es.nota ? ": " + es.nota : ""));
+      }
+    });
+    if (m.probador.soh !== null) obs.push("Probador de baterías: SOH " + m.probador.soh + " %" +
+      (m.probador.soc !== null ? ", SOC " + m.probador.soc + " %" : ""));
+    return obs.filter(Boolean);
+  }
+
   /* ---------- informe técnico (secciones 1 a 8) ---------- */
   function informe(m, im) {
     var F = M.FORMATO.informe, inf = m.informe, e = m.equipo, pie = "TAG " + m.tag + " · O/T " + v(m.ot.ot);
@@ -13486,17 +13648,8 @@ MANT.documentos = (function () {
     });
     y2 += 8;
     y2 = barra(L2, y2, "7. Observaciones");
-    var obs = [inf.observaciones || m.ot.observaciones];
-    Object.keys(m.estados || {}).forEach(function (k) {
-      var es = m.estados[k], cas = M.casilla(k);
-      if (es && (es.estado === "FALLA" || es.estado === "OBS")) {
-        obs.push((es.estado === "FALLA" ? "Falla" : "Observado") + " · " + (cas ? cas[2] : k) + (es.nota ? ": " + es.nota : ""));
-      }
-    });
-    if (m.probador.soh !== null) obs.push("Probador de baterías: SOH " + m.probador.soh + " %" +
-      (m.probador.soc !== null ? ", SOC " + m.probador.soc + " %" : ""));
     var renglones = [];
-    obs.filter(Boolean).forEach(function (t) { renglones = renglones.concat(E.envolver(t, 8.5, false, W - 6, 6)); });
+    observacionesInforme(m).forEach(function (t) { renglones = renglones.concat(E.envolver(t, 8.5, false, W - 6, 6)); });
     for (var r = 0; r < Math.max(10, renglones.length); r++) {
       L2.linea(X, y2 + r * 14 + 3, X + W, y2 + r * 14 + 3, 0.3);
       if (renglones[r]) L2.texto(renglones[r], X + 3, y2 + r * 14, 8.5, false);
@@ -13515,10 +13668,90 @@ MANT.documentos = (function () {
     return [L, L2];
   }
 
-  /* ---------- ficha de trabajo para mantenimiento ---------- */
+  /* ---------- aviso del sistema de mantenimiento ---------- */
+  // Un renglón del texto largo: el rótulo en mayúsculas («PROPÓSITO:») va en negrita.
+  function renglon(L, l, x, y) {
+    var r = /^([A-ZÁÉÍÓÚÑ ()\/]+:)(.*)$/.exec(l);
+    if (!r) { L.texto(l, x, y, 8, false); return; }
+    L.texto(r[1], x, y, 8, true);
+    if (r[2]) L.texto(r[2], x + E.ancho(r[1], 8, true), y, 8, false);
+  }
+  function aviso(m, im) {
+    var F = M.FORMATO.aviso, a = M.vistaAviso(m), pie = "TAG " + m.tag + " · Aviso " + v(a.numero);
+    var paginas = [], L = new E.Lienzo(), y = cabecera(L, F.titulo, im, pie);
+    paginas.push(L);
+    L.texto("Notification No.: " + v(a.numero), X + W - 190, y + 2, 9, true); y += 14;
+    var c1 = 100, c2 = W / 2 - c1;
+    function par(f, h) {
+      h = h || 16;
+      celda(L, X, y, c1, h, f[0], 7.5, true, CLARO); celda(L, X + c1, y, c2, h, f[1], 8);
+      celda(L, X + W / 2, y, c1, h, f[2], 7.5, true, CLARO); celda(L, X + W / 2 + c1, y, c2, h, f[3], 8);
+      y += h;
+    }
+    y = barra(L, y, "Notification Information") - 10;
+    [["Notification Code", a.codigo, "Plant", a.planta],
+     ["Functional Location", a.ubicacionFuncional, "Notification no.", a.numero],
+     ["Required Start", fecha(a.inicioRequerido), "Func.Loc. Description", a.descUbicacion],
+     ["Equipment Nr.", a.equipoNr, "Equip. Desc.", a.equipoDesc],
+     ["Planner Grp.", a.grupoPlanificador, "ABC ind.", a.indicadorABC],
+     ["Location", a.ubicacion, "Main WC", a.puestoPrincipal]].forEach(function (f) { par(f); });
+    y += 8;
+    y = barra(L, y, "Task Information") - 10;
+    celda(L, X, y, c1, 18, "Task Description", 7.5, true, CLARO); celda(L, X + c1, y, W - c1, 18, a.tarea, 8); y += 18;
+    par(["Priority", a.prioridad, "Reported By", a.reportadoPor]);
+    y += 8;
+    y = barra(L, y, "Task Description - Long Text") - 8;
+    var renglones = [];
+    String(a.textoLargo || "").split("\n").forEach(function (t) {
+      renglones = renglones.concat(t.trim() ? E.envolver(t, 8, false, W - 8, 20) : [""]);
+    });
+    var caben = Math.floor((A4.h - X - 200 - y) / 11), aqui = renglones.slice(0, Math.max(caben, 6)), resto = renglones.slice(aqui.length);
+    var alto = Math.max(aqui.length, 6) * 11 + 8;
+    L.caja(X, y, W, alto, null, 0.6);
+    aqui.forEach(function (l, k) { renglon(L, l, X + 4, y + 12 + k * 11); });
+    y += alto + 12;
+    L.centrado(F.recordatorio, X, W, y, 9, true, "0.75 0.1 0.1"); y += 10;
+    y = barra(L, y, "Notification Item Feedback") - 10;
+    var t3 = W / 3;
+    ["Object Parts", "Damages", "Causes"].forEach(function (t, k) { celda(L, X + t3 * k, y, t3, 13, t, 7.5, true, CLARO, true); });
+    y += 13;
+    [a.partes, a.danos, a.causas].forEach(function (t, k) { celda(L, X + t3 * k, y, t3, 26, t, 8); });
+    y += 34;
+    y = barra(L, y, "Down Time Details") - 10;
+    var pi = fecha(a.paradaInicio).split(" "), pf = fecha(a.paradaFin).split(" ");
+    par(["Breakdown (Y/N)", a.averia === true ? "Y" : a.averia === false ? "N" : "", "Counter Read", v(a.contador)]);
+    par(["Started Date", pi[0] || "", "Started Time", pi[1] || ""]);
+    par(["Ended Date", pf[0] || "", "Ended Time", pf[1] || ""]);
+    par(["Date & Time", fecha(a.contadorFecha), "", ""]);
+
+    var L2 = new E.Lienzo(), y2 = cabecera(L2, F.titulo, im, pie);
+    paginas.push(L2);
+    L2.texto("Notification No.: " + v(a.numero), X + W - 190, y2 + 2, 9, true); y2 += 14;
+    if (resto.length) {
+      y2 = barra(L2, y2, "Task Description - Long Text (cont.)") - 8;
+      L2.caja(X, y2, W, resto.length * 11 + 8, null, 0.6);
+      resto.forEach(function (l, k) { renglon(L2, l, X + 4, y2 + 12 + k * 11); });
+      y2 += resto.length * 11 + 20;
+    }
+    y2 = barra(L2, y2, "Signatures") + 30;
+    firma(L2, X, y2, W / 2 - 20, "Person Performing Task:", a.firmas.ejecutor, im);
+    firma(L2, X + W / 2, y2, W / 2 - 20, "Supervisor (Foreman):", a.firmas.supervisor, im);
+    return paginas;
+  }
+
+  /* ---------- ficha de trabajo para mantenimiento ----------
+     Como el papel: la página 1 lleva las operaciones con su texto largo, el
+     detalle MAF, la condición y restricciones y los materiales; la 2, las
+     desviaciones, la tarea real, observaciones, firmas y «Tarea Completa». */
   function ficha(m, im) {
     var F = M.FORMATO.ot, ot = m.ot, pie = "TAG " + m.tag + " · N° Orden " + v(ot.ot);
-    var L = new E.Lienzo(), y = cabecera(L, F.titulo + " · N° Orden " + v(ot.ot), im, pie);
+    var titulo = F.titulo + " · N° Orden " + v(ot.ot);
+    var paginas = [], L = new E.Lienzo(), y = cabecera(L, titulo, im, pie);
+    paginas.push(L);
+    function cabe(h) {
+      if (y + h <= A4.h - X - 6) return;
+      L = new E.Lienzo(); paginas.push(L); y = cabecera(L, titulo + " (cont.)", im, pie);
+    }
     var c1 = 110, c2 = W / 2 - c1, filas = [
       ["Descripción Orden", ot.descripcion, "Fecha Inicio Extrema", fecha(ot.fechaInicioExtrema)],
       ["N° Aviso", ot.aviso, "Denominación", ot.denominacion],
@@ -13533,20 +13766,82 @@ MANT.documentos = (function () {
     });
     y += 8;
     // Operaciones planificadas
-    var cOp = [[34, "N° Opr"], [W - 34 - 70 - 40 - 34 - 40 - 60 - 60 - 50, "Descripción"], [70, "Puesto Trabajo"],
-               [40, "Trabajo"], [34, "Dur."], [40, "Cantidad"], [60, "N° Empleado"], [60, "Fecha prog."], [50, "Hora prog."]];
+    var cOp = [[30, "N° Opr"], [W - 30 - 64 - 36 - 30 - 46 - 40 - 56 - 54 - 44, "Descripción"], [64, "Puesto Trabajo"],
+               [36, "Trabajo"], [30, "Dur."], [46, "Clase Capacidad"], [40, "Cantidad"], [56, "N° Empleado"],
+               [54, "Scheduled Start Date"], [44, "Hora Inicio Prog."]];
     var cx = X;
-    cOp.forEach(function (c) { celda(L, cx, y, c[0], 14, c[1], 7, true, CLARO, true); cx += c[0]; });
-    y += 14;
+    cOp.forEach(function (c) { celda(L, cx, y, c[0], 20, c[1], 6.5, true, CLARO, true); cx += c[0]; });
+    y += 20;
     ot.operaciones.forEach(function (op) {
-      var vals = [op.numero, op.descripcion, op.puestoTrabajo, v(op.trabajo), v(op.duracion), v(op.cantidad),
+      var vals = [op.numero, op.descripcion, op.puestoTrabajo, v(op.trabajo), v(op.duracion), op.claseCapacidad, v(op.cantidad),
                   op.empleado, fecha(op.fechaProg), op.horaProg];
       cx = X;
       cOp.forEach(function (c, i) { celda(L, cx, y, c[0], 18, vals[i], 7.5, false, null, i !== 1); cx += c[0]; });
       y += 18;
     });
-    y += 10;
+    y += 8;
+    // Texto largo de cada operación
+    celda(L, X, y, W, 13, "Texto Largo", 8, true, GRIS); y += 13;
+    ot.operaciones.forEach(function (op) {
+      var ls = E.envolver(op.textoLargo || "", 7.5, false, W - 46, 8), h = Math.max(15, ls.length * 9.5 + 6);
+      cabe(h);
+      celda(L, X, y, 40, h, op.numero, 7.5, true, CLARO, true);
+      L.caja(X + 40, y, W - 40, h, null, 0.6);
+      ls.forEach(function (l, k) { L.texto(l, X + 43, y + 10 + k * 9.5, 7.5, false); });
+      y += h;
+    });
+    y += 8;
+    cabe(50);
+    celda(L, X, y, W, 13, "Detalle MAF", 8, true, GRIS); y += 13;
+    var lm = E.envolver(ot.maf || "", 7.5, false, W - 6, 6), hm = Math.max(22, lm.length * 9.5 + 6);
+    L.caja(X, y, W, hm, null, 0.6);
+    lm.forEach(function (l, k) { L.texto(l, X + 3, y + 10 + k * 9.5, 7.5, false); });
+    y += hm + 8;
+    cabe(45);
+    var cd = ot.condiciones, c4 = W / 4;
+    celda(L, X, y, W, 13, "Condición y Restricciones", 8, true, GRIS); y += 13;
+    ["Estado Operación", "Llena / Vacía (FUL / EMP)", "Acceso Restringido", "Trabajo Sobre / Bajo (ABV / BLW)"].forEach(function (t, k) {
+      celda(L, X + c4 * k, y, c4, 14, t, 7, true, CLARO, true);
+    });
+    y += 14;
+    [cd.estadoOperacion, cd.llenaVacia, cd.accesoRestringido === true ? "SÍ" : cd.accesoRestringido === false ? "NO" : "", cd.sobreBajo]
+      .forEach(function (t, k) { celda(L, X + c4 * k, y, c4, 15, t, 8, true, null, true); });
+    y += 23;
+    var mats = ot.materiales.length ? ot.materiales : [M.material(), M.material(), M.material()];
+    cabe(27 + 14 * mats.length);
+    celda(L, X, y, W, 13, "Lista de Materiales", 8, true, GRIS); y += 13;
+    var cM = [[80, "N° Material"], [W - 80 - 60 - 60, "Descripción"], [60, "Cantidad"], [60, "Unidad"]];
+    cx = X;
+    cM.forEach(function (c) { celda(L, cx, y, c[0], 14, c[1], 7.5, true, CLARO, true); cx += c[0]; });
+    y += 14;
+    mats.forEach(function (x) {
+      cabe(14);
+      cx = X;
+      [x.numero, x.descripcion, v(x.cantidad), x.unidad].forEach(function (t, i) {
+        celda(L, cx, y, cM[i][0], 14, t, 7.5, false, null, i !== 1); cx += cM[i][0];
+      });
+      y += 14;
+    });
+
+    // Página 2: desviaciones, todas las causas impresas, con lo registrado
+    L = new E.Lienzo(); paginas.push(L); y = cabecera(L, titulo, im, pie);
+    L.centrado("Desviaciones", X, W, y + 4, 11, true); y += 12;
+    var reg = {};
+    ot.demoras.forEach(function (d) { if (d.tipo) reg[d.tipo] = d; });
+    F.desviaciones.forEach(function (grp) {
+      celda(L, X, y, 230, 12, grp[0], 7.5, true, GRIS); celda(L, X + 230, y, 60, 12, "Duración", 7.5, true, GRIS, true);
+      celda(L, X + 290, y, W - 290, 12, "Descripción del Retraso", 7.5, true, GRIS);
+      y += 12;
+      grp[1].forEach(function (t) {
+        var d = reg[t] || {};
+        celda(L, X, y, 230, 11, t, 7); celda(L, X + 230, y, 60, 11, v(d.duracion), 7.5, true, null, true);
+        celda(L, X + 290, y, W - 290, 11, d.descripcion || "", 7);
+        y += 11;
+      });
+    });
+    y += 14;
     // Tarea real (resumen horas hombre)
+    cabe(14 + 14 + 15 * ot.operaciones.length);
     L.centrado("Tarea Real (Resumen Hrs Hombre)", X, W, y, 9, true, "0.75 0.1 0.1"); y += 5;
     var cR = [[50, "N° Opr"], [80, "Fecha Inicio"], [70, "Hora Inicio"], [80, "Fecha Fin"], [70, "Hora Fin"],
               [70, "Trabajo Total"], [W - 420, "N° Empleado"]];
@@ -13560,16 +13855,18 @@ MANT.documentos = (function () {
       cR.forEach(function (c, i) { celda(L, cx, y, c[0], 15, vals[i], 8, false, null, true); cx += c[0]; });
       y += 15;
     });
-    y += 10;
+    y += 12;
+    cabe(16 + 3 * 13 + 4);
     L.texto("Observaciones:", X, y, 8.5, true, "0.75 0.1 0.1");
-    E.envolver(ot.observaciones || "", 8.5, false, W - 6, 4).forEach(function (l, i) {
-      L.linea(X, y + 16 + i * 13, X + W, y + 16 + i * 13, 0.3);
+    E.envolver(ot.observaciones || "", 8.5, false, W - 6, 3).forEach(function (l, i) {
       L.texto(l, X + 3, y + 13 + i * 13, 8.5, false);
     });
-    y += 16 + 4 * 13;
+    for (var r = 0; r < 3; r++) L.linea(X, y + 16 + r * 13, X + W, y + 16 + r * 13, 0.3);
+    y += 16 + 3 * 13;
+    cabe(14 + 30 + 29);
     L.texto("Descripción de Defecto RECO:", X, y, 8.5, true, "0.75 0.1 0.1");
     L.texto(E.recortar(ot.defectoReco || "", 8.5, false, W - 160), X + 150, y, 8.5, false);
-    y += 14;
+    y += 8;
     [["N° serie Entrada", ot.serieEntrada, "N° serie Salida", ot.serieSalida],
      ["Valor de Contador", v(ot.horometroSalida), "Fecha y Hora", fecha(ot.fechaHoraContador)]].forEach(function (f) {
       celda(L, X, y, c1, 15, f[0], 8, false); celda(L, X + c1, y, c2, 15, f[1], 8, true);
@@ -13581,33 +13878,17 @@ MANT.documentos = (function () {
       ot.crearAviso === true ? "S" : ot.crearAviso === false ? "N" : "", 9, true, null, true);
     celda(L, X + 130, y, 80, 15, "Texto de Aviso", 8, true, CLARO); celda(L, X + 210, y, W - 210, 15, ot.textoAviso, 8);
     y += 15;
-    celda(L, X, y, W, 14, "Firmas", 8, true, GRIS, true); y += 50;
+    cabe(14 + 88 + 30);
+    celda(L, X, y, W, 14, "Firmas", 8, true, GRIS, true); y += 46;
     firma(L, X, y, W / 2 - 20, "Persona Realizando Tarea:", ot.firmas.tecnico, im);
     firma(L, X + W / 2, y, W / 2 - 20, "Supervisor (Capataz):", ot.firmas.supervisor, im);
-    y += 50;
+    y += 42;
     celda(L, X, y, 110, 30, "Tarea Completa", 9, true, null);
     celda(L, X + 110, y, 30, 15, "SI", 8, true, ot.tareaCompleta === true ? GRIS : null, true);
     celda(L, X + 140, y, W - 140, 15, F.tareaCompleta.SI, 8);
     celda(L, X + 110, y + 15, 30, 15, "NO", 8, true, ot.tareaCompleta === false ? GRIS : null, true);
     celda(L, X + 140, y + 15, W - 140, 15, F.tareaCompleta.NO, 8);
-
-    // Página 2: desviaciones, todas las causas impresas, con lo registrado
-    var L2 = new E.Lienzo(), y2 = cabecera(L2, F.titulo + " · N° Orden " + v(ot.ot), im, pie);
-    L2.centrado("Desviaciones", X, W, y2 + 4, 11, true); y2 += 12;
-    var reg = {};
-    ot.demoras.forEach(function (d) { if (d.tipo) reg[d.tipo] = d; });
-    F.desviaciones.forEach(function (grp) {
-      celda(L2, X, y2, 230, 13, grp[0], 7.5, true, GRIS); celda(L2, X + 230, y2, 60, 13, "Duración", 7.5, true, GRIS, true);
-      celda(L2, X + 290, y2, W - 290, 13, "Descripción del Retraso", 7.5, true, GRIS);
-      y2 += 13;
-      grp[1].forEach(function (t) {
-        var d = reg[t] || {};
-        celda(L2, X, y2, 230, 12, t, 7.5); celda(L2, X + 230, y2, 60, 12, v(d.duracion), 7.5, true, null, true);
-        celda(L2, X + 290, y2, W - 290, 12, d.descripcion || "", 7.5);
-        y2 += 12;
-      });
-    });
-    return [L, L2];
+    return paginas;
   }
 
   /* ---------- check-list de baterías ---------- */
@@ -13776,7 +14057,7 @@ MANT.documentos = (function () {
     var ids = {}, add = function (x) { if (x) ids[x] = true; };
     if (cuales.indexOf("anexo") !== -1) m.fotos.forEach(function (f) { if (f.casilla) add(f.foto); });
     if (cuales.indexOf("informe") !== -1) m.informe.firmas.empresa.concat(m.informe.firmas.cliente).forEach(function (f) { add(f.imagen); });
-    if (cuales.indexOf("ficha") !== -1 || cuales.indexOf("iperc") !== -1) { add(m.ot.firmas.tecnico.imagen); add(m.ot.firmas.supervisor.imagen); }
+    if (cuales.indexOf("ficha") !== -1 || cuales.indexOf("iperc") !== -1 || cuales.indexOf("aviso") !== -1) { add(m.ot.firmas.tecnico.imagen); add(m.ot.firmas.supervisor.imagen); }
     if (cuales.indexOf("baterias") !== -1 && m.baterias[0]) m.baterias[0].personal.concat([m.baterias[0].supervisor])
       .forEach(function (f) { add(f.imagen); });
     var im = {}, ref = 1;
@@ -13795,8 +14076,8 @@ MANT.documentos = (function () {
     });
   }
 
-  var ARMAR = { informe: informe, ficha: ficha, baterias: baterias, iperc: iperc, anexo: anexo };
-  var NOMBRES = { informe: "informe-tecnico", ficha: "ficha-de-trabajo", baterias: "check-list-baterias", iperc: "iperc-continuo",
+  var ARMAR = { aviso: aviso, informe: informe, ficha: ficha, baterias: baterias, iperc: iperc, anexo: anexo };
+  var NOMBRES = { aviso: "aviso-mantenimiento", informe: "informe-tecnico", ficha: "ficha-de-trabajo", baterias: "check-list-baterias", iperc: "iperc-continuo",
                   anexo: "anexo-fotografico" };
 
   /* `cuales`: lista de documentos, en el orden en que van en el PDF. */
@@ -13811,13 +14092,503 @@ MANT.documentos = (function () {
       return E.ensamblarPdf(paginas.length ? paginas : [new E.Lienzo()], usadas);
     });
   }
-  function nombre(x, cuales) {
+  function nombre(x, cuales, ext) {
     var m = M.normalizar.mantenimiento(x);
     var base = cuales && cuales.length === 1 ? NOMBRES[cuales[0]] : "documentos";
-    return [base, m.tag, m.ot.ot ? "OT" + m.ot.ot : ""].filter(Boolean).join("-").replace(/[^A-Za-z0-9._-]+/g, "-") + ".pdf";
+    return [base, m.tag, m.ot.ot ? "OT" + m.ot.ot : ""].filter(Boolean).join("-").replace(/[^A-Za-z0-9._-]+/g, "-") + "." + (ext || "pdf");
   }
 
-  return { pdf: pdf, nombre: nombre };
+  /* ================================================================
+     WORD Y EXCEL. Los dos salen del mismo contenido —una lista de
+     documentos, cada uno con sus bloques— para que digan exactamente lo
+     mismo que el PDF. Se arman aquí, sin bibliotecas: un .docx y un .xlsx
+     son XML dentro de un zip, y el zip ya lo arma CAMPO.armarZip.
+     Bloques: sub · pares (rótulo, valor, rótulo, valor) · tabla · texto ·
+     firmas · fotos.
+     ================================================================ */
+  function todos(m) {
+    return ["aviso", "ficha", "informe"].concat(m.baterias.length ? ["baterias"] : [])
+      .concat(m.iperc.filas.length ? ["iperc"] : []).concat(["anexo"]);
+  }
+  function sn(b, si, no) { return b === true ? si : b === false ? no : ""; }
+  function fl(f) { return f || M.firma(); }
+
+  var CONTENIDO = {
+    aviso: function (m) {
+      var F = M.FORMATO.aviso, a = M.vistaAviso(m);
+      var pi = fecha(a.paradaInicio).split(" "), pf = fecha(a.paradaFin).split(" ");
+      return { hoja: "Aviso", titulo: F.titulo, bloques: [
+        { t: "pares", filas: [["Notification No.", a.numero, "", ""]] },
+        { t: "sub", texto: "Notification Information" },
+        { t: "pares", filas: [["Notification Code", a.codigo, "Plant", a.planta],
+          ["Functional Location", a.ubicacionFuncional, "Notification no.", a.numero],
+          ["Required Start", fecha(a.inicioRequerido), "Func.Loc. Description", a.descUbicacion],
+          ["Equipment Nr.", a.equipoNr, "Equip. Desc.", a.equipoDesc],
+          ["Planner Grp.", a.grupoPlanificador, "ABC ind.", a.indicadorABC],
+          ["Location", a.ubicacion, "Main WC", a.puestoPrincipal]] },
+        { t: "sub", texto: "Task Information" },
+        { t: "pares", filas: [["Task Description", a.tarea, "", ""], ["Priority", a.prioridad, "Reported By", a.reportadoPor]] },
+        { t: "sub", texto: "Task Description - Long Text" },
+        { t: "texto", texto: a.textoLargo },
+        { t: "texto", texto: F.recordatorio, negrita: true },
+        { t: "sub", texto: "Notification Item Feedback" },
+        { t: "tabla", cab: ["Object Parts", "Damages", "Causes"], filas: [[a.partes, a.danos, a.causas]], anchos: [1, 1, 1] },
+        { t: "sub", texto: "Down Time Details" },
+        { t: "pares", filas: [["Breakdown (Y/N)", sn(a.averia, "Y", "N"), "Counter Read", a.contador],
+          ["Started Date", pi[0] || "", "Started Time", pi[1] || ""],
+          ["Ended Date", pf[0] || "", "Ended Time", pf[1] || ""],
+          ["Date & Time", fecha(a.contadorFecha), "", ""]] },
+        { t: "sub", texto: "Signatures" },
+        { t: "firmas", lista: [["Person Performing Task", fl(a.firmas.ejecutor)], ["Supervisor (Foreman)", fl(a.firmas.supervisor)]] }
+      ] };
+    },
+    ficha: function (m) {
+      var F = M.FORMATO.ot, ot = m.ot, cd = ot.condiciones, reg = {}, desv = [];
+      ot.demoras.forEach(function (d) { if (d.tipo) reg[d.tipo] = d; });
+      F.desviaciones.forEach(function (g) {
+        desv.push({ grupo: g[0] });
+        g[1].forEach(function (t) { var d = reg[t] || {}; desv.push([t, d.duracion === undefined ? "" : d.duracion, d.descripcion || ""]); });
+      });
+      return { hoja: "Ficha de trabajo", titulo: F.titulo + " · N° Orden " + v(ot.ot), bloques: [
+        { t: "pares", filas: [["Descripción Orden", ot.descripcion, "Fecha Inicio Extrema", fecha(ot.fechaInicioExtrema)],
+          ["N° Aviso", ot.aviso, "Denominación", ot.denominacion],
+          ["Ubicación Técnica", ot.ubicacionTecnica, "Hoja de ruta", ot.hojaRuta],
+          ["Denom. Equipo", ot.denomEquipo, "Impacto", ot.impacto],
+          ["Puesto Trabajo Resp.", ot.puestoTrabajo, "Autor del Aviso", ot.autorAviso],
+          ["Fecha Requerida", fecha(ot.fechaRequerida), "N° Plan Valor Contador", ot.planValorContador]] },
+        { t: "sub", texto: "Operaciones" },
+        { t: "tabla", cab: ["N° Opr", "Descripción", "Puesto Trabajo", "Trabajo", "Dur.", "Clase Capacidad", "Cantidad",
+                            "N° Empleado", "Scheduled Start Date", "Hora Inicio Prog."],
+          anchos: [1, 3, 1.5, 1, 1, 1.2, 1, 1.3, 1.4, 1.2],
+          filas: ot.operaciones.map(function (op) {
+            return [op.numero, op.descripcion, op.puestoTrabajo, op.trabajo, op.duracion, op.claseCapacidad, op.cantidad,
+                    op.empleado, fecha(op.fechaProg), op.horaProg];
+          }) },
+        { t: "sub", texto: "Texto Largo" },
+        { t: "tabla", cab: ["N° Opr", "Texto Largo"], anchos: [1, 9],
+          filas: ot.operaciones.map(function (op) { return [op.numero, op.textoLargo]; }) },
+        { t: "sub", texto: "Detalle MAF" },
+        { t: "texto", texto: ot.maf },
+        { t: "sub", texto: "Condición y Restricciones" },
+        { t: "tabla", cab: ["Estado Operación", "Llena / Vacía (FUL / EMP)", "Acceso Restringido", "Trabajo Sobre / Bajo (ABV / BLW)"],
+          anchos: [1, 1, 1, 1], filas: [[cd.estadoOperacion, cd.llenaVacia, sn(cd.accesoRestringido, "SÍ", "NO"), cd.sobreBajo]] },
+        { t: "sub", texto: "Lista de Materiales" },
+        { t: "tabla", cab: ["N° Material", "Descripción", "Cantidad", "Unidad"], anchos: [1.5, 5, 1, 1],
+          filas: ot.materiales.map(function (x) { return [x.numero, x.descripcion, x.cantidad, x.unidad]; }) },
+        { t: "sub", texto: "Desviaciones" },
+        { t: "tabla", cab: ["Causa", "Duración", "Descripción del Retraso"], anchos: [3, 1, 5], filas: desv },
+        { t: "sub", texto: "Tarea Real (Resumen Hrs Hombre)" },
+        { t: "tabla", cab: ["N° Opr", "Fecha Inicio", "Hora Inicio", "Fecha Fin", "Hora Fin", "Trabajo Total", "N° Empleado"],
+          anchos: [1, 1.3, 1, 1.3, 1, 1.2, 1.6],
+          filas: ot.operaciones.map(function (op) {
+            var fi = fecha(op.inicio).split(" "), ff = fecha(op.fin).split(" ");
+            return [op.numero, fi[0] || "", fi[1] || "", ff[0] || "", ff[1] || "", op.horasHombre, op.empleado];
+          }) },
+        { t: "pares", filas: [["Observaciones", ot.observaciones, "", ""],
+          ["Descripción de Defecto RECO", ot.defectoReco, "", ""],
+          ["N° serie Entrada", ot.serieEntrada, "N° serie Salida", ot.serieSalida],
+          ["Valor de Contador", ot.horometroSalida, "Fecha y Hora", fecha(ot.fechaHoraContador)]] },
+        { t: "sub", texto: "Trabajo Adicional Requerido" },
+        { t: "pares", filas: [["Crear Aviso (S/N)", sn(ot.crearAviso, "S", "N"), "Texto de Aviso", ot.textoAviso]] },
+        { t: "sub", texto: "Firmas" },
+        { t: "firmas", lista: [["Persona Realizando Tarea", ot.firmas.tecnico], ["Supervisor (Capataz)", ot.firmas.supervisor]] },
+        { t: "pares", filas: [["Tarea Completa", sn(ot.tareaCompleta, "SI", "NO"),
+          ot.tareaCompleta === false ? "NO" : "SI", ot.tareaCompleta === false ? F.tareaCompleta.NO : F.tareaCompleta.SI]] }
+      ] };
+    },
+    informe: function (m) {
+      var F = M.FORMATO.informe, inf = m.informe, e = m.equipo, g = inf.generalidades;
+      var id = CAMPO.identidad ? CAMPO.identidad.leer() : {};
+      var gen = [];
+      F.generador.forEach(function (grp) {
+        gen.push({ grupo: grp[0] + ". " + grp[1] });
+        grp[2].forEach(function (x) { gen.push([x[0], x[1], inf.generadorTablero[x[0]] || ""]); });
+      });
+      var cols = F.columnas.map(function (c) { return c[1]; });
+      return { hoja: "Informe técnico", titulo: F.titulo, bloques: [
+        { t: "pares", filas: [["CLIENTE", inf.cliente, "O/T", m.ot.ot], ["DIRECCIÓN", inf.direccion, "FECHA", fecha(inf.fecha)]] },
+        { t: "tabla", cab: ["EQUIPO", "MARCA", "MODELO / SERIE", "SPEC", "HORAS"], anchos: [1.3, 1.5, 2.5, 1.3, 1],
+          filas: [["Grupo Electrog.", e.grupo, inf.horas.grupo, e.grupo.spec],
+                  ["Motor", e.motor, inf.horas.motor, e.motor.cpl ? "CPL: " + e.motor.cpl : e.motor.spec],
+                  ["Generador", e.alternador, inf.horas.generador, e.alternador.spec]].map(function (r) {
+            return [r[0], r[1].marca, [r[1].modelo, r[1].serie].filter(Boolean).join(" / "), r[3], r[2]];
+          }) },
+        { t: "sub", texto: "1. Generalidades" },
+        { t: "tabla", cab: ["Ítem", "Dato", "Valor", "Dato", "Valor", "Dato", "Valor"], anchos: [1.6, 1, 1, 1, 1, 1, 1],
+          filas: [["1.1. Conexión del generador", "Voltaje", g.voltaje, "Fases", g.fases, "Frecuencia", g.frecuencia],
+                  ["1.2. Motor", "Velocidad", g.velocidad, "Derrateado para", g.derrateadoPara, "msnm", g.msnm],
+                  ["1.3. Módulo de control", "Marca", g.moduloMarca, "Modelo", g.moduloModelo, "emisión CC", g.emisionCC]] },
+        { t: "sub", texto: "2. Tipo de servicio de mantenimiento" },
+        { t: "tabla", cab: ["Ítem", "Servicio", "Marca"], anchos: [1, 6, 1],
+          filas: F.servicio.map(function (x) { return [x[0], x[1], inf.servicio[x[0]] ? "X" : ""]; }) },
+        { t: "sub", texto: "3. Inspección del motor" },
+        { t: "tabla", cab: ["Ítem", "Actividad", "Estado"], anchos: [1, 6, 1],
+          filas: F.motor.map(function (x) { return [x[0], x[1], inf.motor[x[0]] || ""]; }) },
+        { t: "sub", texto: "4. Inspección de Generador y Tablero de control" },
+        { t: "tabla", cab: ["Ítem", "Actividad", "Estado"], anchos: [1, 6, 1], filas: gen },
+        { t: "pares", filas: [["Otros", inf.otrosGenerador, "", ""]] },
+        { t: "sub", texto: "5. Repuestos y materiales y utilidades" },
+        { t: "tabla", cab: ["Ítem", "Repuesto / material", "Cantidad"], anchos: [1, 6, 1],
+          filas: F.repuestos.map(function (x) { return [x[0], x[1], M.numero(inf.repuestos[x[0]]) !== null ? M.numero(inf.repuestos[x[0]]) : inf.repuestos[x[0]] || ""]; }) },
+        { t: "pares", filas: [["De Guía de remisión", inf.guiaRemision, "", ""]] },
+        { t: "sub", texto: "6. Parámetros de operación y prueba" },
+        { t: "tabla", cab: ["PARÁMETROS MEDIDOS"].concat(cols), anchos: [2.4, 1, 1, 1, 1, 1],
+          filas: F.parametros.map(function (r) { return [r[1]].concat(inf.pruebas.map(function (pr) { return pr[r[0]]; })); }) },
+        { t: "sub", texto: "7. Observaciones" },
+        { t: "texto", texto: observacionesInforme(m).join("\n") },
+        { t: "sub", texto: "8. Grupo operativo" },
+        { t: "pares", filas: [["Grupo operativo (SI/NO)", sn(inf.operativo, "SI", "NO"), "Declarado por", [m.aptitud.por, m.aptitud.fecha].filter(Boolean).join(" · ")]] },
+        { t: "firmas", lista: [["POR LA EMPRESA" + (id.empresa ? " · " + id.empresa : "") + " · 1", inf.firmas.empresa[0]],
+                               ["CLIENTE · 1", inf.firmas.cliente[0]],
+                               ["POR LA EMPRESA · 2", inf.firmas.empresa[1]], ["CLIENTE · 2", inf.firmas.cliente[1]]] }
+      ] };
+    },
+    baterias: function (m) {
+      var F = M.FORMATO.baterias, c = m.baterias[0], filas = [];
+      ["PLOMO_ACIDO", "LIBRE_MANTENIMIENTO"].forEach(function (tipo) {
+        filas.push({ grupo: F.bloques[tipo] });
+        M.ITEMS_BATERIA[tipo].forEach(function (i) {
+          filas.push([i, F.items[i]].concat(M.FRECUENCIAS.map(function (f) { return f.id === c.frecuencia ? c.items[i] || "" : ""; })));
+        });
+      });
+      var p = m.probador, prob = p.soh === null ? "" : ["SOH " + p.soh + " %", p.soc !== null ? "SOC " + p.soc + " %" : "",
+        p.voltaje !== null ? p.voltaje + " V" : "", p.ccaMedido !== null ? p.ccaMedido + " CCA" : "",
+        p.resistenciaMOhm !== null ? p.resistenciaMOhm + " mΩ" : ""].filter(Boolean).join(" · ");
+      return { hoja: "Check-list baterías", titulo: F.titulo, bloques: [
+        { t: "pares", filas: [["N° de OT", c.ot || m.ot.ot, "TAG del grupo electrógeno", m.tag],
+          ["Modelo del grupo electrógeno", m.equipo.grupo.modelo, "Fecha y hora", fecha(c.fecha)],
+          ["Marca", c.bateria.marca, "Número de baterías", c.bateria.cantidad],
+          ["Modelo", c.bateria.modelo, "V · Ah · CCA", [c.bateria.voltaje !== null ? c.bateria.voltaje + " V" : "",
+            c.bateria.ah !== null ? c.bateria.ah + " Ah" : "", c.bateria.cca !== null ? c.bateria.cca + " CCA" : ""].filter(Boolean).join(" · ")]] },
+        { t: "pares", filas: [["Características de la batería", c.caracteristicas, "", ""]] },
+        { t: "sub", texto: "Relación de actividades" },
+        { t: "texto", texto: F.intro },
+        { t: "tabla", cab: ["Ítem", "Actividad"].concat(M.FRECUENCIAS.map(function (f) { return f.rotulo.replace(" · ", " "); })),
+          anchos: [0.7, 7, 1, 1, 1, 1], filas: filas },
+        { t: "pares", filas: [["Observaciones", [c.observaciones, prob ? "Probador: " + prob : ""].filter(Boolean).join(" — "), "", ""],
+          ["Leyenda", F.leyenda.map(function (l) { return l[0] + " " + l[1]; }).join(" · "), "", ""]] },
+        { t: "firmas", lista: [["Personal · 1", c.personal[0]], ["Personal · 2", c.personal[1]],
+                               ["Personal · 3", c.personal[2]], ["Supervisor a cargo", c.supervisor]] }
+      ].concat(c.notas ? [{ t: "pares", filas: [["Notas", c.notas, "", ""]] }] : []) };
+    },
+    iperc: function (m) {
+      var F = M.FORMATO.iperc, filas = [];
+      m.iperc.filas.forEach(function (r) {
+        var med = (r.medidas || []).concat(String(r.medidasTexto || "").split("\n").map(function (t) { return t.trim(); }).filter(Boolean));
+        filas.push([r.paso, r.peligro, r.riesgo,
+          r.inicial && r.inicial.nivel ? r.inicial.nivel + (r.inicial.n ? " (" + r.inicial.n + ")" : "") : "",
+          med.map(function (t) { return "· " + t; }).join("\n"),
+          r.residual && r.residual.nivel ? r.residual.nivel + (r.residual.n ? " (" + r.residual.n + ")" : "") : "",
+          (r.aplicadas ? "Sí " + v(r.hora) : "No") + (r.propuesta ? " · propuesta: validar con SSOMA" : "")]);
+      });
+      return { hoja: "IPERC continuo", titulo: "IPERC continuo · Identificación de peligros y evaluación de riesgos", bloques: [
+        { t: "texto", texto: F.titulo },
+        { t: "tabla", cab: ["Paso de la tarea", "Peligro", "Riesgo", "Evaluación inicial", "Medidas de control", "Riesgo residual", "Medidas confirmadas"],
+          anchos: [1.6, 1.5, 1.6, 0.9, 3.4, 0.9, 1.4], filas: filas },
+        { t: "tabla", cab: ["Nivel", "Significado"], anchos: [1.5, 8],
+          filas: ["A", "S", "M", "B"].map(function (k) { return [F.niveles[k][0] + " (" + k + ")", F.niveles[k][1]]; }) },
+        { t: "texto", texto: F.nota, negrita: true },
+        { t: "firmas", lista: [["Técnico", m.ot.firmas.tecnico], ["Supervisor", m.ot.firmas.supervisor]] }
+      ] };
+    },
+    anexo: function (m) {
+      var lista = [];
+      M.FORMATO.fotos.forEach(function (cas) {
+        m.fotos.filter(function (f) { return f.casilla === cas[0] && f.foto; }).forEach(function (f) {
+          var es = (m.estados || {})[cas[0]];
+          var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto || "" :
+            (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
+          lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2], nota: nota,
+                       archivo: f.nombre || "" });
+        });
+      });
+      return { hoja: "Fotos", titulo: "ANEXO FOTOGRÁFICO · " + m.tag, bloques: [{ t: "fotos", lista: lista }] };
+    }
+  };
+
+  function contenido(x, cuales) {
+    var m = M.normalizar.mantenimiento(x);
+    return (cuales || todos(m)).map(function (c) {
+      var d = CONTENIDO[c](m);
+      d.id = c; d.pie = "TAG " + m.tag + " · OT " + v(m.ot.ot);
+      return d;
+    });
+  }
+
+  function xml(t) {
+    return String(t === null || t === undefined ? "" : t).replace(/[<>&"]/g, function (c) {
+      return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c];
+    }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+  }
+  function texto(x) { return x === null || x === undefined ? "" : String(x); }
+  function zip(piezas, tipo) {
+    var cod = new TextEncoder();
+    return new Blob([CAMPO.armarZip(piezas.map(function (p) {
+      return { nombre: p[0], datos: typeof p[1] === "string" ? cod.encode(p[1]) : p[1] };
+    }))], { type: tipo });
+  }
+  var XMLD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  var NS_PKG = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+  /* ---------- Word (.docx) ---------- */
+  var DXA = 11906 - 2 * 851;            // ancho útil en A4 con márgenes de 1,5 cm
+  function docx(x, cuales) {
+    var m = M.normalizar.mantenimiento(x);
+    cuales = cuales || todos(m);
+    var docs = contenido(m, cuales);
+    var conImagen = cuales.concat(cuales.indexOf("aviso") !== -1 ? ["ficha"] : []);
+    return imagenes(m, conImagen).then(function (im) {
+      var medios = [], rels = [], porId = {}, nDib = 0;
+      function imagen(idf, anchoPt, altoMaxPt) {
+        var g = im[idf];
+        if (!g || !g.bytes) return "";
+        if (!porId[idf]) {
+          var n = medios.length + 1;
+          medios.push(["word/media/imagen" + n + ".jpeg", g.bytes]);
+          porId[idf] = "rIdImg" + n;
+          rels.push('<Relationship Id="rIdImg' + n + '" Type="' + NS_REL + '/image" Target="media/imagen' + n + '.jpeg"/>');
+        }
+        var k = Math.min(anchoPt / g.w, altoMaxPt / g.h), cx = Math.round(g.w * k * 12700), cy = Math.round(g.h * k * 12700);
+        nDib++;
+        return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/>' +
+          '<wp:docPr id="' + nDib + '" name="Imagen ' + nDib + '"/><wp:cNvGraphicFramePr>' +
+          '<a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>' +
+          '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+          '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + nDib + '" name="imagen' + nDib + '.jpeg"/><pic:cNvPicPr/></pic:nvPicPr>' +
+          '<pic:blipFill><a:blip r:embed="' + porId[idf] + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+          '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+          "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+      }
+      function run(t, negrita, pt) {
+        return texto(t).split("\n").map(function (l, i) {
+          return (i ? "<w:r><w:br/></w:r>" : "") + "<w:r><w:rPr>" + (negrita ? "<w:b/>" : "") + (pt ? '<w:sz w:val="' + pt * 2 + '"/>' : "") +
+            '</w:rPr><w:t xml:space="preserve">' + xml(l) + "</w:t></w:r>";
+        }).join("");
+      }
+      function par(t, o) {
+        o = o || {};
+        return "<w:p>" + (o.estilo || o.centro ? "<w:pPr>" + (o.estilo ? '<w:pStyle w:val="' + o.estilo + '"/>' : "") +
+          (o.centro ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" : "") + run(t, o.negrita, o.pt) + "</w:p>";
+      }
+      function tc(contenidoXml, ancho, o) {
+        o = o || {};
+        return "<w:tc><w:tcPr>" + '<w:tcW w:w="' + ancho + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : "") +
+          (o.fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fondo + '"/>' : "") + "</w:tcPr>" + contenidoXml + "</w:tc>";
+      }
+      function tabla(anchos, filasXml) {
+        return '<w:tbl><w:tblPr><w:tblW w:w="' + DXA + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>' +
+          ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (b) {
+            return "<w:" + b + ' w:val="single" w:sz="4" w:space="0" w:color="808080"/>';
+          }).join("") + '</w:tblBorders><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+          "<w:tblGrid>" + anchos.map(function (a) { return '<w:gridCol w:w="' + a + '"/>'; }).join("") + "</w:tblGrid>" +
+          filasXml.join("") + "</w:tbl>" + par("");
+      }
+      function repartir(rel) {
+        var suma = rel.reduce(function (a, b) { return a + b; }, 0), r = rel.map(function (a) { return Math.floor(DXA * a / suma); });
+        r[r.length - 1] += DXA - r.reduce(function (a, b) { return a + b; }, 0);
+        return r;
+      }
+      function bloque(b) {
+        if (b.t === "sub") return par(b.texto, { estilo: "Titulo2" });
+        if (b.t === "texto") return texto(b.texto).split("\n").map(function (l) { return par(l, { negrita: b.negrita }); }).join("") || par("");
+        if (b.t === "pares") {
+          var a4 = repartir([1.4, 2, 1.4, 2]);
+          return tabla(a4, b.filas.map(function (f) {
+            if (f[2] === "" && f[3] === "") {
+              return "<w:tr>" + tc(par(f[0], { negrita: true }), a4[0], { fondo: "F2F2F2" }) +
+                tc(par(f[1]), a4[1] + a4[2] + a4[3], { span: 3 }) + "</w:tr>";
+            }
+            return "<w:tr>" + tc(par(f[0], { negrita: true }), a4[0], { fondo: "F2F2F2" }) + tc(par(f[1]), a4[1]) +
+              tc(par(f[2], { negrita: true }), a4[2], { fondo: "F2F2F2" }) + tc(par(f[3]), a4[3]) + "</w:tr>";
+          }));
+        }
+        if (b.t === "tabla") {
+          var an = repartir(b.anchos || b.cab.map(function () { return 1; }));
+          var filas = ['<w:tr><w:trPr><w:tblHeader/></w:trPr>' + b.cab.map(function (c, i) {
+            return tc(par(c, { negrita: true, centro: true }), an[i], { fondo: "D9D9D9" });
+          }).join("") + "</w:tr>"];
+          (b.filas.length ? b.filas : [b.cab.map(function () { return ""; })]).forEach(function (f) {
+            if (f.grupo) { filas.push("<w:tr>" + tc(par(f.grupo, { negrita: true }), DXA, { span: an.length, fondo: "EDEDED" }) + "</w:tr>"); return; }
+            filas.push("<w:tr>" + f.map(function (c, i) { return tc(par(c), an[i]); }).join("") + "</w:tr>");
+          });
+          return tabla(an, filas);
+        }
+        if (b.t === "firmas") {
+          var a2 = repartir([1, 1]), celdas = b.lista.map(function (x) {
+            var f = fl(x[1]);
+            return par(x[0], { negrita: true }) + (f.imagen ? "<w:p>" + imagen(f.imagen, 200, 50) + "</w:p>" : par("")) +
+              par("Nombre: " + texto(f.nombre)) + par("Fecha: " + fecha(f.fecha));
+          }), filasF = [];
+          for (var i = 0; i < celdas.length; i += 2) {
+            filasF.push("<w:tr>" + tc(celdas[i], a2[0]) + tc(celdas[i + 1] || par(""), a2[1]) + "</w:tr>");
+          }
+          return tabla(a2, filasF);
+        }
+        if (b.t === "fotos") {
+          if (!b.lista.length) return par("Sin fotos.");
+          var a2f = repartir([1, 1]), out = "", seccion = null, fila = [];
+          function cerrar() {
+            if (!fila.length) return;
+            out += tabla(a2f, ["<w:tr>" + tc(fila[0], a2f[0]) + tc(fila[1] || par(""), a2f[1]) + "</w:tr>"]);
+            fila = [];
+          }
+          b.lista.forEach(function (f) {
+            if (f.seccion !== seccion) { cerrar(); seccion = f.seccion; out += par(seccion, { estilo: "Titulo2" }); }
+            fila.push("<w:p>" + imagen(f.id, 235, 180) + "</w:p>" + par(f.leyenda, { negrita: true }) + (f.nota ? par(f.nota) : ""));
+            if (fila.length === 2) cerrar();
+          });
+          cerrar();
+          return out;
+        }
+        return "";
+      }
+      var cuerpo = docs.map(function (d, i) {
+        return (i ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : "") + par(d.titulo, { estilo: "Titulo1" }) +
+          par(d.pie, { pt: 8 }) + d.bloques.map(bloque).join("");
+      }).join("");
+      var documento = XMLD + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + NS_REL + '" ' +
+        'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + cuerpo +
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr>' +
+        "</w:body></w:document>";
+      var estilos = XMLD + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="es-PE"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Titulo1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:jc w:val="center"/><w:spacing w:after="60"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Titulo2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:shd w:val="clear" w:color="auto" w:fill="C8C8C8"/><w:spacing w:before="120" w:after="40"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="20"/></w:rPr></w:style>' +
+        "</w:styles>";
+      return zip([
+        ["[Content_Types].xml", XMLD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>' +
+          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+          "</Types>"],
+        ["_rels/.rels", XMLD + '<Relationships xmlns="' + NS_PKG + '"><Relationship Id="rId1" Type="' + NS_REL + '/officeDocument" Target="word/document.xml"/></Relationships>'],
+        ["word/_rels/document.xml.rels", XMLD + '<Relationships xmlns="' + NS_PKG + '"><Relationship Id="rIdEstilos" Type="' + NS_REL + '/styles" Target="styles.xml"/>' +
+          rels.join("") + "</Relationships>"],
+        ["word/document.xml", documento],
+        ["word/styles.xml", estilos]
+      ].concat(medios), "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    });
+  }
+
+  /* ---------- Excel (.xlsx): una hoja por documento ---------- */
+  function columna(n) { var s = ""; n++; while (n) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+  // Estilos: 0 normal · 1 título · 2 encabezado · 3 celda · 4 rótulo · 5 subtítulo · 6 grupo
+  function xlsx(x, cuales) {
+    var docs = contenido(x, cuales);
+    var hojas = docs.map(function (d) {
+      var filas = [], unir = [], maxCols = 4;
+      function fila(celdas) { filas.push(celdas); return filas.length; }
+      fila([[d.titulo, 1]]); fila([[d.pie, 0]]); fila([]);
+      d.bloques.forEach(function (b) {
+        if (b.t === "sub") { fila([[b.texto, 5]]); return; }
+        if (b.t === "texto") {
+          texto(b.texto).split("\n").forEach(function (l) { fila([[l, b.negrita ? 5 : 0]]); });
+          fila([]); return;
+        }
+        if (b.t === "pares") {
+          b.filas.forEach(function (f) {
+            if (f[2] === "" && f[3] === "") { var r = fila([[f[0], 4], [f[1], 3], ["", 3], ["", 3]]); unir.push("B" + r + ":D" + r); }
+            else fila([[f[0], 4], [f[1], 3], [f[2], 4], [f[3], 3]]);
+          });
+          fila([]); return;
+        }
+        if (b.t === "tabla") {
+          maxCols = Math.max(maxCols, b.cab.length);
+          fila(b.cab.map(function (c) { return [c, 2]; }));
+          b.filas.forEach(function (f) {
+            if (f.grupo) {
+              var r = fila([[f.grupo, 6]].concat(b.cab.slice(1).map(function () { return ["", 6]; })));
+              if (b.cab.length > 1) unir.push("A" + r + ":" + columna(b.cab.length - 1) + r);
+              return;
+            }
+            fila(f.map(function (c) { return [c, 3]; }));
+          });
+          fila([]); return;
+        }
+        if (b.t === "firmas") {
+          fila([["Firma", 2], ["Nombre", 2], ["Fecha", 2], ["Firmado en el teléfono", 2]]);
+          b.lista.forEach(function (f) {
+            var ff = fl(f[1]);
+            fila([[f[0], 4], [ff.nombre, 3], [fecha(ff.fecha), 3], [ff.imagen ? "Sí (ver PDF)" : "", 3]]);
+          });
+          fila([]); return;
+        }
+        if (b.t === "fotos") {
+          fila([["Sección", 2], ["Casilla", 2], ["Estado / nota", 2], ["Archivo", 2]]);
+          b.lista.forEach(function (f) { fila([[f.seccion, 3], [f.leyenda, 3], [f.nota, 3], [f.archivo, 3]]); });
+          if (!b.lista.length) fila([["Sin fotos.", 0]]);
+          fila([]); return;
+        }
+      });
+      var anchos = d.id === "iperc" ? [22, 20, 22, 12, 48, 12, 20] : d.id === "baterias" ? [30, 70, 14, 14, 14, 14] :
+        d.id === "anexo" ? [26, 30, 40, 40] : d.id === "informe" ? [26, 40, 22, 22, 16, 14, 14] : [28, 34, 28, 34];
+      while (anchos.length < maxCols) anchos.push(16);
+      if (d.id === "ficha") anchos = [28, 34, 26, 30, 14, 16, 14, 16, 18, 16];
+      var hojaXml = XMLD + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + NS_REL + '">' +
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>' +
+        "<cols>" + anchos.map(function (a, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + a + '" customWidth="1"/>'; }).join("") + "</cols>" +
+        "<sheetData>" + filas.map(function (f, i) {
+          return '<row r="' + (i + 1) + '">' + f.map(function (c, j) {
+            var ref = columna(j) + (i + 1), val = c[0], st = c[1] ? ' s="' + c[1] + '"' : "";
+            if (typeof val === "number" && isFinite(val)) return '<c r="' + ref + '"' + st + "><v>" + val + "</v></c>";
+            if (val === null || val === undefined || val === "") return '<c r="' + ref + '"' + st + "/>";
+            return '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xml(val) + "</t></is></c>";
+          }).join("") + "</row>";
+        }).join("") + "</sheetData>" +
+        (unir.length ? '<mergeCells count="' + unir.length + '">' + unir.map(function (u) { return '<mergeCell ref="' + u + '"/>'; }).join("") + "</mergeCells>" : "") +
+        '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
+        '<pageSetup paperSize="9" orientation="' + (d.id === "iperc" || d.id === "ficha" ? "landscape" : "portrait") + '" fitToWidth="1" fitToHeight="0"/>' +
+        "</worksheet>";
+      return { nombre: d.hoja, xml: hojaXml };
+    });
+    var estilos = XMLD + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font>' +
+      '<font><b/><sz val="14"/><name val="Arial"/></font></fonts>' +
+      '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFC8C8C8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FF808080"/></left><right style="thin"><color rgb="FF808080"/></right>' +
+      '<top style="thin"><color rgb="FF808080"/></top><bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var piezas = [
+      ["[Content_Types].xml", XMLD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        hojas.map(function (h, i) {
+          return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+        }).join("") + "</Types>"],
+      ["_rels/.rels", XMLD + '<Relationships xmlns="' + NS_PKG + '"><Relationship Id="rId1" Type="' + NS_REL + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml", XMLD + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + NS_REL + '"><sheets>' +
+        hojas.map(function (h, i) { return '<sheet name="' + xml(h.nombre) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join("") +
+        "</sheets></workbook>"],
+      ["xl/_rels/workbook.xml.rels", XMLD + '<Relationships xmlns="' + NS_PKG + '">' +
+        hojas.map(function (h, i) {
+          return '<Relationship Id="rId' + (i + 1) + '" Type="' + NS_REL + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+        }).join("") + '<Relationship Id="rIdEstilos" Type="' + NS_REL + '/styles" Target="styles.xml"/></Relationships>'],
+      ["xl/styles.xml", estilos]
+    ].concat(hojas.map(function (h, i) { return ["xl/worksheets/sheet" + (i + 1) + ".xml", h.xml]; }));
+    return Promise.resolve(zip(piezas, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+  }
+
+  return { pdf: pdf, nombre: nombre, todos: todos, contenido: contenido, docx: docx, xlsx: xlsx };
 })();
 </script>
 

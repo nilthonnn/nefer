@@ -28,6 +28,14 @@ Textos y estructura: `MANT.modelo.FORMATO.informe`; modelo `MANT.modelo.informe(
 Reglas: un informe = un TAG; lo no leído queda vacío o «[ leer en equipo ]»,
 nunca se inventa; las validaciones avisan, no bloquean.
 
-PDF: `MANT.documentos.pdf(m, ["informe"])` (también "ficha", "baterias",
-"anexo", o los cuatro en uno). Sigue el papel sección por sección; lo vacío
-sale en blanco. Pruebas: `clientes/campo/tests/test_documentos.py`.
+PDF: `MANT.documentos.pdf(m, ["informe"])` (también "aviso", "ficha",
+"baterias", "iperc", "anexo"; `MANT.documentos.todos(m)` da el juego completo
+en el orden del papel: aviso, ficha, informe, check-list, IPERC, fotos). Sigue
+el papel sección por sección; lo vacío sale en blanco.
+
+Informe final editable: `MANT.documentos.docx(m)` (Word, con firmas y fotos
+dentro) y `MANT.documentos.xlsx(m)` (Excel, una hoja por documento; lo medido
+va como número). Los dos salen de `MANT.documentos.contenido(m)`, el mismo
+contenido que el PDF: si se agrega un campo a un formato, se agrega ahí y
+sale en los tres. Se arman en el teléfono, sin bibliotecas ni red.
+Pruebas: `clientes/campo/tests/test_documentos.py` y `test_informe_final.py`.

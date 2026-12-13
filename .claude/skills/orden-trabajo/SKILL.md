@@ -32,6 +32,15 @@ Código: `clientes/campo/docs/app/index.html`, bloques `MANT.modelo`,
 6. **Operaciones** 0010 (eléctrico) y 0020 (mecánico): inicio, fin, personas,
    HH (trabajo total) y N° de empleado. HH = duración × personas; si no
    cuadra, se avisa, no se corrige solo.
+6b. **Ficha, resto de la página 1**: clase capacidad y texto largo de cada
+   operación, detalle MAF, condición y restricciones (estado operación,
+   FUL/EMP, acceso restringido S/N, ABV/BLW) y lista de materiales.
+6c. **Aviso (Notification For Plant Maintenance)**: `m.aviso`. El N° es
+   `ot.aviso`; lo que el aviso repite de la OT (ubicación, descripción,
+   autor, contador, firmas) no se guarda dos veces: `M.vistaAviso(m)` lo toma
+   de la OT si está vacío. El texto largo modelo (inspección + limpieza de
+   radiador) entra sólo si el técnico pulsa el botón, y no pisa uno escrito
+   sin preguntar.
 7. **Desviaciones**: sólo las que ocurrieron, con la causa impresa del
    formato y su duración.
 8. **Cierre**: observaciones, defecto RECO («Sin defecto detectado» o el

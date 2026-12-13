@@ -1,0 +1,174 @@
+"""El informe final en PDF, Word y Excel: aviso, ficha, informe, check-list, IPERC y fotos."""
+
+from __future__ import annotations
+
+import base64
+import io
+import re
+import zipfile
+import xml.etree.ElementTree as ET
+
+import pytest
+
+pytest.importorskip("playwright.sync_api", reason="Playwright no esta instalado")
+
+from navegador import HAY_CHROMIUM  # noqa: E402
+from test_app_navegador import servidor  # noqa: E402,F401
+from test_documentos import _paginas, _pdf, _texto, orden, pw  # noqa: E402,F401
+
+pytestmark = pytest.mark.skipif(not HAY_CHROMIUM, reason="no hay Chromium disponible")
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+S = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def _llenar(pg, campos):
+    pg.evaluate("""(c) => { for (const [sel, v] of c) { const n = document.querySelector(sel); n.value = v;
+        n.dispatchEvent(new Event('input', {bubbles: true})); n.dispatchEvent(new Event('change', {bubbles: true})); } }""",
+                campos)
+
+
+@pytest.fixture(scope="module")
+def final(orden):
+    pg = orden
+    _llenar(pg, [("#m-o-aviso-codigo", "M1 - Maintenance Request"), ("#m-o-aviso-planta", "P001"),
+                 ("#m-o-aviso-prioridad", "No urgente"), ("#m-o-aviso-partes", "Radiador"),
+                 ("#m-o-ot-operaciones-0-claseCapacidad", "HR"),
+                 ("#m-o-ot-operaciones-0-textoLargo", "Inspección eléctrica y arranque del grupo."),
+                 ("#m-o-ot-maf", "Sin MAF asociado"), ("#m-o-ot-condiciones-llenaVacia", "FUL")])
+    pg.click("[data-accion=aviso-modelo]")
+    pg.click("[data-accion=agregar-material]")
+    _llenar(pg, [("#m-o-ot-materiales-0-descripcion", "Desengrasante industrial"), ("#m-o-ot-materiales-0-cantidad", "2")])
+    pg.click("[data-sn='aviso.averia'][data-valor=false]")
+    return pg
+
+
+def _bytes(pg, expr):
+    b64 = pg.evaluate("""async (e) => { const b = await eval(e);
+      const u = new Uint8Array(await b.arrayBuffer()); let s = '';
+      for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+      return btoa(s); }""", expr)
+    return base64.b64decode(b64)
+
+
+def test_lo_viejo_se_abre_con_aviso_vacio(final):
+    a = final.evaluate("() => MANT.modelo.normalizar.mantenimiento({tag: 'X1'})")
+    assert a["aviso"]["codigo"] == "" and a["aviso"]["averia"] is None
+    assert a["ot"]["materiales"] == [] and a["ot"]["condiciones"]["accesoRestringido"] is None
+    assert a["ot"]["operaciones"][0]["textoLargo"] == ""
+
+
+def test_texto_modelo_solo_si_el_tecnico_lo_pide(final):
+    m = final.evaluate("() => MANT.ordenes.actual()")
+    assert m["aviso"]["textoLargo"].startswith("EQUIPO REQUIERE INSPECCIÓN COMPLETA")
+    final.on("dialog", lambda d: d.dismiss())
+    final.click("[data-accion=aviso-modelo]")      # ya hay texto: pregunta y no lo pisa
+    assert final.evaluate("() => MANT.ordenes.actual().aviso.textoLargo") == m["aviso"]["textoLargo"]
+
+
+def test_aviso_pdf_en_dos_paginas(final, tmp_path):
+    datos, ruta = _pdf(final, ["aviso"], tmp_path, "aviso.pdf")
+    assert _paginas(datos) == 2
+    t = _texto(ruta)
+    for esperado in ("Notification For Plant Maintenance", "Notification Information", "M1 - Maintenance Request",
+                     "P001", "Task Information", "INSP. RUTINARIA",  # la descripción viene de la OT
+                     "Task Description - Long Text", "EQUIPO REQUIERE INSPECCIÓN COMPLETA", "TIEMPO: 6,5 h",
+                     "Remember HIRA before you start the task", "Notification Item Feedback", "Radiador",
+                     "Down Time Details", "Breakdown (Y/N)", "Signatures", "Person Performing Task",
+                     "Supervisor (Foreman)", "Técnico eléctrico"):
+        assert esperado in t, esperado
+
+
+def test_ficha_con_texto_largo_maf_condiciones_y_materiales(final, tmp_path):
+    datos, ruta = _pdf(final, ["ficha"], tmp_path, "ficha.pdf")
+    assert _paginas(datos) == 2
+    t = _texto(ruta)
+    for esperado in ("Clase", "Texto Largo", "Inspección eléctrica y arranque", "Detalle MAF", "Sin MAF asociado",
+                     "Condición y Restricciones", "FUL", "Lista de Materiales", "Desengrasante industrial",
+                     "Desviaciones", "Tarea Real (Resumen Hrs Hombre)", "Hacer notificación final"):
+        assert esperado in t, esperado
+
+
+def test_word_con_todo_y_las_fotos(final):
+    datos = _bytes(final, "MANT.documentos.docx(MANT.ordenes.actual())")
+    z = zipfile.ZipFile(io.BytesIO(datos))
+    assert z.testzip() is None
+    nombres = z.namelist()
+    for parte in ("[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml",
+                  "word/_rels/document.xml.rels"):
+        assert parte in nombres, parte
+    raiz = ET.fromstring(z.read("word/document.xml"))     # XML bien formado
+    texto = "\n".join("".join(t.text or "" for t in p.iter(W + "t")) for p in raiz.iter(W + "p"))
+    for esperado in ("Notification For Plant Maintenance", "EQUIPO REQUIERE INSPECCIÓN COMPLETA",
+                     "Ficha de trabajo para Mantenimiento", "Desengrasante industrial", "Detalle MAF",
+                     "INFORME TÉCNICO DE GRUPO ELECTRÓGENO", "MINERA DE PRUEBA", "3.1", "Nivel de aceite",
+                     "6. Parámetros de operación y prueba", "441", "Panal con polvo", "8. Grupo operativo",
+                     "CHECK-LIST DE BATERÍAS", "Verificación de estados de alerta", "ANEXO FOTOGRÁFICO",
+                     "c15 · Radiador"):
+        assert esperado in texto, esperado
+    # Las dos fotos van dentro, cada una con su relación
+    medios = [n for n in nombres if n.startswith("word/media/")]
+    assert len(medios) == 2
+    rels = z.read("word/_rels/document.xml.rels").decode()
+    assert rels.count('relationships/image"') == 2
+    assert all(z.read(n)[:2] == b"\xff\xd8" for n in medios), "JPEG"
+    # Un documento por página: salto antes de cada uno salvo el primero
+    assert z.read("word/document.xml").decode().count('w:type="page"') == 4
+    # A4
+    assert 'w:w="11906" w:h="16838"' in z.read("word/document.xml").decode()
+
+
+def _hojas(datos):
+    z = zipfile.ZipFile(io.BytesIO(datos))
+    libro = ET.fromstring(z.read("xl/workbook.xml"))
+    nombres = [h.get("name") for h in libro.iter(S + "sheet")]
+    hojas = {}
+    for i, n in enumerate(nombres):
+        raiz = ET.fromstring(z.read(f"xl/worksheets/sheet{i + 1}.xml"))
+        celdas = {}
+        for c in raiz.iter(S + "c"):
+            v = c.find(S + "v")
+            t = c.find(f"{S}is/{S}t")
+            celdas[c.get("r")] = float(v.text) if v is not None else (t.text if t is not None else None)
+        hojas[n] = celdas
+    return z, nombres, hojas
+
+
+def test_excel_una_hoja_por_documento(final):
+    datos = _bytes(final, "MANT.documentos.xlsx(MANT.ordenes.actual())")
+    z, nombres, hojas = _hojas(datos)
+    assert z.testzip() is None
+    assert nombres == ["Aviso", "Ficha de trabajo", "Informe técnico", "Check-list baterías", "Fotos"]
+    assert all(len(n) <= 31 for n in nombres)
+    aviso = hojas["Aviso"]
+    assert aviso["A1"] == "Notification For Plant Maintenance"
+    assert "P001" in aviso.values() and "M1 - Maintenance Request" in aviso.values()
+    assert any(isinstance(v, str) and v.startswith("EQUIPO REQUIERE") for v in aviso.values())
+    inf = hojas["Informe técnico"]
+    assert 441.0 in inf.values(), "lo medido va como número, no como texto"
+    assert "Nivel de aceite" in inf.values() and "MINERA DE PRUEBA" in inf.values()
+    ficha = hojas["Ficha de trabajo"]
+    assert "Desengrasante industrial" in ficha.values() and 2.0 in ficha.values()
+    assert "Demora: Traslado y sin transp." in ficha.values()
+    fotos = hojas["Fotos"]
+    assert any(isinstance(v, str) and v.startswith("c15 · Radiador") for v in fotos.values())
+    assert "Observado: Panal con polvo, se limpió" in fotos.values()
+    assert "Verificación de estados de alerta" in " ".join(v for v in hojas["Check-list baterías"].values() if isinstance(v, str))
+    estilos = z.read("xl/styles.xml").decode()
+    assert "Arial" in estilos and "wrapText" in estilos
+
+
+def test_botones_de_word_y_excel(final):
+    for fmt in ("docx", "xlsx"):
+        with final.expect_download() as d:
+            final.click(f"#m-orden [data-doc-formato={fmt}] >> nth=0")
+        assert d.value.suggested_filename == f"documentos-C450D6-OT4017300492.{fmt}"
+
+
+def test_pdf_completo_empieza_por_el_aviso(final, tmp_path):
+    cuales = final.evaluate("() => MANT.documentos.todos(MANT.ordenes.actual())")
+    assert cuales == ["aviso", "ficha", "informe", "baterias", "anexo"]
+    datos, ruta = _pdf(final, cuales, tmp_path, "todo.pdf")
+    assert _paginas(datos) == 2 + 2 + 2 + 1 + 1
+    t = _texto(ruta)
+    assert t.index("Notification For Plant Maintenance") < t.index("Ficha de trabajo") < t.index("INFORME TÉCNICO")
