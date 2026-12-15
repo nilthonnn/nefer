@@ -778,7 +778,7 @@
   .g-barra i { display:block; height:100%; background:var(--accent); }
   .g-pasos { display:flex; gap:.3rem; overflow-x:auto; padding-bottom:.4rem; margin-bottom:.4rem; }
   .g-pasos button { flex:none; font-size:.82rem; }
-  .g-pasos button[aria-current] { background:var(--ink) !important; color:var(--bg) !important; border-color:var(--ink) !important; }
+  .g-pasos button[aria-current] { background:var(--ink) !important; color:var(--paper) !important; border-color:var(--ink) !important; }
   .g-cuerpo { display:flex; flex-direction:column; gap:.5rem; }
   .g-ayuda { margin:0; padding:.55rem .7rem; border-radius:7px; background:var(--accent-soft); font-size:.95rem; }
   .g-mirar { margin:0; font-size:.92rem; }
@@ -795,6 +795,8 @@
   .g-hallazgo { border-left:5px solid var(--obs); background:var(--card); border-radius:6px; padding:.5rem .7rem; }
   .g-hallazgo.mal { border-left-color:var(--mal); }
   .g-actividades button { text-align:left; }
+  .m-frases { flex-wrap:wrap; gap:.35rem; margin-top:.35rem; }
+  .m-frases button { flex:none; font-size:.85rem; padding-left:.7rem; padding-right:.7rem; }
   .g-actividades button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); }
   .g-prop { font-family:var(--mono); font-size:.66rem; text-transform:uppercase; color:var(--obs); }
   .g-iperc { background:var(--card); border:1px solid var(--rule); border-left:5px solid var(--rule); border-radius:7px;
@@ -3250,7 +3252,7 @@ var CAMPO = (function () {
 
        Y siempre al esconderse la app, que es justo el instante anterior a que
        el sistema se la lleve por delante. */
-    var AUTO_FOTO = 800, AUTO_TEXTO = 12000;
+    var AUTO_FOTO = 800, AUTO_TEXTO = 12000, AUTO_MAX = 30000, pendienteDesde = 0;
     var CLAVE_SESION = "campo.sesion";
     var reloj = null, enVuelo = false, repetir = false;
     var firmaGuardada = null, ultimaVista = null;
@@ -3289,12 +3291,20 @@ var CAMPO = (function () {
       // Una foto nueva no espera los doce segundos del texto.
       var firma = firmaDeFotos();
       var espera = (firma !== null && firma !== firmaGuardada) ? AUTO_FOTO : AUTO_TEXTO;
+      // Quien trabaja sin parar (una foto, un toque, otra foto) reiniciaba la
+      // espera una y otra vez y la orden pasaba minutos sin guardarse: si el
+      // teléfono se apaga ahí, se pierde. Nunca más de AUTO_MAX desde el
+      // primer cambio pendiente.
+      var ahora = Date.now();
+      if (!pendienteDesde) pendienteDesde = ahora;
+      espera = Math.max(0, Math.min(espera, pendienteDesde + AUTO_MAX - ahora));
       if (reloj) clearTimeout(reloj);
       reloj = setTimeout(function () { reloj = null; volcar(); }, espera);
     }
 
     function volcar() {
       if (reloj) { clearTimeout(reloj); reloj = null; }
+      pendienteDesde = 0;
       // Guardar el acta entera tarda; si llega otro cambio mientras tanto se
       // anota y se repite al terminar, en vez de solaparse dos escrituras.
       if (enVuelo) { repetir = true; return Promise.resolve(null); }
@@ -6590,9 +6600,15 @@ MANT.ordenes = (function () {
         return '<button type="button" data-estado-foto="' + idc + '" data-valor="' + x[0] + '" aria-pressed="' +
           (e.estado === x[0]) + '">' + x[1] + "</button>";
       }).join("") + "</div>" +
-      (e.estado === "OBS" || e.estado === "FALLA" ? campos([[nota, "Qué se ve", "area"]]) : "") +
+      (e.estado || e.nota ? '<div class="m-trabajo">' +
+        campos([[nota, e.estado === "OBS" || e.estado === "FALLA" ? "Qué se ve y qué se hizo" : "Trabajo realizado · qué se hizo (opcional)", "area"]]) +
+        '<div class="m-sn m-frases" role="group" aria-label="Frases rápidas">' + FRASES.map(function (f) {
+          return '<button type="button" data-frase="' + idc + '" data-texto="' + esc(f) + '">+ ' + esc(f) + "</button>";
+        }).join("") + "</div></div>" : "") +
       '<span class="m-campo-alerta" id="' + id("estados." + idc) + '-alerta"></span>';
   }
+  // Un toque agrega la frase a la descripción; el técnico la completa o corrige.
+  var FRASES = ["Sin novedad", "Se limpió", "Se ajustó", "Se reemplazó", "Se completó el nivel", "Se lubricó"];
 
   /* ---------- leer valores de una foto ----------
      El lector propone; el técnico corrige y elige. Los de placa van a la
@@ -7299,7 +7315,10 @@ MANT.ordenes = (function () {
   function pasoMediciones() {
     return '<p class="g-ayuda">Con el grupo en marcha: lea el panel en vacío y con carga. Si tomó la foto de la pantalla, ' +
       "lo leído ya está en la tabla; revíselo.</p>" + pintarParametros() +
-      '<details class="m-criterio"><summary>Check-list de baterías</summary>' + pintarBaterias() + "</details>";
+      // Abierto si ya se está llenando o si es un preventivo: al pulsar «Llenar
+      // el check-list» la pantalla se repinta y, plegado, parecía no hacer nada.
+      '<details class="m-criterio" id="m-o-g-baterias"' + (m.baterias.length || m.clasificacion.tipo === "PREVENTIVO" ? " open" : "") +
+      "><summary>Check-list de baterías</summary>" + pintarBaterias() + "</details>";
   }
 
   function pasoHallazgos() {
@@ -7652,8 +7671,19 @@ MANT.ordenes = (function () {
       var idc = b.dataset.estadoFoto, est = m.estados[idc] || { estado: null, nota: "", hora: "" };
       est.estado = est.estado === b.dataset.valor ? null : b.dataset.valor;
       est.hora = est.estado ? new Date().toLocaleString("es-PE") : "";
-      if (est.estado) m.estados[idc] = est; else delete m.estados[idc];
+      // Desmarcar no borra lo que el técnico ya escribió.
+      if (est.estado || est.nota) m.estados[idc] = est; else delete m.estados[idc];
       tocar(); pintar(); return;
+    }
+    if (b.dataset.frase) {
+      var idf = b.dataset.frase, ef = m.estados[idf] || { estado: null, nota: "", hora: "" };
+      var previo = String(ef.nota || "").replace(/\s+$/, "");
+      ef.nota = previo ? previo + (/[.;:]$/.test(previo) ? " " : ". ") + b.dataset.texto : b.dataset.texto;
+      m.estados[idf] = ef;
+      tocar(); pintar();
+      var ta = document.getElementById(id("estados." + idf + ".nota"));
+      if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e2) { /* sin cursor */ } }
+      return;
     }
     if (b.dataset.estado) {
       var ruta = b.dataset.estado, val = leer(m, ruta) === b.dataset.valor ? null : b.dataset.valor;
@@ -12300,6 +12330,8 @@ MANT.reporte = (function () {
     VISITA: "REPORTE DE VISITA TÉCNICA"
   };
 
+  // «Sin novedad» no es una actividad: queda en el anexo, no en el reporte.
+  function soloSinNovedad(t) { return /^\s*sin novedad[\s.]*$/i.test(String(t || "")); }
   function lineas(t) {
     return String(t || "").split(/\r?\n|;/).map(function (x) {
       return x.replace(/^[\s•*-]+/, "").trim();
@@ -12338,6 +12370,13 @@ MANT.reporte = (function () {
 
     var actividades = lineas(m.ot.observaciones);
     if (c.tipo === "CORRECTIVO") actividades = actividades.concat(lineas(m.correctivo.accion));
+    // Lo descrito en cada foto (marcada OK o sin marcar): «Radiador: se limpió».
+    M.FORMATO.fotos.forEach(function (cas) {
+      var e = (m.estados || {})[cas[0]];
+      if (e && e.nota && !soloSinNovedad(e.nota) && e.estado !== "OBS" && e.estado !== "FALLA") {
+        actividades.push(cas[2] + ": " + String(e.nota).trim().replace(/\s+/g, " "));
+      }
+    });
     if (!actividades.length) {
       actividades = m.ot.operaciones.map(function (op) { return op.descripcion; }).filter(Boolean);
     }
@@ -13553,7 +13592,19 @@ MANT.documentos = (function () {
     });
     if (m.probador.soh !== null) obs.push("Probador de baterías: SOH " + m.probador.soh + " %" +
       (m.probador.soc !== null ? ", SOC " + m.probador.soc + " %" : ""));
-    return obs.filter(Boolean);
+    return obs.filter(Boolean).concat(trabajosRealizados(m));
+  }
+  // Lo que el técnico describió en cada foto marcada OK (o sin marcar), en el
+  // orden del formato: es el «qué se hizo» de la jornada.
+  function trabajosRealizados(m) {
+    var r = [];
+    M.FORMATO.fotos.forEach(function (c) {
+      var e = (m.estados || {})[c[0]];
+      if (e && e.nota && !/^\s*sin novedad[\s.]*$/i.test(String(e.nota)) && e.estado !== "OBS" && e.estado !== "FALLA") {
+        r.push("Trabajo · " + c[2] + ": " + String(e.nota).trim());
+      }
+    });
+    return r;
   }
 
   /* ---------- informe técnico (secciones 1 a 8) ---------- */
@@ -13648,8 +13699,9 @@ MANT.documentos = (function () {
     });
     y2 += 8;
     y2 = barra(L2, y2, "7. Observaciones");
-    var renglones = [];
+    var renglones = [], CABEN7 = 15;
     observacionesInforme(m).forEach(function (t) { renglones = renglones.concat(E.envolver(t, 8.5, false, W - 6, 6)); });
+    if (renglones.length > CABEN7) renglones = renglones.slice(0, CABEN7 - 1).concat(["… continúa en el anexo fotográfico (cada foto lleva su descripción)."]);
     for (var r = 0; r < Math.max(10, renglones.length); r++) {
       L2.linea(X, y2 + r * 14 + 3, X + W, y2 + r * 14 + 3, 0.3);
       if (renglones[r]) L2.texto(renglones[r], X + 3, y2 + r * 14, 8.5, false);
@@ -14020,9 +14072,14 @@ MANT.documentos = (function () {
   }
 
   /* ---------- anexo fotográfico ---------- */
+  // La hora en que se tomó, del nombre de archivo («…_20261215-0912.jpg»).
+  function horaDeFoto(f) {
+    var r = /_(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})\.\w+$/.exec((f && f.nombre) || "");
+    return r ? r[3] + "/" + r[2] + " " + r[4] + ":" + r[5] : "";
+  }
   function anexo(m, im) {
     var pie = "TAG " + m.tag + " · OT " + v(m.ot.ot) + " · Anexo fotográfico", paginas = [];
-    var L = null, y = 0, col = 0, celdaW = W / 2 - 6, fotoH = 175, bloque = fotoH + 34;
+    var L = null, y = 0, col = 0, celdaW = W / 2 - 6, fotoH = 170, bloque = fotoH + 44;
     function nueva() { L = new E.Lienzo(); paginas.push(L); y = cabecera(L, "ANEXO FOTOGRÁFICO · " + m.tag, im, pie); col = 0; }
     nueva();
     var seccion = "";
@@ -14039,12 +14096,13 @@ MANT.documentos = (function () {
         var x = X + col * (W / 2 + 6), g = im[f.foto], k = Math.min((celdaW - 6) / g.w, (fotoH - 6) / g.h);
         L.caja(x, y, celdaW, fotoH, null, 0.5);
         L.imagen(g.ref, x + (celdaW - g.w * k) / 2, y + (fotoH - g.h * k) / 2, g.w * k, g.h * k);
-        var es = (m.estados || {})[cas[0]], leyenda = cas[0] + " · " + cas[2];
+        var es = (m.estados || {})[cas[0]], hh = horaDeFoto(f), leyenda = cas[0] + " · " + cas[2] + (hh ? " · " + hh : "");
         celda(L, x, y + fotoH, celdaW, 14, leyenda, 7.5, true, CLARO);
         var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto :
           (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
-        if (nota) L.texto(E.recortar(nota, 7.5, false, celdaW - 4), x + 2, y + fotoH + 25, 7.5, false,
-                          es && es.estado === "FALLA" ? "0.65 0.1 0.05" : "0 0 0");
+        if (nota) E.envolver(nota, 7.5, false, celdaW - 4, 2).forEach(function (l, k) {
+          L.texto(l, x + 2, y + fotoH + 24 + k * 9.5, 7.5, false, es && es.estado === "FALLA" ? "0.65 0.1 0.05" : "0 0 0");
+        });
         col = 1 - col;
         if (col === 0) y += bloque;
       });
@@ -14298,7 +14356,8 @@ MANT.documentos = (function () {
           var es = (m.estados || {})[cas[0]];
           var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto || "" :
             (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
-          lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2], nota: nota,
+          var hh = horaDeFoto(f);
+          lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2] + (hh ? " · " + hh : ""), nota: nota,
                        archivo: f.nombre || "" });
         });
       });

@@ -186,6 +186,7 @@ jobs:
             tests/test_guiado.py \
             tests/test_iperc.py \
             tests/test_informe_final.py \
+            tests/test_trabajo_fotos.py \
             tests/test_build_extract.py \
             tests/test_layout.py \
             tests/test_schema.py \
