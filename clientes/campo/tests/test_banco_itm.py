@@ -124,3 +124,22 @@ def test_probador_que_no_se_lee_se_escribe_junto_a_la_foto(pg, tmp_path):
     assert m["probador"]["soc"] is None, "lo vacío no se inventa"
     escritas = m["lecturas"][-1]["aplicadas"]
     assert all(x.get("escrito") for x in escritas), "queda registrado como escrito, no como leído"
+
+
+def test_pdf_sin_signos_perdidos(pg, tmp_path):
+    """mΩ, MΩ y → salían como «?» en el PDF del resumen."""
+    from test_documentos import _texto
+
+    b64 = pg.evaluate("""async () => { const M = MANT.modelo, m = M.mantenimiento('064');
+      m.probador.soh = 72; m.probador.resistenciaMOhm = 3.2; m.itm.tensionPruebaV = 1000; m.itm.aislamiento.rTierra = 850;
+      const x = M.cambioBateria(); x.posicion = 'Batería 1'; x.entra.serie = 'B1'; m.cambioBaterias.push(x);
+      const b = await MANT.documentos.pdf(m, ['resumen']); const u = new Uint8Array(await b.arrayBuffer());
+      let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+      return btoa(s); }""")
+    import base64
+
+    ruta = tmp_path / "r.pdf"
+    ruta.write_bytes(base64.b64decode(b64))
+    t = _texto(ruta)
+    assert "3.2 mohm" in t and "850 Mohm" in t and "->" in t
+    assert "m?" not in t and "M?" not in t

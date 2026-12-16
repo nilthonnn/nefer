@@ -11386,8 +11386,12 @@ var ENTREGABLE = (function () {
     "œ": 0x9C, "ž": 0x9E, "Ÿ": 0x9F
   };
 
+  /* Lo que la fuente no tiene se escribe con letras, no con «?»: salió en la
+     prueba PM2 (mΩ de las baterías, MΩ del megóhmetro, flechas). */
+  var EN_LETRAS = { "Ω": "ohm", "→": "->", "←": "<-", "≥": ">=", "≤": "<=", "Δ": "dif. ", "✓": "OK", "✗": "X", "≈": "~" };
   function aWinAnsi(texto) {
     var salida = [];
+    texto = texto.replace(/[Ω→←≥≤Δ✓✗≈]/g, function (c) { return EN_LETRAS[c]; });
     for (var i = 0; i < texto.length; i++) {
       var c = texto[i], cp = texto.charCodeAt(i);
       if (ESPECIALES[c] !== undefined) salida.push(ESPECIALES[c]);
