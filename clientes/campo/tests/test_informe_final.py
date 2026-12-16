@@ -106,14 +106,15 @@ def test_word_con_todo_y_las_fotos(final):
                      "CHECK-LIST DE BATERÍAS", "Verificación de estados de alerta", "ANEXO FOTOGRÁFICO",
                      "c15 · Radiador"):
         assert esperado in texto, esperado
-    # Las dos fotos van dentro, cada una con su relación
+    # Las dos fotos van dentro, cada una con su relación (la del hallazgo en el
+    # resumen es la misma del anexo: no se duplica)
     medios = [n for n in nombres if n.startswith("word/media/")]
     assert len(medios) == 2
     rels = z.read("word/_rels/document.xml.rels").decode()
     assert rels.count('relationships/image"') == 2
     assert all(z.read(n)[:2] == b"\xff\xd8" for n in medios), "JPEG"
     # Un documento por página: salto antes de cada uno salvo el primero
-    assert z.read("word/document.xml").decode().count('w:type="page"') == 4
+    assert z.read("word/document.xml").decode().count('w:type="page"') == 5   # resumen + 5
     # A4
     assert 'w:w="11906" w:h="16838"' in z.read("word/document.xml").decode()
 
@@ -138,7 +139,7 @@ def test_excel_una_hoja_por_documento(final):
     datos = _bytes(final, "MANT.documentos.xlsx(MANT.ordenes.actual())")
     z, nombres, hojas = _hojas(datos)
     assert z.testzip() is None
-    assert nombres == ["Aviso", "Ficha de trabajo", "Informe técnico", "Check-list baterías", "Fotos"]
+    assert nombres == ["Resumen", "Aviso", "Ficha de trabajo", "Informe técnico", "Check-list baterías", "Fotos"]
     assert all(len(n) <= 31 for n in nombres)
     aviso = hojas["Aviso"]
     assert aviso["A1"] == "Notification For Plant Maintenance"
@@ -165,10 +166,42 @@ def test_botones_de_word_y_excel(final):
         assert d.value.suggested_filename == f"documentos-C450D6-OT4017300492.{fmt}"
 
 
-def test_pdf_completo_empieza_por_el_aviso(final, tmp_path):
+def test_pdf_completo_empieza_por_el_resumen(final, tmp_path):
     cuales = final.evaluate("() => MANT.documentos.todos(MANT.ordenes.actual())")
-    assert cuales == ["aviso", "ficha", "informe", "baterias", "anexo"]
+    assert cuales == ["resumen", "aviso", "ficha", "informe", "baterias", "anexo"]
     datos, ruta = _pdf(final, cuales, tmp_path, "todo.pdf")
-    assert _paginas(datos) == 2 + 2 + 2 + 1 + 1
+    assert _paginas(datos) == 1 + 2 + 2 + 2 + 1 + 1
     t = _texto(ruta)
-    assert t.index("Notification For Plant Maintenance") < t.index("Ficha de trabajo") < t.index("INFORME TÉCNICO")
+    assert t.index("RESUMEN DE LA ORDEN") < t.index("Notification For Plant Maintenance") < t.index("Ficha de trabajo") < t.index("INFORME TÉCNICO")
+
+
+def test_resumen_dice_resultado_hallazgos_y_pendientes(final, tmp_path):
+    """Lo primero que lee el supervisor: resultado, hallazgos con foto, lo medido y lo pendiente."""
+    c = final.evaluate("() => MANT.documentos.contenido(MANT.ordenes.actual(), ['resumen'])[0]")
+    assert c["hoja"] == "Resumen" and c["titulo"].startswith("RESUMEN DE LA ORDEN")
+    textos = " ".join(str(x) for b in c["bloques"] for x in (b.get("texto"), b.get("filas")) if x)
+    assert "APTO PARA OPERAR" in textos or "APTITUD SIN DECLARAR" in textos or "NO APTO" in textos
+    assert "Radiador" in textos and "Panal con polvo, se limpió" in textos
+    fotos = [b for b in c["bloques"] if b["t"] == "fotos"]
+    assert fotos and fotos[0]["lista"][0]["id"], "la foto del hallazgo va al Word"
+    datos, ruta = _pdf(final, ["resumen"], tmp_path, "resumen.pdf")
+    t = _texto(ruta)
+    assert "RESUMEN DE LA ORDEN" in t and "Hallazgos (1)" in t and "OBSERVADO · Radiador" in t
+    assert b"/Subtype /Image" in datos or b"/Subtype/Image" in datos, "la foto del hallazgo sale en el resumen"
+    # Excel: hoja propia, sin repetir la tabla de fotos
+    z = zipfile.ZipFile(io.BytesIO(_bytes(final, "MANT.documentos.xlsx(MANT.ordenes.actual(), ['resumen'])")))
+    assert "Resumen" in z.read("xl/workbook.xml").decode()
+
+
+def test_items_del_informe_desde_las_fotos(final):
+    """El técnico ya marcó las fotos: los ítems 3.x/4.x vacíos se proponen, no se llenan solos."""
+    r = final.evaluate("""() => {
+      const M = MANT.modelo, m = M.mantenimiento('T1');
+      m.estados.c13 = {estado: 'OK'}; m.estados.c15 = {estado: 'OBS'};
+      m.estados.c18 = {estado: 'FALLA'}; m.estados.g04 = {estado: 'OK'}; m.estados.g06 = {estado: 'OK'};
+      m.informe.motor['3.2'] = 'NA'; m.estados.c14 = {estado: 'OK'};
+      return M.itemsDesdeFotos(m).map(x => x.item + '=' + x.valor);
+    }""")
+    assert "3.1=OK" in r and "3.10=NO" in r and "4.1.4=OK" in r
+    assert not any(x.startswith("3.2=") for x in r), "lo ya marcado no se toca"
+    assert not any(x.startswith(("3.7=", "3.8=", "3.9=")) for x in r), "con falla de fugas elige el técnico"

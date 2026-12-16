@@ -776,8 +776,20 @@
   .g-titulo { display:block; font-family:var(--cond); font-size:1.7rem; font-weight:700; text-transform:uppercase; line-height:1; }
   .g-barra { height:8px; background:var(--rule); border-radius:4px; overflow:hidden; margin-bottom:.5rem; }
   .g-barra i { display:block; height:100%; background:var(--accent); }
-  .g-pasos { display:flex; gap:.3rem; overflow-x:auto; padding-bottom:.4rem; margin-bottom:.4rem; }
-  .g-pasos button { flex:none; font-size:.82rem; }
+  /* Los seis pasos a la vista, en 3 × 2: sin deslizar ni rótulos cortados. */
+  .g-pasos { display:grid; grid-template-columns:repeat(3,1fr); gap:.3rem; margin-bottom:.5rem; }
+  .g-pasos button { font-size:.85rem; padding-left:.3rem; padding-right:.3rem; }
+  .g-pasos button.hecho:not([aria-current])::after { content:" ✓"; color:var(--ok); }
+  /* En la guía la pantalla es del trabajo: sin pestañas de la app ni el
+     selector Órdenes/Equipos (se sale con «← Órdenes»), y Anterior/Siguiente
+     quedan fijos abajo, al alcance del pulgar. */
+  body.en-guia:has(#v-mantenimiento.activa) .tabs { display:none; }
+  body.en-guia #v-mantenimiento.activa { padding-bottom:calc(1rem + env(safe-area-inset-bottom)); }
+  body.en-guia #v-mantenimiento .m-seg { display:none; }
+  body.en-guia .g-nav { position:sticky; bottom:0; z-index:6; background:var(--paper);
+                        margin:.8rem -.8rem 0; padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));
+                        border-top:1px solid var(--rule); box-shadow:0 -6px 16px -10px rgba(0,0,0,.35); flex-wrap:nowrap; }
+  body.en-guia .g-nav button { min-height:56px; }
   .g-pasos button[aria-current] { background:var(--ink) !important; color:var(--paper) !important; border-color:var(--ink) !important; }
   .g-cuerpo { display:flex; flex-direction:column; gap:.5rem; }
   .g-ayuda { margin:0; padding:.55rem .7rem; border-radius:7px; background:var(--accent-soft); font-size:.95rem; }
@@ -855,8 +867,16 @@
   .m-texto { white-space:pre-wrap; font-family:var(--mono); font-size:.75rem; max-height:12rem;
              overflow:auto; background:var(--card); padding:.4rem; margin:0; }
   .m-criterio { margin:.35rem 0; font-size:.86rem; }
+  /* Un plegable se ve como lo que es: un botón que abre algo. */
   .m-criterio summary { cursor:pointer; min-height:48px; display:flex; align-items:center;
-                        font-weight:700; color:var(--accent); }
+                        font-weight:700; color:var(--accent); border:1px solid var(--rule);
+                        border-radius:8px; padding:.3rem 2.4rem .3rem .8rem; background:var(--card);
+                        position:relative; list-style:none; }
+  .m-criterio summary::-webkit-details-marker { display:none; }
+  .m-criterio summary::after { content:"▾"; position:absolute; right:.9rem; font-size:1.1rem; }
+  .m-criterio[open] > summary { border-color:var(--accent); }
+  .m-criterio[open] > summary::after { content:"▴"; }
+  .g-sin-placa { margin:0; padding:.6rem .7rem; border-radius:7px; border:1px dashed var(--rule); background:var(--card); }
   .m-criterio p { margin:.2rem 0; color:var(--ink); }
   .m-sn button[data-estado-foto][aria-pressed="true"][data-valor="OBS"] { background:var(--obs); border-color:var(--obs); }
   .m-sn button[data-estado-foto][aria-pressed="true"][data-valor="FALLA"] { background:var(--mal); border-color:var(--mal); }
@@ -4998,7 +5018,38 @@ MANT.modelo = (function () {
     return { equipo: clon(m.equipo), ot: ot, informe: inf, baterias: baterias };
   }
 
+  /* Ítems 3.x y 4.x del informe que ya respondió el técnico al marcar las
+     fotos. Es una PROPUESTA: sólo llena ítems vacíos y sólo cuando el técnico
+     lo pide. Todas OK → OK; alguna Observada o en Falla → NO. La foto de
+     fugas es una para los tres fluidos: sólo pasa si está OK (con falla, el
+     técnico elige cuál de los tres). */
+  var ITEMS_DE_FOTOS = [
+    ["motor", "3.1", ["c13"]], ["motor", "3.2", ["c14"]], ["motor", "3.4", ["c19", "c20", "c21"]],
+    ["motor", "3.6", ["c17"]], ["motor", "3.7", ["c18"], true], ["motor", "3.8", ["c18"], true],
+    ["motor", "3.9", ["c18"], true], ["motor", "3.10", ["c15"]],
+    ["generadorTablero", "4.1.4", ["g04", "g05", "g06", "g07"]], ["generadorTablero", "4.1.5", ["g03"]],
+    ["generadorTablero", "4.1.6", ["g08"]]
+  ];
+  function itemsDesdeFotos(m) {
+    var rot = {};
+    FORMATO.informe.motor.forEach(function (x) { rot[x[0]] = x[1]; });
+    FORMATO.informe.generador.forEach(function (g) { g[2].forEach(function (x) { rot[x[0]] = x[1]; }); });
+    var r = [];
+    ITEMS_DE_FOTOS.forEach(function (it) {
+      var actual = (m.informe[it[0]] || {})[it[1]];
+      if (actual) return;
+      var est = it[2].map(function (k) { return ((m.estados || {})[k] || {}).estado; }).filter(Boolean);
+      if (!est.length) return;
+      var malo = est.some(function (e) { return e === "OBS" || e === "FALLA"; });
+      if (malo && it[3]) return;
+      r.push({ ruta: "informe." + it[0] + "." + it[1], item: it[1], rotulo: rot[it[1]] || it[1], valor: malo ? "NO" : "OK",
+               fotos: it[2].filter(function (k) { return ((m.estados || {})[k] || {}).estado; }) });
+    });
+    return r;
+  }
+
   return {
+    itemsDesdeFotos: itemsDesdeFotos,
     FORMATO: FORMATO, TIPOS_SERVICIO: TIPOS_SERVICIO,
     tipoServicio: tipoServicio, frecuencia: frecuencia, sugerirPM: sugerirPM, planPM: planPM, PROXIMO_H: PROXIMO_H,
     actividadIperc: actividadIperc, filasIperc: filasIperc, ipercSugerido: ipercSugerido,
@@ -6363,6 +6414,14 @@ MANT.ordenes = (function () {
     }
     var filas = [["Grupo", "grupo"], ["Motor", "motor"], ["Alternador", "alternador"]];
     var conf = m.placaConfirmada;
+    var vacia = !conf && !filas.some(function (r) { var a = f[r[1]]; return a.marca || a.modelo || a.serie; }) &&
+      !f.voltajeNominal && !f.frecuenciaHz;
+    if (vacia) {
+      // Una tabla llena de «—» no dice nada: se dice qué hacer.
+      return '<p class="g-sin-placa">La ficha de <b>' + esc(m.tag) + "</b> todavía no tiene datos de placa. " +
+        "Tome la foto de la placa: la app la lee y usted confirma lo leído (nada se copia solo).</p>" +
+        (modo === "guiado" ? '<button type="button" data-accion="g-ir-placa">Ir a la foto de la placa</button>' : "");
+    }
     var t = '<table class="m-placa"><thead><tr><th></th><th>Ficha del equipo</th>' +
       (conf ? "<th>Confirmado en esta orden</th>" : "") + "</tr></thead><tbody>" +
       filas.map(function (r) {
@@ -6885,10 +6944,12 @@ MANT.ordenes = (function () {
      caben cinco columnas. Se abre la que se está midiendo. */
   function pintarParametros() {
     var F = M.FORMATO.informe;
-    return '<p class="m-sub">Probador de baterías</p>' +
+    var probador = '<p class="m-sub">Probador de baterías</p>' +
       campos([["probador.soh", "SOH (%)", "num"], ["probador.soc", "SOC (%)", "num"],
               ["probador.voltaje", "Voltaje (V)", "num"], ["probador.ccaMedido", "CCA medido", "num"],
-              ["probador.resistenciaMOhm", "Resistencia (mΩ)", "num"]]) +
+              ["probador.resistenciaMOhm", "Resistencia (mΩ)", "num"]]);
+    if (modo === "guiado") return pintarPanelGuia(F) + probador + pintarEvidencia();
+    return probador +
       '<p class="m-nota-sn">Lo leído en el panel. Voltaje AC es el de línea (L-L).</p>' +
       campos([["informe.generalidades.voltaje", "1. Generalidades · voltaje de conexión (V)", "num"],
               ["informe.generalidades.velocidad", "1. Generalidades · velocidad (RPM)", "num"]]) +
@@ -6900,10 +6961,31 @@ MANT.ordenes = (function () {
           (lleno ? " · con datos" : "") + "</summary>" +
           campos(F.parametros.map(function (r) { return [b + r[0], r[1], "num"]; })
                  .concat([[b + "voltajeLN", "Voltaje L-N (V)", "num"]])) + "</details>";
-      }).join("") +
-      '<p class="m-sub">Lectura por evidencia</p>' +
+      }).join("") + pintarEvidencia();
+  }
+  function pintarEvidencia() {
+    return '<p class="m-sub">Lectura por evidencia</p>' +
       '<p class="m-nota-sn">Lo medido, lo que podría indicar y qué revisar. No decide: usted confirma.</p>' +
       '<div id="m-o-diag" role="status" aria-live="polite"></div>';
+  }
+  /* En la guía: lo que se lee en el panel con el grupo en marcha va primero
+     y abierto; las columnas con carga, juntas en un solo plegable. */
+  function pintarPanelGuia(F) {
+    var col = function (i) {
+      var b = "informe.pruebas." + i + ".";
+      return campos(F.parametros.map(function (r) { return [b + r[0], r[1], "num"]; })
+                    .concat([[b + "voltajeLN", "Voltaje L-N (V)", "num"]]));
+    };
+    var pr = m.informe.pruebas, titulo = function (i) { return F.columnas[i] ? F.columnas[i][1] : String(pr[i].carga); };
+    var conCarga = pr.slice(1).some(function (p) { return F.parametros.some(function (r) { return p[r[0]] !== null; }); });
+    return '<p class="m-sub">Panel · ' + esc(titulo(0)) + "</p>" +
+      '<p class="m-nota-sn">Voltaje AC es el de línea (L-L).</p>' + col(0) +
+      campos([["informe.generalidades.voltaje", "Voltaje de conexión (V)", "num"],
+              ["informe.generalidades.velocidad", "Velocidad (RPM)", "num"]]) +
+      (pr.length > 1 ? '<details class="m-criterio"' + (conCarga ? " open" : "") + "><summary>Vacío y con carga: " +
+        pr.slice(1).map(function (p, k) { return esc(titulo(k + 1)); }).join(" · ") + (conCarga ? " · con datos" : "") + "</summary>" +
+        pr.slice(1).map(function (p, k) { return '<p class="m-sub">' + esc(titulo(k + 1)) + "</p>" + col(k + 1); }).join("") +
+        "</details>" : "");
   }
 
   function pintarDiagnostico() {
@@ -6992,7 +7074,7 @@ MANT.ordenes = (function () {
      La sección 2 sale de la clasificación; la 6 de Parámetros; la 8 del
      cierre (aptitud y firmas). */
   function pintarInforme() {
-    var F = M.FORMATO.informe, b = "informe.";
+    var F = M.FORMATO.informe, b = "informe.", prop = M.itemsDesdeFotos(m);
     var motor = F.motor.map(function (x) { return triple(b + "motor." + x[0], x[0] + " " + x[1]); }).join("");
     var gen = F.generador.map(function (g) {
       return '<p class="m-sub">' + esc(g[0] + " " + g[1]) + "</p>" +
@@ -7010,6 +7092,8 @@ MANT.ordenes = (function () {
               [b + "generalidades.moduloModelo", "Módulo de control · modelo"],
               [b + "generalidades.derrateadoPara", "Derrateado para"], [b + "generalidades.msnm", "msnm"],
               [b + "generalidades.emisionCC", "Emisión CC"]]) +
+      (prop.length ? '<button type="button" class="primary" data-accion="items-fotos">Pasar a los ítems lo marcado en las fotos (' + prop.length + ")</button>" +
+        '<p class="m-nota-sn">Sólo llena los ítems vacíos: OK si las fotos están OK, NO si alguna está observada o en falla. Usted revisa antes de aceptar.</p>' : "") +
       '<p class="m-sub">3. Inspección del motor</p>' + motor +
       '<p class="m-sub">4. Inspección de generador y tablero de control</p>' + gen +
       campos([[b + "otrosGenerador", "Otros"]]) +
@@ -7182,6 +7266,17 @@ MANT.ordenes = (function () {
     return { fotos: hechas, total: cs.length };
   }
 
+  // Sólo para orientarse (✓ en el paso): no bloquea ni decide nada.
+  function pasoHecho(k) {
+    if (k === 0) return !!(m.placaConfirmada && m.ot.ot);
+    if (k === 1) return m.iperc.filas.length > 0 && m.iperc.filas.every(function (r) { return r.aplicadas; });
+    if (k === 2) { var av = avanceGuia(); return av.fotos === av.total; }
+    if (k === 3) return m.informe.pruebas.some(function (pr) {
+      return M.FORMATO.informe.parametros.some(function (r) { return pr[r[0]] !== null; }); });
+    if (k === 4) return m.informe.operativo === true || m.informe.operativo === false;
+    return m.ot.tareaCompleta === true || m.ot.tareaCompleta === false;
+  }
+
   function pintarGuia() {
     var n = guia.paso, av = avanceGuia();
     var pct = Math.round(((n + (n === 2 ? av.fotos / Math.max(1, av.total) : 0)) / PASOS.length) * 100);
@@ -7190,7 +7285,8 @@ MANT.ordenes = (function () {
       '<button type="button" class="ghost" data-accion="g-modo">Formulario completo</button></div>' +
       '<div class="g-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       '<nav class="g-pasos" aria-label="Pasos de la inspección">' + PASOS.map(function (p, k) {
-        return '<button type="button" data-accion="g-paso" data-n="' + k + '"' + (k === n ? ' aria-current="step"' : "") + ">" +
+        return '<button type="button" data-accion="g-paso" data-n="' + k + '"' + (k === n ? ' aria-current="step"' : "") +
+          (pasoHecho(k) ? ' class="hecho"' : "") + ">" +
           (k + 1) + ". " + esc(p) + "</button>";
       }).join("") + "</nav>";
     html += '<div class="g-cuerpo">' + [pasoEquipo, pasoSeguridad, pasoFotos, pasoMediciones, pasoHallazgos, pasoCierre][n]() + "</div>";
@@ -7364,7 +7460,7 @@ MANT.ordenes = (function () {
       '<button type="button" data-accion="wa-compartir">Compartir</button></div>' +
       '<p class="m-nota-sn" id="m-o-doc-estado" role="status"></p><p class="m-nota-sn" id="m-o-wa-estado" role="status"></p>' +
       '<textarea class="salida" id="m-o-wa" readonly aria-label="Reporte para WhatsApp" hidden></textarea>' +
-      '<details class="m-criterio"><summary>Ítems del informe técnico (3.x, 4.x, 5.x)</summary>' + pintarInforme() + "</details>" +
+      '<details class="m-criterio"' + (M.itemsDesdeFotos(m).length ? " open" : "") + '><summary>Ítems del informe técnico (3.x, 4.x, 5.x)</summary>' + pintarInforme() + "</details>" +
       '<details class="m-criterio"><summary>Datos de la OT para la oficina (operaciones y desviaciones)</summary>' +
       m.ot.operaciones.map(pintarOperacion).join("") +
       '<button type="button" data-accion="agregar-operacion">+ Agregar operación</button>' + pintarFichaExtra() + pintarDemoras() + "</details>" +
@@ -7453,6 +7549,7 @@ MANT.ordenes = (function () {
     var guiado = modo === "guiado";
     $("#m-orden").classList.toggle("guiado", guiado);
     $("#m-o-revisar").hidden = guiado && guia.paso !== 4;
+    document.body.classList.toggle("en-guia", guiado);
     if (guiado) { pintarGuia(); return; }
     var c = m.clasificacion;
     var tc = M.FORMATO.ot.tareaCompleta;
@@ -7760,6 +7857,17 @@ MANT.ordenes = (function () {
     if (acc === "g-foto") { guia.foto = Number(b.dataset.n); pintar(); window.scrollTo(0, raiz.querySelector("#m-orden").offsetTop); autoLeerGuia(); return; }
     if (acc === "g-camara") { abrirCamaraGuia(b.dataset.c); return; }
     if (acc === "g-ronda") { abrirRonda(); return; }
+    if (acc === "items-fotos") {
+      var pi = M.itemsDesdeFotos(m);
+      if (!pi.length || !confirm("Se marcarán estos ítems del informe:\n" +
+          pi.map(function (x) { return x.item + " " + x.rotulo + " → " + x.valor; }).join("\n") + "\n\n¿Aceptar?")) return;
+      pi.forEach(function (x) { poner(m, x.ruta, x.valor); });
+      tocar(); pintar(); return;
+    }
+    if (acc === "g-ir-placa") {
+      var cp = casillasGuia().map(function (x) { return x[0]; }).indexOf("c05");
+      guia.paso = 2; guia.foto = Math.max(0, cp); pintar(); window.scrollTo(0, 0); return;
+    }
     if (acc === "g-ok-resto") {
       var lista = sinEstadoGuia(), horaR = new Date().toLocaleString("es-PE");
       if (!lista.length || !confirm("¿Marcar OK " + lista.length + " componentes con foto que no marcó?\n" +
@@ -7991,6 +8099,7 @@ MANT.ordenes = (function () {
     return p.then(function () {
       m = null; miId = null;
       raiz.classList.remove("orden-abierta");
+      document.body.classList.remove("en-guia");
       P.olvidarSesion();
       $("#m-orden").hidden = true;
       $("#m-ordenes").hidden = false;
@@ -13712,6 +13821,122 @@ MANT.documentos = (function () {
     return r;
   }
 
+  /* ---------- resumen de la orden (primera página) ----------
+     Lo que el supervisor lee primero: resultado, hallazgos con su foto, lo
+     medido, lo que se hizo y lo que queda pendiente. Sale de lo registrado;
+     no agrega ni decide nada. */
+  var ESTADO_TXT = { OK: "OK", OBS: "Observado", FALLA: "Falla" };
+  function datosResumen(m) {
+    var F = M.FORMATO, inf = m.informe, e = m.equipo, c = m.clasificacion;
+    var t = M.tipoServicio(c.tipo);
+    var puestas = {}, cuenta = { OK: 0, OBS: 0, FALLA: 0 };
+    m.fotos.forEach(function (f) { if (f.casilla && f.foto) puestas[f.casilla] = true; });
+    Object.keys(m.estados || {}).forEach(function (k) { var x = m.estados[k]; if (x && cuenta[x.estado] !== undefined) cuenta[x.estado]++; });
+    var oblig = F.fotos.filter(function (x) { return x[3]; });
+    var faltan = c.tipo === "VISITA" ? [] : oblig.filter(function (x) { return !puestas[x[0]]; });
+    var hallazgos = [];
+    F.fotos.forEach(function (cas) {
+      var es = (m.estados || {})[cas[0]];
+      if (es && (es.estado === "OBS" || es.estado === "FALLA")) {
+        var f = m.fotos.filter(function (x) { return x.casilla === cas[0] && x.foto; })[0];
+        hallazgos.push({ estado: ESTADO_TXT[es.estado], falla: es.estado === "FALLA", componente: cas[2], nota: es.nota || "", foto: f ? f.foto : null });
+      }
+      if (cas[0] === F.HALLAZGO) m.fotos.filter(function (x) { return x.casilla === cas[0] && x.foto; }).forEach(function (f) {
+        hallazgos.push({ estado: "Hallazgo", falla: false, componente: cas[2], nota: f.texto || "", foto: f.foto });
+      });
+    });
+    var pr = inf.pruebas[0] || {}, medidas = F.informe.parametros.filter(function (r) { return pr[r[0]] !== null && pr[r[0]] !== undefined; })
+      .map(function (r) { return [r[1], pr[r[0]]]; });
+    var op = inf.operativo;
+    return {
+      resultado: op === true ? "APTO PARA OPERAR" : op === false ? "NO APTO PARA OPERAR" : "APTITUD SIN DECLARAR",
+      tono: op === true ? "ok" : op === false ? "mal" : "",
+      declarado: [m.aptitud.por, fecha(m.aptitud.fecha)].filter(Boolean).join(" · "),
+      tarea: m.ot.tareaCompleta === true ? "SÍ (cierre técnico)" : m.ot.tareaCompleta === false ? "NO (notificación parcial)" : "—",
+      datos: [["TAG", m.tag], ["O/T", v(m.ot.ot)],
+              ["Equipo", [e.grupo.marca, e.grupo.modelo].filter(Boolean).join(" ") || "—"], ["N° de serie", e.grupo.serie || "—"],
+              ["Servicio", t ? t.rotulo + (c.pm ? " · " + M.frecuencia(c.pm).rotulo : "") : "—"], ["Horómetro", m.ot.horometroSalida !== null ? m.ot.horometroSalida + " h" : "—"],
+              ["Fecha", fecha(inf.fecha || m.aptitud.fecha || m.ot.fechaHoraContador) || "—"], ["Cliente", inf.cliente || "—"],
+              ["Técnico", m.ot.firmas.tecnico.nombre || "—"], ["Supervisor", m.ot.firmas.supervisor.nombre || "—"]],
+      cifras: [["Fotos obligatorias", (oblig.length - faltan.length) + " / " + oblig.length], ["OK", cuenta.OK],
+               ["Observado", cuenta.OBS], ["Falla", cuenta.FALLA]],
+      hallazgos: hallazgos,
+      medidas: medidas,
+      trabajos: trabajosRealizados(m).map(function (x) { return x.replace(/^Trabajo · /, ""); })
+        .concat(c.tipo === "CORRECTIVO" && m.correctivo && m.correctivo.accion ? ["Acción correctiva: " + m.correctivo.accion] : []),
+      pendientes: (m.ot.crearAviso ? ["Crear aviso: " + (m.ot.textoAviso || "(sin texto)")] : [])
+        .concat(faltan.length ? ["Fotos obligatorias sin tomar (" + faltan.length + "): " + faltan.map(function (x) { return x[2]; }).join(", ")] : [])
+        .concat(m.iperc.filas.some(function (r) { return !r.aplicadas; }) ? ["IPERC con medidas sin confirmar"] : [])
+    };
+  }
+  function resumen(m, im) {
+    var R = datosResumen(m), pie = "TAG " + m.tag + " · O/T " + v(m.ot.ot) + " · Resumen";
+    var L = new E.Lienzo(), y = cabecera(L, "RESUMEN DE LA ORDEN · " + m.tag, im, pie), paginas = [L];
+    var fondo = R.tono === "ok" ? "0.86 0.94 0.89" : R.tono === "mal" ? "0.97 0.86 0.83" : CLARO;
+    L.caja(X, y, W, 44, fondo, 0.8);
+    L.texto(R.resultado, X + 10, y + 20, 15, true, R.tono === "mal" ? "0.55 0.12 0.05" : R.tono === "ok" ? "0.08 0.36 0.22" : "0 0 0");
+    L.texto(R.declarado ? "Declarado por " + R.declarado : "Nadie declaró la aptitud", X + 10, y + 35, 8, false);
+    var tt = "Tarea completa: " + R.tarea;
+    L.texto(tt, X + W - 10 - E.ancho(tt, 9, true), y + 27, 9, true);
+    y += 56;
+    var mitad = W / 2 - 6;
+    for (var i = 0; i < R.datos.length; i += 2) {
+      linea(L, X, y, mitad, R.datos[i][0] + ":", R.datos[i][1]);
+      if (R.datos[i + 1]) linea(L, X + W / 2, y, mitad, R.datos[i + 1][0] + ":", R.datos[i + 1][1]);
+      y += 15;
+    }
+    y += 4;
+    var cw = (W - 18) / 4;
+    R.cifras.forEach(function (c, k) {
+      var x = X + k * (cw + 6), rel = k === 3 && c[1] ? "0.97 0.86 0.83" : k === 2 && c[1] ? "0.98 0.93 0.82" : null;
+      L.caja(x, y, cw, 34, rel, 0.6);
+      L.centrado(String(c[1]), x, cw, y + 17, 13, true);
+      L.centrado(c[0], x, cw, y + 29, 7, false);
+    });
+    y += 46;
+    function seccion(t, alto) {
+      if (y + 16 + (alto || 20) > A4.h - X) { L = new E.Lienzo(); paginas.push(L); y = cabecera(L, "RESUMEN DE LA ORDEN · " + m.tag + " (cont.)", im, pie); }
+      y = barra(L, y, t);
+    }
+    seccion("Hallazgos (" + R.hallazgos.length + ")", 70);
+    if (!R.hallazgos.length) { L.texto("Nada observado ni en falla.", X + 4, y, 9, false); y += 16; }
+    R.hallazgos.forEach(function (h) {
+      if (y + 96 > A4.h - X) seccion("Hallazgos (cont.)", 96);
+      L.caja(X, y, W, 90, null, 0.5);
+      var g = h.foto && im[h.foto];
+      if (g) { var k = Math.min(116 / g.w, 84 / g.h); L.imagen(g.ref, X + 3 + (116 - g.w * k) / 2, y + 3 + (84 - g.h * k) / 2, g.w * k, g.h * k); }
+      var tx = X + 128;
+      L.texto(h.estado.toUpperCase() + " · " + h.componente, tx, y + 14, 9, true, h.falla ? "0.65 0.1 0.05" : "0.45 0.3 0");
+      E.envolver(h.nota || "(sin descripción)", 8.5, false, W - 136, 6).forEach(function (l, j) { L.texto(l, tx, y + 28 + j * 10, 8.5, false); });
+      y += 96;
+    });
+    function lista(titulo, filas, vacio) {
+      var lineas = [];
+      filas.forEach(function (t) { E.envolver("• " + t, 8.5, false, W - 10, 10).forEach(function (l) { lineas.push(l); }); });
+      seccion(titulo, Math.min(60, lineas.length * 11));
+      if (!lineas.length) { L.texto(vacio, X + 4, y, 8.5, false); y += 16; return; }
+      lineas.forEach(function (l) {
+        if (y + 11 > A4.h - X) seccion(titulo + " (cont.)", 11);
+        L.texto(l, X + 4, y, 8.5, false); y += 11;
+      });
+      y += 6;
+    }
+    if (R.medidas.length) {
+      seccion("Lo medido en el panel (valor inicial)", 30);
+      var mw = W / Math.min(5, R.medidas.length);
+      R.medidas.forEach(function (md, k) {
+        var col = k % 5, x = X + col * mw;
+        if (k && col === 0) y += 30;
+        celda(L, x, y, mw, 12, md[0], 7, false, CLARO, true);
+        celda(L, x, y + 12, mw, 15, String(md[1]), 9, true, null, true);
+      });
+      y += 40;
+    }
+    lista("Trabajo realizado", R.trabajos, "Sin descripción del trabajo en las fotos.");
+    lista("Pendiente", R.pendientes, "Nada pendiente.");
+    return paginas;
+  }
+
   /* ---------- informe técnico (secciones 1 a 8) ---------- */
   function informe(m, im) {
     var F = M.FORMATO.informe, inf = m.informe, e = m.equipo, pie = "TAG " + m.tag + " · O/T " + v(m.ot.ot);
@@ -14219,6 +14444,7 @@ MANT.documentos = (function () {
   function imagenes(m, cuales) {
     var ids = {}, add = function (x) { if (x) ids[x] = true; };
     if (cuales.indexOf("anexo") !== -1) m.fotos.forEach(function (f) { if (f.casilla) add(f.foto); });
+    if (cuales.indexOf("resumen") !== -1) datosResumen(m).hallazgos.forEach(function (h) { add(h.foto); });
     if (cuales.indexOf("informe") !== -1) m.informe.firmas.empresa.concat(m.informe.firmas.cliente).forEach(function (f) { add(f.imagen); });
     if (cuales.indexOf("ficha") !== -1 || cuales.indexOf("iperc") !== -1 || cuales.indexOf("aviso") !== -1) { add(m.ot.firmas.tecnico.imagen); add(m.ot.firmas.supervisor.imagen); }
     if (cuales.indexOf("baterias") !== -1 && m.baterias[0]) m.baterias[0].personal.concat([m.baterias[0].supervisor])
@@ -14239,8 +14465,8 @@ MANT.documentos = (function () {
     });
   }
 
-  var ARMAR = { aviso: aviso, informe: informe, ficha: ficha, baterias: baterias, iperc: iperc, anexo: anexo };
-  var NOMBRES = { aviso: "aviso-mantenimiento", informe: "informe-tecnico", ficha: "ficha-de-trabajo", baterias: "check-list-baterias", iperc: "iperc-continuo",
+  var ARMAR = { resumen: resumen, aviso: aviso, informe: informe, ficha: ficha, baterias: baterias, iperc: iperc, anexo: anexo };
+  var NOMBRES = { resumen: "resumen-orden", aviso: "aviso-mantenimiento", informe: "informe-tecnico", ficha: "ficha-de-trabajo", baterias: "check-list-baterias", iperc: "iperc-continuo",
                   anexo: "anexo-fotografico" };
 
   /* `cuales`: lista de documentos, en el orden en que van en el PDF. */
@@ -14270,13 +14496,39 @@ MANT.documentos = (function () {
      firmas · fotos.
      ================================================================ */
   function todos(m) {
-    return ["aviso", "ficha", "informe"].concat(m.baterias.length ? ["baterias"] : [])
+    return ["resumen", "aviso", "ficha", "informe"].concat(m.baterias.length ? ["baterias"] : [])
       .concat(m.iperc.filas.length ? ["iperc"] : []).concat(["anexo"]);
   }
   function sn(b, si, no) { return b === true ? si : b === false ? no : ""; }
   function fl(f) { return f || M.firma(); }
 
   var CONTENIDO = {
+    resumen: function (m) {
+      var R = datosResumen(m), d = R.datos, filas = [];
+      for (var i = 0; i < d.length; i += 2) filas.push([d[i][0], d[i][1], d[i + 1] ? d[i + 1][0] : "", d[i + 1] ? d[i + 1][1] : ""]);
+      // Las fotos de los hallazgos van en el Word; en el Excel ya está la tabla.
+      var fotosH = R.hallazgos.filter(function (h) { return h.foto; }).map(function (h) {
+        return { id: h.foto, seccion: "Fotos de los hallazgos", casilla: "", leyenda: h.estado + " · " + h.componente, nota: h.nota, archivo: "", soloWord: true };
+      });
+      return { hoja: "Resumen", titulo: "RESUMEN DE LA ORDEN · " + m.tag, bloques: [
+        { t: "sub", texto: R.resultado + (R.declarado ? " · declarado por " + R.declarado : "") },
+        { t: "pares", filas: [["Tarea completa", R.tarea, "", ""]].concat(filas) },
+        { t: "tabla", cab: R.cifras.map(function (c) { return c[0]; }), anchos: [2, 1, 1, 1], filas: [R.cifras.map(function (c) { return c[1]; })] },
+        { t: "sub", texto: "Hallazgos (" + R.hallazgos.length + ")" },
+        R.hallazgos.length
+          ? { t: "tabla", cab: ["Estado", "Componente", "Qué se vio y qué se hizo"], anchos: [1, 2, 4],
+              filas: R.hallazgos.map(function (h) { return [h.estado, h.componente, h.nota]; }) }
+          : { t: "texto", texto: "Nada observado ni en falla." }
+      ].concat(fotosH.length ? [{ t: "fotos", lista: fotosH, soloWord: true }] : []).concat([
+        { t: "sub", texto: "Lo medido en el panel (valor inicial)" },
+        R.medidas.length ? { t: "tabla", cab: R.medidas.map(function (x) { return x[0]; }), anchos: R.medidas.map(function () { return 1; }),
+                             filas: [R.medidas.map(function (x) { return x[1]; })] } : { t: "texto", texto: "Sin lecturas del panel." },
+        { t: "sub", texto: "Trabajo realizado" },
+        { t: "texto", texto: R.trabajos.length ? R.trabajos.join("\n") : "Sin descripción del trabajo en las fotos." },
+        { t: "sub", texto: "Pendiente" },
+        { t: "texto", texto: R.pendientes.length ? R.pendientes.join("\n") : "Nada pendiente." }
+      ]) };
+    },
     aviso: function (m) {
       var F = M.FORMATO.aviso, a = M.vistaAviso(m);
       var pi = fecha(a.paradaInicio).split(" "), pf = fecha(a.paradaFin).split(" ");
@@ -14683,6 +14935,7 @@ MANT.documentos = (function () {
           });
           fila([]); return;
         }
+        if (b.t === "fotos" && b.soloWord) return;
         if (b.t === "fotos") {
           fila([["Sección", 2], ["Casilla", 2], ["Estado / nota", 2], ["Archivo", 2]]);
           b.lista.forEach(function (f) { fila([[f.seccion, 3], [f.leyenda, 3], [f.nota, 3], [f.archivo, 3]]); });

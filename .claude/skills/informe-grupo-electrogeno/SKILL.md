@@ -17,6 +17,10 @@ Textos y estructura: `MANT.modelo.FORMATO.informe`; modelo `MANT.modelo.informe(
 3. **2. Tipo de servicio**: una sola casilla, la de la clasificación de la orden.
 4. **3. Motor** 3.1–3.12 y **4. Generador y tablero** 4.1.1–4.2.6: OK / NO / NA.
    «Fugas» = OK si no hay fugas. Otros: texto libre.
+   Lo que el técnico ya marcó en las fotos se PROPONE con el botón «Pasar a
+   los ítems lo marcado en las fotos» (`MANT.modelo.itemsDesdeFotos(m)`):
+   sólo ítems vacíos; todas OK → OK, alguna Observada/Falla → NO; la foto de
+   fugas sólo pasa si está OK (con falla elige el técnico qué fluido).
 5. **5. Repuestos** 5.1–5.14: sólo lo cambiado. Guía de remisión.
 6. **6. Parámetros de operación y prueba**: columnas VALOR INICIAL, VACÍO,
    25 %, 50 %, 100 %; filas Voltaje AC, Corriente, kW, kVA, Hz, Volt. batería,
@@ -30,7 +34,11 @@ nunca se inventa; las validaciones avisan, no bloquean.
 
 PDF: `MANT.documentos.pdf(m, ["informe"])` (también "aviso", "ficha",
 "baterias", "iperc", "anexo"; `MANT.documentos.todos(m)` da el juego completo
-en el orden del papel: aviso, ficha, informe, check-list, IPERC, fotos). Sigue
+en el orden: resumen, aviso, ficha, informe, check-list, IPERC, fotos). El
+**resumen** (`"resumen"`) es la primera página: resultado apto / no apto con
+quién lo declaró, datos de la orden, cifras (fotos obligatorias, OK,
+Observado, Falla), hallazgos con su foto y nota, lo medido en el panel, el
+trabajo realizado y lo pendiente. Sale de lo registrado; no agrega nada. Sigue
 el papel sección por sección; lo vacío sale en blanco.
 
 Informe final editable: `MANT.documentos.docx(m)` (Word, con firmas y fotos

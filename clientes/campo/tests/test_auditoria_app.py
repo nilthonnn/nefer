@@ -120,7 +120,7 @@ def test_el_nombre_del_tecnico_se_escribe_una_vez(pw, servidor):
     """OBS-08: el mismo nombre se tecleaba en tres sitios."""
     nav, pg = _guiada(pw, servidor)
     pg.evaluate("() => CAMPO.identidad.guardar({tecnico: 'J. Pérez'})")
-    pg.click("#tab-mantenimiento")
+    pg.click("#m-o-volver")                    # en la guía se sale con «← Órdenes»
     pg.click("#m-seg-equipos")
     if pg.is_visible("#m-f-volver"):
         pg.click("#m-f-volver")
@@ -140,4 +140,74 @@ def test_inicio_sin_instrucciones_de_escritorio(pw, servidor):
     html = pg.evaluate("() => document.querySelector('#v-inicio').innerHTML")
     assert "campo construir" not in html and "Cómo encaja" not in html
     assert pg.locator("#id-tecnico").count() == 1
+    nav.close()
+
+
+def test_en_la_guia_la_pantalla_es_del_trabajo(pw, servidor):
+    """Diseño: sin pestañas de la app ni selector Órdenes/Equipos, los seis pasos
+    a la vista sin deslizar y Anterior/Siguiente fijos abajo."""
+    nav, pg = _guiada(pw, servidor)
+    assert pg.is_hidden(".tabs") and pg.is_hidden(".m-seg")
+    pasos = pg.locator(".g-pasos button")
+    assert pasos.count() == 6
+    ancho = pg.evaluate("() => innerWidth")
+    for b in pasos.all():
+        c = b.bounding_box()
+        assert c["height"] >= 48 and c["x"] >= 0 and c["x"] + c["width"] <= ancho, "sin rótulos cortados"
+    assert pg.evaluate("() => { const n = document.querySelector('.g-pasos'); return n.scrollWidth <= n.clientWidth; }")
+    pg.click("[data-accion=g-paso][data-n='2']")
+    sig = pg.locator(".g-nav .primary")
+    caja = sig.bounding_box()
+    assert caja["y"] + caja["height"] <= pg.viewport_size["height"] + 1, "Siguiente visible sin bajar"
+    assert caja["height"] >= 48
+    pg.click("#m-o-volver")
+    pg.wait_for_selector("#m-ordenes:not([hidden])")
+    assert pg.is_visible(".tabs") and pg.is_visible(".m-seg"), "fuera de la orden vuelven"
+    nav.close()
+
+
+def test_ficha_sin_placa_dice_que_hacer(pw, servidor):
+    nav, pg = _guiada(pw, servidor)
+    pg.click("#m-o-volver")
+    pg.click("#m-seg-equipos")
+    if pg.is_visible("#m-f-volver"):
+        pg.click("#m-f-volver")
+    pg.fill("#m-eq-tag", "NUEVO1")
+    pg.click("#m-eq-nuevo .primary >> nth=0")
+    pg.wait_for_selector("#m-ficha:not([hidden])")
+    pg.click("#m-f-inspeccion")
+    pg.wait_for_selector("#m-orden.guiado")
+    assert pg.locator("table.m-placa").count() == 0, "sin tabla de rayas"
+    assert "todavía no tiene datos de placa" in pg.text_content(".g-sin-placa")
+    pg.click("[data-accion=g-ir-placa]")
+    assert pg.locator(".m-casilla").get_attribute("data-casilla") == "c05"
+    nav.close()
+
+
+def test_mediciones_empiezan_por_el_panel(pw, servidor):
+    nav, pg = _guiada(pw, servidor)
+    pg.click("[data-accion=g-paso][data-n='3']")
+    ids = pg.evaluate("() => [...document.querySelectorAll('.g-cuerpo input')].map(i => i.id)")
+    assert ids[0] == "m-o-informe-pruebas-0-voltajeLL", ids[:3]
+    assert ids.index("m-o-probador-soh") > ids.index("m-o-informe-pruebas-0-rpm")
+    assert pg.is_hidden("#m-o-informe-pruebas-1-voltajeLL"), "vacío y con carga, plegados juntos"
+    nav.close()
+
+
+def test_pasar_las_fotos_a_los_items_del_informe(pw, servidor):
+    nav, pg = _guiada(pw, servidor)
+    pg.click("[data-accion=g-paso][data-n='2']")
+    for idc, est in (("c13", "OK"), ("c15", "OBS")):
+        while pg.locator(".m-casilla").get_attribute("data-casilla") != idc:
+            pg.click(".g-nav .primary")
+        pg.click(f"[data-estado-foto={idc}][data-valor={est}]")
+    pg.click("[data-accion=g-paso][data-n='5']")
+    b = pg.locator("[data-accion=items-fotos]")
+    assert b.is_visible() and "(2)" in b.text_content()
+    assert pg.evaluate("() => MANT.ordenes.actual().informe.motor['3.1']") in (None, ""), "nada sin pedirlo"
+    pg.once("dialog", lambda d: d.accept())
+    b.click()
+    o = pg.evaluate("() => MANT.ordenes.actual().informe.motor")
+    assert o["3.1"] == "OK" and o["3.10"] == "NO"
+    assert pg.locator("[data-accion=items-fotos]").count() == 0
     nav.close()
