@@ -321,3 +321,28 @@ def test_encuadrar_y_leer_aprende_lo_que_el_tecnico_corrige(pw, servidor, tmp_pa
     a = pg.evaluate("() => MANT.lector.aprendizaje().correcciones")
     assert any(c["usado"] == "HCI534E1" for c in a.values()), a
     nav.close()
+
+
+def test_dos_lecturas_a_la_vez_no_se_mezclan(pw, servidor, tmp_path):
+    """Foto nueva mientras la anterior se lee: el motor es uno y se turna.
+
+    Salió en la auditoría con fotos reales: con la lectura automática, dos
+    lecturas a la vez se cambiaban el modo de página y mezclaban valores.
+    """
+    import base64
+    horo = _imagen(tmp_path / "horometro.jpg", ["HOURS 6241.5"])
+    placa = _imagen(tmp_path / "placa.jpg", ["MODEL C100D6", "SERIAL NO D19I420882", "380 V 60 HZ"])
+    nav = _lanzar(pw)
+    pg = _contexto(nav, movil=True).new_page()
+    pg.goto(servidor)
+    pg.wait_for_function("() => window.MANT && MANT.lector")
+    r = pg.evaluate("""async ([h, p]) => {
+      const blob = (b) => new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], {type: 'image/jpeg'});
+      const [a, b] = await Promise.all([MANT.lector.leerFoto(blob(h), 'c06', {}), MANT.lector.leerFoto(blob(p), 'c05', {})]);
+      const v = (x) => x.propuestas.map(y => String(y.valor));
+      return [v(a), v(b), a.texto, b.texto, MANT.lector.simultaneas()];
+    }""", [base64.b64encode(horo.read_bytes()).decode(), base64.b64encode(placa.read_bytes()).decode()])
+    assert "6241.5" in r[0] and "C100D6" not in " ".join(r[0])
+    assert "C100D6" in r[1] and "HOURS" not in r[3]
+    assert r[4] == 1, "nunca dos lecturas a la vez en el motor"
+    nav.close()

@@ -19,9 +19,19 @@ Código: `clientes/campo/docs/app/index.html`, bloques `MANT.modelo`,
      sugiere con `MANT.modelo.sugerirPM(horas)`; si se elige otra, avisa.
 3. **Confirmar la placa**: la ficha se muestra al lado y el técnico confirma
    con su nombre. Nunca se copia sola.
+3b. **Fotos en la guía**: «Ronda de fotos» abre la cámara una vez y recorre
+   las casillas que faltan (Saltar deja una para después). Ninguna se marca
+   sola: «Marcar OK las n con foto que no marqué» pide confirmación y deja la
+   hora en cada una. Las placas y pantallas se leen solas al tomarlas (o al
+   llegar a su tarjeta tras la ronda); lo leído es propuesta y el lector
+   marca en duda lo raro (una «O» entre números en una serie, presión de
+   aceite > 80 PSI, kVA que no cuadra con V × A o es menor que los kW).
+   El nombre del técnico (Ajustes) sale propuesto en «quién confirma»,
+   «declarado por» y la firma; se cambia en el mismo campo.
 4. **Seguridad antes de iniciar** (lo que exige el aviso de la orden):
    equipo bloqueado y etiquetado según la matriz de bloqueo, IPERC continuo
-   según PETS, HIRA revisado, batería desconectada; maleta mecánica y
+   según PETS (las medidas de cada peligro se confirman una por una o, tras
+   leerlas, con «confirmo las medidas de todos»: cada fila guarda su hora), HIRA revisado, batería desconectada; maleta mecánica y
    dieléctrica; instrumentos (pirómetro, pinza, multímetro, revelador de
    tensión) con serie y vencimiento de calibración. Cada marca guarda su hora.
    Registrar inicio de trabajo sin bloqueo confirmado es **crítico**; al

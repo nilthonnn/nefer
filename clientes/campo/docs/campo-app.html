@@ -825,6 +825,7 @@
   .m-alerta.critico { border-left-color:var(--mal); background:var(--mal-soft); }
   .m-alerta.aviso { border-left-color:var(--obs); background:var(--obs-soft); }
   .m-borrar { color:var(--mal) !important; }
+  .m-quitar-guia { color:var(--ink-2); font-size:.9rem; }
   .m-firma-velo { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.6);
                   display:flex; align-items:center; justify-content:center; padding:1rem; }
   .m-firma-caja { background:var(--card); border-radius:8px; padding:.8rem; width:100%; max-width:640px; }
@@ -1000,6 +1001,8 @@
           <div class="campos">
             <label class="campo" for="id-empresa"><span class="lb">Empresa que emite</span>
               <input type="text" id="id-empresa" autocomplete="organization"></label>
+            <label class="campo" for="id-tecnico"><span class="lb">Su nombre (técnico) · sale propuesto en las órdenes</span>
+              <input type="text" id="id-tecnico" autocomplete="name"></label>
             <label class="campo" for="id-codigo"><span class="lb">Código del formato</span>
               <input type="text" id="id-codigo" placeholder="FO-DR-001"></label>
             <label class="campo" for="id-version"><span class="lb">Versión</span>
@@ -1064,23 +1067,6 @@
         <span class="lb">10 fotos de muestra, sin cargar nada</span>
       </div>
 
-      <h2 class="rot">Cómo encaja con el resto</h2>
-      <ol class="pasos">
-        <li><span class="n">01</span><span>En el patio, con el equipo delante, se
-            arma el acta aquí y se guarda el <b>paquete .zip</b>: lleva el
-            <code>acta.json</code> y la carpeta <code>fotos/</code>.</span></li>
-        <li><span class="n">02</span><span>El paquete se envía por WhatsApp o correo
-            a quien tiene la computadora — o se pasa por cable al llegar.</span></li>
-        <li><span class="n">03</span><span>Ahí se descomprime y se ejecuta
-            <code>campo construir acta.json -o ACTA.xlsx --pdf</code>. Sale el Excel
-            con el formato y el PDF para firmar.</span></li>
-      </ol>
-      <p class="nota">
-        El teléfono ya arma el PDF y el Excel del acta; la herramienta de
-        escritorio sirve para rehacerlos desde el paquete. Lo que el teléfono
-        resuelve es lo difícil de hacer después — que cada foto esté bajo su
-        rótulo correcto y que ningún estado quede sin registrar.
-      </p>
     </section>
 
     <!-- ================= DESPACHO ================= -->
@@ -6481,7 +6467,7 @@ MANT.ordenes = (function () {
   }
 
   function fichaFoto(i) {
-    var f = m.fotos[i];
+    var f = m.fotos[i], guiada = modo === "guiado";
     return '<div class="m-foto' + (f.propuesta ? " propuesta" : "") + '">' +
       '<img data-foto="' + esc(f.foto) + '" alt="' + esc(f.nombre || "foto") + '">' +
       (f.propuesta ? '<span class="m-prop">PROPUESTA POR EL NOMBRE DEL ARCHIVO · ' + esc(f.nombre || "") + "</span>" : "") +
@@ -6490,15 +6476,17 @@ MANT.ordenes = (function () {
       (f.casilla === HALLAZGO ? campos([["fotos." + i + ".texto", "Descripción del hallazgo", "area"]]) : "") +
       (f.casilla && MANT.lector && (MANT.lector.LEE[f.casilla] || f.casilla === "c01")
         ? '<div class="m-sn" style="margin:.3rem 0">' +
-          '<button type="button" class="primary" data-accion="foto-encuadrar" data-i="' + i + '">Encuadrar y leer</button>' +
-          '<button type="button" data-accion="foto-leer" data-i="' + i + '">Leer foto entera</button></div>'
+          '<button type="button" class="primary" data-accion="foto-leer" data-i="' + i + '">Leer datos de la foto</button>' +
+          '<button type="button" data-accion="foto-encuadrar" data-i="' + i + '">Encuadrar</button></div>'
         : "") +
       (lectura && lectura.foto === f.foto ? pintarLectura() : "") +
-      '<label class="campo" for="m-o-mover-' + i + '"><span class="lb">Casilla</span>' +
-      '<select id="m-o-mover-' + i + '" data-mover="' + i + '">' + opcionesMover(f.casilla) + "</select></label>" +
+      // En la guía la foto ya está en su casilla: sin selector ni botón rojo grande.
+      (guiada ? "" : '<label class="campo" for="m-o-mover-' + i + '"><span class="lb">Casilla</span>' +
+        '<select id="m-o-mover-' + i + '" data-mover="' + i + '">' + opcionesMover(f.casilla) + "</select></label>") +
       '<div class="m-sn" style="margin-top:.4rem">' +
       (f.propuesta ? '<button type="button" class="primary" data-accion="foto-confirmar" data-i="' + i + '">Confirmar</button>' : "") +
-      '<button type="button" class="ghost m-borrar" data-accion="foto-quitar" data-i="' + i + '">Quitar</button>' +
+      '<button type="button" class="ghost' + (guiada ? " m-quitar-guia" : " m-borrar") + '" data-accion="foto-quitar" data-i="' + i + '">' +
+      (guiada ? "Quitar esta foto" : "Quitar") + "</button>" +
       "</div></div>";
   }
 
@@ -6682,6 +6670,7 @@ MANT.ordenes = (function () {
   function leerFoto(i, recorte) {
     var f = m.fotos[i];
     if (!f) return Promise.resolve();
+    leidas[f.foto] = true;
     var primeraVacia = 0;
     m.informe.pruebas.some(function (pr, n) {
       var vacia = M.FORMATO.informe.parametros.every(function (r) { return pr[r[0]] === null; });
@@ -6809,7 +6798,10 @@ MANT.ordenes = (function () {
   function alElegirFotos(e) {
     var n = e.currentTarget, lista = Array.prototype.slice.call(n.files || []);
     n.value = "";
-    if (lista.length) agregarFotos(lista, n.dataset.fotoCasilla || null);
+    if (!lista.length) return;
+    // De la galería, en la guía, también se lee sola (queda como propuesta).
+    if (modo === "guiado" && lista.length === 1 && n.dataset.fotoCasilla) fotoGuiaTomada(lista[0], n.dataset.fotoCasilla, null);
+    else agregarFotos(lista, n.dataset.fotoCasilla || null);
   }
 
   // Una tras otra: dos tomas seguidas no se pisan al guardar la orden.
@@ -7177,6 +7169,7 @@ MANT.ordenes = (function () {
   var PASOS = ["Equipo", "Seguridad", "Fotos", "Mediciones", "Hallazgos", "Cierre"];
   var guia = { paso: 0, foto: 0 };
   var recortes = {};               // id de foto → recorte del marco, para el lector
+  var leidas = {};                 // id de foto → ya pasó por el lector en esta sesión
 
   function cambiarModo(nuevo) {
     modo = nuevo;
@@ -7267,6 +7260,11 @@ MANT.ordenes = (function () {
         '<button type="button" class="g-iperc-ok" data-iperc-ok="' + i + '" aria-pressed="' + !!r.aplicadas + '">' +
         (r.aplicadas ? "Medidas aplicadas · " + esc(r.hora) : "Confirmo que las medidas están aplicadas") + "</button></div>";
     }).join("");
+    var sinConfirmar = ip.filas.filter(function (r) { return !r.aplicadas; }).length;
+    // Un toque para todas, tras leerlas: cada fila guarda su hora igual que una por una.
+    if (ip.filas.length > 1 && sinConfirmar) {
+      html += '<button type="button" class="primary g-grande" data-accion="iperc-todas">Leí los peligros y confirmo las medidas de todos (' + sinConfirmar + ")</button>";
+    }
     html += '<button type="button" data-accion="iperc-otro">+ Otro peligro que no está en la lista</button>' +
       '<details class="m-criterio"><summary>Niveles de riesgo</summary>' + ["A", "S", "M", "B"].map(function (k) {
         return "<p>" + insigniaNivel({ nivel: k }) + " <b>" + esc(F.niveles[k][0]) + ":</b> " + esc(F.niveles[k][1]) + "</p>";
@@ -7298,7 +7296,12 @@ MANT.ordenes = (function () {
       ? '<button type="button" class="primary g-grande" data-accion="g-camara" data-c="' + idc + '">' + (i === -1 ? "Tomar foto" : "Repetir foto") + "</button>"
       : '<input type="file" class="archivo" id="m-o-gfoto-' + idc + '" accept="image/*" capture="environment" data-foto-casilla="' + idc + '">' +
         '<label class="boton primary g-grande" for="m-o-gfoto-' + idc + '">' + (i === -1 ? "Tomar foto" : "Repetir foto") + "</label>";
-    return '<p class="g-contador"><b>Foto ' + (k + 1) + " de " + cs.length + "</b> · " + esc(c[1]) + "</p>" +
+    var faltan = faltanFotosGuia().length, sinEstado = sinEstadoGuia().length;
+    var atajos = (R.camara.hay() && faltan > 1
+        ? '<button type="button" class="primary g-grande" data-accion="g-ronda">Ronda de fotos: tomar las ' + faltan + " que faltan seguidas</button>" : "") +
+      (sinEstado ? '<button type="button" data-accion="g-ok-resto">Marcar OK las ' + sinEstado + " con foto que no marqué</button>" : "");
+    return (atajos ? '<div class="m-sn g-atajos">' + atajos + "</div>" : "") +
+      '<p class="g-contador"><b>Foto ' + (k + 1) + " de " + cs.length + "</b> · " + esc(c[1]) + "</p>" +
       '<div class="g-puntos" aria-hidden="true">' + puntos + "</div>" +
       '<h3 class="g-casilla">' + esc(c[2]) + "</h3>" +
       '<p class="g-ayuda">' + esc(comoTomarla(idc)) + (lee ? " La app lee los datos sola." : "") + "</p>" +
@@ -7373,19 +7376,62 @@ MANT.ordenes = (function () {
       '<details class="m-criterio"><summary>Aviso de mantenimiento (Notification)</summary>' + pintarAviso(true) + "</details>";
   }
 
+  // Foto tomada en la guía: va a su casilla y, si es de las que se leen, la
+  // lectura arranca sola (con el recorte del marco o la foto entera). Lo
+  // leído queda como propuesta: el técnico lo confirma.
+  // En la ronda no se lee al vuelo (varias lecturas a la vez traban el
+  // teléfono): se lee al llegar a la tarjeta de esa foto.
+  function fotoGuiaTomada(archivo, idc, recorte, sinLeer) {
+    var lee = MANT.lector && MANT.lector.LEE && MANT.lector.LEE[idc];
+    return agregarFotos([archivo], idc).then(function () {
+      var i = fotoDe(idc);
+      if (i === -1 || !lee) return;
+      if (recorte) recortes[m.fotos[i].foto] = recorte;
+      if (!sinLeer) leerFoto(i, recorte || undefined);
+    });
+  }
+  function autoLeerGuia() {
+    if (modo !== "guiado" || guia.paso !== 2 || (lectura && lectura.estado === "leyendo")) return;
+    var cs = casillasGuia(), c = cs[Math.min(guia.foto, cs.length - 1)];
+    if (!c || !(MANT.lector && MANT.lector.LEE && MANT.lector.LEE[c[0]])) return;
+    var i = fotoDe(c[0]);
+    if (i !== -1 && !leidas[m.fotos[i].foto]) leerFoto(i, recortes[m.fotos[i].foto]);
+  }
+
+  function faltanFotosGuia() {
+    return casillasGuia().filter(function (x) { return fotoDe(x[0]) === -1; });
+  }
+  function sinEstadoGuia() {
+    return casillasGuia().filter(function (x) { return fotoDe(x[0]) !== -1 && !(m.estados[x[0]] || {}).estado; });
+  }
+
+  // Ronda: la cámara se abre una vez y recorre las casillas que faltan, en
+  // orden; «Saltar» deja una para después. Ninguna se marca sola.
+  function abrirRonda() {
+    var faltan = faltanFotosGuia();
+    if (!faltan.length) return;
+    R.camara.abrir({
+      pendientes: faltan.map(function (c, j) {
+        return { rotulo: c[2], indice: j, idc: c[0], marco: !!(MANT.lector && MANT.lector.LEE && MANT.lector.LEE[c[0]]) };
+      }),
+      directo: true,
+      tomar: function (archivo, destino, recorte) {
+        if (destino && destino.idc) fotoGuiaTomada(archivo, destino.idc, recorte, true);
+        else agregarFotos([archivo], null);
+      },
+      respaldo: function () {
+        var n = raiz.querySelector("#m-o-ggal-" + faltan[0][0]);
+        if (n) n.click();
+      }
+    });
+  }
+
   function abrirCamaraGuia(idc) {
     var c = M.casilla(idc), lee = MANT.lector && MANT.lector.LEE && MANT.lector.LEE[idc];
     R.camara.abrir({
       pendientes: [{ rotulo: c ? c[2] : idc, indice: 0, marco: !!lee }],
       directo: true,
-      tomar: function (archivo, destino, recorte) {
-        agregarFotos([archivo], idc).then(function () {
-          var i = fotoDe(idc);
-          if (i === -1) return;
-          // Con recorte del marco, la lectura empieza sola.
-          if (recorte && lee) { recortes[m.fotos[i].foto] = recorte; leerFoto(i, recorte); }
-        });
-      },
+      tomar: function (archivo, destino, recorte) { fotoGuiaTomada(archivo, idc, recorte); },
       respaldo: function () {
         var n = raiz.querySelector("#m-o-ggal-" + idc);
         if (n) n.click();
@@ -7662,6 +7708,11 @@ MANT.ordenes = (function () {
       if (!m.iperc.fecha) m.iperc.fecha = new Date().toLocaleString("es-PE");
       tocar(); pintar(); return;
     }
+    if (b.dataset.accion === "iperc-todas") {
+      var horaT = new Date().toLocaleString("es-PE");
+      m.iperc.filas.forEach(function (r) { if (!r.aplicadas) { r.aplicadas = true; r.hora = horaT; } });
+      tocar(); pintar(); return;
+    }
     if (b.dataset.ipercOk) {
       var rf = m.iperc.filas[Number(b.dataset.ipercOk)];
       if (rf) { rf.aplicadas = !rf.aplicadas; rf.hora = rf.aplicadas ? new Date().toLocaleString("es-PE") : ""; }
@@ -7711,8 +7762,19 @@ MANT.ordenes = (function () {
     if (acc && acc.indexOf("wa-") === 0) { reporte(acc); return; }
     if (acc === "g-modo") { cambiarModo(modo === "guiado" ? "completo" : "guiado"); return; }
     if (acc === "g-paso") { guia.paso = Number(b.dataset.n); pintar(); window.scrollTo(0, raiz.querySelector("#m-orden").offsetTop); return; }
-    if (acc === "g-foto") { guia.foto = Number(b.dataset.n); pintar(); window.scrollTo(0, raiz.querySelector("#m-orden").offsetTop); return; }
+    if (acc === "g-foto") { guia.foto = Number(b.dataset.n); pintar(); window.scrollTo(0, raiz.querySelector("#m-orden").offsetTop); autoLeerGuia(); return; }
     if (acc === "g-camara") { abrirCamaraGuia(b.dataset.c); return; }
+    if (acc === "g-ronda") { abrirRonda(); return; }
+    if (acc === "g-ok-resto") {
+      var lista = sinEstadoGuia(), horaR = new Date().toLocaleString("es-PE");
+      if (!lista.length || !confirm("¿Marcar OK " + lista.length + " componentes con foto que no marcó?\n" +
+          lista.map(function (x) { return "· " + x[2]; }).join("\n"))) return;
+      lista.forEach(function (x) {
+        var e = m.estados[x[0]] || { estado: null, nota: "", hora: "" };
+        e.estado = "OK"; e.hora = horaR; m.estados[x[0]] = e;
+      });
+      tocar(); pintar(); return;
+    }
     if (acc === "g-terminar") { volver(); return; }
     if (acc === "iperc-sugerido") {
       M.ipercSugerido(m.clasificacion).forEach(function (id) {
@@ -7877,6 +7939,14 @@ MANT.ordenes = (function () {
       M.clasificar(m, tipo, pm);
       m.ot.ot = numero;
       m.informe.ot = numero;
+      // El técnico escribe su nombre una vez (Ajustes) y sale propuesto donde
+      // la orden lo pide; se cambia en el mismo campo si firma otro.
+      var tec = String((R.identidad.leer() || {}).tecnico || "").trim();
+      if (tec) {
+        m.ot.firmas.tecnico.nombre = tec;
+        m.aptitud.por = tec;
+        m.informe.firmas.empresa[0].nombre = tec;
+      }
       miId = P.actual().id;
       $("#m-proy-nombre").value = "";
       $("#m-ot-nueva-aviso").textContent = "";
@@ -7963,8 +8033,8 @@ MANT.ordenes = (function () {
     ingerirFotosDelPaquete();
     var n = $("#m-proy-nombre");
     if (document.activeElement !== n) n.value = actual.nombre || "";
-    $("#m-o-guardado").textContent = sucio ? "sin guardar"
-      : (actual.estado || "borrador") + " · guardado " + hora(actual.modificado || Date.now());
+    $("#m-o-guardado").textContent = sucio ? "guardando…"
+      : (actual.estado || "borrador") + " · ✓ guardado " + hora(actual.modificado || Date.now());
   });
 
   /* ---------- conexión ---------- */
@@ -8063,7 +8133,7 @@ MANT.ordenes = (function () {
 (function () {
   "use strict";
   var $ = CAMPO.$, I = CAMPO.identidad;
-  var CAMPOS = { "id-empresa": "empresa", "id-codigo": "codigo",
+  var CAMPOS = { "id-empresa": "empresa", "id-tecnico": "tecnico", "id-codigo": "codigo",
                  "id-version": "version", "id-fecha": "fecha" };
 
   function pintar() {
@@ -13106,7 +13176,21 @@ MANT.lector = (function () {
      vertical— y se queda con la que mejor se lee: la confianza del motor y,
      a igualdad, la que más valores propone. Contar sólo valores elegía mal:
      un texto basura también «propone» números sueltos. */
+  /* Una lectura a la vez: el motor es uno y cada lectura le cambia el modo de
+     página; dos a la vez (foto nueva mientras la otra se lee) mezclaban los
+     valores. Salió en la auditoría: presión «2» por 55.1. */
+  var colaLectura = Promise.resolve(), activas = 0, maxActivas = 0;
+  function simultaneas() { return maxActivas; }
   function leerFoto(blob, idc, opciones, avance) {
+    var turno = colaLectura.then(function () {
+      activas++; maxActivas = Math.max(maxActivas, activas);
+      var fin = function (x) { activas--; return x; };
+      return leerFotoYa(blob, idc, opciones, avance).then(fin, function (e) { activas--; throw e; });
+    });
+    colaLectura = turno.then(function () {}, function () {});
+    return turno;
+  }
+  function leerFotoYa(blob, idc, opciones, avance) {
     var mejor = null;
     opciones = opciones || {};
     function intento(giro, modo) {
@@ -13162,11 +13246,32 @@ MANT.lector = (function () {
     }
     return null;
   }
+  /* Posible, pero raro: no se descarta, se marca para que el técnico mire.
+     Salen de la auditoría con fotos reales: «CATO00C16…» por «CAT00C15…»,
+     presión de aceite 90.1 por 55.1, 24 kVA por 2.4 en la pantalla. */
+  function raro(x, todas) {
+    var h = hoja(x.ruta), val = {};
+    (todas || []).forEach(function (y) { if (typeof y.valor === "number") val[hoja(y.ruta)] = y.valor; });
+    if (typeof x.valor === "string" && /serie|modelo|numero|parte/i.test(x.ruta) &&
+        (/\d[OoIl]|[OoIl]\d/.test(x.valor) && /\d/.test(x.valor))) {
+      return "tiene una «O» o una «I» junto a números: compare con la placa si es 0 o 1";
+    }
+    if (typeof x.valor !== "number") return null;
+    if (h === "presionAceitePsi" && x.valor > 80) return "presión de aceite poco común (lo usual 25–80 PSI)";
+    if (h === "kva" && val.kw && x.valor < val.kw) return "menor que los kW leídos: los kVA no pueden ser menos que los kW";
+    if (h === "kva" && val.corrienteA && val.voltajeLL) {
+      var esperado = Math.sqrt(3) * val.voltajeLL * val.corrienteA / 1000;
+      if (esperado > 0.2 && (x.valor > esperado * 1.6 || x.valor < esperado / 1.6)) {
+        return "no cuadra con V × A (≈ " + (Math.round(esperado * 10) / 10) + " kVA): revise el punto decimal";
+      }
+    }
+    return null;
+  }
   function revisar(propuestas, confianza, opciones) {
     var rech = (aprendizaje().descartes) || {};
     return propuestas.map(function (x) {
       if (x.destino === "tag") return x;
-      var motivos = [], v = verosimil(x, opciones || {});
+      var motivos = [], v = verosimil(x, opciones || {}) || raro(x, propuestas);
       if (v) motivos.push(v);
       if (confianza < 45) motivos.push("lectura de baja confianza (" + Math.round(confianza) + " %)");
       var d = rech[clave(x.ruta, x.valor)];
@@ -13177,7 +13282,7 @@ MANT.lector = (function () {
 
   return { LEE: LEE, interpretar: interpretar, reconocerTag: reconocerTag, disponible: disponible, leerFoto: leerFoto,
            prepararImagen: prepararImagen, aprender: aprender, ajustar: ajustar, aprendizaje: aprendizaje,
-           descartar: descartar, revisar: revisar, verosimil: verosimil, patronDe: patronDe, etapa: etapa,
+           descartar: descartar, revisar: revisar, verosimil: verosimil, raro: raro, simultaneas: simultaneas, patronDe: patronDe, etapa: etapa,
            exportarAprendizaje: exportarAprendizaje, importarAprendizaje: importarAprendizaje,
            confusiones: confusiones,
            preparar: preparar, leer: leer, listoSinSenal: listoSinSenal, descargar: descargar };
