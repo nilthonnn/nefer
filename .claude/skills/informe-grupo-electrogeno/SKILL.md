@@ -38,7 +38,10 @@ en el orden: resumen, aviso, ficha, informe, check-list, IPERC, fotos). El
 **resumen** (`"resumen"`) es la primera página: resultado apto / no apto con
 quién lo declaró, datos de la orden, cifras (fotos obligatorias, OK,
 Observado, Falla), hallazgos con su foto y nota, lo medido en el panel, el
-trabajo realizado y lo pendiente. Sale de lo registrado; no agrega nada. Sigue
+trabajo realizado y lo pendiente; también las baterías (lectura de cada
+una y los cambios: qué salió, qué entró y por qué) y la prueba del
+interruptor principal (ITM). Lo mismo va a las observaciones del informe y
+del check-list de baterías. Sale de lo registrado; no agrega nada. Sigue
 el papel sección por sección; lo vacío sale en blanco.
 
 Informe final editable: `MANT.documentos.docx(m)` (Word, con firmas y fotos

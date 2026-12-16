@@ -4823,6 +4823,28 @@ MANT.modelo = (function () {
              resistenciaMOhm: null, instrumento: "" };
   }
 
+  /* Otra batería del mismo banco (en 24 V van dos de 12 V): su propia lectura
+     del probador. La primera es `m.probador`. */
+  function lecturaBateria() { var p = probador(); p.posicion = ""; return p; }
+  // Cambio de batería: qué salió, qué entró y por qué. Nada se llena solo.
+  function bateriaId() { return { marca: "", modelo: "", serie: "", fecha: "" }; }
+  function cambioBateria() {
+    var e = bateriaId(); e.cca = null;
+    return { posicion: "", motivo: "", sale: bateriaId(), entra: e, voltajeNueva: null, destino: "" };
+  }
+  /* Prueba del interruptor principal (ITM): temperatura de bornes por fase
+     (con carga, pirómetro o cámara), resistencia de aislamiento (megóhmetro)
+     y operación (apertura / cierre / disparo con el botón de prueba). */
+  function itm() {
+    return { marca: "", modelo: "", corrienteNominalA: null, polos: null, ajuste: "",
+             corrienteCargaA: null, temp: { R: null, S: null, T: null },
+             tensionPruebaV: null,
+             aislamiento: { rTierra: null, sTierra: null, tTierra: null, rs: null, st: null, tr: null },
+             operacion: null, bornes: null, limpieza: null, observaciones: "", hora: "" };
+  }
+  var FASES_AISLAMIENTO = [["rTierra", "R – tierra"], ["sTierra", "S – tierra"], ["tTierra", "T – tierra"],
+                           ["rs", "R – S"], ["st", "S – T"], ["tr", "T – R"]];
+
   function checklist() {
     return {
       ot: "", fecha: "", frecuencia: "", tipo: "",
@@ -4851,8 +4873,11 @@ MANT.modelo = (function () {
       fotos: [],                  // {casilla, foto (id en `fotos`), texto}
       // Estado de cada componente según su foto: {casilla: {estado, nota, hora}}.
       estados: {},
-      // Lectura del probador de baterías (de la foto c21 o tecleada).
+      // Lectura del probador de baterías (de la foto c21 o tecleada): batería 1.
       probador: probador(),
+      otrasBaterias: [],          // lecturaBateria(): batería 2 en adelante
+      cambioBaterias: [],         // cambioBateria(): qué salió y qué entró
+      itm: itm(),                 // prueba del interruptor principal
       // Valores leídos de fotos y usados: qué foto, cuándo, qué se aplicó.
       lecturas: [],
       // Qué clase de orden es. Se elige al crearla y manda en todo lo demás:
@@ -4954,9 +4979,19 @@ MANT.modelo = (function () {
     m.aviso.contador = numero(m.aviso.contador);
     m.informe = nInforme(m.informe);
     m.baterias = m.baterias.map(nChecklist);
-    ["soh", "soc", "voltaje", "ccaMedido", "resistenciaMOhm"].forEach(function (k) {
-      m.probador[k] = numero(m.probador[k]);
+    var NUM_PROB = ["soh", "soc", "voltaje", "ccaMedido", "resistenciaMOhm"];
+    NUM_PROB.forEach(function (k) { m.probador[k] = numero(m.probador[k]); });
+    m.otrasBaterias = m.otrasBaterias.map(function (b) {
+      var x = rellenar(lecturaBateria(), b); NUM_PROB.forEach(function (k) { x[k] = numero(x[k]); }); return x;
     });
+    m.cambioBaterias = m.cambioBaterias.map(function (b) {
+      var x = rellenar(cambioBateria(), b); x.entra.cca = numero(x.entra.cca); x.voltajeNueva = numero(x.voltajeNueva); return x;
+    });
+    var t = m.itm;
+    ["corrienteNominalA", "polos", "corrienteCargaA", "tensionPruebaV"].forEach(function (k) { t[k] = numero(t[k]); });
+    Object.keys(t.temp).forEach(function (k) { t.temp[k] = numero(t.temp[k]); });
+    Object.keys(t.aislamiento).forEach(function (k) { t.aislamiento[k] = numero(t.aislamiento[k]); });
+    ["operacion", "bornes", "limpieza"].forEach(function (k) { t[k] = estado(t[k]); });
     var sg = m.seguridad;
     Object.keys(sg.items).forEach(function (k) { sg.items[k] = estado(sg.items[k]); });
     Object.keys(sg.herramientas).forEach(function (k) { sg.herramientas[k] = estado(sg.herramientas[k]); });
@@ -5063,6 +5098,7 @@ MANT.modelo = (function () {
     material: material, aviso: aviso, vistaAviso: vistaAviso,
     ordenTrabajo: ordenTrabajo, prueba: prueba, informe: informe,
     probador: probador, checklist: checklist, mantenimiento: mantenimiento,
+    lecturaBateria: lecturaBateria, cambioBateria: cambioBateria, itm: itm, FASES_AISLAMIENTO: FASES_AISLAMIENTO,
     seguridad: seguridad, instrumento: instrumento,
     casilla: casilla, proponerCasilla: proponerCasilla, nombreFoto: nombreFoto,
     normalizar: { equipo: nEquipo, ordenTrabajo: nOT, informe: nInforme,
@@ -5331,14 +5367,39 @@ MANT.validaciones = (function () {
      La del kit. SOH < 70 % crítico (evaluar reemplazo), < 85 % aviso
      (seguimiento), SOC < 75 % aviso (cargar). En un check-list, además, los
      ítems de su tipo que quedaron sin marcar. */
-  function validarProbador(p, base) {
-    var a = [], soh = M.numero(p && p.soh), soc = M.numero(p && p.soc);
+  function validarProbador(p, base, quien) {
+    var a = [], soh = M.numero(p && p.soh), soc = M.numero(p && p.soc), q = quien ? quien + ": " : "";
     base = base || "probador.";
     if (soh !== null) {
-      if (soh < 70) a.push(alerta("critico", base + "soh", "SOH " + soh + " % → evaluar reemplazo (ítem 10/19)"));
-      else if (soh < 85) a.push(alerta("aviso", base + "soh", "SOH " + soh + " % → seguimiento"));
+      if (soh < 70) a.push(alerta("critico", base + "soh", q + "SOH " + soh + " % → evaluar reemplazo (ítem 10/19)"));
+      else if (soh < 85) a.push(alerta("aviso", base + "soh", q + "SOH " + soh + " % → seguimiento"));
     }
-    if (soc !== null && soc < 75) a.push(alerta("aviso", base + "soc", "SOC " + soc + " % → cargar batería"));
+    if (soc !== null && soc < 75) a.push(alerta("aviso", base + "soc", q + "SOC " + soc + " % → cargar batería"));
+    return a;
+  }
+
+  /* Interruptor principal. Criterio general (valídelo con su procedimiento):
+     diferencia de temperatura entre fases con carga parecida de 4 a 15 °C =
+     revisar ajuste de bornes; más de 15 °C = deficiencia mayor (práctica de
+     termografía para componentes iguales con carga similar). Aislamiento por
+     debajo de 1 MΩ en baja tensión = no apto. Avisan, no bloquean. */
+  function validarItm(t) {
+    var a = [];
+    if (!t) return a;
+    var tm = ["R", "S", "T"].map(function (k) { return M.numero(t.temp[k]); }).filter(function (x) { return x !== null; });
+    if (tm.length > 1) {
+      var dt = Math.round((Math.max.apply(null, tm) - Math.min.apply(null, tm)) * 10) / 10;
+      if (dt > 15) a.push(alerta("critico", "itm.temp", "ITM: " + dt + " °C de diferencia entre fases → deficiencia mayor: revisar bornes y contactos antes de seguir operando"));
+      else if (dt >= 4) a.push(alerta("aviso", "itm.temp", "ITM: " + dt + " °C de diferencia entre fases → revisar ajuste de bornes"));
+    }
+    M.FASES_AISLAMIENTO.forEach(function (f) {
+      var x = M.numero(t.aislamiento[f[0]]);
+      if (x !== null && x < 1) a.push(alerta("critico", "itm.aislamiento." + f[0], "ITM: aislamiento " + f[1] + " = " + x + " MΩ (menos de 1 MΩ)"));
+    });
+    var hayAisl = M.FASES_AISLAMIENTO.some(function (f) { return M.numero(t.aislamiento[f[0]]) !== null; });
+    if (hayAisl && M.numero(t.tensionPruebaV) === null) a.push(alerta("info", "itm.tensionPruebaV", "ITM: anote la tensión de prueba del megóhmetro (500 / 1000 V)"));
+    if (t.operacion === "NO") a.push(alerta("critico", "itm.operacion", "ITM: no operó en la prueba (apertura, cierre o disparo)"));
+    if (t.bornes === "NO") a.push(alerta("aviso", "itm.bornes", "ITM: bornes sin ajustar"));
     return a;
   }
 
@@ -5553,7 +5614,53 @@ MANT.validaciones = (function () {
       }
     });
 
-    a = a.concat(validarProbador(m.probador, "probador."));
+    /* La lectura del probador es de la batería que estaba. Si esa batería se
+       cambió en la visita, su SOH bajo ya no pide «evaluar reemplazo»: queda
+       como dato de por qué salió. Salió en la prueba PM2 con banco cambiado. */
+    var bancoN = 1 + m.otrasBaterias.length;
+    function cambiada(n, posicion) {
+      return m.cambioBaterias.some(function (cb) {
+        var cp = String(cb.posicion || "").trim().toLowerCase(), pp = String(posicion || "").trim().toLowerCase();
+        if (pp && cp === pp) return true;
+        var k = /bater[ií]a\s*(\d+)/i.exec(cp);
+        return k ? Number(k[1]) === n : bancoN === 1 && !cp;
+      });
+    }
+    var reemplazadas = 0;
+    [m.probador].concat(m.otrasBaterias).forEach(function (b, i) {
+      var quien = i ? b.posicion || "Batería " + (i + 1) : m.otrasBaterias.length ? "Batería 1" : "";
+      var base = i ? "otrasBaterias." + (i - 1) + "." : "probador.";
+      if (!cambiada(i + 1, i ? b.posicion : "")) { a = a.concat(validarProbador(b, base, quien)); return; }
+      reemplazadas++;
+      validarProbador(b, base, "").forEach(function (x) {
+        a.push(alerta("info", x.campo, (quien ? quien + ": " : "") + x.mensaje.split(" → ")[0] +
+          " antes del cambio → reemplazada en esta visita"));
+      });
+    });
+    // Baterías del mismo banco con salud muy distinta: en serie se cambian juntas.
+    var sohs = [M.numero(m.probador.soh)].concat(m.otrasBaterias.map(function (b) { return M.numero(b.soh); }))
+      .filter(function (x) { return x !== null; });
+    if (reemplazadas < bancoN && sohs.length > 1 && Math.max.apply(null, sohs) - Math.min.apply(null, sohs) > 20) {
+      a.push(alerta("aviso", "otrasBaterias", "Baterías del mismo banco con SOH " + sohs.join(" % / ") +
+        " %: conectadas en serie, la débil arrastra a la buena; evalúe cambiarlas juntas"));
+    }
+    // Cambio de baterías: lo marcado en el check-list y lo registrado tienen que decir lo mismo.
+    var marcoCambio = m.baterias.some(function (cb) {
+      return cb.tipo && cb.items[cb.tipo === "PLOMO_ACIDO" ? 10 : 19] === "OK";
+    });
+    if (marcoCambio && !m.cambioBaterias.length) {
+      a.push(alerta("aviso", "cambioBaterias", "El check-list marca «Reemplazar baterías»: registre qué batería salió y cuál entró"));
+    }
+    m.cambioBaterias.forEach(function (cb, i) {
+      var b = "cambioBaterias." + i + ".";
+      if (vacio(cb.entra.serie) && vacio(cb.entra.modelo)) a.push(alerta("aviso", b + "entra.serie", "Cambio de batería " + (i + 1) + ": falta la batería que entró (modelo o serie)"));
+      if (vacio(cb.motivo)) a.push(alerta("info", b + "motivo", "Cambio de batería " + (i + 1) + ": falta el motivo"));
+      if (cb.voltajeNueva === null) a.push(alerta("info", b + "voltajeNueva", "Cambio de batería " + (i + 1) + ": mida el voltaje de la batería nueva instalada"));
+    });
+    if (m.cambioBaterias.length && m.baterias.length && !marcoCambio) {
+      a.push(alerta("info", "baterias.0.items", "Registró un cambio de batería: marque OK el ítem «Reemplazar baterías» del check-list"));
+    }
+    a = a.concat(validarItm(m.itm));
 
     // Check-list de baterías: tipo, rutina e ítems de su bloque.
     m.baterias.forEach(function (cb, i) {
@@ -6675,11 +6782,13 @@ MANT.ordenes = (function () {
       var otro = x.destino === "tag" && x.valor !== m.tag;
       return '<div class="m-propuesta' + (otro ? " otro" : "") + '">' +
         '<label class="m-usar"><input type="checkbox" data-usar="' + k + '"' + (x.destino === "tag" ? " disabled" : x.duda ? "" : " checked") + "> " +
-        esc(x.rotulo) + (x.destino === "ficha" ? " <small>(ficha del equipo)</small>" : "") + "</label>" +
+        esc(x.rotulo) + (x.destino === "ficha" ? " <small>(ficha del equipo)</small>" : "") +
+        (x.manual ? " <small>(no se leyó: escríbalo)</small>" : "") + "</label>" +
         (x.destino === "tag"
           ? '<p class="' + (otro ? "m-lect-mal" : "m-ok") + '">' + esc(x.valor) +
             (otro ? " — la foto es de otro equipo: esta orden es del " + esc(m.tag) : " — coincide con la orden") + "</p>"
-          : '<input type="text" data-valor-prop="' + k + '" value="' + esc(x.valor == null ? "" : x.valor) + '">' +
+          : '<input type="text"' + (x.manual ? ' inputmode="decimal" placeholder="lo que marca la pantalla"' : "") +
+            ' data-valor-prop="' + k + '" value="'  + esc(x.valor == null ? "" : x.valor) + '">' +
             (x.leido !== undefined ? '<p class="m-nota-sn">Leído «' + esc(x.leido) + "» · corregido " +
               (x.origen === "aprendido" ? "con una regla aprendida en este teléfono" : "según la " + esc(x.origen)) + "</p>" : "") +
             (x.antes !== undefined ? '<p class="m-nota-sn">La vez anterior lo corrigió a «' + esc(x.antes) +
@@ -6689,9 +6798,16 @@ MANT.ordenes = (function () {
     }).join("");
     return '<div class="m-lectura"><p class="m-sub">Leído de la foto' + (L.recortada ? " (encuadre)" : "") +
       (L.giro ? " · girada " + L.giro + "°" : "") + " · revise y elija</p>" +
+      (L.propuestas.some(function (x) { return x.manual; }) ? '<p class="m-lect-mal">El lector no pudo leer todo en la pantalla del probador. ' +
+        "Mire la foto y escriba lo que falta: queda registrado como escrito por usted.</p>" : "") +
       (L.propuestas.length ? filas : '<p class="m-nota-sn">No se encontraron valores. Escríbalos a mano. ' +
         "Para la próxima: foto de frente, que la placa o la pantalla llene el cuadro, sin reflejo " +
         "(haga sombra con la mano) y use «Encuadrar y leer».</p>") +
+      (L.propuestas.some(function (x) { return /^probador\./.test(x.ruta); }) && m.otrasBaterias.length
+        ? '<label class="campo" for="m-o-lect-bat"><span class="lb">¿De qué batería es esta lectura?</span>' +
+          '<select id="m-o-lect-bat">' + [rotuloBateria(1)].concat(m.otrasBaterias.map(function (b, k) { return rotuloBateria(k + 2); }))
+            .map(function (t, k) { return '<option value="' + (k + 1) + '"' + (k + 1 === (L.bateria || 1) ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") +
+          "</select></label>" : "") +
       (hayColumna ? '<label class="campo" for="m-o-lect-col"><span class="lb">Columna de la tabla de parámetros</span>' +
         '<select id="m-o-lect-col">' + F.columnas.map(function (c, n) {
           return '<option value="' + n + '"' + (n === L.columna ? " selected" : "") + ">" + esc(c[1]) + "</option>";
@@ -6721,8 +6837,9 @@ MANT.ordenes = (function () {
   }
 
   var LIMITE_LECTURA = 90000;
-  function leerFoto(i, recorte) {
+  function leerFoto(i, recorte, bateria) {
     var f = m.fotos[i];
+    if (bateria === undefined) bateria = f && f.bateria;
     if (!f) return Promise.resolve();
     leidas[f.foto] = true;
     var primeraVacia = 0;
@@ -6731,7 +6848,7 @@ MANT.ordenes = (function () {
       if (vacia) { primeraVacia = n; return true; }
       return false;
     });
-    var esta = lectura = { foto: f.foto, casilla: f.casilla, estado: "leyendo", texto: "", propuestas: [],
+    var esta = lectura = { foto: f.foto, casilla: f.casilla, estado: "leyendo", texto: "", propuestas: [], bateria: bateria || 1,
                 columna: primeraVacia, aviso: "preparando el lector (la primera vez tarda un poco)…" };
     pintar();
     // Un lector que no contesta no puede dejar la foto «leyendo» para siempre.
@@ -6759,7 +6876,7 @@ MANT.ordenes = (function () {
         lectura.texto = res.texto;
         lectura.giro = res.giro;
         lectura.recortada = !!recorte;
-        lectura.propuestas = res.propuestas;
+        lectura.propuestas = res.propuestas.concat(f.casilla === "c21" ? faltanDelProbador(res.propuestas) : []);
         lectura.estado = "listo";
         pintar();
       });
@@ -6768,6 +6885,18 @@ MANT.ordenes = (function () {
       lectura.estado = "error";
       lectura.aviso = "No se pudo leer: " + ((err && err.message) || "error") + ". Escriba los valores a mano.";
       pintar();
+    });
+  }
+
+  /* La pantalla del probador es LCD de bajo contraste y el lector local a
+     veces no saca nada (salió en la prueba PM2 con la foto real). Lo que no
+     se leyó se ofrece vacío junto a la foto: el técnico lo escribe ahí mismo
+     mirando la pantalla, y queda registrado como escrito, no como leído. */
+  function faltanDelProbador(props) {
+    return CAMPOS_PROBADOR.filter(function (c) {
+      return !props.some(function (x) { return x.ruta === "probador." + c[0]; });
+    }).map(function (c) {
+      return { destino: "orden", ruta: "probador." + c[0], rotulo: c[1], valor: null, manual: true };
     });
   }
 
@@ -6787,7 +6916,8 @@ MANT.ordenes = (function () {
       var crudo = campo ? campo.value.trim() : x.valor;
       var num = typeof x.valor === "number" || x.valor === null;
       var usado = num ? M.numero(crudo) : String(crudo).toUpperCase();
-      elegidas.push({ destino: x.destino, ruta: x.ruta, rotulo: x.rotulo, valor: usado });
+      if (x.manual && usado === null) return;     // vacío: no borra lo que ya hubiera
+      elegidas.push({ destino: x.destino, ruta: x.ruta, rotulo: x.rotulo, valor: usado, manual: !!x.manual });
       // Se aprende sólo de identificadores (modelo, serie, CPL, WDG, módulo):
       // una medición cambia en cada visita y no hay nada que aprender de ella.
       if (x.destino === "ficha" && !num) {
@@ -6796,6 +6926,13 @@ MANT.ordenes = (function () {
     });
     var col = raiz.querySelector("#m-o-lect-col");
     var columna = col ? Number(col.value) : L.columna;
+    var selBat = raiz.querySelector("#m-o-lect-bat"), nBat = selBat ? Number(selBat.value) : (L.bateria || 1);
+    if (nBat > 1) {
+      while (m.otrasBaterias.length < nBat - 1) m.otrasBaterias.push(nuevaLecturaBateria(m.otrasBaterias.length + 2));
+      elegidas.forEach(function (x) {
+        if (x.destino === "orden" && /^probador\./.test(x.ruta)) x.ruta = "otrasBaterias." + (nBat - 2) + "." + x.ruta.split(".")[1];
+      });
+    }
     var aFicha = elegidas.filter(function (x) { return x.destino === "ficha"; });
     elegidas.forEach(function (x) {
       if (x.destino === "orden") poner(m, x.ruta, x.valor);
@@ -6808,7 +6945,11 @@ MANT.ordenes = (function () {
     });
     m.lecturas.push({ casilla: L.casilla, foto: L.foto, fecha: new Date().toLocaleString("es-PE"),
                       columna: elegidas.some(function (x) { return x.destino === "columna"; }) ? columna : null,
-                      aplicadas: elegidas.map(function (x) { return { ruta: x.ruta, destino: x.destino, valor: x.valor }; }),
+                      aplicadas: elegidas.map(function (x) {
+                        var r = { ruta: x.ruta, destino: x.destino, valor: x.valor };
+                        if (x.manual) r.escrito = true;
+                        return r;
+                      }),
                       texto: String(L.texto || "").slice(0, 600) });
     lectura = null;
     var ficha = Promise.resolve();
@@ -6853,6 +6994,11 @@ MANT.ordenes = (function () {
     var n = e.currentTarget, lista = Array.prototype.slice.call(n.files || []);
     n.value = "";
     if (!lista.length) return;
+    if (n.dataset.bateria) {      // foto del probador de una batería: se suma y se lee
+      var nb = Number(n.dataset.bateria);
+      fotoGuiaTomada(lista[0], "c21", null, false, nb > 1 ? { bateria: nb } : null);
+      return;
+    }
     // De la galería, en la guía, también se lee sola (queda como propuesta).
     if (modo === "guiado" && lista.length === 1 && n.dataset.fotoCasilla) fotoGuiaTomada(lista[0], n.dataset.fotoCasilla, null);
     else agregarFotos(lista, n.dataset.fotoCasilla || null);
@@ -6860,15 +7006,17 @@ MANT.ordenes = (function () {
 
   // Una tras otra: dos tomas seguidas no se pisan al guardar la orden.
   var colaFotos = Promise.resolve();
-  function agregarFotos(archivos, idc) {
-    colaFotos = colaFotos.then(function () { return agregarFotosYa(archivos, idc); },
-                               function () { return agregarFotosYa(archivos, idc); });
+  // `extra.bateria`: foto del probador de otra batería; se suma, no reemplaza.
+  function agregarFotos(archivos, idc, extra) {
+    colaFotos = colaFotos.then(function () { return agregarFotosYa(archivos, idc, extra); },
+                               function () { return agregarFotosYa(archivos, idc, extra); });
     return colaFotos;
   }
 
   /* Entran fotos: en una casilla elegida (directo, sin propuesta) o varias a
      la vez, y entonces cada una se propone por su nombre de archivo. */
-  function agregarFotosYa(archivos, idc) {
+  function agregarFotosYa(archivos, idc, extra) {
+    var sumar = !!(extra && extra.bateria);
     if (!m || !miId || !archivos || !archivos.length) return Promise.resolve();
     var estado = function (t) { var n = $("#m-o-fotos-estado"); if (n) n.textContent = t || ""; };
     estado("procesando…");
@@ -6879,10 +7027,10 @@ MANT.ordenes = (function () {
           var origen = x.original || x.archivo;
           var dest = idc || M.proponerCasilla(origen.name);
           var ocupada = function (c) {
-            for (var k = 0; k < m.fotos.length; k++) if (m.fotos[k].casilla === c) return k;
+            for (var k = 0; k < m.fotos.length; k++) if (m.fotos[k].casilla === c && !m.fotos[k].bateria) return k;
             return -1;
           };
-          var previa = dest && dest !== HALLAZGO ? ocupada(dest) : -1;
+          var previa = dest && dest !== HALLAZGO && !sumar ? ocupada(dest) : -1;
           var antes = Promise.resolve();
           if (previa !== -1) {
             if (idc) antes = quitarFoto(previa);  // en su casilla: la nueva reemplaza
@@ -6892,6 +7040,7 @@ MANT.ordenes = (function () {
           var nombre = idc ? M.nombreFoto(m.tag, idc, ahora) : (origen.name || "foto.jpg");
           var registro = { casilla: dest || null, foto: fid, texto: "", nombre: nombre,
                            propuesta: !idc && !!dest, calidad: null, copia: null };
+          if (sumar) registro.bateria = extra.bateria;
           return antes.then(function () {
             return A.fotos.guardar({ id: fid, proyecto: miId, archivo: x.archivo, nombre: nombre,
                                      fecha: origen.lastModified || ahora });
@@ -6948,9 +7097,10 @@ MANT.ordenes = (function () {
       campos([["probador.soh", "SOH (%)", "num"], ["probador.soc", "SOC (%)", "num"],
               ["probador.voltaje", "Voltaje (V)", "num"], ["probador.ccaMedido", "CCA medido", "num"],
               ["probador.resistenciaMOhm", "Resistencia (mΩ)", "num"]]);
-    if (modo === "guiado") return pintarPanelGuia(F) + probador + pintarEvidencia();
-    return probador +
-      '<p class="m-nota-sn">Lo leído en el panel. Voltaje AC es el de línea (L-L).</p>' +
+    if (modo === "guiado") return pintarPanelGuia(F) + pintarBancoBaterias() +
+      '<details class="m-criterio" id="m-o-g-itm"' + (itmConDatos() || m.clasificacion.tipo === "PREVENTIVO" ? " open" : "") +
+      "><summary>Prueba del ITM (interruptor principal)</summary>" + pintarItm() + "</details>" + pintarEvidencia();
+    return '<p class="m-nota-sn">Lo leído en el panel. Voltaje AC es el de línea (L-L). El probador de baterías está en «Baterías: lecturas y cambios».</p>' +
       campos([["informe.generalidades.voltaje", "1. Generalidades · voltaje de conexión (V)", "num"],
               ["informe.generalidades.velocidad", "1. Generalidades · velocidad (RPM)", "num"]]) +
       m.informe.pruebas.map(function (pr, i) {
@@ -6963,6 +7113,74 @@ MANT.ordenes = (function () {
                  .concat([[b + "voltajeLN", "Voltaje L-N (V)", "num"]])) + "</details>";
       }).join("") + pintarEvidencia();
   }
+  function rotuloBateria(n) {
+    if (n === 1) return "Batería 1";
+    var b = m.otrasBaterias[n - 2];
+    return (b && b.posicion) || "Batería " + n;
+  }
+  function nuevaLecturaBateria(n) { var b = M.lecturaBateria(); b.posicion = "Batería " + n; return b; }
+  var CAMPOS_PROBADOR = [["soh", "SOH (%)"], ["soc", "SOC (%)"], ["voltaje", "Voltaje (V)"], ["ccaMedido", "CCA medido"],
+                         ["resistenciaMOhm", "Resistencia (mΩ)"]];
+  /* El banco de baterías: una lectura del probador por batería (en 24 V son
+     dos de 12 V), cada una con su foto, y el registro de cada cambio. */
+  function pintarBancoBaterias() {
+    var fotosBat = function (n) {
+      return m.fotos.filter(function (f) { return f.casilla === "c21" && f.foto && (n === 1 ? !f.bateria : f.bateria === n); }).length;
+    };
+    var html = '<p class="m-sub">' + (m.otrasBaterias.length ? "Batería 1 · probador" : "Probador de baterías") +
+      (fotosBat(1) ? " · con foto" : "") + "</p>" +
+      campos(CAMPOS_PROBADOR.map(function (c) { return ["probador." + c[0], c[1], "num"]; })) +
+      (fotosBat(1) ? "" : '<div class="m-sn">' + botonFotoBateria(1) + "</div>");
+    m.otrasBaterias.forEach(function (b, k) {
+      var n = k + 2, base = "otrasBaterias." + k + ".";
+      html += '<div class="m-op"><p class="m-sub">' + esc(rotuloBateria(n)) + " · probador" + (fotosBat(n) ? " · con foto" : "") + "</p>" +
+        campos([[base + "posicion", "Cuál es (posición o código)"]].concat(CAMPOS_PROBADOR.map(function (c) { return [base + c[0], c[1], "num"]; }))) +
+        '<div class="m-sn">' + botonFotoBateria(n) +
+        '<button type="button" class="ghost" data-accion="bat-otra-quitar" data-i="' + k + '">Quitar esta lectura</button></div></div>';
+    });
+    html += '<div class="m-sn">' + '<button type="button" data-accion="bat-otra">+ Lectura de otra batería</button></div>';
+    html += '<p class="m-sub">Cambio de baterías</p>' +
+      (m.cambioBaterias.length ? "" : '<p class="m-nota-sn">Si cambió una batería, regístrelo: qué salió, qué entró y por qué.</p>') +
+      m.cambioBaterias.map(function (c, k) {
+        var b = "cambioBaterias." + k + ".";
+        return '<div class="m-op"><p class="m-sub">Cambio ' + (k + 1) + "</p>" +
+          campos([[b + "posicion", "Posición (ej. Batería 2)"], [b + "motivo", "Motivo (ej. SOH 45 %, no arranca)"]]) +
+          '<p class="m-nota-sn"><b>Sale</b></p>' +
+          campos([[b + "sale.marca", "Marca"], [b + "sale.modelo", "Modelo"], [b + "sale.serie", "Serie o código"], [b + "sale.fecha", "Fecha de fabricación"]]) +
+          '<p class="m-nota-sn"><b>Entra</b></p>' +
+          campos([[b + "entra.marca", "Marca"], [b + "entra.modelo", "Modelo"], [b + "entra.serie", "Serie o código"], [b + "entra.fecha", "Fecha de fabricación"],
+                  [b + "entra.cca", "CCA de la etiqueta", "num"], [b + "voltajeNueva", "Voltaje de la nueva, instalada (V)", "num"],
+                  [b + "destino", "Destino de la retirada (ej. almacén de residuos)"]]) +
+          '<button type="button" class="ghost" data-accion="bat-cambio-quitar" data-i="' + k + '">Quitar este cambio</button></div>';
+      }).join("") +
+      '<button type="button" data-accion="bat-cambio">+ Registrar cambio de batería</button>';
+    return html;
+  }
+  function botonFotoBateria(n) {
+    return '<input type="file" class="archivo" id="m-o-batfoto-' + n + '" accept="image/*" capture="environment" data-foto-casilla="c21" data-bateria="' + n + '">' +
+      '<label class="boton" for="m-o-batfoto-' + n + '">Foto del probador</label>';
+  }
+
+  /* Prueba del interruptor principal (ITM). */
+  function pintarItm() {
+    var t = m.itm, b = "itm.";
+    return '<p class="m-nota-sn">Con el grupo en marcha y carga: temperatura de bornes por fase. Con el equipo bloqueado: aislamiento con megóhmetro. ' +
+      "Después: apertura, cierre y botón de prueba. Lo que no aplique, déjelo vacío.</p>" +
+      campos([[b + "marca", "Marca"], [b + "modelo", "Modelo"], [b + "corrienteNominalA", "In (A)", "num"], [b + "ajuste", "Ajuste (Ir / Im)"]]) +
+      '<p class="m-sub">Temperatura de bornes (°C)</p>' +
+      campos([[b + "corrienteCargaA", "Corriente de carga al medir (A)", "num"], [b + "temp.R", "Fase R", "num"], [b + "temp.S", "Fase S", "num"], [b + "temp.T", "Fase T", "num"]]) +
+      '<p class="m-sub">Aislamiento (MΩ)</p>' +
+      campos([[b + "tensionPruebaV", "Tensión de prueba (V)", "num"]].concat(M.FASES_AISLAMIENTO.map(function (f) { return [b + "aislamiento." + f[0], f[1], "num"]; }))) +
+      triple(b + "operacion", "Apertura, cierre y disparo con botón de prueba") +
+      triple(b + "bornes", "Ajuste de bornes") + triple(b + "limpieza", "Limpieza") +
+      campos([[b + "observaciones", "Observaciones del ITM", "area"]]);
+  }
+  function itmConDatos() {
+    var t = m.itm;
+    return !!(t.marca || t.operacion || t.bornes || ["R", "S", "T"].some(function (k) { return t.temp[k] !== null; }) ||
+      Object.keys(t.aislamiento).some(function (k) { return t.aislamiento[k] !== null; }));
+  }
+
   function pintarEvidencia() {
     return '<p class="m-sub">Lectura por evidencia</p>' +
       '<p class="m-nota-sn">Lo medido, lo que podría indicar y qué revisar. No decide: usted confirma.</p>' +
@@ -7258,7 +7476,8 @@ MANT.ordenes = (function () {
   }
   function casillasGuia() { return M.FORMATO.fotos.filter(function (c) { return c[3]; }); }
   function fotoDe(idc) {
-    for (var i = 0; i < m.fotos.length; i++) if (m.fotos[i].casilla === idc) return i;
+    // Las fotos del probador de la batería 2 en adelante no ocupan la casilla.
+    for (var i = 0; i < m.fotos.length; i++) if (m.fotos[i].casilla === idc && !m.fotos[i].bateria) return i;
     return -1;
   }
   function avanceGuia() {
@@ -7472,13 +7691,16 @@ MANT.ordenes = (function () {
   // leído queda como propuesta: el técnico lo confirma.
   // En la ronda no se lee al vuelo (varias lecturas a la vez traban el
   // teléfono): se lee al llegar a la tarjeta de esa foto.
-  function fotoGuiaTomada(archivo, idc, recorte, sinLeer) {
+  function fotoGuiaTomada(archivo, idc, recorte, sinLeer, extra) {
     var lee = MANT.lector && MANT.lector.LEE && MANT.lector.LEE[idc];
-    return agregarFotos([archivo], idc).then(function () {
+    return agregarFotos([archivo], idc, extra).then(function () {
       var i = fotoDe(idc);
+      if (extra && extra.bateria) {
+        for (var q = m.fotos.length - 1; q >= 0; q--) if (m.fotos[q].casilla === idc && m.fotos[q].bateria === extra.bateria) { i = q; break; }
+      }
       if (i === -1 || !lee) return;
       if (recorte) recortes[m.fotos[i].foto] = recorte;
-      if (!sinLeer) leerFoto(i, recorte || undefined);
+      if (!sinLeer) leerFoto(i, recorte || undefined, extra && extra.bateria);
     });
   }
   function autoLeerGuia() {
@@ -7567,7 +7789,9 @@ MANT.ordenes = (function () {
     html += grupo("Fotos de la inspección", pintarFotos(), "", resumenFotos());
     html += grupo("Informe técnico (secciones 1 a 5 y 7)", pintarInforme());
     html += grupo("Parámetros de operación y prueba", pintarParametros());
+    html += grupo("Baterías: lecturas y cambios", pintarBancoBaterias());
     html += grupo("Check-list de baterías", pintarBaterias());
+    html += grupo("Prueba del ITM (interruptor principal)", pintarItm());
 
     html += grupo("Orden de trabajo", campos([
       ["ot.ot", "N° de orden"], ["ot.descripcion", "Descripción orden"], ["ot.aviso", "N° aviso"],
@@ -7857,6 +8081,24 @@ MANT.ordenes = (function () {
     if (acc === "g-foto") { guia.foto = Number(b.dataset.n); pintar(); window.scrollTo(0, raiz.querySelector("#m-orden").offsetTop); autoLeerGuia(); return; }
     if (acc === "g-camara") { abrirCamaraGuia(b.dataset.c); return; }
     if (acc === "g-ronda") { abrirRonda(); return; }
+    if (acc === "bat-otra") { m.otrasBaterias.push(nuevaLecturaBateria(m.otrasBaterias.length + 2)); tocar(); pintar(); return; }
+    if (acc === "bat-otra-quitar") {
+      var bi = Number(b.dataset.i);
+      if (!confirm("¿Quitar la lectura de " + rotuloBateria(bi + 2) + "?")) return;
+      m.otrasBaterias.splice(bi, 1); tocar(); pintar(); return;
+    }
+    if (acc === "bat-cambio") {
+      var cb = M.cambioBateria();
+      // Lo único que se propone: de qué batería y por qué, si el probador lo dice.
+      var baja = [[1, m.probador]].concat(m.otrasBaterias.map(function (x, k) { return [k + 2, x]; }))
+        .filter(function (x) { return x[1].soh !== null && x[1].soh < 70; })[0];
+      if (baja) { cb.posicion = rotuloBateria(baja[0]); cb.motivo = "SOH " + baja[1].soh + " % según el probador"; }
+      m.cambioBaterias.push(cb); tocar(); pintar(); return;
+    }
+    if (acc === "bat-cambio-quitar") {
+      if (!confirm("¿Quitar el registro de este cambio?")) return;
+      m.cambioBaterias.splice(Number(b.dataset.i), 1); tocar(); pintar(); return;
+    }
     if (acc === "items-fotos") {
       var pi = M.itemsDesdeFotos(m);
       if (!pi.length || !confirm("Se marcarán estos ítems del informe:\n" +
@@ -13795,6 +14037,48 @@ MANT.documentos = (function () {
     if (f.fecha) L.texto("Fecha: " + fecha(f.fecha), x, y + 34, 7, false);
   }
 
+  /* Baterías, cambios e ITM en texto: una sola redacción para el informe,
+     el check-list, el resumen y el Word / Excel. */
+  function lecturaTexto(p) {
+    return [p.soh !== null ? "SOH " + p.soh + " %" : "", p.soc !== null ? "SOC " + p.soc + " %" : "",
+            p.voltaje !== null ? p.voltaje + " V" : "", p.ccaMedido !== null ? p.ccaMedido + " CCA" : "",
+            p.resistenciaMOhm !== null ? p.resistenciaMOhm + " mΩ" : ""].filter(Boolean).join(" · ");
+  }
+  function textoBaterias(m) {
+    var r = [], varias = m.otrasBaterias.length > 0;
+    if (lecturaTexto(m.probador)) r.push((varias ? "Batería 1" : "Probador") + ": " + lecturaTexto(m.probador));
+    m.otrasBaterias.forEach(function (b, k) { if (lecturaTexto(b)) r.push((b.posicion || "Batería " + (k + 2)) + ": " + lecturaTexto(b)); });
+    return r;
+  }
+  function textoCambios(m) {
+    var id = function (x) { return [x.marca, x.modelo, x.serie ? "s/n " + x.serie : "", x.fecha ? "fab. " + x.fecha : ""].filter(Boolean).join(" ") || "—"; };
+    return m.cambioBaterias.map(function (c) {
+      return "Cambio de batería" + (c.posicion ? " (" + c.posicion + ")" : "") + ": sale " + id(c.sale) + " → entra " + id(c.entra) +
+        (c.entra.cca !== null ? " " + c.entra.cca + " CCA" : "") + (c.voltajeNueva !== null ? "; instalada " + c.voltajeNueva + " V" : "") +
+        (c.motivo ? ". Motivo: " + c.motivo : "") + (c.destino ? ". Retirada a: " + c.destino : "");
+    });
+  }
+  function textoItm(m) {
+    var t = m.itm, r = [];
+    var tm = ["R", "S", "T"].filter(function (k) { return t.temp[k] !== null; });
+    var ai = M.FASES_AISLAMIENTO.filter(function (f) { return t.aislamiento[f[0]] !== null; });
+    var est = [["operacion", "operación"], ["bornes", "bornes"], ["limpieza", "limpieza"]].filter(function (x) { return t[x[0]]; });
+    if (!tm.length && !ai.length && !est.length && !t.marca && !t.observaciones) return r;
+    r.push("ITM" + ([t.marca, t.modelo].filter(Boolean).length ? " " + [t.marca, t.modelo].filter(Boolean).join(" ") : "") +
+      (t.corrienteNominalA !== null ? " In " + t.corrienteNominalA + " A" : "") + (t.ajuste ? " (ajuste " + t.ajuste + ")" : ""));
+    if (tm.length) {
+      var vals = tm.map(function (k) { return t.temp[k]; });
+      r.push("ITM · temperatura de bornes" + (t.corrienteCargaA !== null ? " con " + t.corrienteCargaA + " A" : "") + ": " +
+        tm.map(function (k) { return k + " " + t.temp[k] + " °C"; }).join(", ") +
+        (vals.length > 1 ? " (diferencia " + Math.round((Math.max.apply(null, vals) - Math.min.apply(null, vals)) * 10) / 10 + " °C)" : ""));
+    }
+    if (ai.length) r.push("ITM · aislamiento" + (t.tensionPruebaV !== null ? " a " + t.tensionPruebaV + " V" : "") + ": " +
+      ai.map(function (f) { return f[1] + " " + t.aislamiento[f[0]] + " MΩ"; }).join(", "));
+    if (est.length) r.push("ITM · " + est.map(function (x) { return x[1] + " " + t[x[0]]; }).join(", "));
+    if (t.observaciones) r.push("ITM · " + t.observaciones);
+    return r;
+  }
+
   // Sección 7: lo escrito, lo observado en las fotos y la lectura del probador.
   function observacionesInforme(m) {
     var obs = [m.informe.observaciones || m.ot.observaciones];
@@ -13804,8 +14088,8 @@ MANT.documentos = (function () {
         obs.push((es.estado === "FALLA" ? "Falla" : "Observado") + " · " + (cas ? cas[2] : k) + (es.nota ? ": " + es.nota : ""));
       }
     });
-    if (m.probador.soh !== null) obs.push("Probador de baterías: SOH " + m.probador.soh + " %" +
-      (m.probador.soc !== null ? ", SOC " + m.probador.soc + " %" : ""));
+    obs = obs.concat(textoBaterias(m).map(function (x) { return /^Probador/.test(x) ? x.replace(/^Probador/, "Probador de baterías") : x; }))
+      .concat(textoCambios(m)).concat(textoItm(m));
     return obs.filter(Boolean).concat(trabajosRealizados(m));
   }
   // Lo que el técnico describió en cada foto marcada OK (o sin marcar), en el
@@ -13864,6 +14148,8 @@ MANT.documentos = (function () {
       medidas: medidas,
       trabajos: trabajosRealizados(m).map(function (x) { return x.replace(/^Trabajo · /, ""); })
         .concat(c.tipo === "CORRECTIVO" && m.correctivo && m.correctivo.accion ? ["Acción correctiva: " + m.correctivo.accion] : []),
+      baterias: textoBaterias(m).concat(textoCambios(m)),
+      itm: textoItm(m),
       pendientes: (m.ot.crearAviso ? ["Crear aviso: " + (m.ot.textoAviso || "(sin texto)")] : [])
         .concat(faltan.length ? ["Fotos obligatorias sin tomar (" + faltan.length + "): " + faltan.map(function (x) { return x[2]; }).join(", ")] : [])
         .concat(m.iperc.filas.some(function (r) { return !r.aplicadas; }) ? ["IPERC con medidas sin confirmar"] : [])
@@ -13932,6 +14218,8 @@ MANT.documentos = (function () {
       });
       y += 40;
     }
+    if (R.baterias.length) lista("Baterías", R.baterias, "");
+    if (R.itm.length) lista("Interruptor principal (ITM)", R.itm, "");
     lista("Trabajo realizado", R.trabajos, "Sin descripción del trabajo en las fotos.");
     lista("Pendiente", R.pendientes, "Nada pendiente.");
     return paginas;
@@ -14315,11 +14603,9 @@ MANT.documentos = (function () {
     });
     y += 6;
     celda(L, X, y, W, 12, "OBSERVACIONES", 7.5, true, CLARO); y += 12;
-    var obs = [c.observaciones];
-    if (m.probador.soh !== null) obs.push("Probador: SOH " + m.probador.soh + " %" + (m.probador.soc !== null ? " · SOC " + m.probador.soc + " %" : "") +
-      (m.probador.voltaje !== null ? " · " + m.probador.voltaje + " V" : "") + (m.probador.ccaMedido !== null ? " · " + m.probador.ccaMedido + " CCA" : "") +
-      (m.probador.resistenciaMOhm !== null ? " · " + m.probador.resistenciaMOhm + " mΩ" : ""));
-    celda(L, X, y, W, 40, obs.filter(Boolean).join(" — "), 8); y += 54;
+    var obs = [c.observaciones].concat(textoBaterias(m)).concat(textoCambios(m)).filter(Boolean);
+    var hObs = Math.max(40, Math.min(90, obs.join(" — ").length / 1.6));
+    celda(L, X, y, W, hObs, obs.join(" — "), 7.5); y += hObs + 14;
     L.texto("Leyenda: " + F.leyenda.map(function (l) { return l[0] + " " + l[1]; }).join(" · "), X, y, 7.5, false); y += 40;
     [0, 1, 2].forEach(function (i) { firma(L, X + (i % 2) * (W / 2), y + Math.floor(i / 2) * 58, W / 2 - 20, "Personal:", c.personal[i], im); });
     firma(L, X + W / 2, y + 58, W / 2 - 20, "Supervisor a cargo:", c.supervisor, im);
@@ -14426,7 +14712,7 @@ MANT.documentos = (function () {
         var x = X + col * (W / 2 + 6), g = im[f.foto], k = Math.min((celdaW - 6) / g.w, (fotoH - 6) / g.h);
         L.caja(x, y, celdaW, fotoH, null, 0.5);
         L.imagen(g.ref, x + (celdaW - g.w * k) / 2, y + (fotoH - g.h * k) / 2, g.w * k, g.h * k);
-        var es = (m.estados || {})[cas[0]], hh = horaDeFoto(f), leyenda = cas[0] + " · " + cas[2] + (hh ? " · " + hh : "");
+        var es = (m.estados || {})[cas[0]], hh = horaDeFoto(f), leyenda = cas[0] + " · " + cas[2] + (f.bateria ? " · Batería " + f.bateria : "") + (hh ? " · " + hh : "");
         celda(L, x, y + fotoH, celdaW, 14, leyenda, 7.5, true, CLARO);
         var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto :
           (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
@@ -14523,11 +14809,13 @@ MANT.documentos = (function () {
         { t: "sub", texto: "Lo medido en el panel (valor inicial)" },
         R.medidas.length ? { t: "tabla", cab: R.medidas.map(function (x) { return x[0]; }), anchos: R.medidas.map(function () { return 1; }),
                              filas: [R.medidas.map(function (x) { return x[1]; })] } : { t: "texto", texto: "Sin lecturas del panel." },
+      ].concat(R.baterias.length ? [{ t: "sub", texto: "Baterías" }, { t: "texto", texto: R.baterias.join("\n") }] : [])
+       .concat(R.itm.length ? [{ t: "sub", texto: "Interruptor principal (ITM)" }, { t: "texto", texto: R.itm.join("\n") }] : []).concat([
         { t: "sub", texto: "Trabajo realizado" },
         { t: "texto", texto: R.trabajos.length ? R.trabajos.join("\n") : "Sin descripción del trabajo en las fotos." },
         { t: "sub", texto: "Pendiente" },
         { t: "texto", texto: R.pendientes.length ? R.pendientes.join("\n") : "Nada pendiente." }
-      ]) };
+      ])) };
     },
     aviso: function (m) {
       var F = M.FORMATO.aviso, a = M.vistaAviso(m);
@@ -14666,9 +14954,7 @@ MANT.documentos = (function () {
           filas.push([i, F.items[i]].concat(M.FRECUENCIAS.map(function (f) { return f.id === c.frecuencia ? c.items[i] || "" : ""; })));
         });
       });
-      var p = m.probador, prob = p.soh === null ? "" : ["SOH " + p.soh + " %", p.soc !== null ? "SOC " + p.soc + " %" : "",
-        p.voltaje !== null ? p.voltaje + " V" : "", p.ccaMedido !== null ? p.ccaMedido + " CCA" : "",
-        p.resistenciaMOhm !== null ? p.resistenciaMOhm + " mΩ" : ""].filter(Boolean).join(" · ");
+      var prob = textoBaterias(m).concat(textoCambios(m)).join(" — ");
       return { hoja: "Check-list baterías", titulo: F.titulo, bloques: [
         { t: "pares", filas: [["N° de OT", c.ot || m.ot.ot, "TAG del grupo electrógeno", m.tag],
           ["Modelo del grupo electrógeno", m.equipo.grupo.modelo, "Fecha y hora", fecha(c.fecha)],
@@ -14680,7 +14966,7 @@ MANT.documentos = (function () {
         { t: "texto", texto: F.intro },
         { t: "tabla", cab: ["Ítem", "Actividad"].concat(M.FRECUENCIAS.map(function (f) { return f.rotulo.replace(" · ", " "); })),
           anchos: [0.7, 7, 1, 1, 1, 1], filas: filas },
-        { t: "pares", filas: [["Observaciones", [c.observaciones, prob ? "Probador: " + prob : ""].filter(Boolean).join(" — "), "", ""],
+        { t: "pares", filas: [["Observaciones", [c.observaciones, prob].filter(Boolean).join(" — "), "", ""],
           ["Leyenda", F.leyenda.map(function (l) { return l[0] + " " + l[1]; }).join(" · "), "", ""]] },
         { t: "firmas", lista: [["Personal · 1", c.personal[0]], ["Personal · 2", c.personal[1]],
                                ["Personal · 3", c.personal[2]], ["Supervisor a cargo", c.supervisor]] }
@@ -14714,7 +15000,7 @@ MANT.documentos = (function () {
           var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto || "" :
             (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
           var hh = horaDeFoto(f);
-          lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2] + (hh ? " · " + hh : ""), nota: nota,
+          lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2] + (f.bateria ? " · Batería " + f.bateria : "") + (hh ? " · " + hh : ""), nota: nota,
                        archivo: f.nombre || "" });
         });
       });

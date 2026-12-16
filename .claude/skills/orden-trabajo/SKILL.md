@@ -58,6 +58,13 @@ Código: `clientes/campo/docs/app/index.html`, bloques `MANT.modelo`,
    (con texto si es S), aptitud operativa SÍ/NO con quién la declara, tarea
    completa SÍ (notificación final y cierre técnico) / NO (notificación
    parcial e imprimir otra ficha), firmas.
+8b. **Preventivo (PM2 en adelante)**: en Mediciones, el banco de baterías
+   (una lectura del probador por batería, cambio de baterías con lo que sale
+   y lo que entra) y la **prueba del ITM** (`m.itm`): In, ajuste, corriente de
+   carga, temperatura de bornes R/S/T, aislamiento con megóhmetro (fase–tierra
+   y entre fases, con su tensión de prueba), operación y bornes. Criterio
+   general, a validar con el procedimiento del cliente: ΔT entre fases ≥ 4 °C
+   aviso, > 15 °C crítico; aislamiento < 1 MΩ crítico; no operó → crítico.
 9. **Correctivo**: falla, causa, acción y pruebas después de reparar. No se
    declara apto sin acción ni pruebas (aviso).
 10. Revisar los avisos (`MANT.validaciones.validarMantenimiento`). Avisan, no
