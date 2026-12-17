@@ -4840,10 +4840,113 @@ MANT.modelo = (function () {
              corrienteCargaA: null, temp: { R: null, S: null, T: null },
              tensionPruebaV: null,
              aislamiento: { rTierra: null, sTierra: null, tTierra: null, rs: null, st: null, tr: null },
-             operacion: null, bornes: null, limpieza: null, observaciones: "", hora: "" };
+             operacion: null, bornes: null, limpieza: null, observaciones: "", hora: "",
+             tempAmbiente: null, torqueAplicadoNm: null, torqueFabricanteNm: null };
   }
   var FASES_AISLAMIENTO = [["rTierra", "R – tierra"], ["sTierra", "S – tierra"], ["tTierra", "T – tierra"],
                            ["rs", "R – S"], ["st", "S – T"], ["tr", "T – R"]];
+
+  /* ---------- normas que la app cita ----------
+     Sólo lo leído del texto de la norma (copias del técnico, fuera del
+     repositorio): NETA MTS-2011 e ISO 14224:2016. Lo que no tiene texto a la
+     vista va marcado (S): criterio de la app, a validar con la norma o el
+     estándar del cliente. Nunca se cita de memoria. */
+  var NORMAS = {
+    termografia: "NETA MTS-2011, Tabla 100.18",
+    aislamiento: "NETA MTS-2011, Tabla 100.1",
+    torque: "NETA MTS-2011, 7.6.1.1 · 3.1.2",
+    bateriaOhm: "NETA MTS-2011, 7.18.1.3 · 3.2.7",
+    generador: "NETA MTS-2011, 7.22.1 · 3.2",
+    carga: "NETA MTS-2011, sección 9 · 3.3",
+    falla: "ISO 14224:2016, tablas B.2, B.3 y B.6"
+  };
+  // Tabla 100.1: [tensión nominal hasta (V), tensión de prueba mínima (V cc), aislamiento mínimo recomendado (MΩ)].
+  var TABLA_AISLAMIENTO = [[250, 500, 25], [600, 1000, 100], [1000, 1000, 100], [2500, 1000, 500], [5000, 2500, 1000],
+                           [8000, 2500, 2000], [15000, 2500, 5000], [25000, 5000, 20000], [Infinity, 15000, 100000]];
+  function minimoAislamiento(v) {
+    v = numero(v);
+    if (v === null || v <= 0) return null;
+    for (var i = 0; i < TABLA_AISLAMIENTO.length; i++) {
+      if (v <= TABLA_AISLAMIENTO[i][0]) return { pruebaV: TABLA_AISLAMIENTO[i][1], minimoMOhm: TABLA_AISLAMIENTO[i][2] };
+    }
+    return null;
+  }
+
+  /* Prueba del generador (NETA 7.22.1): aislamiento del devanado a tierra a 1
+     y 10 minutos (índice de polarización) y prueba funcional de las paradas
+     de protección. El motor diésel en sí no lo cubre esa norma. */
+  var PROTECCIONES = [["bajaPresion", "Parada por baja presión de aceite"], ["altaTemp", "Parada por alta temperatura"],
+                      ["sobrevelocidad", "Parada por sobrevelocidad"], ["emergencia", "Parada de emergencia"]];
+  function pruebaGenerador() {
+    return { tensionPruebaV: null, ir1: null, ir10: null, tempDevanado: null,
+             protecciones: mapa(PROTECCIONES.map(function (x) { return x[0]; }), null),
+             regulador: null, observaciones: "" };
+  }
+
+  /* Mecánica: vibración por punto (mm/s) frente a la línea base del mismo
+     equipo, muestra de aceite y estado de fajas, válvulas y soportes. */
+  var PUNTOS_VIBRACION = [["motorLibre", "Motor · lado libre"], ["motorAcople", "Motor · lado acople"],
+                          ["altAcople", "Alternador · lado acople"], ["altLibre", "Alternador · lado libre"]];
+  function mecanica() {
+    var v = {}, b = {};
+    PUNTOS_VIBRACION.forEach(function (p) { v[p[0]] = null; b[p[0]] = null; });
+    return { vibracion: v, vibracionBase: b, instrumento: "",
+             aceiteMuestra: null, aceiteCodigo: "", fajas: null, valvulas: null, soportes: null, observaciones: "" };
+  }
+
+  /* Codificación de la falla (ISO 14224:2016). Modos de la tabla B.6 que
+     aplican a motores de combustión (CE) y generadores eléctricos (EG);
+     mecanismos (B.2) y causas (B.3). Los rótulos son traducción de la app. */
+  var MODOS_FALLA = [["FTS", "No arranca a demanda"], ["STP", "No para a demanda"], ["UST", "Parada intempestiva"],
+    ["BRD", "Avería (daño grave, agarrotamiento, rotura)"], ["HIO", "Salida alta / sobrevelocidad"],
+    ["LOO", "Salida baja (por debajo de lo aceptado)"], ["ERO", "Salida errática (oscila, inestable)"],
+    ["ELF", "Fuga externa de combustible"], ["ELU", "Fuga externa de lubricante o refrigerante"], ["INL", "Fuga interna"],
+    ["OHE", "Sobrecalentamiento"], ["PDE", "Parámetro fuera de límite (alarma)"], ["PLU", "Obstrucción"],
+    ["VIB", "Vibración anormal"], ["NOI", "Ruido anormal"], ["AIR", "Lectura anormal de instrumento"],
+    ["STD", "Deficiencia estructural (fisura, desgaste, corrosión)"], ["SER", "Problema menor en servicio (flojo, sucio)"],
+    ["OTH", "Otro"], ["UNK", "Desconocido"]];
+  var MECANISMOS_FALLA = [["1.0", "Mecánica (general)"], ["1.1", "Fuga"], ["1.2", "Vibración"], ["1.3", "Holgura / alineamiento"],
+    ["1.4", "Deformación"], ["1.5", "Aflojamiento"], ["1.6", "Agarrotamiento"], ["2.0", "Material (general)"],
+    ["2.1", "Cavitación"], ["2.2", "Corrosión"], ["2.3", "Erosión"], ["2.4", "Desgaste"], ["2.5", "Rotura"], ["2.6", "Fatiga"],
+    ["2.7", "Sobrecalentamiento"], ["2.8", "Reventón"], ["3.0", "Instrumento (general)"], ["3.1", "Falla de control"],
+    ["3.2", "Sin señal / indicación"], ["3.3", "Señal errónea"], ["3.4", "Fuera de ajuste / calibración"],
+    ["4.0", "Eléctrica (general)"], ["4.1", "Cortocircuito"], ["4.2", "Circuito abierto"], ["4.3", "Sin energía / tensión"],
+    ["4.4", "Energía / tensión defectuosa"], ["4.5", "Falla a tierra / aislamiento"], ["5.0", "Influencia externa (general)"],
+    ["5.1", "Bloqueo / obstrucción"], ["5.2", "Contaminación"], ["5.3", "Otra influencia externa"], ["6.0", "Otro"]];
+  var CAUSAS_FALLA = [["1.0", "Diseño (general)"], ["1.1", "Capacidad inadecuada"], ["1.2", "Material inadecuado"],
+    ["2.0", "Fabricación o instalación (general)"], ["2.1", "Falla de fabricación"], ["2.2", "Falla de instalación"],
+    ["3.0", "Operación o mantenimiento (general)"], ["3.1", "Servicio fuera de diseño"], ["3.2", "Error de operación"],
+    ["3.3", "Error de mantenimiento"], ["3.4", "Desgaste normal esperado"], ["4.0", "Gestión (general)"],
+    ["4.1", "Error de documentación"], ["4.2", "Error de gestión"], ["5.1", "Sin causa encontrada"], ["5.2", "Causa común"],
+    ["5.3", "Causas combinadas"], ["5.4", "Falla de otro equipo (en cascada)"], ["5.5", "Otra"], ["5.6", "Desconocida"]];
+  function rotuloCodigo(lista, k) {
+    var x = lista.filter(function (r) { return r[0] === k; })[0];
+    return x ? x[0] + " " + x[1] : "";
+  }
+
+  /* Seguridad eléctrica. PETAR: permiso escrito de trabajo de alto riesgo.
+     Energía cero: el instrumento se prueba en una fuente conocida antes y
+     después de medir la ausencia de tensión. Los requisitos exactos son los
+     del reglamento y del estándar de bloqueo del cliente (texto pendiente). */
+  function petar() { return { aplica: null, numero: "", autoriza: "", vence: "" }; }
+  function energiaCero() { return { instrumento: "", pruebaAntes: null, medidoV: null, pruebaDespues: null, por: "", hora: "" }; }
+
+  /* Calidad. No conformidad: qué, por qué, qué acción, quién, hasta cuándo y
+     cómo se verificó que funcionó. Revisión: quién revisó y aprobó la orden y
+     la huella del contenido aprobado, para saber si cambió después. */
+  function noConformidad() {
+    return { origen: "", descripcion: "", tipo: "", causa: "", accion: "", responsable: "", plazo: "",
+             estado: "ABIERTA", verificacion: "", verificadoPor: "", verificadoFecha: "" };
+  }
+  function revision() { return { revisadoPor: "", revisadoFecha: "", aprobadoPor: "", aprobadoFecha: "", huella: "" }; }
+  // Huella del contenido (sin la revisión ni el registro de avisos vistos).
+  function huella(x) {
+    var c = nMantenimiento(clon(x));
+    delete c.revision; delete c.decisiones; delete c.actualizado;
+    var t = JSON.stringify(c), h = 5381;
+    for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(16);
+  }
 
   function checklist() {
     return {
@@ -4890,7 +4993,13 @@ MANT.modelo = (function () {
       // (y las que agregue el técnico), con qué medidas confirmó y cuándo.
       iperc: { actividades: [], filas: [], fecha: "" },
       // Sólo en un correctivo: qué falló, por qué, qué se hizo y cómo se probó.
-      correctivo: { falla: "", causa: "", accion: "", pruebas: "" },
+      correctivo: { falla: "", causa: "", accion: "", pruebas: "", modoFalla: "", mecanismo: "", causaCodigo: "" },
+      petar: petar(),             // permiso de trabajo de alto riesgo
+      energiaCero: energiaCero(), // verificación de ausencia de tensión
+      generador: pruebaGenerador(),
+      mecanica: mecanica(),
+      noConformidades: [],        // noConformidad(): acción correctiva y su verificación
+      revision: revision(),       // revisado / aprobado y la huella de lo aprobado
       // La aptitud operativa (sección 8, «Grupo operativo») es
       // `informe.operativo`; aquí queda quién la declaró y cuándo.
       aptitud: { por: "", fecha: "" },
@@ -4992,6 +5101,19 @@ MANT.modelo = (function () {
     Object.keys(t.temp).forEach(function (k) { t.temp[k] = numero(t.temp[k]); });
     Object.keys(t.aislamiento).forEach(function (k) { t.aislamiento[k] = numero(t.aislamiento[k]); });
     ["operacion", "bornes", "limpieza"].forEach(function (k) { t[k] = estado(t[k]); });
+    ["tempAmbiente", "torqueAplicadoNm", "torqueFabricanteNm"].forEach(function (k) { t[k] = numero(t[k]); });
+    var g = m.generador;
+    ["tensionPruebaV", "ir1", "ir10", "tempDevanado"].forEach(function (k) { g[k] = numero(g[k]); });
+    Object.keys(g.protecciones).forEach(function (k) { g.protecciones[k] = estado(g.protecciones[k]); });
+    g.regulador = estado(g.regulador);
+    var mc = m.mecanica;
+    Object.keys(mc.vibracion).forEach(function (k) { mc.vibracion[k] = numero(mc.vibracion[k]); });
+    Object.keys(mc.vibracionBase).forEach(function (k) { mc.vibracionBase[k] = numero(mc.vibracionBase[k]); });
+    ["fajas", "valvulas", "soportes"].forEach(function (k) { mc[k] = estado(mc[k]); });
+    m.energiaCero.medidoV = numero(m.energiaCero.medidoV);
+    m.energiaCero.pruebaAntes = estado(m.energiaCero.pruebaAntes);
+    m.energiaCero.pruebaDespues = estado(m.energiaCero.pruebaDespues);
+    m.noConformidades = m.noConformidades.map(function (n) { return rellenar(noConformidad(), n); });
     var sg = m.seguridad;
     Object.keys(sg.items).forEach(function (k) { sg.items[k] = estado(sg.items[k]); });
     Object.keys(sg.herramientas).forEach(function (k) { sg.herramientas[k] = estado(sg.herramientas[k]); });
@@ -5099,6 +5221,9 @@ MANT.modelo = (function () {
     ordenTrabajo: ordenTrabajo, prueba: prueba, informe: informe,
     probador: probador, checklist: checklist, mantenimiento: mantenimiento,
     lecturaBateria: lecturaBateria, cambioBateria: cambioBateria, itm: itm, FASES_AISLAMIENTO: FASES_AISLAMIENTO,
+    NORMAS: NORMAS, minimoAislamiento: minimoAislamiento, PROTECCIONES: PROTECCIONES, pruebaGenerador: pruebaGenerador,
+    PUNTOS_VIBRACION: PUNTOS_VIBRACION, mecanica: mecanica, MODOS_FALLA: MODOS_FALLA, MECANISMOS_FALLA: MECANISMOS_FALLA,
+    CAUSAS_FALLA: CAUSAS_FALLA, rotuloCodigo: rotuloCodigo, noConformidad: noConformidad, huella: huella,
     seguridad: seguridad, instrumento: instrumento,
     casilla: casilla, proponerCasilla: proponerCasilla, nombreFoto: nombreFoto,
     normalizar: { equipo: nEquipo, ordenTrabajo: nOT, informe: nInforme,
@@ -5378,28 +5503,160 @@ MANT.validaciones = (function () {
     return a;
   }
 
-  /* Interruptor principal. Criterio general (valídelo con su procedimiento):
-     diferencia de temperatura entre fases con carga parecida de 4 a 15 °C =
-     revisar ajuste de bornes; más de 15 °C = deficiencia mayor (práctica de
-     termografía para componentes iguales con carga similar). Aislamiento por
-     debajo de 1 MΩ en baja tensión = no apto. Avisan, no bloquean. */
-  function validarItm(t) {
+  /* Interruptor principal, con los criterios de NETA MTS-2011 (texto leído):
+     termografía por la tabla 100.18 —entre fases iguales con carga parecida y,
+     si se anotó la temperatura ambiente, componente contra ambiente—;
+     aislamiento contra la tabla 100.1 según la tensión nominal de la placa;
+     torque según el fabricante (7.6.1.1 · 3.1.2). Menos de 1 MΩ queda como
+     crítico por criterio de la app (S). Avisan, no bloquean. */
+  function cita(k) { return " [" + M.NORMAS[k] + "]"; }
+  function termografia(dt, base, quien, campo, contraAmbiente) {
+    var r = [];
+    var tramos = contraAmbiente
+      ? [[40, "critico", "discrepancia mayor: reparar de inmediato"], [20, "aviso", "vigilar hasta corregir"],
+         [10, "aviso", "deficiencia probable: reparar cuando se pueda"], [0.99, "info", "posible deficiencia: investigar"]]
+      : [[15, "critico", "discrepancia mayor: reparar de inmediato"], [3.99, "aviso", "deficiencia probable: reparar cuando se pueda"],
+         [0.99, "info", "posible deficiencia: investigar"]];
+    for (var i = 0; i < tramos.length; i++) {
+      if (dt > tramos[i][0]) {
+        r.push(alerta(tramos[i][1], campo, quien + dt + " °C " + base + " → " + tramos[i][2] + cita("termografia")));
+        break;
+      }
+    }
+    return r;
+  }
+  function validarItm(t, equipo) {
     var a = [];
     if (!t) return a;
     var tm = ["R", "S", "T"].map(function (k) { return M.numero(t.temp[k]); }).filter(function (x) { return x !== null; });
     if (tm.length > 1) {
       var dt = Math.round((Math.max.apply(null, tm) - Math.min.apply(null, tm)) * 10) / 10;
-      if (dt > 15) a.push(alerta("critico", "itm.temp", "ITM: " + dt + " °C de diferencia entre fases → deficiencia mayor: revisar bornes y contactos antes de seguir operando"));
-      else if (dt >= 4) a.push(alerta("aviso", "itm.temp", "ITM: " + dt + " °C de diferencia entre fases → revisar ajuste de bornes"));
+      a = a.concat(termografia(dt, "de diferencia entre fases", "ITM: ", "itm.temp", false));
+      if (M.numero(t.corrienteCargaA) === null) a.push(alerta("info", "itm.corrienteCargaA",
+        "ITM: anote la corriente de carga al medir; la termografía vale con la mayor carga posible" + cita("carga")));
     }
-    M.FASES_AISLAMIENTO.forEach(function (f) {
-      var x = M.numero(t.aislamiento[f[0]]);
-      if (x !== null && x < 1) a.push(alerta("critico", "itm.aislamiento." + f[0], "ITM: aislamiento " + f[1] + " = " + x + " MΩ (menos de 1 MΩ)"));
+    var amb = M.numero(t.tempAmbiente);
+    if (tm.length && amb !== null) {
+      var sobre = Math.round((Math.max.apply(null, tm) - amb) * 10) / 10;
+      a = a.concat(termografia(sobre, "sobre el ambiente", "ITM: ", "itm.tempAmbiente", true));
+    }
+    var vals = M.FASES_AISLAMIENTO.map(function (f) { return [f, M.numero(t.aislamiento[f[0]])]; }).filter(function (x) { return x[1] !== null; });
+    var min = M.minimoAislamiento(equipo && equipo.voltajeNominal), prueba = M.numero(t.tensionPruebaV);
+    vals.forEach(function (x) {
+      var f = x[0], v = x[1];
+      if (v < 1) a.push(alerta("critico", "itm.aislamiento." + f[0], "ITM: aislamiento " + f[1] + " = " + v + " MΩ (menos de 1 MΩ, criterio de la app (S))"));
+      else if (min && v < min.minimoMOhm) a.push(alerta("aviso", "itm.aislamiento." + f[0], "ITM: aislamiento " + f[1] + " = " + v +
+        " MΩ, menor al mínimo recomendado de " + min.minimoMOhm + " MΩ → investigar" + cita("aislamiento")));
     });
-    var hayAisl = M.FASES_AISLAMIENTO.some(function (f) { return M.numero(t.aislamiento[f[0]]) !== null; });
-    if (hayAisl && M.numero(t.tensionPruebaV) === null) a.push(alerta("info", "itm.tensionPruebaV", "ITM: anote la tensión de prueba del megóhmetro (500 / 1000 V)"));
+    if (vals.length) {
+      if (prueba === null) a.push(alerta("info", "itm.tensionPruebaV", "ITM: anote la tensión de prueba del megóhmetro" +
+        (min ? " (mínimo " + min.pruebaV + " V cc para esta tensión)" : "") + cita("aislamiento")));
+      else if (min && prueba < min.pruebaV) a.push(alerta("aviso", "itm.tensionPruebaV", "ITM: se probó a " + prueba +
+        " V; para esta tensión la prueba mínima es " + min.pruebaV + " V cc" + cita("aislamiento")));
+      if (!min) a.push(alerta("info", "itm.aislamiento", "ITM: sin voltaje nominal en la placa no se compara el aislamiento con la tabla" + cita("aislamiento")));
+    }
+    var ap = M.numero(t.torqueAplicadoNm), fab = M.numero(t.torqueFabricanteNm);
+    if (ap !== null && fab === null) a.push(alerta("info", "itm.torqueFabricanteNm", "ITM: anote el torque del fabricante para comparar" + cita("torque")));
+    if (ap !== null && fab !== null && ap < fab) a.push(alerta("aviso", "itm.torqueAplicadoNm", "ITM: torque aplicado " + ap +
+      " N·m, menor al del fabricante (" + fab + " N·m)" + cita("torque")));
     if (t.operacion === "NO") a.push(alerta("critico", "itm.operacion", "ITM: no operó en la prueba (apertura, cierre o disparo)"));
     if (t.bornes === "NO") a.push(alerta("aviso", "itm.bornes", "ITM: bornes sin ajustar"));
+    return a;
+  }
+
+  /* Generador (NETA MTS-2011 7.22.1 · 3.2): aislamiento del devanado a 1 min
+     no menor a 5 MΩ en máquinas de menos de 1 kV (100 MΩ en devanados de
+     bobina preformada de 1 kV o más); índice de polarización (10 min / 1 min)
+     no menor a 1,0; las paradas de protección deben operar. */
+  function validarGenerador(g, equipo) {
+    var a = [];
+    if (!g) return a;
+    var ir1 = M.numero(g.ir1), ir10 = M.numero(g.ir10), vn = M.numero(equipo && equipo.voltajeNominal);
+    var minimo = vn !== null && vn >= 1000 ? 100 : 5;
+    if (ir1 !== null && ir1 < minimo) a.push(alerta("critico", "generador.ir1", "Generador: aislamiento del devanado " + ir1 +
+      " MΩ a 1 min, menor al mínimo recomendado de " + minimo + " MΩ: no aplicar pruebas de alta tensión; revisar y secar" + cita("generador")));
+    if (ir1 !== null && ir10 !== null && ir1 > 0) {
+      var pi = Math.round(ir10 / ir1 * 100) / 100;
+      if (pi < 1) a.push(alerta("critico", "generador.ir10", "Generador: índice de polarización " + pi + " (menor a 1,0)" + cita("generador")));
+    }
+    if ((ir1 !== null || ir10 !== null) && M.numero(g.tensionPruebaV) === null) {
+      a.push(alerta("info", "generador.tensionPruebaV", "Generador: anote la tensión de prueba del megóhmetro"));
+    }
+    M.PROTECCIONES.forEach(function (p) {
+      if (g.protecciones[p[0]] === "NO") a.push(alerta("critico", "generador.protecciones." + p[0], "Generador: " + p[1] +
+        " no operó en la prueba" + cita("generador")));
+    });
+    if (g.regulador === "NO") a.push(alerta("aviso", "generador.regulador", "Generador: gobernador o regulador fuera de lo especificado" + cita("generador")));
+    return a;
+  }
+
+  /* Mecánica: la vibración se compara con la línea base del mismo equipo
+     (NETA 7.22.1 · 3.2.5). El umbral de +25 % es criterio de la app (S): los
+     límites por clase de máquina son de ISO 20816, cuyo texto no está a la
+     vista. */
+  function validarMecanica(mc) {
+    var a = [];
+    if (!mc) return a;
+    M.PUNTOS_VIBRACION.forEach(function (p) {
+      var v = M.numero(mc.vibracion[p[0]]), b = M.numero(mc.vibracionBase[p[0]]);
+      if (v !== null && b !== null && b > 0 && v > b * 1.25) {
+        a.push(alerta("aviso", "mecanica.vibracion." + p[0], "Vibración " + p[1] + ": " + v + " mm/s, " +
+          Math.round((v / b - 1) * 100) + " % sobre la línea base (" + b + " mm/s), umbral de la app (S)" + cita("generador")));
+      }
+    });
+    var hayVib = M.PUNTOS_VIBRACION.some(function (p) { return M.numero(mc.vibracion[p[0]]) !== null; });
+    var hayBase = M.PUNTOS_VIBRACION.some(function (p) { return M.numero(mc.vibracionBase[p[0]]) !== null; });
+    if (hayVib && !hayBase) a.push(alerta("info", "mecanica.vibracionBase", "Vibración sin línea base: anote la del último servicio para comparar" + cita("generador")));
+    [["fajas", "Fajas y tensión"], ["valvulas", "Juego de válvulas"], ["soportes", "Soportes y anclajes"]].forEach(function (x) {
+      if (mc[x[0]] === "NO") a.push(alerta("aviso", "mecanica." + x[0], x[1] + " fuera de lo especificado"));
+    });
+    if (mc.aceiteMuestra === true && !String(mc.aceiteCodigo || "").trim()) {
+      a.push(alerta("aviso", "mecanica.aceiteCodigo", "Muestra de aceite sin código: no se podrá cruzar con el resultado del laboratorio"));
+    }
+    return a;
+  }
+
+  /* Seguridad eléctrica. Requisito de la app (S) a validar con el reglamento
+     de seguridad minera y el estándar de bloqueo del cliente: antes de medir
+     aislamiento se verifica la ausencia de tensión, con el instrumento probado
+     en una fuente conocida antes y después. */
+  function validarSeguridadElectrica(m) {
+    var a = [], ec = m.energiaCero, t = m.itm, g = m.generador;
+    var conBloqueo = M.FASES_AISLAMIENTO.some(function (f) { return M.numero(t.aislamiento[f[0]]) !== null; }) ||
+      M.numero(g.ir1) !== null || M.numero(g.ir10) !== null;
+    var medido = M.numero(ec.medidoV);
+    if (medido !== null && medido > 0) {
+      a.push(alerta("critico", "energiaCero.medidoV", "Energía cero: se midió " + medido + " V. No intervenga hasta confirmar la ausencia de tensión"));
+    }
+    if (conBloqueo && (ec.pruebaAntes !== "OK" || medido === null || ec.pruebaDespues !== "OK")) {
+      a.push(alerta("aviso", "energiaCero", "Se midió aislamiento: registre la verificación de energía cero (instrumento probado antes y después, y la tensión medida) (S)"));
+    }
+    if (m.petar.aplica === true && !String(m.petar.numero || "").trim()) {
+      a.push(alerta("aviso", "petar.numero", "PETAR: anote el número del permiso de trabajo de alto riesgo"));
+    }
+    if (m.petar.aplica === null && conBloqueo) {
+      a.push(alerta("info", "petar.aplica", "Trabajo eléctrico con el equipo bloqueado: indique si requiere PETAR (S)"));
+    }
+    return a;
+  }
+
+  /* Calidad: no conformidad con acción correctiva, responsable, plazo y
+     verificación de la eficacia antes de cerrarla; orden aprobada que cambió
+     después. Los hallazgos en falla piden su no conformidad. */
+  function validarCalidad(m) {
+    var a = [];
+    m.noConformidades.forEach(function (n, i) {
+      var b = "noConformidades." + i + ".", q = "No conformidad " + (i + 1) + ": ";
+      if (vacio(n.descripcion)) a.push(alerta("aviso", b + "descripcion", q + "falta la descripción"));
+      if (vacio(n.accion)) a.push(alerta("aviso", b + "accion", q + "falta la acción correctiva"));
+      if (n.estado !== "CERRADA" && (vacio(n.responsable) || vacio(n.plazo))) a.push(alerta("aviso", b + "responsable", q + "falta responsable o plazo"));
+      if (n.estado === "CERRADA" && vacio(n.verificacion)) a.push(alerta("aviso", b + "verificacion", q + "cerrada sin verificar la eficacia de la acción"));
+    });
+    var fallas = Object.keys(m.estados || {}).filter(function (k) { return m.estados[k] && m.estados[k].estado === "FALLA"; }).length;
+    if (fallas && !m.noConformidades.length) a.push(alerta("info", "noConformidades", fallas + " componente(s) en falla sin no conformidad registrada"));
+    var r = m.revision;
+    if (r.aprobadoPor && r.huella && r.huella !== M.huella(m)) a.push(alerta("aviso", "revision", "La orden cambió después de aprobada por " + r.aprobadoPor + ": vuelva a revisarla y aprobarla"));
+    if (r.aprobadoPor && !r.revisadoPor) a.push(alerta("info", "revision.revisadoPor", "Aprobada sin revisión registrada"));
     return a;
   }
 
@@ -5644,6 +5901,14 @@ MANT.validaciones = (function () {
       a.push(alerta("aviso", "otrasBaterias", "Baterías del mismo banco con SOH " + sohs.join(" % / ") +
         " %: conectadas en serie, la débil arrastra a la buena; evalúe cambiarlas juntas"));
     }
+    // Resistencia interna de baterías iguales cargadas: no más de 25 % de diferencia.
+    var ohms = [M.numero(m.probador.resistenciaMOhm)].concat(m.otrasBaterias.map(function (b) { return M.numero(b.resistenciaMOhm); }))
+      .filter(function (x) { return x !== null && x > 0; });
+    if (reemplazadas < bancoN && ohms.length > 1) {
+      var rmin = Math.min.apply(null, ohms), rmax = Math.max.apply(null, ohms);
+      if ((rmax - rmin) / rmin > 0.25) a.push(alerta("aviso", "otrasBaterias", "Resistencia interna del banco " + ohms.join(" / ") +
+        " mΩ: difieren " + Math.round((rmax - rmin) / rmin * 100) + " % (más de 25 % entre baterías iguales cargadas)" + cita("bateriaOhm")));
+    }
     // Cambio de baterías: lo marcado en el check-list y lo registrado tienen que decir lo mismo.
     var marcoCambio = m.baterias.some(function (cb) {
       return cb.tipo && cb.items[cb.tipo === "PLOMO_ACIDO" ? 10 : 19] === "OK";
@@ -5660,7 +5925,11 @@ MANT.validaciones = (function () {
     if (m.cambioBaterias.length && m.baterias.length && !marcoCambio) {
       a.push(alerta("info", "baterias.0.items", "Registró un cambio de batería: marque OK el ítem «Reemplazar baterías» del check-list"));
     }
-    a = a.concat(validarItm(m.itm));
+    a = a.concat(validarItm(m.itm, m.equipo)).concat(validarGenerador(m.generador, m.equipo))
+      .concat(validarMecanica(m.mecanica)).concat(validarSeguridadElectrica(m)).concat(validarCalidad(m));
+    if (c.tipo === "CORRECTIVO" && !m.correctivo.modoFalla) {
+      a.push(alerta("info", "correctivo.modoFalla", "Codifique la falla: modo, mecanismo y causa" + cita("falla")));
+    }
 
     // Check-list de baterías: tipo, rutina e ítems de su bloque.
     m.baterias.forEach(function (cb, i) {
@@ -7099,7 +7368,11 @@ MANT.ordenes = (function () {
               ["probador.resistenciaMOhm", "Resistencia (mΩ)", "num"]]);
     if (modo === "guiado") return pintarPanelGuia(F) + pintarBancoBaterias() +
       '<details class="m-criterio" id="m-o-g-itm"' + (itmConDatos() || m.clasificacion.tipo === "PREVENTIVO" ? " open" : "") +
-      "><summary>Prueba del ITM (interruptor principal)</summary>" + pintarItm() + "</details>" + pintarEvidencia();
+      "><summary>Prueba del ITM (interruptor principal)</summary>" + pintarItm() + "</details>" +
+      '<details class="m-criterio" id="m-o-g-gen"' + (generadorConDatos() ? " open" : "") +
+      "><summary>Prueba del generador (aislamiento y protecciones)</summary>" + pintarGenerador() + "</details>" +
+      '<details class="m-criterio" id="m-o-g-mec"' + (mecanicaConDatos() ? " open" : "") +
+      "><summary>Mecánica: vibración, aceite, fajas y válvulas</summary>" + pintarMecanica() + "</details>" + pintarEvidencia();
     return '<p class="m-nota-sn">Lo leído en el panel. Voltaje AC es el de línea (L-L). El probador de baterías está en «Baterías: lecturas y cambios».</p>' +
       campos([["informe.generalidades.voltaje", "1. Generalidades · voltaje de conexión (V)", "num"],
               ["informe.generalidades.velocidad", "1. Generalidades · velocidad (RPM)", "num"]]) +
@@ -7169,12 +7442,126 @@ MANT.ordenes = (function () {
       campos([[b + "marca", "Marca"], [b + "modelo", "Modelo"], [b + "corrienteNominalA", "In (A)", "num"], [b + "ajuste", "Ajuste (Ir / Im)"]]) +
       '<p class="m-sub">Temperatura de bornes (°C)</p>' +
       campos([[b + "corrienteCargaA", "Corriente de carga al medir (A)", "num"], [b + "temp.R", "Fase R", "num"], [b + "temp.S", "Fase S", "num"], [b + "temp.T", "Fase T", "num"]]) +
+      campos([[b + "tempAmbiente", "Temperatura ambiente (°C)", "num"]]) +
+      '<p class="m-nota-sn">Criterio: ' + esc(M.NORMAS.termografia) + '. Entre fases: 1–3 °C investigar, 4–15 °C reparar cuando se pueda, más de 15 °C reparar de inmediato.</p>' +
       '<p class="m-sub">Aislamiento (MΩ)</p>' +
+      (function () {
+        var mn = M.minimoAislamiento(m.equipo.voltajeNominal);
+        return '<p class="m-nota-sn">' + (mn ? "Para " + esc(m.equipo.voltajeNominal) + " V: prueba a " + mn.pruebaV + " V cc, mínimo recomendado " +
+          mn.minimoMOhm + " MΩ (" + esc(M.NORMAS.aislamiento) + ")." : "Confirme el voltaje nominal de la placa para comparar con " + esc(M.NORMAS.aislamiento) + ".") +
+          " Antes de medir: equipo bloqueado y energía cero verificada.</p>";
+      })() +
       campos([[b + "tensionPruebaV", "Tensión de prueba (V)", "num"]].concat(M.FASES_AISLAMIENTO.map(function (f) { return [b + "aislamiento." + f[0], f[1], "num"]; }))) +
+      '<p class="m-sub">Torque de bornes (N·m)</p>' +
+      campos([[b + "torqueFabricanteNm", "Torque del fabricante", "num"], [b + "torqueAplicadoNm", "Torque aplicado (llave calibrada)", "num"]]) +
       triple(b + "operacion", "Apertura, cierre y disparo con botón de prueba") +
       triple(b + "bornes", "Ajuste de bornes") + triple(b + "limpieza", "Limpieza") +
       campos([[b + "observaciones", "Observaciones del ITM", "area"]]);
   }
+  function selector(ruta, rotulo, lista) {
+    var v = leer(m, ruta) || "", i = id(ruta);
+    return '<label class="campo" for="' + i + '"><span class="lb">' + esc(rotulo) + "</span>" +
+      '<select id="' + i + '" data-ruta="' + ruta + '"><option value="">— elegir —</option>' + lista.map(function (o) {
+        return '<option value="' + esc(o[0]) + '"' + (v === o[0] ? " selected" : "") + ">" + esc(o[0] + " · " + o[1]) + "</option>";
+      }).join("") + '</select><span class="m-campo-alerta" id="' + i + '-alerta"></span></label>';
+  }
+
+  /* Generador: aislamiento del devanado y paradas de protección (NETA 7.22.1). */
+  function pintarGenerador() {
+    var g = m.generador, b = "generador.";
+    var pi = g.ir1 && g.ir10 !== null ? Math.round(g.ir10 / g.ir1 * 100) / 100 : null;
+    return '<p class="m-nota-sn">Con el grupo bloqueado y energía cero: aislamiento del devanado a tierra a 1 y 10 minutos. ' +
+      "Criterio: " + esc(M.NORMAS.generador) + ": mínimo 5 MΩ a 1 min en máquinas de menos de 1 kV; índice de polarización no menor a 1,0.</p>" +
+      campos([[b + "tensionPruebaV", "Tensión de prueba (V)", "num"], [b + "ir1", "Aislamiento a 1 min (MΩ)", "num"],
+              [b + "ir10", "Aislamiento a 10 min (MΩ)", "num"], [b + "tempDevanado", "Temperatura del devanado (°C)", "num"]]) +
+      (pi !== null ? '<p class="m-nota-sn">Índice de polarización: <b>' + pi + "</b></p>" : "") +
+      '<p class="m-sub">Paradas de protección (prueba funcional)</p>' +
+      M.PROTECCIONES.map(function (x) { return triple(b + "protecciones." + x[0], x[1]); }).join("") +
+      triple(b + "regulador", "Gobernador y regulador de voltaje") +
+      campos([[b + "observaciones", "Observaciones del generador", "area"]]);
+  }
+  function generadorConDatos() {
+    var g = m.generador;
+    return g.ir1 !== null || g.ir10 !== null || g.regulador || Object.keys(g.protecciones).some(function (k) { return g.protecciones[k]; });
+  }
+
+  /* Mecánica: vibración contra la línea base, aceite, fajas, válvulas y soportes. */
+  function pintarMecanica() {
+    var mc = m.mecanica, b = "mecanica.";
+    return '<p class="m-nota-sn">Vibración en mm/s (velocidad RMS). La línea base es la del último servicio del mismo equipo.</p>' +
+      M.PUNTOS_VIBRACION.map(function (p) {
+        return '<div class="m-op"><p class="m-sub">' + esc(p[1]) + "</p>" +
+          campos([[b + "vibracion." + p[0], "Hoy (mm/s)", "num"], [b + "vibracionBase." + p[0], "Línea base (mm/s)", "num"]]) + "</div>";
+      }).join("") +
+      campos([[b + "instrumento", "Instrumento de vibración (marca y serie)"]]) +
+      sn(b + "aceiteMuestra", "Muestra de aceite para laboratorio", "Sí", "No") +
+      (mc.aceiteMuestra ? campos([[b + "aceiteCodigo", "Código o etiqueta de la muestra"]]) : "") +
+      triple(b + "fajas", "Fajas y tensión") + triple(b + "valvulas", "Juego de válvulas") +
+      triple(b + "soportes", "Soportes y anclajes") +
+      campos([[b + "observaciones", "Observaciones mecánicas", "area"]]);
+  }
+  function mecanicaConDatos() {
+    var mc = m.mecanica;
+    return M.PUNTOS_VIBRACION.some(function (p) { return mc.vibracion[p[0]] !== null; }) || mc.fajas || mc.valvulas || mc.soportes || mc.aceiteMuestra !== null;
+  }
+
+  /* PETAR y energía cero. */
+  function pintarSeguridadElectrica() {
+    var b = "energiaCero.";
+    return sn("petar.aplica", "¿El trabajo requiere PETAR (permiso de trabajo de alto riesgo)?", "Sí", "No") +
+      (m.petar.aplica ? campos([["petar.numero", "N° de PETAR"], ["petar.autoriza", "Autorizado por"], ["petar.vence", "Vigente hasta", "dt"]]) : "") +
+      '<p class="m-sub">Verificación de energía cero</p>' +
+      '<p class="m-nota-sn">Pruebe el instrumento en una fuente conocida, mida la ausencia de tensión y vuelva a probar el instrumento.</p>' +
+      campos([[b + "instrumento", "Instrumento (revelador o multímetro)"]]) +
+      triple(b + "pruebaAntes", "Instrumento probado ANTES en fuente conocida") +
+      campos([[b + "medidoV", "Tensión medida en el punto de trabajo (V)", "num"]]) +
+      triple(b + "pruebaDespues", "Instrumento probado DESPUÉS en fuente conocida") +
+      campos([[b + "por", "Verificado por"]]);
+  }
+
+  /* Codificación de la falla (ISO 14224). */
+  function pintarCodigosFalla() {
+    return '<p class="m-sub">Codificación de la falla (' + esc(M.NORMAS.falla) + ")</p>" +
+      selector("correctivo.modoFalla", "Modo de falla", M.MODOS_FALLA) +
+      selector("correctivo.mecanismo", "Mecanismo de falla", M.MECANISMOS_FALLA) +
+      selector("correctivo.causaCodigo", "Causa de falla", M.CAUSAS_FALLA);
+  }
+
+  /* No conformidades y acción correctiva. */
+  function pintarNoConformidades() {
+    var fallas = Object.keys(m.estados || {}).filter(function (k) { return m.estados[k] && m.estados[k].estado === "FALLA"; });
+    var html = '<p class="m-nota-sn">Lo que no cumple: qué se encontró, por qué, qué se hará, quién, hasta cuándo, y cómo se verificó que funcionó.</p>';
+    html += m.noConformidades.map(function (n, k) {
+      var b = "noConformidades." + k + ".";
+      return '<div class="m-op"><p class="m-sub">No conformidad ' + (k + 1) + (n.origen ? " · " + esc(n.origen) : "") + "</p>" +
+        campos([[b + "descripcion", "Qué se encontró", "area"]]) +
+        '<div class="campos">' + selector(b + "tipo", "Tipo", [["MENOR", "afecta parcialmente"], ["MAYOR", "afecta la operación o la seguridad"]]) +
+        selector(b + "causa", "Causa (ISO 14224)", M.CAUSAS_FALLA) + "</div>" +
+        campos([[b + "accion", "Acción correctiva", "area"], [b + "responsable", "Responsable"], [b + "plazo", "Plazo", "fecha"]]) +
+        '<div class="campos">' + selector(b + "estado", "Estado", [["ABIERTA", "en curso"], ["CERRADA", "acción verificada"]]) + "</div>" +
+        campos([[b + "verificacion", "Verificación de la eficacia", "area"], [b + "verificadoPor", "Verificado por"],
+                [b + "verificadoFecha", "Fecha de verificación", "fecha"]]) +
+        '<button type="button" class="ghost" data-accion="nc-quitar" data-i="' + k + '">Quitar esta no conformidad</button></div>';
+    }).join("");
+    var sinNc = fallas.filter(function (k) { return !m.noConformidades.some(function (n) { return n.origen === "Foto " + k; }); });
+    return html + '<div class="m-sn">' +
+      (sinNc.length ? '<button type="button" class="primary" data-accion="nc-fallas">Crear desde las ' + sinNc.length + " falla(s) de las fotos</button>" : "") +
+      '<button type="button" data-accion="nc-agregar">+ No conformidad</button></div>';
+  }
+
+  /* Revisión y aprobación (control de registros). */
+  function pintarRevision() {
+    var r = m.revision;
+    var cambio = r.aprobadoPor && r.huella && r.huella !== M.huella(m);
+    return '<p class="m-nota-sn">Quien revisa comprueba los datos; quien aprueba da por buena la orden. Si después se cambia algo, la app lo avisa.</p>' +
+      campos([["revision.revisadoPor", "Revisado por"]]) +
+      '<div class="m-sn"><button type="button" data-accion="rev-revisar">Marcar revisado' + (r.revisadoFecha ? " (" + esc(r.revisadoFecha) + ")" : "") + "</button></div>" +
+      campos([["revision.aprobadoPor", "Aprobado por"]]) +
+      '<div class="m-sn"><button type="button" class="primary" data-accion="rev-aprobar">Aprobar' + (r.aprobadoFecha ? " (" + esc(r.aprobadoFecha) + ")" : "") + "</button></div>" +
+      (cambio ? '<p class="m-lect-mal">La orden cambió después de aprobada: vuelva a aprobarla.</p>' :
+        r.aprobadoFecha ? '<p class="m-ok">Aprobada por ' + esc(r.aprobadoPor) + " · " + esc(r.aprobadoFecha) + "</p>" : "");
+  }
+
   function itmConDatos() {
     var t = m.itm;
     return !!(t.marca || t.operacion || t.bornes || ["R", "S", "T"].some(function (k) { return t.temp[k] !== null; }) ||
@@ -7590,6 +7977,8 @@ MANT.ordenes = (function () {
       '<button type="button" class="primary g-grande" data-accion="g-seguridad-ok"' + (todo ? " disabled" : "") + ">" +
       (todo ? "Seguridad marcada" : "Todo en orden: bloqueo, IPERC, HIRA y herramientas") + "</button>" +
       '<details class="m-criterio"><summary>Revisar o cambiar uno por uno</summary>' + pintarSeguridad() + "</details>" +
+      '<details class="m-criterio" id="m-o-g-petar"' + (m.petar.aplica !== null || m.energiaCero.medidoV !== null ? " open" : "") +
+      "><summary>PETAR y verificación de energía cero</summary>" + pintarSeguridadElectrica() + "</details>" +
       '<h3 class="g-casilla">IPERC continuo</h3>' + pintarIperc();
   }
 
@@ -7653,7 +8042,9 @@ MANT.ordenes = (function () {
       '<p class="m-nota-sn">' + ok + " componentes marcados OK.</p>" +
       (m.clasificacion.tipo === "CORRECTIVO" ? campos([["correctivo.falla", "Falla reportada", "area"],
         ["correctivo.causa", "Causa encontrada", "area"], ["correctivo.accion", "Acción correctiva", "area"],
-        ["correctivo.pruebas", "Pruebas después de reparar", "area"]]) : "") +
+        ["correctivo.pruebas", "Pruebas después de reparar", "area"]]) + pintarCodigosFalla() : "") +
+      '<details class="m-criterio" id="m-o-g-nc"' + (m.noConformidades.length || malos.some(function (c) { return m.estados[c[0]].estado === "FALLA"; }) ? " open" : "") +
+      "><summary>No conformidades y acción correctiva (" + m.noConformidades.length + ")</summary>" + pintarNoConformidades() + "</details>" +
       sn("ot.crearAviso", "¿Queda trabajo pendiente? · Crear aviso", "Sí", "No") +
       (m.ot.crearAviso ? campos([["ot.textoAviso", "Qué queda pendiente"]]) : "") +
       campos([["ot.observaciones", "Observaciones generales", "area"]]) +
@@ -7669,6 +8060,8 @@ MANT.ordenes = (function () {
       '<details class="m-criterio"><summary>Firmas del informe (empresa y cliente)</summary>' +
       firmaUI("informe.firmas.empresa.0", "Por la empresa · 1") + firmaUI("informe.firmas.empresa.1", "Por la empresa · 2") +
       firmaUI("informe.firmas.cliente.0", "Por el cliente · 1") + firmaUI("informe.firmas.cliente.1", "Por el cliente · 2") + "</details>" +
+      '<details class="m-criterio" id="m-o-g-rev"' + (m.revision.revisadoPor || m.revision.aprobadoPor ? " open" : "") +
+      "><summary>Revisión y aprobación</summary>" + pintarRevision() + "</details>" +
       '<p class="m-sub">Entregar el informe final</p>' +
       '<p class="m-nota-sn">Aviso, ficha de trabajo, informe técnico, check-list, IPERC y fotos: el mismo contenido en los tres formatos.</p>' +
       '<div class="m-sn">' +
@@ -7784,6 +8177,7 @@ MANT.ordenes = (function () {
 
     html += grupo("Placa del equipo", pintarPlaca());
     html += grupo("Seguridad antes de iniciar", pintarSeguridad());
+    html += grupo("PETAR y energía cero", pintarSeguridadElectrica());
     html += grupo("IPERC continuo", pintarIperc(), "", m.iperc.filas.length ? m.iperc.filas.filter(function (r) { return r.aplicadas; }).length +
       " / " + m.iperc.filas.length + " confirmados" : "");
     html += grupo("Fotos de la inspección", pintarFotos(), "", resumenFotos());
@@ -7792,6 +8186,8 @@ MANT.ordenes = (function () {
     html += grupo("Baterías: lecturas y cambios", pintarBancoBaterias());
     html += grupo("Check-list de baterías", pintarBaterias());
     html += grupo("Prueba del ITM (interruptor principal)", pintarItm());
+    html += grupo("Prueba del generador (aislamiento y protecciones)", pintarGenerador());
+    html += grupo("Mecánica: vibración, aceite, fajas y válvulas", pintarMecanica());
 
     html += grupo("Orden de trabajo", campos([
       ["ot.ot", "N° de orden"], ["ot.descripcion", "Descripción orden"], ["ot.aviso", "N° aviso"],
@@ -7814,8 +8210,10 @@ MANT.ordenes = (function () {
       html += grupo("Correctivo", campos([
         ["correctivo.falla", "Falla reportada", "area"], ["correctivo.causa", "Causa encontrada", "area"],
         ["correctivo.accion", "Acción correctiva", "area"],
-        ["correctivo.pruebas", "Pruebas después de reparar", "area"]]));
+        ["correctivo.pruebas", "Pruebas después de reparar", "area"]]) + pintarCodigosFalla());
     }
+    html += grupo("No conformidades y acción correctiva", pintarNoConformidades(), "",
+      m.noConformidades.length ? m.noConformidades.filter(function (n) { return n.estado !== "CERRADA"; }).length + " abiertas" : "");
 
     html += grupo("Cierre",
       campos([["ot.observaciones", "Observaciones", "area"], ["ot.defectoReco", "Descripción de defecto RECO", "area"],
@@ -7835,7 +8233,8 @@ MANT.ordenes = (function () {
       firmaUI("informe.firmas.empresa.0", "Por la empresa · 1") +
       firmaUI("informe.firmas.empresa.1", "Por la empresa · 2") +
       firmaUI("informe.firmas.cliente.0", "Por el cliente · 1") +
-      firmaUI("informe.firmas.cliente.1", "Por el cliente · 2"));
+      firmaUI("informe.firmas.cliente.1", "Por el cliente · 2") +
+      '<p class="m-sub">Revisión y aprobación</p>' + pintarRevision());
 
     html += grupo("Documentos: PDF, Word y Excel",
       '<p class="m-nota-sn">Siguen el papel sección por sección, con firmas y fotos. Lo vacío sale en blanco.</p>' +
@@ -8094,6 +8493,34 @@ MANT.ordenes = (function () {
         .filter(function (x) { return x[1].soh !== null && x[1].soh < 70; })[0];
       if (baja) { cb.posicion = rotuloBateria(baja[0]); cb.motivo = "SOH " + baja[1].soh + " % según el probador"; }
       m.cambioBaterias.push(cb); tocar(); pintar(); return;
+    }
+    if (acc === "nc-agregar") { var nn = M.noConformidad(); nn.origen = "Manual"; m.noConformidades.push(nn); tocar(); pintar(); return; }
+    if (acc === "nc-fallas") {
+      Object.keys(m.estados || {}).forEach(function (k) {
+        var e = m.estados[k];
+        if (!e || e.estado !== "FALLA" || m.noConformidades.some(function (n) { return n.origen === "Foto " + k; })) return;
+        var nc = M.noConformidad(), cas = M.casilla(k);
+        nc.origen = "Foto " + k;
+        nc.descripcion = (cas ? cas[2] + ": " : "") + (e.nota || "en falla");
+        m.noConformidades.push(nc);
+      });
+      tocar(); pintar(); return;
+    }
+    if (acc === "nc-quitar") {
+      if (!confirm("¿Quitar esta no conformidad?")) return;
+      m.noConformidades.splice(Number(b.dataset.i), 1); tocar(); pintar(); return;
+    }
+    if (acc === "rev-revisar" || acc === "rev-aprobar") {
+      var rv = m.revision, ahora = new Date().toLocaleString("es-PE");
+      if (acc === "rev-revisar") {
+        if (!String(rv.revisadoPor || "").trim()) { alert("Escriba primero quién revisa."); return; }
+        rv.revisadoFecha = ahora;
+      } else {
+        if (!String(rv.aprobadoPor || "").trim()) { alert("Escriba primero quién aprueba."); return; }
+        rv.aprobadoFecha = ahora; rv.huella = "";
+        rv.huella = M.huella(m);
+      }
+      tocar(); pintar(); return;
     }
     if (acc === "bat-cambio-quitar") {
       if (!confirm("¿Quitar el registro de este cambio?")) return;
@@ -14012,6 +14439,7 @@ MANT.documentos = (function () {
     if (valor !== "" && valor != null) L.texto(E.recortar(String(valor), pt, true, x + w - xr - 2), xr + 2, y, pt, true);
   }
 
+  var controlPdf = "";        // pie de control documental del PDF que se está armando
   function cabecera(L, titulo, im, pie) {
     var y = X;
     L.caja(X, y, W, 40, null, 0.8);
@@ -14025,7 +14453,7 @@ MANT.documentos = (function () {
     lineas.forEach(function (l, i) {
       L.centrado(l, X + anchoLogo, W - anchoLogo, y + (lineas.length === 1 ? 24 : 17 + i * 14), 12, true);
     });
-    if (pie) L.texto(pie, X, A4.h - X + 10, 7, false, "0.4 0.4 0.4");
+    if (pie) L.texto(E.envolver(pie + (controlPdf ? " · " + controlPdf : ""), 7, false, W, 1)[0], X, A4.h - X + 10, 7, false, "0.4 0.4 0.4");
     return y + 48;
   }
 
@@ -14081,6 +14509,65 @@ MANT.documentos = (function () {
     if (est.length) r.push("ITM · " + est.map(function (x) { return x[1] + " " + t[x[0]]; }).join(", "));
     if (t.observaciones) r.push("ITM · " + t.observaciones);
     return r;
+  }
+
+  function numTxt(x) { return String(x).replace(".", ","); }
+  function textoGenerador(m) {
+    var g = m.generador, r = [];
+    if (g.ir1 !== null || g.ir10 !== null) {
+      var pi = g.ir1 && g.ir10 !== null ? Math.round(g.ir10 / g.ir1 * 100) / 100 : null;
+      r.push("Generador · aislamiento del devanado" + (g.tensionPruebaV !== null ? " a " + g.tensionPruebaV + " V" : "") + ": " +
+        [g.ir1 !== null ? "1 min " + g.ir1 + " MΩ" : "", g.ir10 !== null ? "10 min " + g.ir10 + " MΩ" : "",
+         pi !== null ? "IP " + numTxt(pi) : "", g.tempDevanado !== null ? "devanado a " + g.tempDevanado + " °C" : ""].filter(Boolean).join(", "));
+    }
+    var pr = M.PROTECCIONES.filter(function (p) { return g.protecciones[p[0]]; });
+    if (pr.length) r.push("Generador · paradas de protección: " + pr.map(function (p) { return p[1].replace(/^Parada (por |de )?/, "") + " " + g.protecciones[p[0]]; }).join(", "));
+    if (g.regulador) r.push("Generador · gobernador y regulador " + g.regulador);
+    if (g.observaciones) r.push("Generador · " + g.observaciones);
+    if (r.length) r.push("Criterio: " + M.NORMAS.generador);
+    return r;
+  }
+  function textoMecanica(m) {
+    var mc = m.mecanica, r = [];
+    var pv = M.PUNTOS_VIBRACION.filter(function (p) { return mc.vibracion[p[0]] !== null; });
+    if (pv.length) r.push("Vibración (mm/s): " + pv.map(function (p) {
+      return p[1] + " " + mc.vibracion[p[0]] + (mc.vibracionBase[p[0]] !== null ? " (base " + mc.vibracionBase[p[0]] + ")" : "");
+    }).join(", ") + (mc.instrumento ? " · " + mc.instrumento : ""));
+    if (mc.aceiteMuestra !== null) r.push("Muestra de aceite: " + (mc.aceiteMuestra ? "sí" + (mc.aceiteCodigo ? " (" + mc.aceiteCodigo + ")" : "") : "no"));
+    var est = [["fajas", "fajas"], ["valvulas", "juego de válvulas"], ["soportes", "soportes"]].filter(function (x) { return mc[x[0]]; });
+    if (est.length) r.push("Mecánica · " + est.map(function (x) { return x[1] + " " + mc[x[0]]; }).join(", "));
+    if (mc.observaciones) r.push("Mecánica · " + mc.observaciones);
+    return r;
+  }
+  function textoSeguridadElectrica(m) {
+    var r = [], p = m.petar, e = m.energiaCero;
+    if (p.aplica !== null) r.push("PETAR: " + (p.aplica ? (p.numero || "sin número") + (p.autoriza ? ", autorizado por " + p.autoriza : "") + (p.vence ? ", vigente hasta " + fecha(p.vence) : "") : "no aplica"));
+    if (e.medidoV !== null || e.pruebaAntes || e.pruebaDespues) {
+      r.push("Energía cero: instrumento probado antes " + (e.pruebaAntes || "—") + ", tensión medida " + (e.medidoV !== null ? e.medidoV + " V" : "—") +
+        ", probado después " + (e.pruebaDespues || "—") + (e.instrumento ? " · " + e.instrumento : "") + (e.por ? " · verificó " + e.por : ""));
+    }
+    return r;
+  }
+  function textoFalla(m) {
+    var c = m.correctivo;
+    if (!c.modoFalla && !c.mecanismo && !c.causaCodigo) return [];
+    return ["Codificación de la falla (" + M.NORMAS.falla + "): " + [c.modoFalla ? "modo " + M.rotuloCodigo(M.MODOS_FALLA, c.modoFalla) : "",
+      c.mecanismo ? "mecanismo " + M.rotuloCodigo(M.MECANISMOS_FALLA, c.mecanismo) : "",
+      c.causaCodigo ? "causa " + M.rotuloCodigo(M.CAUSAS_FALLA, c.causaCodigo) : ""].filter(Boolean).join(" · ")];
+  }
+  function filasNC(m) {
+    return m.noConformidades.map(function (n, k) {
+      return [String(k + 1), [n.tipo, n.origen].filter(Boolean).join(" · "), n.descripcion, n.causa ? M.rotuloCodigo(M.CAUSAS_FALLA, n.causa) : "",
+              n.accion, [n.responsable, fecha(n.plazo)].filter(Boolean).join(" · "), n.estado,
+              [n.verificacion, n.verificadoPor, fecha(n.verificadoFecha)].filter(Boolean).join(" · ")];
+    });
+  }
+  // Pie de control documental: código, revisión y fecha del formato (Ajustes), estado de aprobación y emisión.
+  function controlDocumento(m) {
+    var id = (CAMPO.identidad && CAMPO.identidad.leer()) || {}, r = m.revision || {};
+    var estado = r.aprobadoPor ? (r.huella && r.huella !== M.huella(m) ? "MODIFICADO TRAS APROBAR" : "APROBADO") : r.revisadoPor ? "REVISADO" : "BORRADOR";
+    return [id.codigo ? "Formato " + id.codigo : "", id.version ? "Rev. " + id.version : "", id.fecha ? "del " + id.fecha : "",
+            "Estado: " + estado, "Emitido " + new Date().toLocaleString("es-PE")].filter(Boolean).join(" · ");
   }
 
   // Sección 7: lo escrito, lo observado en las fotos y la lectura del probador.
@@ -14154,9 +14641,20 @@ MANT.documentos = (function () {
         .concat(c.tipo === "CORRECTIVO" && m.correctivo && m.correctivo.accion ? ["Acción correctiva: " + m.correctivo.accion] : []),
       baterias: textoBaterias(m).concat(textoCambios(m)),
       itm: textoItm(m),
+      generador: textoGenerador(m),
+      mecanica: textoMecanica(m),
+      seguridad: textoSeguridadElectrica(m),
+      falla: textoFalla(m),
+      nc: filasNC(m),
+      revision: [m.revision.revisadoPor ? "Revisado por " + m.revision.revisadoPor + (m.revision.revisadoFecha ? " · " + m.revision.revisadoFecha : "") : "",
+                 m.revision.aprobadoPor && m.revision.aprobadoFecha ? "Aprobado por " + m.revision.aprobadoPor + " · " + m.revision.aprobadoFecha : ""].filter(Boolean),
+      control: controlDocumento(m),
       pendientes: (m.ot.crearAviso ? ["Crear aviso: " + (m.ot.textoAviso || "(sin texto)")] : [])
         .concat(faltan.length ? ["Fotos obligatorias sin tomar (" + faltan.length + "): " + faltan.map(function (x) { return x[2]; }).join(", ")] : [])
         .concat(m.iperc.filas.some(function (r) { return !r.aplicadas; }) ? ["IPERC con medidas sin confirmar"] : [])
+        .concat(m.noConformidades.filter(function (n) { return n.estado !== "CERRADA"; }).map(function (n) {
+          return "No conformidad abierta: " + (n.descripcion || "(sin descripción)") + (n.responsable ? " · " + n.responsable : "") + (n.plazo ? " · hasta " + fecha(n.plazo) : "");
+        }))
     };
   }
   function resumen(m, im) {
@@ -14224,8 +14722,17 @@ MANT.documentos = (function () {
     }
     if (R.baterias.length) lista("Baterías", R.baterias, "");
     if (R.itm.length) lista("Interruptor principal (ITM)", R.itm, "");
+    if (R.generador.length) lista("Generador: aislamiento y protecciones", R.generador, "");
+    if (R.mecanica.length) lista("Mecánica", R.mecanica, "");
+    if (R.seguridad.length) lista("Seguridad eléctrica", R.seguridad, "");
+    if (R.falla.length) lista("Falla", R.falla, "");
+    if (R.nc.length) lista("No conformidades (" + R.nc.length + ")", R.nc.map(function (n) {
+      return n[0] + ". [" + n[6] + "] " + (n[1] ? n[1] + ": " : "") + n[2] + (n[3] ? " · causa " + n[3] : "") +
+        (n[4] ? " · acción: " + n[4] : "") + (n[5] ? " · " + n[5] : "") + (n[7] ? " · verificación: " + n[7] : "");
+    }), "");
     lista("Trabajo realizado", R.trabajos, "Sin descripción del trabajo en las fotos.");
     lista("Pendiente", R.pendientes, "Nada pendiente.");
+    lista("Revisión y control del documento", R.revision.concat([R.control]), "");
     return paginas;
   }
 
@@ -14765,6 +15272,7 @@ MANT.documentos = (function () {
     cuales = cuales || ["informe", "ficha", "baterias", "anexo"];
     return imagenes(m, cuales).then(function (im) {
       var paginas = [];
+      controlPdf = controlDocumento(m);
       cuales.forEach(function (c) { paginas = paginas.concat(ARMAR[c](m, im)); });
       var usadas = {};
       Object.keys(im).forEach(function (k) { usadas[k] = im[k]; });
@@ -14814,11 +15322,20 @@ MANT.documentos = (function () {
         R.medidas.length ? { t: "tabla", cab: R.medidas.map(function (x) { return x[0]; }), anchos: R.medidas.map(function () { return 1; }),
                              filas: [R.medidas.map(function (x) { return x[1]; })] } : { t: "texto", texto: "Sin lecturas del panel." },
       ].concat(R.baterias.length ? [{ t: "sub", texto: "Baterías" }, { t: "texto", texto: R.baterias.join("\n") }] : [])
-       .concat(R.itm.length ? [{ t: "sub", texto: "Interruptor principal (ITM)" }, { t: "texto", texto: R.itm.join("\n") }] : []).concat([
+       .concat(R.itm.length ? [{ t: "sub", texto: "Interruptor principal (ITM)" }, { t: "texto", texto: R.itm.join("\n") }] : [])
+       .concat(R.generador.length ? [{ t: "sub", texto: "Generador: aislamiento y protecciones" }, { t: "texto", texto: R.generador.join("\n") }] : [])
+       .concat(R.mecanica.length ? [{ t: "sub", texto: "Mecánica" }, { t: "texto", texto: R.mecanica.join("\n") }] : [])
+       .concat(R.seguridad.length ? [{ t: "sub", texto: "Seguridad eléctrica" }, { t: "texto", texto: R.seguridad.join("\n") }] : [])
+       .concat(R.falla.length ? [{ t: "sub", texto: "Falla" }, { t: "texto", texto: R.falla.join("\n") }] : [])
+       .concat(R.nc.length ? [{ t: "sub", texto: "No conformidades (" + R.nc.length + ")" },
+         { t: "tabla", cab: ["N°", "Tipo · origen", "Qué se encontró", "Causa", "Acción correctiva", "Responsable · plazo", "Estado", "Verificación"],
+           anchos: [0.4, 1, 2, 1.2, 2, 1.2, 0.8, 1.6], filas: R.nc }] : []).concat([
         { t: "sub", texto: "Trabajo realizado" },
         { t: "texto", texto: R.trabajos.length ? R.trabajos.join("\n") : "Sin descripción del trabajo en las fotos." },
         { t: "sub", texto: "Pendiente" },
-        { t: "texto", texto: R.pendientes.length ? R.pendientes.join("\n") : "Nada pendiente." }
+        { t: "texto", texto: R.pendientes.length ? R.pendientes.join("\n") : "Nada pendiente." },
+        { t: "sub", texto: "Revisión y control del documento" },
+        { t: "texto", texto: R.revision.concat([R.control]).join("\n") }
       ])) };
     },
     aviso: function (m) {
@@ -15016,7 +15533,7 @@ MANT.documentos = (function () {
     var m = M.normalizar.mantenimiento(x);
     return (cuales || todos(m)).map(function (c) {
       var d = CONTENIDO[c](m);
-      d.id = c; d.pie = "TAG " + m.tag + " · OT " + v(m.ot.ot);
+      d.id = c; d.pie = "TAG " + m.tag + " · OT " + v(m.ot.ot) + " · " + controlDocumento(m);
       return d;
     });
   }

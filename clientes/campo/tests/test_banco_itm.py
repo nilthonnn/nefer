@@ -67,22 +67,50 @@ def test_cambio_sin_bateria_nueva_y_checklist(pg):
     assert "Cambio de batería 1: mida el voltaje de la batería nueva instalada" in a
 
 
-@pytest.mark.parametrize("temps, nivel", [((38.4, 39.1, 39.8), None), ((41.2, 43.0, 52.5), "aviso"),
-                                          ((40, 41, 60), "critico")])
-def test_itm_diferencia_de_temperatura(pg, temps, nivel):
+@pytest.mark.parametrize("temps, nivel", [((38.4, 39.1, 39.8), "info"), ((41.2, 43.0, 52.5), "aviso"),
+                                          ((40, 41, 60), "critico"), ((40, 40, 40), None)])
+def test_itm_termografia_entre_fases_neta(pg, temps, nivel):
+    """Tabla 100.18 de NETA MTS-2011: 1–3 °C investigar, 4–15 °C reparar cuando se pueda, >15 °C de inmediato."""
     a = pg.evaluate("""(t) => { const M = MANT.modelo, m = M.mantenimiento('064');
-      m.itm.temp = {R: t[0], S: t[1], T: t[2]};
-      return MANT.validaciones.validarMantenimiento(m, {}).filter(a => /^ITM/.test(a.mensaje)).map(a => a.nivel); }""",
+      m.itm.temp = {R: t[0], S: t[1], T: t[2]}; m.itm.corrienteCargaA = 120;
+      return MANT.validaciones.validarMantenimiento(m, {}).filter(a => /^ITM/.test(a.mensaje)).map(a => [a.nivel, a.mensaje]); }""",
                     list(temps))
-    assert a == ([nivel] if nivel else [])
+    assert [n for n, _ in a] == ([nivel] if nivel else [])
+    assert all("NETA MTS-2011, Tabla 100.18" in msg for _, msg in a), "cada criterio dice de dónde sale"
 
 
-def test_itm_aislamiento_y_operacion(pg):
+def test_itm_contra_ambiente_y_sin_carga(pg):
     a = pg.evaluate("""() => { const M = MANT.modelo, m = M.mantenimiento('064');
-      m.itm.aislamiento.rTierra = 0.5; m.itm.operacion = 'NO'; m.itm.bornes = 'NO';
+      m.itm.temp = {R: 60, S: 60, T: 60}; m.itm.tempAmbiente = 15;
       return MANT.validaciones.validarMantenimiento(m, {}).filter(a => /^ITM/.test(a.mensaje)).map(a => [a.nivel, a.mensaje]); }""")
-    niveles = dict((msg.split(":")[1].strip().split(" ")[0], n) for n, msg in a)
-    assert niveles == {"aislamiento": "critico", "anote": "info", "no": "critico", "bornes": "aviso"}
+    assert ["critico", "ITM: 45 °C sobre el ambiente → discrepancia mayor: reparar de inmediato [NETA MTS-2011, Tabla 100.18]"] in a
+    assert any(n == "info" and "corriente de carga" in msg for n, msg in a)
+
+
+def test_itm_aislamiento_tabla_y_operacion(pg):
+    """Para 460 V: prueba a 1000 V cc y mínimo 100 MΩ (Tabla 100.1); menos de 1 MΩ crítico (S)."""
+    a = pg.evaluate("""() => { const M = MANT.modelo, m = M.mantenimiento('064');
+      m.equipo.voltajeNominal = 460;
+      m.itm.aislamiento.rTierra = 0.5; m.itm.aislamiento.sTierra = 60; m.itm.aislamiento.tTierra = 850;
+      m.itm.tensionPruebaV = 500; m.itm.operacion = 'NO'; m.itm.bornes = 'NO';
+      m.itm.torqueAplicadoNm = 20; m.itm.torqueFabricanteNm = 25;
+      return MANT.validaciones.validarMantenimiento(m, {}).filter(a => /^ITM/.test(a.mensaje)).map(a => [a.nivel, a.mensaje]); }""")
+    msgs = dict((m, n) for n, m in a)
+    assert msgs["ITM: aislamiento R – tierra = 0.5 MΩ (menos de 1 MΩ, criterio de la app (S))"] == "critico"
+    assert msgs["ITM: aislamiento S – tierra = 60 MΩ, menor al mínimo recomendado de 100 MΩ → investigar [NETA MTS-2011, Tabla 100.1]"] == "aviso"
+    assert not any("T – tierra" in m for m in msgs)
+    assert msgs["ITM: se probó a 500 V; para esta tensión la prueba mínima es 1000 V cc [NETA MTS-2011, Tabla 100.1]"] == "aviso"
+    assert msgs["ITM: torque aplicado 20 N·m, menor al del fabricante (25 N·m) [NETA MTS-2011, 7.6.1.1 · 3.1.2]"] == "aviso"
+    assert msgs["ITM: no operó en la prueba (apertura, cierre o disparo)"] == "critico"
+    assert msgs["ITM: bornes sin ajustar"] == "aviso"
+
+
+def test_banco_resistencia_interna_neta(pg):
+    a = pg.evaluate("""() => { const M = MANT.modelo, m = M.mantenimiento('064');
+      m.probador.resistenciaMOhm = 3.2; m.otrasBaterias.push(Object.assign(M.lecturaBateria(), {resistenciaMOhm: 7.9}));
+      return MANT.validaciones.validarMantenimiento(m, {}).map(a => a.mensaje).filter(t => /Resistencia interna/.test(t)); }""")
+    assert a == ["Resistencia interna del banco 3.2 / 7.9 mΩ: difieren 147 % (más de 25 % entre baterías iguales cargadas) "
+                 "[NETA MTS-2011, 7.18.1.3 · 3.2.7]"]
 
 
 def test_documentos_dicen_cambio_e_itm(pg):

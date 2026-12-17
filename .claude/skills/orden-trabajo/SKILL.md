@@ -63,8 +63,29 @@ Código: `clientes/campo/docs/app/index.html`, bloques `MANT.modelo`,
    y lo que entra) y la **prueba del ITM** (`m.itm`): In, ajuste, corriente de
    carga, temperatura de bornes R/S/T, aislamiento con megóhmetro (fase–tierra
    y entre fases, con su tensión de prueba), operación y bornes. Criterio
-   general, a validar con el procedimiento del cliente: ΔT entre fases ≥ 4 °C
-   aviso, > 15 °C crítico; aislamiento < 1 MΩ crítico; no operó → crítico.
+   citados de NETA MTS-2011 (texto leído de la copia del técnico, no del repo):
+   termografía Tabla 100.18 (entre fases 1–3 °C investigar, 4–15 °C reparar
+   cuando se pueda, > 15 °C de inmediato; contra ambiente 1–10 / 11–20 / 21–40 /
+   > 40 °C), aislamiento Tabla 100.1 según la tensión nominal (≤ 250 V: 500 V cc
+   y 25 MΩ; ≤ 1000 V: 1000 V cc y 100 MΩ), torque según fabricante (7.6.1.1).
+   < 1 MΩ crítico es criterio de la app (S). Cada aviso lleva su cita.
+8c. **Generador** (`m.generador`, NETA 7.22.1 · 3.2): aislamiento del devanado a
+   1 y 10 min (mínimo 5 MΩ bajo 1 kV; IP ≥ 1,0) y prueba funcional de las
+   paradas (baja presión, alta temperatura, sobrevelocidad, emergencia).
+8d. **Mecánica** (`m.mecanica`): vibración por punto contra la línea base
+   (+25 % aviso, umbral de la app (S); ISO 20816 sin texto a la vista),
+   muestra de aceite con código, fajas, válvulas y soportes.
+8e. **Seguridad eléctrica** (`m.petar`, `m.energiaCero`): si se midió
+   aislamiento, verificación de energía cero (instrumento probado antes y
+   después) y si aplica PETAR. Requisito de la app (S): el texto del
+   reglamento de seguridad minera y del estándar del cliente está pendiente.
+8f. **Falla codificada** (correctivo): modo, mecanismo y causa de ISO
+   14224:2016 (tablas B.6, B.2, B.3).
+8g. **Calidad**: no conformidades con causa, acción correctiva, responsable,
+   plazo y verificación de eficacia antes de cerrar; revisión y aprobación
+   con huella del contenido (si cambia después de aprobada, aviso). El pie
+   de cada documento lleva código, revisión y fecha del formato (Ajustes),
+   estado (BORRADOR / REVISADO / APROBADO) y fecha de emisión.
 9. **Correctivo**: falla, causa, acción y pruebas después de reparar. No se
    declara apto sin acción ni pruebas (aviso).
 10. Revisar los avisos (`MANT.validaciones.validarMantenimiento`). Avisan, no

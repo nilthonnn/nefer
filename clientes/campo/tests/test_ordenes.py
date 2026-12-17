@@ -155,7 +155,7 @@ def test_correctivo_apto_necesita_accion_y_pruebas(js):
     assert ("aviso", "correctivo.accion") in a
     assert ("aviso", "informe.operativo") in a
     m["correctivo"] = {"falla": "No arranca", "causa": "Relé de arranque", "accion": "Cambio de relé",
-                       "pruebas": "Arranque y 30 min en vacío"}
+                       "pruebas": "Arranque y 30 min en vacío", "modoFalla": "FTS"}
     m["aptitud"] = {"por": "Supervisor", "fecha": "hoy"}
     # Sólo queda el dato de las fotos obligatorias, que es otro asunto.
     assert [x for x in js(VALIDAR, [m, {}]) if x["campo"] != "fotos"] == []
