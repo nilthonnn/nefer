@@ -139,10 +139,15 @@ def test_aprobar_y_cambiar_despues_avisa(pg):
     assert m["revision"]["aprobadoFecha"] and m["revision"]["huella"]
     assert "Aprobada por Supervisor de prueba" in pg.inner_text("#m-o-cuerpo")
     assert "cambió después de aprobada" not in pg.inner_text("#m-o-alertas")
+    assert "Estado: APROBADO · " in pg.evaluate(
+        "() => MANT.documentos.contenido(MANT.ordenes.actual(), ['informe'])[0].pie")
     pg.fill("#m-o-ot-observaciones", "Se agregó una nota después")
     pg.dispatch_event("#m-o-ot-observaciones", "input")
     pg.dispatch_event("#m-o-ot-observaciones", "change")
     assert "La orden cambió después de aprobada por Supervisor de prueba" in pg.inner_text("#m-o-alertas")
+    assert "Estado: MODIFICADO TRAS APROBAR" in pg.evaluate(
+        "() => MANT.documentos.contenido(MANT.ordenes.actual(), ['informe'])[0].pie"), \
+        "el documento impreso no puede seguir diciendo APROBADO si la orden cambió"
 
 
 def test_no_conformidad_desde_la_falla_de_la_foto(pg):
