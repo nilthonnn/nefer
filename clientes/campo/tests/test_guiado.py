@@ -70,6 +70,13 @@ def test_seis_pasos_con_una_tarea_cada_uno(pw, servidor):
     pg.click(".g-nav .primary")
     assert _paso(pg) == "Cierre"
     assert pg.locator("[data-firmar]").count() >= 2 and pg.is_visible("[data-doc=todo]")
+    # El informe final sale también en Word y Excel desde el mismo paso.
+    assert pg.is_visible("[data-doc-formato=docx]") and pg.is_visible("[data-doc-formato=xlsx]")
+    with pg.expect_download() as d:
+        pg.click("[data-doc-formato=xlsx]")
+    assert d.value.suggested_filename.endswith(".xlsx")
+    for c in pg.locator("[data-doc-formato]").all():
+        assert c.bounding_box()["height"] >= 48, "botón de 48 px"
     pg.click("[data-accion=g-terminar]")
     pg.wait_for_selector("#m-ordenes:not([hidden])")
     nav.close()
