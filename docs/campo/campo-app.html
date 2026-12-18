@@ -6972,7 +6972,14 @@ MANT.ordenes = (function () {
   function pintarEvidencias() {
     var idxs = [];
     m.fotos.forEach(function (f, i) { if (f.casilla === TRABAJO) idxs.push(i); });
-    return '<p class="m-nota-sn">Una foto por trabajo de la OT: el antes y el después, con la operación y qué se hizo.</p>' +
+    return '<p class="m-sub">Operaciones de la OT</p>' +
+      '<p class="m-nota-sn">Lo que dice la OT impresa: cada evidencia se asigna a una de estas operaciones.</p>' +
+      m.ot.operaciones.map(function (op, i) {
+        return campos([["ot.operaciones." + i + ".descripcion", "Operación " + op.numero + (op.especialidad ? " · " + op.especialidad : "")]]);
+      }).join("") +
+      '<div class="m-sn"><button type="button" data-accion="agregar-operacion">+ Agregar operación</button></div>' +
+      '<p class="m-sub">Fotos de los trabajos</p>' +
+      '<p class="m-nota-sn">Una foto por trabajo de la OT: el antes y el después, con la operación y qué se hizo.</p>' +
       '<div class="m-casilla" data-casilla="' + TRABAJO + '">' + idxs.map(fichaFoto).join("") +
       '<div class="m-sn">' + entradaFoto(TRABAJO, idxs.length ? "+ Otra evidencia" : "Tomar o elegir foto del trabajo") + "</div></div>";
   }

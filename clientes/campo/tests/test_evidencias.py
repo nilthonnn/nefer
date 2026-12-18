@@ -128,3 +128,24 @@ def test_falla_descrita_en_la_foto_del_hallazgo_no_pide_nota(pg):
       m.fotos.push({casilla: 'c23', foto: 'f9', texto: 'El motor de arranque no gira'});
       m.estados.c23 = {estado: 'FALLA', nota: '', hora: ''};""")
     assert not [x for x in a if "sin describir" in x[1]]
+
+
+def test_operaciones_de_la_ot_en_el_paso_hallazgos(pg):
+    eq = dict(EQUIPOS["064"], horometro=500)
+    pg.evaluate("e => CAMPO.almacen.equipos.guardar(e)", eq)
+    pg.evaluate("() => MANT.ordenes.crear('064', 'PREVENTIVO', 'PM2_500', '4017309102')")
+    if pg.is_visible("#tab-mantenimiento"):
+        pg.click("#tab-mantenimiento")
+    pg.wait_for_selector("#m-orden:not([hidden])")
+    if not pg.evaluate("() => document.body.classList.contains('en-guia')"):
+        pg.click("[data-accion=g-modo]")
+    pg.click("[data-accion=g-paso][data-n='4']")
+    pg.fill("#m-o-ot-operaciones-1-descripcion", "Cambio de aceite y filtros")
+    pg.dispatch_event("#m-o-ot-operaciones-1-descripcion", "change")
+    assert pg.evaluate("() => MANT.ordenes.actual().ot.operaciones[1].descripcion") == "Cambio de aceite y filtros"
+    assert "Sin fotos de evidencia de los trabajos realizados" in pg.inner_text("#m-o-alertas")
+    assert "0020 · Cambio de aceite y filtros" in pg.locator("#m-o-g-evidencias").inner_text() or \
+        pg.locator("#m-o-g-evidencias #m-o-ot-operaciones-1-descripcion").input_value() == "Cambio de aceite y filtros"
+    pg.click("#m-o-g-evidencias [data-accion=agregar-operacion]")
+    assert pg.evaluate("() => MANT.ordenes.actual().ot.operaciones.length") == 3
+    assert pg.locator("#m-o-g-evidencias #m-o-ot-operaciones-2-descripcion").count() == 1, "sigue en el paso 5"
