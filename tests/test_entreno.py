@@ -282,12 +282,56 @@ def test_menu_ingles(pag):
     pag.click('#nav button[data-v="ingles"]')
     app = pag.inner_text("#app")
     assert "Inglés de conversación" in app and "ingeniería eléctrica y mecánica" in app
-    assert pag.locator("[data-e]").count() >= 5 and pag.locator("[data-h]").count() >= 15
-    pag.evaluate("window.dichas = []; Object.defineProperty(window, 'speechSynthesis', { configurable:true, value:{ cancel(){}, getVoices(){ return []; }, speak(u){ dichas.push([u.text, u.lang]); } } })")
-    pag.locator("details summary").first.click()
-    pag.locator("[data-h]").first.click()
-    assert pag.evaluate("dichas")[0][1] == "en-US"
-    pag.click('[data-a="inge"]')
-    assert pag.evaluate("E.sesion.cola.every(c => POR_ID[c.id].area === 'inge')")
-    texto = pag.evaluate("promptIngles(ESCENAS_ING[2])")
-    assert "✔ Better:" in texto and "transfer switch" in texto
+    niveles = pag.evaluate("NIVELES_ING.map(n => [n.id, n.escenas.length, n.tarjetas.length])")
+    assert [n[0] for n in niveles] == ["L1", "L2", "L3", "L4", "L5"]
+    assert all(e >= 1 and c >= 4 for _, e, c in niveles), niveles
+    # cada tarjeta trae registro de campo con acento marcado, registro ejecutivo y sentido en español
+    malas = pag.evaluate("NIVELES_ING.flatMap(n => n.tarjetas).filter(c => !/\\b[A-Z]{3,}\\b/.test(c.campo) || !c.ejec || !c.es).map(c => c.campo)")
+    assert not malas, malas
+    assert pag.locator("[data-e]").count() == pag.evaluate("ESCENAS_ING.length") >= 9
+    assert pag.locator("table.pares tr").count() >= 8
+
+
+def test_voz_lee_sin_marcas_de_prosodia(pag):
+    assert pag.evaluate("textoVoz('Breaker 52-F3 is OPEN, RACKED‿OUT, LOCKED‿and TAGGED.')") == "Breaker 52-F3 is open, racked out, locked and tagged."
+    assert pag.evaluate("textoVoz(\"What's the SCCR‿of this PANEL, in kA?\")") == "What's the SCCR of this panel, in kA?"
+    assert pag.evaluate("textoVoz('NEGATIVE. HOLD. Do NOT CLOSE 52-F3.')") == "Negative. Hold. Do not close 52-F3."
+    assert pag.evaluate("textoVoz('We NEED a TWO-HOUR SHUTDOWN‿on SUNDAY.')") == "We need a two-hour shutdown on Sunday."
+    pag.click('#nav button[data-v="ingles"]')
+    pag.evaluate("window.dichas = []; Object.defineProperty(window, 'speechSynthesis', { configurable:true, value:{ cancel(){}, getVoices(){ return []; }, speak(u){ dichas.push([u.text, u.lang, u.rate]); } } })")
+    pag.locator('details[data-nivel="L1"] summary').click()
+    pag.click('[data-h="0:0:l"]')
+    pag.click('[data-h="0:0:e"]')
+    dichas = pag.evaluate("dichas")
+    assert dichas[0][:2] == ["Open breaker 52-F3 on BUS A. Read back.", "en-US"] or dichas[0][0] == "Open breaker 52-F3 on bus A. Read back."
+    assert dichas[0][2] == pytest.approx(0.7) and dichas[1][0].startswith("Please open breaker 52-F3")
+
+
+def test_protocolo_del_simulador(pag):
+    texto = pag.evaluate("promptIngles(ESCENAS_ING.find(e => e.nivel === 'L3'))")
+    for clave in ["ENGLISH OPS SIMULATOR", "COMMS LOOP", "TELEMETRY & DIAGNOSTIC", "THREE-WAY CHECK", "SAFETY/SPEC HAZARD",
+                  "[NATIVE-LEVEL]", "Version A — Field/Radio", "Version B — Executive/Email", "Why (ES)",
+                  "[VERIFY IN STANDARD / DATASHEET / FIELD]", "fsrs_cards", "mastery_gate", "programar_repaso", "guardar_bitacora",
+                  "isolation/insulation", '"level":"L3"', 'area = "inge"']:
+        assert clave in texto, clave
+    assert 'area = "ingc"' in pag.evaluate("promptIngles(ESCENAS_ING.find(e => e.nivel === 'L5'))")
+
+
+def test_trampas_awg_y_kcmil(pag):
+    import math
+    vistos = set()
+    for s in range(1, 400):
+        i = pag.evaluate("(s) => instancia({ id:'g:unidades', seed:s })", s * 31)
+        if "AWG copper" in i["enun"]:
+            nom = i["enun"].split('"')[1].split()[0]
+            n = 1 - int(nom.split("/")[0]) if "/" in nom else int(nom)
+            d = 0.127 * 92 ** ((36 - n) / 39)
+            assert i["resp"] == pytest.approx(math.pi / 4 * d * d, rel=1e-9) and i["unidad"] == "mm²"
+            vistos.add("awg")
+        elif "kcmil" in i["enun"]:
+            k = int(i["enun"].split('"')[1].split()[0])
+            assert i["resp"] == pytest.approx(k * 0.506707, rel=1e-9)
+            vistos.add("kcmil")
+    assert vistos == {"awg", "kcmil"}
+    cuatro_ceros = pag.evaluate("(() => { for (let s = 1; s < 5000; s++) { const i = instancia({ id:'g:unidades', seed:s }); if (i.enun.includes('\"4/0 AWG')) return i.resp; } })()")
+    assert cuatro_ceros == pytest.approx(107.2, abs=0.1)

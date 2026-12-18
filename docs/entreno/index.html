@@ -76,6 +76,9 @@
   @media (max-width:520px) { nav.pie { justify-content:flex-start; overflow-x:auto; } nav.pie button { font-size:.74rem; padding:.45rem .35rem; } }
   nav.pie button.activo { color:var(--acento); background:var(--acento-suave); font-weight:700; }
   ul.lista { padding-left:1.1rem; margin:.3rem 0; }
+  ul.prosodia li { margin:.7rem 0; } .campo { font-size:1.05rem; letter-spacing:.01em; } .enlace { color:var(--acento); font-weight:700; }
+  details.nivel-ing { border-top:1px solid var(--regla); padding-top:.4rem; } table.pares { border-collapse:collapse; width:100%; } table.pares td { border-bottom:1px solid var(--regla); padding:.4rem; vertical-align:top; width:50%; }
+  .scroll { overflow-x:auto; }
   ul.lista li { margin:.25rem 0; }
   details { margin:.4rem 0; }
   summary { cursor:pointer; font-weight:600; }
@@ -246,7 +249,14 @@ const GEN = [
     return { enun:`Un PLC tiene filtro de entrada de ${tf} ms, ciclo de scan de ${tc} ms y retardo de salida de ${ts} ms. Con el criterio de peor caso t = t_filtro + 2·t_ciclo + t_salida, ¿cuál es el tiempo de respuesta máximo de entrada a salida?`,
       resp:t, unidad:"ms", pasos:["Peor caso: la entrada cambia justo después de leerse, así que se ve en el ciclo siguiente.", `t = ${tf} + 2 · ${tc} + ${ts} = ${t} ms`, "Si la función es de seguridad, el tiempo lo garantiza el sistema de seguridad certificado, no el PLC estándar."] }; } },
   { id:"unidades", area:"inge", titulo:"Datasheet en unidades inglesas", gen(r) {
-    const t = pick(r, ["hp","psi","degF","lbft","in"]);
+    const t = pick(r, ["hp","psi","degF","lbft","in","awg","kcmil"]);
+    if (t === "awg") { const g = pick(r,[14,12,10,8,6,4,2,1,0,-1,-2,-3]); const d = 0.127*Math.pow(92,(36-g)/39), A = Math.PI/4*d*d;
+      const nom = g > 0 ? String(g) : (1 - g) + "/0";
+      return { enun:`The cable schedule says "${nom} AWG copper". ¿Cuál es su sección en mm²? (definición AWG: d = 0,127 mm · 92^((36 − n)/39), con n = 0 para 1/0, −1 para 2/0, −2 para 3/0 y −3 para 4/0)`, resp:A, unidad:"mm²",
+        pasos:[`d = 0,127 · 92^((36 − ${g})/39) = ${f(d,3)} mm`, `A = π/4 · d² = ${f(A,2)} mm²`, "El AWG no coincide con las secciones IEC (por ejemplo, 4/0 AWG ≈ 107 mm², entre 95 y 120): no lo «redondees» sin verificar capacidad y terminales [VERIFICAR EN DATASHEET]."] }; }
+    if (t === "kcmil") { const k = pick(r,[250,300,350,400,500,600,750]); const A = k*0.506707;
+      return { enun:`The OEM drawing specifies "${k} kcmil" conductors. ¿Cuántos mm² son? (1 kcmil = 1000 circular mils = 0,506707 mm²)`, resp:A, unidad:"mm²",
+        pasos:["1 kcmil = 0,506707 mm²", `${k} · 0,506707 = ${f(A,1)} mm²`, "MCM es el nombre antiguo de kcmil."] }; }
     if (t === "hp") { const hp = pick(r,[5,7.5,10,15,20,25,30,40,50,60,75,100,125,150,200]); const kw = hp*0.7457;
       return { enun:`The motor nameplate reads "${f(hp,1)} HP, 460 V, 60 Hz". ¿Cuántos kW de potencia mecánica en el eje son?`, resp:kw, unidad:"kW",
         pasos:["1 hp = 0,7457 kW (horsepower mecánico)", `${f(hp,1)} · 0,7457 = ${f(kw,2)} kW`, "«HP» en placa NEMA es potencia de salida en el eje, no potencia eléctrica absorbida."] }; }
@@ -461,6 +471,21 @@ const GEN = [
    ok = índice de la respuesta correcta (las opciones se barajan).
    ============================================================ */
 const PREG = [
+  // ---- inglés de operaciones: radio, ambigüedad, pares críticos, contratos y OEM
+  { id:"op1", area:"inge", p:"Por radio: «Open breaker 52-F3 on Bus A». ¿Cuál es la lectura de vuelta correcta?", o:["Open breaker 52-F3 on Bus A, reading back.","Copy, opening it.","Okay, I'll open the feeder.","Roger."], ok:0, e:"Three-way communication: el receptor repite los parámetros exactos (equipo y barra); el emisor confirma «Correct, proceed» o «Negative, hold»." },
+  { id:"op2", area:"inge", p:"¿Qué reporte de estado es aceptable en una maniobra de alta energía?", o:["Breaker 52-M1 is open, racked out, locked and tagged, lock LO-117.","It's off now.","Everything is okay over here.","I turned off the thing."], ok:0, e:"Sin pronombres ni vaguedades: equipo, estado y número de candado. «It», «the thing» u «okay» son ambiguos en campo." },
+  { id:"op3", area:"inge", p:"«The ___ resistance of the motor winding is 2 GΩ.»", o:["insulation","isolation","isolating","insulator"], ok:0, e:"Insulation = el material aislante y su resistencia. Isolation = separar un circuito de sus fuentes." },
+  { id:"op4", area:"inge", p:"Se abrió el interruptor, pero los condensadores siguen cargados. El circuito está:", o:["Isolated, but not de-energized","De-energized","Grounded and bonded","Tripped"], ok:0, e:"De-energized exige que no haya conexión a fuentes ni energía almacenada, y que se verifique. Solo abrir el interruptor lo deja aislado (isolated)." },
+  { id:"op5", area:"inge", p:"Unir entre sí las masas metálicas para que queden al mismo potencial se llama:", o:["Bonding","Grounding","Insulating","Tripping"], ok:0, e:"Bonding = equipotencialidad entre partes. Grounding/earthing = conexión a tierra." },
+  { id:"op6", area:"inge", p:"Completa: «The system ___ voltage is 400 V; the breaker is ___ 690 V.»", o:["nominal / rated","rated / nominal","nominal / nominal","rated / rated"], ok:0, e:"Nominal designa el sistema; rated es lo que el equipo soporta por diseño." },
+  { id:"op7", area:"inge", p:"Completa: «The breaker ___ on ground fault; later the operator ___ it for maintenance.»", o:["tripped / opened","opened / tripped","tripped / tripped","fell / turned off"], ok:0, e:"Trip = apertura automática por protección. Open = apertura voluntaria por maniobra." },
+  { id:"op8", area:"inge", p:"En una especificación, «The contractor shall not energize the switchboard before the SAT» significa:", o:["Está prohibido energizar antes de la prueba de aceptación en sitio","Se recomienda no energizar","Puede energizar si lo justifica","Debe energizar antes de la prueba"], ok:0, e:"«Shall not» es prohibición absoluta; «should not» sería una recomendación." },
+  { id:"op9", area:"inge", p:"«Deviation request» es:", o:["Una solicitud formal para apartarse de un requisito, que el cliente debe aprobar antes de ejecutarla","Un reclamo de garantía","Una orden de cambio de precio","Un desvío de cables"], ok:0, e:"Distinto de NCR (non-conformance report), que registra algo ya hecho fuera de requisito." },
+  { id:"op10", area:"inge", p:"¿Qué apertura sigue el formato BLUF ante un gerente?", o:["Bottom line: the plant can run, but without backup until Sunday. I need a two-hour shutdown.","First, let me explain how the ATS works.","There were several issues during the week.","As you may know, transfer switches are complex."], ok:0, e:"BLUF: conclusión, riesgo y pedido en los primeros 15 segundos; el detalle va después." },
+  { id:"op11", area:"inge", p:"«Panel SCCR: 22 kA rms symmetrical at 480 V» significa:", o:["El tablero completo soporta hasta 22 kA de falla disponible a 480 V; no se instala donde la falla disponible sea mayor","Cada interruptor corta 22 kA","La corriente nominal es 22 kA","El tablero consume 22 kA"], ok:0, e:"SCCR es del conjunto; AIC es la capacidad de interrupción de cada dispositivo." },
+  { id:"op12", area:"inge", p:"En la placa de un motor NEMA, «FLA» y «LRA» son:", o:["Corriente a plena carga y corriente con rotor bloqueado","Factor de carga y factor de arranque","Corriente de fuga y de arco","Potencia y tensión"], ok:0, e:"La LRA sirve para el arranque, la caída de tensión y el ajuste instantáneo." },
+  { id:"op13", area:"inge", p:"«Subject to OEM confirmation» en un correo técnico sirve para:", o:["Dejar claro que el dato no es firme hasta que el fabricante lo confirme","Rechazar al fabricante","Aceptar sin condiciones","Pedir un descuento"], ok:0, e:"Redacción defensiva: no comprometes una cifra que depende de otro." },
+  { id:"op14", area:"ingc", p:"«Can you assist the meeting?» es un error típico. Lo correcto para «asistir a la reunión» es:", o:["Can you attend the meeting?","Can you assist to the meeting?","Can you help the meeting?","Can you go the meeting?"], ok:0, e:"Falso amigo: assist = ayudar; attend = asistir." },
   // ---- generación y sincronismo (ampliación)
   { id:"g16", area:"gen", p:"Un grupo pierde la excitación (falla del AVR o de la excitatriz) mientras opera en paralelo. Lo que ocurre es:", o:["Absorbe reactiva de la red, puede perder sincronismo y calentar el rotor; lo detecta la protección de pérdida de campo (ANSI 40)","Entrega más reactiva","Aumenta su frecuencia sin consecuencias","Nada, porque la red lo sostiene"], ok:0, e:"Sin campo la máquina se comporta como generador de inducción y toma reactiva del sistema. Los ajustes del 40 salen del estudio [VERIFICAR EN ESTUDIO]." },
   { id:"g17", area:"gen", p:"El AVR de un grupo aislado regula principalmente:", o:["La tensión en bornes, actuando sobre la corriente de campo","La frecuencia, actuando sobre el combustible","La potencia activa","La secuencia de fases"], ok:0, e:"Gobernador → velocidad y frecuencia (potencia activa). AVR → tensión (reactiva)." },
@@ -1078,64 +1103,128 @@ function pintarPractica() {
 }
 
 /* ============================================================
-   INGLÉS — conversación e inglés de ingeniería.
-   Frases para escuchar (voz del equipo, sin internet) y
-   conversaciones simuladas con el Tutor IA.
+   INGLÉS — simulador de operaciones en inglés (5 niveles).
+   Offline: ejercicios, pares críticos y tarjetas de prosodia
+   (voz del equipo). Con clave: simulaciones con el Tutor IA que
+   siguen el protocolo COMMS LOOP / TELEMETRY / THREE-WAY CHECK
+   y cierran con tarjetas FSRS y bitácora.
    ============================================================ */
-const FRASES_ING = [
-  { g:"Conversación: presentarte y saludar", f:[
-    ["Hi, I'm the electrical engineer in charge of maintenance.", "Hola, soy el ingeniero electricista a cargo del mantenimiento."],
-    ["Nice to meet you. How long have you been working here?", "Mucho gusto. ¿Cuánto tiempo llevas trabajando aquí?"],
-    ["Sorry, I didn't catch that. Could you say it again more slowly?", "Perdón, no lo entendí. ¿Puedes repetirlo más despacio?"],
-    ["Let me check and get back to you this afternoon.", "Déjame revisar y te respondo esta tarde."] ] },
-  { g:"Conversación: reuniones y llamadas", f:[
-    ["Could we schedule a call for tomorrow morning?", "¿Podemos programar una llamada para mañana en la mañana?"],
-    ["I agree, but I'm concerned about the lead time.", "Estoy de acuerdo, pero me preocupa el plazo de entrega."],
-    ["To sum up, we need the datasheet before Friday.", "En resumen, necesitamos la hoja técnica antes del viernes."],
-    ["Hold on a second, I'll share my screen.", "Espera un momento, voy a compartir mi pantalla."] ] },
-  { g:"Ingeniería eléctrica: en campo", f:[
-    ["The breaker tripped on overcurrent during motor start-up.", "El interruptor disparó por sobrecorriente en el arranque del motor."],
-    ["We measured 400 volts phase to phase and 231 volts phase to neutral.", "Medimos 400 V entre fases y 231 V fase-neutro."],
-    ["The insulation resistance is below the acceptance value.", "La resistencia de aislamiento está por debajo del valor de aceptación."],
-    ["Lock out and tag out all energy sources before starting work.", "Bloquea y etiqueta todas las fuentes de energía antes de empezar."],
-    ["The transfer switch did not transfer to the emergency source.", "El conmutador de transferencia no pasó a la fuente de emergencia."] ] },
-  { g:"Ingeniería mecánica: en campo", f:[
-    ["The pump bearing shows high vibration at one times running speed.", "El rodamiento de la bomba muestra vibración alta a 1× la velocidad de giro."],
-    ["Check the coupling alignment and look for soft foot.", "Revisa el alineamiento del acoplamiento y busca pata coja."],
-    ["Tighten the bolts to the specified torque in a cross pattern.", "Aprieta los pernos al par especificado en secuencia cruzada."],
-    ["The mechanical seal is leaking; we need a spare.", "El sello mecánico está goteando; necesitamos un repuesto."],
-    ["The hydraulic oil temperature is too high.", "La temperatura del aceite hidráulico está demasiado alta."] ] },
+// Tarjeta: campo = registro Field/Radio con acento en MAYÚSCULAS y enlace ‿; ejec = Executive/Email; es = sentido.
+const NIVELES_ING = [
+  { id:"L1", t:"Radio y LOTO", d:"Frases de 5–10 palabras, voz activa, sin pronombres ambiguos. Lectura de vuelta en tres pasos: orden, repetición exacta y confirmación.",
+    escenas:[
+      { t:"Orden de maniobra con lectura de vuelta", rol:"a control-room switching supervisor giving me switching orders by radio for a 4.16 kV feeder (equipment IDs such as 52-F3 and Bus A). Demand exact three-way communication: I must read back every parameter" },
+      { t:"Entrega de bloqueo y etiquetado en cambio de turno", rol:"the incoming shift supervisor receiving my lockout/tagout handover for a motor feeder. Challenge any vague status, missing lock number or unverified absence of voltage" } ],
+    tarjetas:[
+      { campo:"OPEN breaker 52-F3‿on BUS A. Read BACK.", ejec:"Please open breaker 52-F3 on Bus A and read back the switching step before proceeding.", es:"Abre el interruptor 52-F3 de la barra A. Repite la orden." },
+      { campo:"Breaker 52-F3 is OPEN, RACKED‿OUT, LOCKED‿and TAGGED.", ejec:"Breaker 52-F3 has been opened, racked out, locked and tagged. Verification of absence of voltage is pending.", es:"El 52-F3 está abierto, extraído, bloqueado y etiquetado." },
+      { campo:"TEST for ABSENCE‿of VOLTAGE at the LOAD TERMINALS.", ejec:"Before any work, absence of voltage will be verified at the load terminals with a tester checked on a known live source before and after the test.", es:"Verifica ausencia de tensión en los bornes de carga." },
+      { campo:"NEGATIVE. HOLD. Do NOT CLOSE 52-F3.", ejec:"Please hold all switching on 52-F3 until the permit holder confirms that the crew is clear.", es:"Negativo. Espera. No cierres el 52-F3." },
+      { campo:"CORRECT. PROCEED with STEP FOUR.", ejec:"Read-back confirmed. You may proceed with step four of the switching program.", es:"Correcto. Procede con el paso cuatro." } ] },
+  { id:"L2", t:"Normas y contratos", d:"«shall» obliga, «should» recomienda (justifica si no lo haces), «may» permite y «shall not» prohíbe. Redacción defensiva: desviaciones, no conformidades y alcance.",
+    escenas:[
+      { t:"Auditoría de cláusulas con un auditor del cliente", rol:"a client's quality auditor reviewing our installation against a specification that uses shall / should / may / shall not. Never quote real clause numbers or values: mark them [VERIFY IN STANDARD / DATASHEET / FIELD]" },
+      { t:"Negociación de alcance en un contrato EPC", rol:"the EPC contractor's project manager trying to add extra work without a change order (scope creep). I must defend the scope in precise contractual English" } ],
+    tarjetas:[
+      { campo:"That's a SHALL, not a SHOULD. It's MANDATORY.", ejec:"Please note that the clause uses «shall»; compliance is mandatory, and any departure requires an approved deviation request.", es:"Eso es obligatorio, no una recomendación." },
+      { campo:"That's OUT‿of SCOPE. RAISE a CHANGE ORDER.", ejec:"This activity is outside the contractual scope. We will proceed upon approval of a change order.", es:"Está fuera del alcance: emite una orden de cambio." },
+      { campo:"We'll SUBMIT a DEVIATION REQUEST.", ejec:"We hereby submit a deviation request for the cable sizing method, subject to OEM confirmation of the derating factors.", es:"Presentaremos una solicitud de desviación." },
+      { campo:"LOG an NCR. Don't ACCEPT‿it as‿IS.", ejec:"We have raised a non-conformance report; the item cannot be accepted as-is until the corrective action is verified.", es:"Registra una no conformidad; no lo aceptes tal cual." } ] },
+  { id:"L3", t:"Fabricante (OEM) y datasheets", d:"Llamadas urgentes con soporte extranjero, FAT/SAT y garantía. Trampas de unidades y ratings: AWG/kcmil, AIC/SCCR, FLA/LRA, hp, psi, lb·ft y °F.",
+    escenas:[
+      { t:"Reclamo de garantía: el inversor del BESS dispara en isla", rol:"a battery storage OEM support engineer who first blames our installation. I report overcurrent trips of the inverter in island mode and must request data precisely (fault current contribution, firmware, event logs)" },
+      { t:"FAT con el fabricante: lista de observaciones y unidades", rol:"an OEM engineer during a factory acceptance test of a 480 V switchboard. Use US units (AWG, kcmil, AIC, SCCR, FLA, ft-lb) and check that I convert them correctly" } ],
+    tarjetas:[
+      { campo:"What's the SCCR‿of this PANEL, in kA?", ejec:"Could you please confirm the panel SCCR in kA rms symmetrical at 480 V, and whether it is a series rating?", es:"¿Cuál es la corriente de cortocircuito admisible del tablero, en kA?" },
+      { campo:"The INVERTER TRIPS‿on OVERCURRENT in ISLAND MODE.", ejec:"We are experiencing inverter overcurrent trips during islanded operation. Please find attached the event log and the waveform captures.", es:"El inversor dispara por sobrecorriente en modo isla." },
+      { campo:"Is this UNIT GRID-FORMING or GRID-FOLLOWING?", ejec:"Please confirm whether the PCS is rated for grid-forming operation and state its fault current contribution and duration.", es:"¿El equipo es formador o seguidor de red?" },
+      { campo:"We NEED the DERATING CURVE for THREE THOUSAND FOUR HUNDRED METERS.", ejec:"Kindly provide the altitude and temperature derating curves applicable at 3,400 m above sea level and 35 °C ambient.", es:"Necesitamos la curva de derrateo para 3400 m." } ] },
+  { id:"L4", t:"Informe ejecutivo y análisis de falla", d:"BLUF: conclusión y riesgo en los primeros 15 segundos. Opciones A/B con costo frente a tiempo de parada. Causa raíz con los 5 porqués.",
+    escenas:[
+      { t:"Informe BLUF al gerente de planta tras una falla de transferencia", rol:"a non-technical plant manager with two minutes for me after the automatic transfer switch failed to transfer during an outage. Interrupt me if I do not give the bottom line first" },
+      { t:"Análisis de causa raíz (5 porqués) con el cliente", rol:"a demanding client representative in an incident post-mortem about a generator that failed to start. Push for root cause, evidence and corrective actions, not excuses" } ],
+    tarjetas:[
+      { campo:"BOTTOM LINE: the PLANT can RUN, but WITHOUT BACKUP.", ejec:"Bottom line: production can continue, but we currently have no backup power. The risk is a full outage if the utility fails. We recommend option A.", es:"En resumen: la planta opera, pero sin respaldo." },
+      { campo:"ROOT CAUSE: a LOOSE CONNECTION‿in the ATS CONTROL CIRCUIT.", ejec:"The root cause was a loose connection in the ATS control circuit. Corrective action: re-termination and torque verification of all control terminals.", es:"Causa raíz: una conexión floja en el circuito de control del ATS." },
+      { campo:"OPTION A costs LESS. OPTION B cuts DOWNTIME.", ejec:"Option A minimizes cost; option B minimizes downtime by four hours. Both options require one planned shutdown.", es:"La opción A cuesta menos; la B reduce la parada." },
+      { campo:"We NEED a TWO-HOUR SHUTDOWN‿on SUNDAY.", ejec:"We request a two-hour planned shutdown on Sunday to replace the failed component; without it, the risk of an unplanned outage remains.", es:"Necesitamos una parada de dos horas el domingo." } ] },
+  { id:"L5", t:"Shadowing y prosodia", d:"Escucha, repite encima de la voz y compara. Acento en MAYÚSCULAS, enlace con ‿. Primero lento, luego a velocidad normal. Funciona sin internet.",
+    escenas:[
+      { t:"Llamada de seguimiento con un colega extranjero", rol:"a friendly foreign colleague calling to follow up on a site visit; small talk, then a quick technical update. Focus the diagnostics on natural phrasing, word stress and register" } ],
+    tarjetas:[
+      { campo:"SORRY, I didn't CATCH that. Could you SAY‿it‿AGAIN?", ejec:"Apologies, I did not catch the last figure. Could you please repeat it?", es:"Perdón, no lo entendí. ¿Puedes repetirlo?" },
+      { campo:"LET me CHECK‿and GET BACK to you by NOON.", ejec:"Let me verify this with the team and get back to you by noon today.", es:"Déjame revisar y te respondo antes del mediodía." },
+      { campo:"I'm an ELECTRICAL ENGINEER in MAINTENANCE.", ejec:"I am the electrical engineer responsible for maintenance of the generation and storage systems.", es:"Soy ingeniero electricista de mantenimiento." },
+      { campo:"LET'S CALL‿it‿a DAY.", ejec:"Let us close here for today and continue tomorrow morning.", es:"Terminemos por hoy." } ] },
 ];
-const ESCENAS_ING = [
-  { t:"Charla informal con un colega extranjero", n:"conversación", p:"a friendly foreign colleague meeting me at the site canteen. Small talk about work, family, Peru and food" },
-  { t:"Entrevista de trabajo como ingeniero", n:"conversación", p:"an interviewer at an international mining company hiring an electrical maintenance engineer. Ask me typical interview questions one at a time" },
-  { t:"Llamada al soporte técnico de un fabricante", n:"ingeniería", p:"a technical support engineer from a generator and battery storage manufacturer. I am calling because the automatic transfer switch does not transfer to the backup source. Ask me for model, serial number, alarms and measurements" },
-  { t:"Reunión de arranque (kick-off) de un proyecto", n:"ingeniería", p:"a project manager in a kick-off meeting for the installation of a 480/400 V transformer and a transfer panel. Discuss scope, schedule, risks and safety" },
-  { t:"Reporte de turno a un supervisor", n:"ingeniería", p:"my shift supervisor. I must give a shift report about a pump with high vibration and a breaker that tripped. Ask follow-up questions" },
+// Pares que en campo no se pueden confundir.
+const PARES_ING = [
+  ["isolation", "aislamiento eléctrico de un circuito respecto de sus fuentes (seccionar)", "insulation", "material aislante (resistencia de aislamiento)"],
+  ["grounding / earthing", "conexión a tierra", "bonding", "unión equipotencial entre masas"],
+  ["nominal", "valor de designación del sistema (400 V nominal)", "rated", "valor que el equipo soporta por diseño (rated 690 V)"],
+  ["trip", "apertura automática por protección", "open", "apertura voluntaria por maniobra"],
+  ["isolated", "seccionado de la fuente", "de-energized", "sin tensión ni carga almacenada, verificado"],
+  ["shall", "obligatorio", "should", "recomendado (si no se cumple, se justifica)"],
+  ["FLA", "corriente a plena carga", "LRA", "corriente con rotor bloqueado (arranque)"],
+  ["AIC", "capacidad de interrupción del dispositivo", "SCCR", "corriente de cortocircuito admisible del conjunto"],
 ];
-function promptIngles(e) {
-  return `Let's practice spoken English. You are ${e.p}. Rules: (1) speak only in English, short turns of 1 to 3 sentences, and wait for my reply; ` +
-    `(2) after each of my answers, add one line starting with "✔ Better:" with a corrected, more natural version of what I said, and one line "Tip (español):" with a brief explanation in Spanish; ` +
-    `(3) adapt to an intermediate level and use real technical vocabulary when it fits; (4) after 8 turns, give me a short summary in Spanish of my most frequent mistakes and 5 useful phrases. Start now with your first line.`;
+const ESCENAS_ING = NIVELES_ING.flatMap(n => n.escenas.map(e => Object.assign({ nivel:n.id, nombreNivel:n.t }, e)));
+const ACRONIMOS_ING = /^(ATS|BESS|SCCR|OEM|NCR|LOTO|PCS|FAT|SAT|BLUF|RCA|AIC|FLA|LRA|AVR|HMI|PLC|ID|EPC|kA|A|B|I)$/;
+// Lo que lee la voz: sin «‿» y sin mayúsculas de acento (que leería letra por letra), conservando las siglas.
+function textoVoz(s) {
+  return String(s).replace(/‿/g, " ").replace(/[A-Za-z][A-Za-z'-]*/g, w => (w.length > 1 && w === w.toUpperCase() && !ACRONIMOS_ING.test(w.replace(/'.*$/, ""))) ? w.toLowerCase() : w)
+    .replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g, d => d[0].toUpperCase() + d.slice(1))
+    .replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 }
-function hablar(texto) {
+function promptIngles(e) {
+  return `ENGLISH OPS SIMULATOR — level ${e.nivel} (${e.nombreNivel}). Scenario: ${e.t}.
+You are ${e.rol}. Act as a Principal Systems Engineer and an applied-linguistics coach with safety-critical discipline (NFPA 70E / IEC / IEEE mindset).
+
+IRON RULES
+- I must produce English first. Never translate your in-character lines into Spanish; Spanish appears only in the "Why (ES)" line.
+- Never invent clauses, tolerances, ratings or values. If a figure depends on a manufacturer, edition or jurisdiction, write [VERIFY IN STANDARD / DATASHEET / FIELD]. Any number you compute goes through the calcular tool if you have it.
+- Safety-critical check: vague words ("fix it", "turn off the thing", "it's okay", "maybe", pronouns without an equipment ID) or confusing isolation/insulation, grounding/bonding, nominal/rated, trip/open, de-energized/isolated get status SAFETY/SPEC HAZARD and I must repeat the line corrected.
+- Cognitive load: at most 3–4 lines in role before I answer. No empty pleasantries.
+
+AFTER EACH OF MY TURNS, answer with exactly these three blocks:
+1) COMMS LOOP (EN): 1–3 lines in character. React to ambiguity as in real life ("Hold on—which feeder? Confirm the tag ID.").
+2) TELEMETRY & DIAGNOSTIC (max 5 lines):
+- Status: [CLEAR] | [AMBIGUOUS] | [SAFETY/SPEC HAZARD] | [NATIVE-LEVEL]
+- Gap: the exact fossilized error (collocation, false friend, preposition, tense, unit or register).
+- Version A — Field/Radio (EN): short, unambiguous; CAPITALIZE the stressed words and mark linking with ‿.
+- Version B — Executive/Email (EN): the same idea for management or the OEM.
+- Why (ES): one short technical sentence.
+3) THREE-WAY CHECK / NEXT PRESSURE (EN): one question or objection that forces new English (or the corrected repeat).
+
+CLOSING: after 5 of my turns (or when I write "close"), print this block filled in:
+{"scenario":"…","level":"${e.nivel}","metrics":{"clarity_score":0-10,"safety_ambiguities":n,"false_friends_caught":n,"unit_precision":"pass|fail"},"fsrs_cards":[{"type":"collocation|false_friend|modal_law|unit_trap|radio_phrase","prompt_en":"…","target_en":"…","why_es":"…","mastery_gate":"Decirlo en < 4 s sin dudar en contexto real","suggested_interval_days":1}],"tomorrow_drill":"…"}
+If you have the app tools, also call programar_repaso with up to 5 cards (concepto = target_en, area = "${e.nivel === "L5" ? "ingc" : "inge"}", calificacion 1–4 according to my real performance, criterio = why_es + mastery gate) and guardar_bitacora (tema = scenario and level, resumen = the metrics block, manana = tomorrow_drill).
+
+Start now with your first line in character.`;
+}
+function hablar(texto, lento) {
   if (!("speechSynthesis" in window)) { aviso("Este equipo no tiene voz para leer en inglés."); return; }
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = "en-US"; u.rate = 0.9;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(textoVoz(texto)); u.lang = "en-US"; u.rate = lento ? 0.7 : 0.95;
   const v = speechSynthesis.getVoices().find(x => /^en(-|_)/i.test(x.lang)); if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
+function marcarProsodia(s) { return esc(s).replace(/‿/g, '<span class="enlace">‿</span>').replace(/\b([A-Z][A-Z'-]+)\b/g, "<b>$1</b>"); }
 function pintarIngles() {
   const area = id => { const a = AREAS.find(x => x.id === id); return `<div class="fila entre" style="margin:.4rem 0"><span>${a.nombre} <span class="peq">· ${TODOS.filter(x => x.area === id).length} ítems · ${nivel(dominio(id))}</span></span><button data-a="${id}">Practicar</button></div>`; };
-  app.innerHTML = `<header><h1>Inglés</h1><p class="sub">Conversación e inglés de ingeniería eléctrica y mecánica. Diez minutos al día bastan si son todos los días.</p></header>
-  <section class="tarjeta"><h2>Ejercicios</h2>${area("ingc")}${area("inge")}
-    <p class="peq">Vocabulario, falsos amigos, gramática del trabajo, cómo leer una norma en inglés («shall», «should», «may») y conversión de unidades inglesas de datasheets.</p></section>
-  <section class="tarjeta"><h2>Conversar con el Tutor IA</h2><p class="peq">El tutor hace un papel, te habla en inglés y corrige cada respuesta tuya con una versión mejor y una explicación en español.</p>
-    ${ESCENAS_ING.map((e, i) => `<div class="fila entre" style="margin:.4rem 0"><span>${esc(e.t)} <span class="peq">· ${e.n}</span></span><button data-e="${i}">Conversar</button></div>`).join("")}</section>
-  <section class="tarjeta"><h2>Frases para escuchar y repetir</h2><p class="peq">Toca «Escuchar», repite en voz alta y compara. Usa la voz en inglés de tu equipo; no necesita internet.</p>
-    ${FRASES_ING.map((g, gi) => `<details><summary>${esc(g.g)}</summary><ul class="lista">${g.f.map((x, i) => `<li><strong>${esc(x[0])}</strong><br><span class="peq">${esc(x[1])}</span><br><button data-h="${gi}:${i}">Escuchar</button></li>`).join("")}</ul></details>`).join("")}</section>`;
+  const nivelHtml = (n, ni) => `<details class="nivel-ing" data-nivel="${n.id}"><summary>${n.id} · ${esc(n.t)}</summary><p class="peq">${esc(n.d)}</p>
+    ${n.escenas.map(e => `<div class="fila entre" style="margin:.4rem 0"><span>${esc(e.t)}</span><button class="prim" data-e="${ESCENAS_ING.findIndex(x => x.t === e.t)}">Simular</button></div>`).join("")}
+    <ul class="lista prosodia">${n.tarjetas.map((c, i) => `<li><span class="peq">Campo / radio</span><br><span class="campo">${marcarProsodia(c.campo)}</span>
+      <br><button class="mini" data-h="${ni}:${i}:c">Escuchar</button> <button class="mini" data-h="${ni}:${i}:l">Lento</button>
+      <br><span class="peq">Ejecutivo / correo</span><br>${esc(c.ejec)} <button class="mini" data-h="${ni}:${i}:e">Escuchar</button><br><span class="peq">${esc(c.es)}</span></li>`).join("")}</ul></details>`;
+  app.innerHTML = `<header><h1>Inglés</h1><p class="sub">Simulador de operaciones en inglés: radio y bloqueo, normas y contratos, fabricantes, informes ejecutivos y prosodia. Primero produces en inglés; la corrección llega después.</p></header>
+  <section class="tarjeta"><h2>Ejercicios (sin internet)</h2>${area("ingc")}${area("inge")}
+    <p class="peq">Lectura de vuelta, ambigüedades peligrosas, «shall / should / may», trampas de unidades (AWG, kcmil, AIC, psi, °F) y falsos amigos.</p></section>
+  <section class="tarjeta"><h2>Cinco niveles</h2><p class="peq">«Simular» abre el Tutor IA con el protocolo completo: respuesta en el rol, diagnóstico con estado (CLEAR, AMBIGUOUS, SAFETY/SPEC HAZARD, NATIVE-LEVEL), versión de campo y versión ejecutiva, y una pregunta que te obliga a seguir en inglés. Al cerrar programa tus tarjetas en FSRS. Sin clave, copia el protocolo para pegarlo en Claude.</p>
+    ${NIVELES_ING.map(nivelHtml).join("")}</section>
+  <section class="tarjeta"><h2>Pares que no se pueden confundir</h2><div class="scroll"><table class="pares"><tbody>${PARES_ING.map(p => `<tr><td><strong>${esc(p[0])}</strong><br><span class="peq">${esc(p[1])}</span></td><td><strong>${esc(p[2])}</strong><br><span class="peq">${esc(p[3])}</span></td></tr>`).join("")}</tbody></table></div></section>`;
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => iniciar("practica", b.dataset.a));
-  document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = ESCENAS_ING[+b.dataset.e]; preguntarIA(promptIngles(e), "▶ Inglés: " + e.t); });
-  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { const [g, i] = b.dataset.h.split(":").map(Number); hablar(FRASES_ING[g].f[i][0]); });
+  document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = ESCENAS_ING[+b.dataset.e]; preguntarIA(promptIngles(e), `▶ Inglés ${e.nivel}: ${e.t}`); });
+  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { const [n, i, m] = b.dataset.h.split(":"); const c = NIVELES_ING[+n].tarjetas[+i]; hablar(m === "e" ? c.ejec : c.campo, m === "l"); });
 }
 
 function pintarProgreso() {
