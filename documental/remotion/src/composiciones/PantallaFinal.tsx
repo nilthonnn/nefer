@@ -3,6 +3,7 @@
 // botón de suscripción a la derecha) y solo dibuja el llamado a la acción.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { FondoVivo } from "../FondoVivo";
 import { tema } from "../tema";
 
 export type PropsPantallaFinal = { duracionSegundos: number; mensaje: string; canal: string };
@@ -12,7 +13,8 @@ export const PantallaFinal: React.FC<PropsPantallaFinal> = ({ mensaje, canal }) 
   const op = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: "clamp" });
   const hueco = { width: 760, height: 428, border: `3px dashed ${tema.fondoSuave}`, borderRadius: 16 };
   return (
-    <AbsoluteFill style={{ background: tema.fondo, fontFamily: tema.fuente, opacity: op }}>
+    <AbsoluteFill style={{ fontFamily: tema.fuente, opacity: op }}>
+      <FondoVivo />
       <div style={{ textAlign: "center", marginTop: 110, color: tema.texto, fontSize: 70, fontWeight: 800 }}>
         {mensaje}
       </div>

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -25,6 +26,27 @@ COMPOSICIONES = {
     "comparativa": "Comparativa",
     "final": "PantallaFinal",
 }
+
+LARGO_FRASE = 110  # caracteres: ~3 líneas a 84 px en 1920 de ancho
+
+
+def frase_clave(narracion: str) -> tuple[str, list[str]]:
+    """La primera oración (recortada en una palabra) y las palabras a destacar.
+
+    Se destacan las cifras (lo que más retiene) y, si no hay, la palabra larga
+    más significativa. Como mucho dos: si todo resalta, nada resalta.
+    """
+    frase = re.split(r"(?<=[.!?…])\s+", narracion.strip(), maxsplit=1)[0].strip() or narracion.strip()
+    if len(frase) > LARGO_FRASE:
+        frase = frase[:LARGO_FRASE].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+    palabras = frase.split()
+    limpias = [re.sub(r"[^\w%]", "", p).lower() for p in palabras]
+    cifras = [l for l in limpias if any(c.isdigit() for c in l)]
+    if cifras:
+        return frase, cifras[:2]
+    largas = sorted((l for l in limpias if len(l) >= 7), key=len, reverse=True)
+    return frase, largas[:1]
+
 
 # Valores por defecto para que una escena con datos mínimos no rompa el render.
 _DEFECTOS = {
@@ -55,12 +77,21 @@ class VisualRemotion:
         if tipo == "final":
             props["mensaje"] = props["mensaje"] or self._cfg.canal.llamado_final
             props["canal"] = props["canal"] or self._cfg.canal.nombre
+        return self._renderizar(escena, COMPOSICIONES[tipo], props, duracion, destino)
+
+    def frase(self, escena: Escena, duracion: float, destino: Path) -> ClipEscena:
+        """Respaldo animado de una escena de stock sin material (composición «Frase»)."""
+        texto, destacar = frase_clave(escena.narracion)
+        props = {"duracionSegundos": round(duracion, 3), "frase": texto, "destacar": destacar, "antetitulo": ""}
+        return self._renderizar(escena, "Frase", props, duracion, destino)
+
+    def _renderizar(self, escena: Escena, composicion: str, props: dict, duracion: float, destino: Path) -> ClipEscena:
         ruta_props = destino.with_suffix(".props.json")
         ruta_props.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
         crudo = destino.with_suffix(".remotion.mp4")
 
         comando = [
-            "npx", "--no-install", "remotion", "render", "src/index.ts", COMPOSICIONES[tipo], str(crudo),
+            "npx", "--no-install", "remotion", "render", "src/index.ts", composicion, str(crudo),
             f"--props={ruta_props}", "--log=error", f"--concurrency={max(1, (os.cpu_count() or 2) // 2)}",
         ]
         if self._cfg.secretos.remotion_browser:
@@ -69,7 +100,7 @@ class VisualRemotion:
         def render() -> None:
             # El navegador headless a veces muere por memoria: eso sí merece reintento.
             try:
-                ejecutar(comando, f"remotion {COMPOSICIONES[tipo]}", timeout=1800, cwd=self._dir)
+                ejecutar(comando, f"remotion {composicion}", timeout=1800, cwd=self._dir)
             except ErrorRender as e:
                 raise ErrorVisualTransitorio(str(e)) from e
 
