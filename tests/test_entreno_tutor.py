@@ -210,3 +210,45 @@ def test_explicame_con_ia_va_al_tutor(pag):
     assert enun in pag.pedidos[0]["messages"][0]["content"]
     assert "Explícame este error" in pag.inner_text(".burbuja.yo")
     assert "Tu error fue de unidades" in pag.inner_text("#chat")
+
+
+def _fallar_calculo(pag, item="g:ikmin"):
+    pag.evaluate(f"E.sesion = {{ fecha:'2026-12-10', modo:'practica', area:null, cola:[{{ id:'{item}', seed:77 }}], i:0, ok:0, fallos:[] }}; ir('sesion')")
+    pag.fill("#valor", "1")
+    pag.click("#fcalc button")
+    return pag.evaluate("INST")
+
+
+def test_explicame_lleva_contexto_y_registra_bitacora(pag):
+    pag.respuestas.append((200, sse([inicio("m1"), *texto(0, "Confundiste la resistencia de ida con la de ida y vuelta."), *fin("end_turn")])))
+    inst = _fallar_calculo(pag)
+    pag.click("#ia")
+    _esperar_fin(pag)
+    contenido = pag.pedidos[0]["messages"][0]["content"]
+    assert inst["enun"] in contenido and "Cálculo verificado por la calculadora" in contenido
+    assert "ítem g:ikmin" in contenido and "Mi respuesta: 1 A" in contenido and "herramienta calcular" in contenido
+    assert pag.pedidos[0]["fallbacks"] == "default"
+    b = pag.evaluate("E.bitacora[E.bitacora.length - 1]")
+    assert b["origen"] == "explicame_ia" and b["cardId"] == "g:ikmin" and "ida y vuelta" in b["resumen"]
+    assert pag.evaluate("E.fsrs['fallo-g-ikmin'].prox") == "2026-12-11"
+    assert not pag.locator("#pendiente").count()
+    assert "sk-ant" not in pag.evaluate("JSON.stringify(E)")
+
+
+def test_explicame_con_api_caida_cae_al_respaldo_y_reintenta(pag):
+    pag.respuestas.append((500, json.dumps({"type": "error", "error": {"type": "api_error", "message": "caído"}})))
+    pag.respuestas.append((500, json.dumps({"type": "error", "error": {"type": "api_error", "message": "caído"}})))
+    pag.respuestas.append((500, json.dumps({"type": "error", "error": {"type": "api_error", "message": "caído"}})))
+    _fallar_calculo(pag, "g:strings")
+    pag.click("#ia")
+    pag.wait_for_selector("#pendiente", timeout=30000)
+    assert "La API no respondió" in pag.inner_text("#pendiente")
+    assert pag.evaluate("E.tutor.mensajes.length") == 0
+    assert "Explícame" not in pag.evaluate("JSON.stringify(E.bitacora)")
+    assert "Fallé este ejercicio" in pag.input_value("#msg")          # el borrador se conserva
+    pag.respuestas.append((200, sse([inicio("m2"), *texto(0, "Ahora sí: divisor de corriente."), *fin("end_turn")])))
+    pag.click("#preintentar")
+    _esperar_fin(pag)
+    assert "divisor de corriente" in pag.inner_text("#chat")
+    assert pag.evaluate("E.bitacora[E.bitacora.length - 1].origen") == "explicame_ia"
+    assert not pag.locator("#pendiente").count()

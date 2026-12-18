@@ -72,7 +72,8 @@
   nav.pie { position:fixed; left:0; right:0; bottom:0; background:var(--tarjeta); border-top:1px solid var(--regla);
             display:flex; justify-content:center; gap:.2rem; padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom)); z-index:5; }
   nav.pie button { border:none; background:none; font-size:.82rem; padding:.45rem .55rem; color:var(--tinta2); border-radius:8px; }
-  @media (max-width:400px) { nav.pie button { font-size:.74rem; padding:.45rem .35rem; } }
+  nav.pie button { white-space:nowrap; flex:0 0 auto; }
+  @media (max-width:520px) { nav.pie { justify-content:flex-start; overflow-x:auto; } nav.pie button { font-size:.74rem; padding:.45rem .35rem; } }
   nav.pie button.activo { color:var(--acento); background:var(--acento-suave); font-weight:700; }
   ul.lista { padding-left:1.1rem; margin:.3rem 0; }
   ul.lista li { margin:.25rem 0; }
@@ -124,6 +125,7 @@
   <button data-v="actualidad">Actualidad</button>
   <button data-v="practica">Práctica</button>
   <button data-v="tutor">Tutor IA</button>
+  <button data-v="ingles">Inglés</button>
   <button data-v="progreso">Progreso</button>
   <button data-v="proyectos">Proyectos</button>
 </nav>
@@ -148,6 +150,9 @@ const AREAS = [
   { id:"ctrl",   nombre:"Control, PLC e instrumentación" },
   { id:"ia",     nombre:"IA y herramientas digitales" },
   { id:"seg",    nombre:"Seguridad eléctrica (NFPA 70E)" },
+  { id:"bess",   nombre:"BESS y almacenamiento" },
+  { id:"ingc",   nombre:"Inglés de conversación" },
+  { id:"inge",   nombre:"Inglés de ingeniería eléctrica y mecánica" },
 ];
 const NOMBRE_AREA = Object.fromEntries(AREAS.map(a => [a.id, a.nombre]));
 
@@ -182,6 +187,81 @@ const STD_IN = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630
 const RHO_CU = 0.0175;
 
 const GEN = [
+  /* ---- Generación y sincronismo (ampliación) ---- */
+  { id:"kvargen", area:"gen", titulo:"Reactiva que entrega un grupo", gen(r) {
+    const P = entre(r,80,800,10), fp = pick(r,[0.8,0.85,0.9,0.95]); const Q = P*Math.tan(Math.acos(fp)), S = P/fp;
+    return { enun:`Un grupo entrega ${P} kW a una carga con factor de potencia ${f(fp)} inductivo. ¿Cuántos kvar entrega su alternador?`,
+      resp:Q, unidad:"kvar", pasos:["Q = P · tan(arccos fp)", `Q = ${P} · tan(arccos ${f(fp)}) = ${f(Q,1)} kvar`, `S = P / fp = ${f(S,1)} kVA: compárala con la potencia de placa y con la curva de capacidad del alternador [VERIFICAR EN DATASHEET].`] }; } },
+  { id:"derrht", area:"gen", titulo:"Derrateo combinado por altura y temperatura", gen(r) {
+    const Pn = pick(r,[200,250,300,400,500,640,800]), h = pick(r,[2500,3000,3400,3800,4300]), a = pick(r,[3,3.5,4]), T = pick(r,[30,35,40,45]), T0 = 25, b = pick(r,[1,1.5,2]);
+    const fh = 1 - a/100*(h-1000)/300, ft = 1 - b/100*(T-T0)/5, P = Pn*fh*ft;
+    return { enun:`Grupo de ${Pn} kW de placa. El fabricante da un derrateo de ${f(a,1)} % por cada 300 m sobre 1000 m y de ${f(b,1)} % por cada 5 °C sobre ${T0} °C, aplicados en forma multiplicativa. El sitio está a ${h} m s. n. m. con ${T} °C de ambiente. ¿Qué potencia disponible tiene?`,
+      resp:P, unidad:"kW", pasos:[`f_h = 1 − ${f(a,1)} % · (${h} − 1000)/300 = ${f(fh,3)}`, `f_T = 1 − ${f(b,1)} % · (${T} − ${T0})/5 = ${f(ft,3)}`, `P = ${Pn} · ${f(fh,3)} · ${f(ft,3)} = ${f(P,1)} kW`, "Los porcentajes y la forma de combinarlos los fija cada fabricante [VERIFICAR EN DATASHEET]."] }; } },
+  { id:"ttransf", area:"gen", titulo:"Tiempo sin energía en una transferencia abierta", gen(r) {
+    const td = pick(r,[1,2,3,5]), ta = pick(r,[3,5,7,10]), te = pick(r,[2,3,5]), tt = pick(r,[0.5,1,2]);
+    const t = td + ta + te + tt;
+    return { enun:`Al caer la red, el controlador confirma la falla en ${td} s, el grupo tarda ${ta} s en arrancar, ${te} s en estabilizar tensión y frecuencia, y la transferencia demora ${f(tt,1)} s. ¿Cuántos segundos queda la carga sin energía?`,
+      resp:t, unidad:"s", pasos:["t = t_confirmación + t_arranque + t_estabilización + t_transferencia", `t = ${td} + ${ta} + ${te} + ${f(tt,1)} = ${f(t,1)} s`, "Compáralo con lo que tolera la carga crítica y con el tiempo que exige la norma aplicable a sistemas de emergencia [VERIFICAR EN NORMA]."] }; } },
+  /* ---- Protecciones (ampliación) ---- */
+  { id:"ikmin", area:"prot", titulo:"Corriente mínima de falla en el extremo del circuito", gen(r) {
+    const U0 = 230, c = 0.95, Zs = pick(r,[0.05,0.1,0.15,0.2,0.3]), L = entre(r,30,200,10), S = pick(r,[4,6,10,16,25,35]), rho = 0.0225;
+    const Rl = 2*rho*L/S, Ik = c*U0/(Zs + Rl);
+    return { enun:`Circuito de ${L} m en cobre de ${S} mm², sistema TN de ${U0} V fase-neutro. La impedancia de lazo aguas arriba es ${f(Zs,2)} Ω. Con el criterio del proyecto c = ${f(c,2)} y ρ en caliente = ${f(rho,4)} Ω·mm²/m, despreciando reactancias, ¿cuál es la corriente mínima de falla fase-conductor de protección en el extremo (con el PE de la misma sección)?`,
+      resp:Ik, unidad:"A", pasos:["R_lazo del cable = 2 · ρ · L / S (fase + PE)", `R = 2 · ${f(rho,4)} · ${L} / ${S} = ${f(Rl,3)} Ω`, `I_k mín = c · U₀ / (Z_s + R) = ${f(c,2)} · ${U0} / (${f(Zs,2)} + ${f(Rl,3)}) = ${f(Ik,0)} A`, "El interruptor debe disparar en su zona instantánea con esta corriente: compárala con el umbral magnético de su curva [VERIFICAR EN CURVA DEL FABRICANTE]."] }; } },
+  { id:"ajuste51", area:"prot", titulo:"Ajuste de arranque de un relé 51 con margen dado", gen(r) {
+    const Ib = entre(r,80,600,10), m = pick(r,[1.2,1.25,1.3,1.5]), rtc = pick(r,[100,150,200,300,400,600,800].filter(x => x >= Ib)), sec = 5;
+    const Ip = m*Ib, Is = Ip*sec/rtc;
+    return { enun:`Un alimentador lleva ${Ib} A de corriente máxima de carga. El criterio del estudio fija el arranque del relé 51 en ${f(m,2)} veces esa corriente. El TC es ${rtc}/${sec} A. ¿Qué arranque ajustas en el relé, en amperios secundarios?`,
+      resp:Is, unidad:"A sec", pasos:[`I_arranque primaria = ${f(m,2)} · ${Ib} = ${f(Ip,1)} A`, `I_secundaria = ${f(Ip,1)} · ${sec} / ${rtc} = ${f(Is,3)} A`, "Verifica además que el arranque quede por debajo de la falla mínima del extremo, con el margen de sensibilidad del estudio."] }; } },
+  { id:"inrush", area:"prot", titulo:"Corriente de energización (inrush) de un transformador", gen(r) {
+    const S = pick(r,[160,250,400,630,1000,1600]), V = pick(r,[10000,13200,22900]), k = pick(r,[8,10,12]);
+    const In = S*1000/(R3*V), Ii = k*In;
+    return { enun:`Un transformador de ${S} kVA se energiza desde ${f(V/1000,1)} kV. El fabricante indica un pico de inrush de ${k} veces la corriente nominal durante unos 0,1 s. ¿Cuál es ese pico en el lado de MT?`,
+      resp:Ii, unidad:"A", pasos:["I_n = S / (√3 · V)", `I_n = ${S*1000} / (1,732 · ${V}) = ${f(In,2)} A`, `I_inrush = ${k} · ${f(In,2)} = ${f(Ii,1)} A`, "El instantáneo (50) o el fusible deben quedar por encima del punto (I_inrush; 0,1 s) para no disparar al energizar."] }; } },
+  /* ---- BESS ---- */
+  { id:"rtrip", area:"bess", titulo:"Energía de recarga con eficiencia de ida y vuelta", gen(r) {
+    const Ee = pick(r,[50,100,150,200,300,450]), eta = pick(r,[0.82,0.85,0.88,0.9]);
+    const Er = Ee/eta;
+    return { enun:`Un BESS entregó ${Ee} kWh en AC durante un corte. Su eficiencia de ida y vuelta (AC a AC, dato del fabricante) es ${f(eta*100,0)} %. ¿Cuánta energía tomará de la red para reponer lo entregado?`,
+      resp:Er, unidad:"kWh", pasos:["E_red = E_entregada / η_ida y vuelta", `E_red = ${Ee} / ${f(eta,2)} = ${f(Er,1)} kWh`, `Pérdidas = ${f(Er-Ee,1)} kWh, más el consumo de auxiliares (climatización, BMS) que no siempre entra en η [VERIFICAR EN DATASHEET].`] }; } },
+  { id:"strings", area:"bess", titulo:"Reparto de corriente entre dos strings en paralelo", gen(r) {
+    const I = pick(r,[100,150,200,250,300]), R1 = pick(r,[20,25,30,35]), R2 = pick(r,[20,25,30,35,40,45].filter(x => x !== R1));
+    const I1 = I*R2/(R1+R2);
+    return { enun:`Dos strings en paralelo con la misma tensión de circuito abierto entregan juntos ${I} A. Sus resistencias internas son R₁ = ${R1} mΩ y R₂ = ${R2} mΩ. ¿Cuánta corriente entrega el string 1?`,
+      resp:I1, unidad:"A", pasos:["Divisor de corriente: I₁ = I · R₂ / (R₁ + R₂)", `I₁ = ${I} · ${R2} / (${R1} + ${R2}) = ${f(I1,1)} A`, `I₂ = ${f(I-I1,1)} A. El string de menor resistencia trabaja más, se calienta más y envejece antes: el BMS debe vigilar el desbalance.`] }; } },
+  { id:"bessderat", area:"bess", titulo:"Derrateo térmico de la potencia de un BESS", gen(r) {
+    const Pn = pick(r,[100,125,250,500,1000]), T0 = pick(r,[35,40]), T = T0 + pick(r,[2,4,5,6,8,10]), k = pick(r,[1.5,2,2.5,3]);
+    const P = Pn*(1 - k/100*(T-T0));
+    return { enun:`Un BESS de ${Pn} kW reduce su potencia ${f(k,1)} % por cada °C sobre ${T0} °C (curva dada por el fabricante). Con ${T} °C en la sala, ¿qué potencia puede entregar?`,
+      resp:P, unidad:"kW", pasos:[`Reducción = ${f(k,1)} % · (${T} − ${T0}) = ${f(k*(T-T0),1)} %`, `P = ${Pn} · (1 − ${f(k*(T-T0)/100,3)}) = ${f(P,1)} kW`, "La curva real puede ser escalonada o depender del SOC [VERIFICAR EN DATASHEET]."] }; } },
+  /* ---- Control y PLC (ampliación) ---- */
+  { id:"escala010", area:"ctrl", titulo:"Escalado de una entrada analógica en cuentas del PLC", gen(r) {
+    const lo = pick(r,[0,0,4,10]), hi = lo + pick(r,[10,16,100,250,400]), N = 27648, raw = entre(r,1000,27000,100);
+    const v = lo + raw/N*(hi-lo);
+    return { enun:`Una entrada de 0–10 V se lee en el PLC como un entero de 0 a ${N} (rango nominal que da el fabricante del módulo). El transmisor está calibrado de ${lo} a ${hi} unidades de ingeniería. Si el PLC lee ${raw}, ¿cuál es el valor de proceso?`,
+      resp:v, unidad:"u. ing.", pasos:["valor = LO + raw / N · (HI − LO)", `valor = ${lo} + ${raw} / ${N} · (${hi} − ${lo}) = ${f(v,2)}`, "Para 4–20 mA es igual, pero el cero vivo hace que 0 mA no sea «0»: trátalo como falla de lazo."] }; } },
+  { id:"scanresp", area:"ctrl", titulo:"Tiempo de respuesta de peor caso de un PLC", gen(r) {
+    const tf = pick(r,[1,3,6,10,15]), tc = pick(r,[5,10,15,20,30,50]), ts = pick(r,[1,2,5,10]);
+    const t = tf + 2*tc + ts;
+    return { enun:`Un PLC tiene filtro de entrada de ${tf} ms, ciclo de scan de ${tc} ms y retardo de salida de ${ts} ms. Con el criterio de peor caso t = t_filtro + 2·t_ciclo + t_salida, ¿cuál es el tiempo de respuesta máximo de entrada a salida?`,
+      resp:t, unidad:"ms", pasos:["Peor caso: la entrada cambia justo después de leerse, así que se ve en el ciclo siguiente.", `t = ${tf} + 2 · ${tc} + ${ts} = ${t} ms`, "Si la función es de seguridad, el tiempo lo garantiza el sistema de seguridad certificado, no el PLC estándar."] }; } },
+  { id:"unidades", area:"inge", titulo:"Datasheet en unidades inglesas", gen(r) {
+    const t = pick(r, ["hp","psi","degF","lbft","in"]);
+    if (t === "hp") { const hp = pick(r,[5,7.5,10,15,20,25,30,40,50,60,75,100,125,150,200]); const kw = hp*0.7457;
+      return { enun:`The motor nameplate reads "${f(hp,1)} HP, 460 V, 60 Hz". ¿Cuántos kW de potencia mecánica en el eje son?`, resp:kw, unidad:"kW",
+        pasos:["1 hp = 0,7457 kW (horsepower mecánico)", `${f(hp,1)} · 0,7457 = ${f(kw,2)} kW`, "«HP» en placa NEMA es potencia de salida en el eje, no potencia eléctrica absorbida."] }; }
+    if (t === "psi") { const psi = pick(r,[30,40,45,60,75,90,100,150,200,300,500,1000,1500,3000]); const bar = psi*0.0689476;
+      return { enun:`The hydraulic unit manual says: "Set the relief valve to ${psi} psi". ¿A cuántos bar equivale?`, resp:bar, unidad:"bar",
+        pasos:["1 psi = 0,0689 bar (1 bar ≈ 14,5 psi)", `${psi} · 0,0689 = ${f(bar,2)} bar`, "«psig» es presión manométrica (gauge) y «psia» absoluta."] }; }
+    if (t === "degF") { const F = pick(r,[104,113,122,131,140,158,176,185,194,212,230,248]); const C = (F-32)*5/9;
+      return { enun:`The datasheet says: "Maximum ambient temperature: ${F} °F". ¿Cuántos °C son?`, resp:C, unidad:"°C",
+        pasos:["°C = (°F − 32) · 5/9", `(${F} − 32) · 5/9 = ${f(C,1)} °C`] }; }
+    if (t === "lbft") { const lb = pick(r,[10,15,20,25,30,35,40,50,65,80,100,120]); const nm = lb*1.35582;
+      return { enun:`The service manual says: "Tighten the terminal bolts to ${lb} lb·ft". ¿Qué par en N·m debes ajustar en el torquímetro?`, resp:nm, unidad:"N·m",
+        pasos:["1 lb·ft = 1,3558 N·m", `${lb} · 1,3558 = ${f(nm,1)} N·m`, "Ojo: «lb·in» (pulgada-libra) es 12 veces menor. Lee bien la unidad."] }; }
+    const pul = pick(r,[0.25,0.375,0.5,0.75,1,1.25,1.5,2,2.5,3,4]); const mm = pul*25.4;
+    return { enun:`The drawing specifies a ${f(pul,3)} in conduit (trade size aside, take it as an actual dimension). ¿Cuántos mm son?`, resp:mm, unidad:"mm",
+      pasos:["1 in = 25,4 mm (exacto)", `${f(pul,3)} · 25,4 = ${f(mm,2)} mm`, "En tuberías y conduits, el «trade size» es un nombre comercial, no el diámetro real: revisa la tabla del fabricante."] }; } },
   { id:"earco", area:"seg", titulo:"Energía incidente al bajar el tiempo de despeje", gen(r) {
     const E1 = pick(r,[6,8.5,12,18,24,32,45]), t1 = pick(r,[0.3,0.4,0.5,0.6,0.8,1.0]), t2 = pick(r,[0.05,0.08,0.1,0.15,0.2].filter(x => x < t1));
     const E2 = E1*t2/t1;
@@ -343,12 +423,12 @@ const GEN = [
     const Sarr = k*P/(0.93*0.86), dip = 100*Sarr*xd/(Sg + Sarr*xd);
     return { enun:`Un grupo de ${Sg} kVA (X'd = ${f(xd)} pu) arranca en directo un motor de ${P} kW (η = 0,93, fp = 0,86, I_arr = ${k}·I_n). Estima la caída transitoria de tensión en % con la aproximación ΔV = S_arr·X'd / (S_g + S_arr·X'd).`,
       resp:dip, unidad:"%", pasos:["S_arr = k · P / (η · fp)", `S_arr = ${k} · ${P} / (0,93 · 0,86) = ${f(Sarr,1)} kVA`, `ΔV = ${f(Sarr,1)} · ${f(xd)} / (${Sg} + ${f(Sarr,1)} · ${f(xd)}) = ${f(dip,1)} %`, "Es una estimación: el límite admisible y la respuesta real (regulador, motor) salen de la herramienta de dimensionamiento del fabricante. [VERIFICAR EN DATASHEET]"] }; } },
-  { id:"bessaut", area:"gen", titulo:"Autonomía de un BESS", gen(r) {
+  { id:"bessaut", area:"bess", titulo:"Autonomía de un BESS", gen(r) {
     const Eb = pick(r,[100,200,500,1000]), DoD = pick(r,[0.8,0.9,0.95]), eta = pick(r,[0.88,0.9,0.92]), P = pick(r,[50,100,200,250]);
     const t = Eb*DoD*eta/P;
     return { enun:`Un BESS de ${Eb} kWh nominales opera con profundidad de descarga de ${f(DoD*100,0)} % y eficiencia de descarga (batería + inversor) de ${f(eta*100,0)} %. ¿Cuántas horas sostiene una carga de ${P} kW?`,
       resp:t, unidad:"h", pasos:["t = E · DoD · η / P", `t = ${Eb} · ${f(DoD)} · ${f(eta)} / ${P} = ${f(t,2)} h`, "Verifica también que la potencia del inversor y la tasa C admisible soporten esa carga."] }; } },
-  { id:"crate", area:"gen", titulo:"Tasa C de un banco de baterías", gen(r) {
+  { id:"crate", area:"bess", titulo:"Tasa C de un banco de baterías", gen(r) {
     const Eb = pick(r,[200,500,1000,2000]), P = pick(r,[100,250,500,1000].filter(p => p <= Eb*2));
     const C = P/Eb;
     return { enun:`Un BESS de ${Eb} kWh descarga a ${P} kW constantes. ¿A qué tasa C trabaja?`,
@@ -381,6 +461,69 @@ const GEN = [
    ok = índice de la respuesta correcta (las opciones se barajan).
    ============================================================ */
 const PREG = [
+  // ---- generación y sincronismo (ampliación)
+  { id:"g16", area:"gen", p:"Un grupo pierde la excitación (falla del AVR o de la excitatriz) mientras opera en paralelo. Lo que ocurre es:", o:["Absorbe reactiva de la red, puede perder sincronismo y calentar el rotor; lo detecta la protección de pérdida de campo (ANSI 40)","Entrega más reactiva","Aumenta su frecuencia sin consecuencias","Nada, porque la red lo sostiene"], ok:0, e:"Sin campo la máquina se comporta como generador de inducción y toma reactiva del sistema. Los ajustes del 40 salen del estudio [VERIFICAR EN ESTUDIO]." },
+  { id:"g17", area:"gen", p:"El AVR de un grupo aislado regula principalmente:", o:["La tensión en bornes, actuando sobre la corriente de campo","La frecuencia, actuando sobre el combustible","La potencia activa","La secuencia de fases"], ok:0, e:"Gobernador → velocidad y frecuencia (potencia activa). AVR → tensión (reactiva)." },
+  { id:"g18", area:"gen", p:"Tras un escalón de carga grande, la frecuencia del grupo cae y se recupera lento, pero la tensión se mantiene. Revisas primero:", o:["El gobernador, el combustible y el turbo (la respuesta de velocidad)","El AVR","La secuencia de fases","El neutro"], ok:0, e:"La frecuencia depende del balance mecánico; la tensión del AVR." },
+  // ---- protecciones (ampliación)
+  { id:"p11", area:"prot", p:"Dos interruptores en serie son selectivos cuando:", o:["Ante una falla aguas abajo solo abre el más cercano a la falla, para toda la corriente de falla posible en ese punto","Tienen el mismo calibre","El de aguas arriba es más rápido","Ambos abren a la vez"], ok:0, e:"La selectividad se verifica con las curvas t–I hasta la Icc máxima del punto, o con las tablas de selectividad del fabricante." },
+  { id:"p12", area:"prot", p:"Un diferencial (RCD) dispara solo cuando hay carga, aunque el aislamiento sale bien. Una causa típica es:", o:["Un neutro unido a tierra aguas abajo del RCD (doble unión N-PE): parte del retorno se va por el PE","El RCD es demasiado grande","Falta el neutro","La tensión es alta"], ok:0, e:"Con una unión N-PE indebida el RCD ve desequilibrio proporcional a la carga. Se busca abriendo la unión, no cambiando el RCD." },
+  { id:"p13", area:"prot", p:"El ajuste instantáneo (50) de la protección de un transformador debe quedar:", o:["Por encima del inrush de energización y de la falla en el lado de baja vista desde alta","Por debajo de la corriente nominal","Igual a la corriente nominal","Sin relación con el inrush"], ok:0, e:"Así no dispara al energizar ni pierde selectividad con las protecciones de baja." },
+  { id:"p14", area:"prot", p:"Con un grupo electrógeno o un BESS como única fuente, la corriente de falla:", o:["Es mucho menor que con la red, y puede no alcanzar el disparo magnético de los interruptores","Es igual que con la red","Es siempre mayor","No existe"], ok:0, e:"Hay que verificar la sensibilidad con la fuente más débil, no solo la capacidad de ruptura con la más fuerte." },
+  // ---- BESS
+  { id:"bs1", area:"bess", p:"Un inversor de BESS «grid-forming» se diferencia de uno «grid-following» en que:", o:["Fija tensión y frecuencia por sí mismo y puede alimentar una carga en isla; el grid-following sigue una red existente","Solo carga baterías","No necesita BMS","Siempre es monofásico"], ok:0, e:"Para respaldo en isla (black start) se necesita capacidad grid-forming, que debe figurar en el datasheet [VERIFICAR EN DATASHEET]." },
+  { id:"bs2", area:"bess", p:"El BMS de un BESS:", o:["Vigila tensiones, temperaturas y SOC de celdas, equilibra y abre el contactor si algo sale de rango","Convierte DC en AC","Solo mide energía","Reemplaza a las protecciones de AC"], ok:0, e:"PCS = conversión; BMS = salud y seguridad de la batería; EMS = estrategia de carga y descarga." },
+  { id:"bs3", area:"bess", p:"SOC y SOH significan:", o:["Estado de carga (cuánta energía queda) y estado de salud (cuánta capacidad conserva frente a la nueva)","Lo mismo","Sobrecarga y sobretensión","Corriente de servicio y corriente de falla"], ok:0, e:"Un SOH de 80 % suele marcar el fin de vida contractual [VERIFICAR EN GARANTÍA]." },
+  { id:"bs4", area:"bess", p:"La fuga térmica (thermal runaway) de una celda de ion-litio:", o:["Es un calentamiento que se autoalimenta y puede propagarse a otras celdas; por eso hay detección de gases y diseño contra propagación","Es una descarga normal","Solo ocurre en baterías de plomo","Se corrige bajando la tensión de AC"], ok:0, e:"Los requisitos de instalación están en normas como NFPA 855 y en la evaluación del fabricante [VERIFICAR EN NORMA]." },
+  { id:"bs5", area:"bess", p:"Para limitar el envejecimiento, la estrategia de operación de un BESS suele:", o:["Evitar estar mucho tiempo con SOC muy alto o muy bajo y a alta temperatura","Mantenerlo siempre al 100 %","Descargarlo siempre al 0 %","Operarlo sin climatización"], ok:0, e:"La ventana de SOC y la temperatura recomendadas vienen en la garantía del fabricante [VERIFICAR EN DATASHEET]." },
+  { id:"bs6", area:"bess", p:"La tasa C de un BESS de 500 kWh que entrega 250 kW es:", o:["0,5 C","2 C","250 C","0,25 C"], ok:0, e:"C = P / E = 250 / 500 = 0,5 C: se descargaría en unas 2 h." },
+  { id:"bs7", area:"bess", p:"Un BESS dentro de un contenedor necesita climatización principalmente porque:", o:["La vida y la potencia disponible de las celdas dependen de la temperatura","El inversor no funciona de noche","Lo exige el medidor","Evita el ruido"], ok:0, e:"Muchos BESS reducen potencia fuera de su rango térmico (derrateo térmico)." },
+  // ---- control y PLC (ampliación)
+  { id:"n7", area:"ctrl", p:"El ciclo de scan de un PLC es, en orden:", o:["Leer entradas a la imagen, ejecutar el programa, escribir salidas y tareas de comunicación/diagnóstico","Escribir salidas, leer entradas y esperar","Ejecutar solo cuando cambia una entrada","Leer entradas cada minuto"], ok:0, e:"Por eso una entrada más corta que un ciclo puede perderse si no se usa una entrada rápida o una interrupción." },
+  { id:"n8", area:"ctrl", p:"Un sensor PNP alimentado a 24 V DC entrega a la entrada del PLC:", o:["+24 V cuando detecta (sourcing); la entrada del PLC debe ser sinking","0 V cuando detecta","Una señal de 4–20 mA","Una señal AC"], ok:0, e:"PNP = sourcing (entrega +), NPN = sinking (lleva a 0 V). La entrada debe ser del tipo complementario." },
+  { id:"n9", area:"ctrl", p:"Una marca o temporizador «retentivo» en un PLC:", o:["Conserva su valor tras un corte de energía o un paso a STOP","Se borra en cada ciclo","Solo funciona en FBD","Es una salida física"], ok:0, e:"Úsalo para contadores de horas o estados que no deben perderse; documenta qué pasa al rearrancar." },
+  { id:"n10", area:"ctrl", p:"LAD y FBD son:", o:["Lenguajes de IEC 61131-3: diagrama de contactos y diagrama de bloques funcionales","Dos protocolos de comunicación","Tipos de módulo analógico","Marcas de PLC"], ok:0, e:"IEC 61131-3 define LD, FBD, ST, SFC (e IL, ya obsoleto)." },
+  { id:"n11", area:"ctrl", p:"Un lazo PID oscila de forma sostenida alrededor de la consigna. Lo primero que pruebas es:", o:["Bajar la ganancia proporcional o aumentar el tiempo integral, y revisar la válvula (histéresis)","Subir la ganancia","Quitar la acción integral y subir la derivativa al máximo","Cambiar el PLC"], ok:0, e:"Antes de sintonizar, revisa que el actuador no tenga holgura o stiction: un PID no compensa una válvula pegada." },
+  { id:"n12", area:"ctrl", p:"Para reducir el ruido en una señal analógica que va junto a cables de potencia:", o:["Cable trenzado y blindado, separado de la potencia, con el blindaje a tierra en un solo extremo","Ponerla en la misma bandeja que los cables del variador","Usar cable sin blindaje más grueso","Aumentar la frecuencia del variador"], ok:0, e:"Separación, cruces a 90° y blindaje bien aterrado resuelven la mayoría de los casos." },
+  // ---- inglés general (para el trabajo) y técnico (eléctrico y mecánico)
+  { id:"e1", area:"ingc", p:"Completa: «I ___ in this plant since 2019.»", o:["have worked","work","am working","worked"], ok:0, e:"Con «since» o «for» y una acción que sigue hasta hoy se usa el present perfect: I have worked." },
+  { id:"e2", area:"ingc", p:"«The shutdown was put off until Monday» significa:", o:["La parada se postergó hasta el lunes","La parada se apagó el lunes","La parada se canceló","La parada empezó el lunes"], ok:0, e:"«Put off» = postergar, aplazar. «Call off» = cancelar." },
+  { id:"e3", area:"ingc", p:"«Please send me the report ___ Friday» (como plazo máximo):", o:["by","until","in","since"], ok:0, e:"«By Friday» = a más tardar el viernes. «Until Friday» = hasta el viernes (algo que dura)." },
+  { id:"e4", area:"ingc", p:"«Actually, the breaker was open» quiere decir:", o:["En realidad, el interruptor estaba abierto","Actualmente, el interruptor está abierto","Al final, el interruptor se abrió","Por suerte, el interruptor estaba abierto"], ok:0, e:"Falso amigo: «actually» = en realidad. «Actualmente» = currently / nowadays." },
+  { id:"e5", area:"ingc", p:"«Eventually the bearing failed» significa:", o:["Finalmente (con el tiempo) el rodamiento falló","Eventualmente (quizás) el rodamiento falle","El rodamiento falló de inmediato","El rodamiento nunca falló"], ok:0, e:"Falso amigo: «eventually» = al final, con el tiempo. «Eventual» en español se dice «possible» u «occasional»." },
+  { id:"e6", area:"ingc", p:"Completa: «If the relay trips, the generator ___.»", o:["will stop","stops would","stopped","would have stopped"], ok:0, e:"Condicional real (primer condicional): If + presente, will + verbo." },
+  { id:"e7", area:"ingc", p:"Completa en voz pasiva: «The new transformer ___ last week.»", o:["was installed","installed","has install","is installing"], ok:0, e:"Pasiva en pasado: was/were + participio. En informes técnicos la pasiva es muy común." },
+  { id:"e8", area:"ingc", p:"La forma más adecuada de pedir algo en un correo a un fabricante es:", o:["Could you please confirm the rated short-time current?","Give me the rated short-time current.","I want the rated short-time current now.","Tell me the current."], ok:0, e:"«Could you please…» es cortés y estándar en correos profesionales." },
+  { id:"e9", area:"ingc", p:"«Please find attached the test report» significa:", o:["Adjunto encontrará el protocolo de pruebas","Por favor busque el protocolo","El protocolo está pegado","Encuentre al responsable del protocolo"], ok:0, e:"Frase fija para adjuntar documentos. También: «Attached is…»." },
+  { id:"e10", area:"ingc", p:"Completa: «I look forward to ___ from you.»", o:["hearing","hear","heard","be hearing"], ok:0, e:"Después de «look forward to» va el verbo con -ing: «to» aquí es preposición." },
+  { id:"e11", area:"ingc", p:"«We had ___ failures this year than last year» (fallas se cuentan):", o:["fewer","less","lesser","little"], ok:0, e:"«Fewer» con sustantivos contables (failures); «less» con incontables (less energy)." },
+  { id:"e12", area:"ingc", p:"«A sensible decision» significa:", o:["Una decisión sensata","Una decisión sensible","Una decisión emocional","Una decisión sensorial"], ok:0, e:"Falso amigo: sensible = sensato. «Sensible» en español = sensitive (a sensitive relay = un relé sensible)." },
+  { id:"e13", area:"ingc", p:"Completa: «I ___ a mistake in the load schedule.»", o:["made","did","took","got"], ok:0, e:"Se dice «make a mistake». «Do» va con tareas: do the maintenance, do a test." },
+  { id:"e14", area:"ingc", p:"«What is the lead time for this breaker?» pregunta por:", o:["El tiempo de entrega","El tiempo de disparo","La vida útil","El tiempo de garantía"], ok:0, e:"«Lead time» = plazo de entrega desde la orden de compra." },
+  { id:"e15", area:"ingc", p:"Un colega extranjero te saluda: «How's it going?». Respondes:", o:["Pretty good, thanks. And you?","I am going to the plant.","Yes, it goes.","It is going at 60 Hz."], ok:0, e:"«How's it going?» = ¿cómo va todo? Es un saludo, no una pregunta literal sobre a dónde vas." },
+  { id:"e16", area:"ingc", p:"En una reunión no entendiste una cifra. Lo más natural es decir:", o:["Sorry, could you repeat that, please?","Repeat.","What?","I no understand."], ok:0, e:"También: «Sorry, I didn't catch that» o «Could you say that again more slowly?»." },
+  { id:"e17", area:"ingc", p:"Te preguntan «What do you do?». La respuesta correcta es:", o:["I'm an electrical engineer. I work in maintenance of gensets and power systems.","I do engineer.","I am doing a test now.","I do electrical."], ok:0, e:"«What do you do?» pregunta por tu profesión. «What are you doing?» pregunta qué haces ahora." },
+  { id:"e18", area:"ingc", p:"Por teléfono te dicen «Hold on a second, please». Significa:", o:["Espere un momento, por favor","Cuelgue, por favor","Sujete el cable","Llame en un segundo"], ok:0, e:"Hold on = espere. Hang up = colgar. Call back = devolver la llamada." },
+  { id:"e19", area:"ingc", p:"Al final de la jornada el jefe dice «Let's call it a day». Quiere decir:", o:["Terminemos por hoy","Llamemos mañana","Llamemos al cliente hoy","Hagamos un día más"], ok:0, e:"Expresión común en obra y oficina. «Let's wrap up» = cerremos el tema." },
+  { id:"e20", area:"ingc", p:"Quieres pedir que aclaren un término. Dices:", o:["What do you mean by «soft foot»?","Mean soft foot?","Explain me soft foot.","What means soft foot?"], ok:0, e:"«Explain me» y «What means» son errores típicos de hispanohablantes. Correcto: «Could you explain soft foot to me?» o «What does soft foot mean?»." },
+  { id:"it1", area:"inge", p:"«Nameplate» es:", o:["La placa de características del equipo","El nombre del proyecto","La placa base de montaje","La etiqueta del cable"], ok:0, e:"Nameplate data = datos de placa. «Rated» = nominal (rated voltage, rated current)." },
+  { id:"it2", area:"inge", p:"«The breaker tripped» significa:", o:["El interruptor disparó (se abrió por protección)","El interruptor se tropezó","El interruptor se cerró","El interruptor se quemó"], ok:0, e:"Trip = disparo por protección. «Nuisance trip» = disparo intempestivo sin falla real." },
+  { id:"it3", area:"inge", p:"«Ground» (inglés de EE. UU.) y «earth» (inglés británico, IEC) significan:", o:["Puesta a tierra, los dos","Tierra y suelo, respectivamente","Neutro y tierra","Masa y neutro"], ok:0, e:"Equipment grounding conductor (NEC) = protective earth conductor, PE (IEC)." },
+  { id:"it4", area:"inge", p:"«Single-line diagram» (o «one-line diagram») es:", o:["El diagrama unifilar","El diagrama de cableado","Un diagrama de una sola página","El diagrama de control"], ok:0, e:"Wiring diagram = diagrama de cableado (borneras, hilos). Schematic = esquema de control o funcional." },
+  { id:"it5", area:"inge", p:"«Switchgear» se refiere a:", o:["Celdas o tableros de maniobra y protección (normalmente de media tensión o de potencia)","Un interruptor de luz","Una caja de engranajes","Un variador de velocidad"], ok:0, e:"Switchgear = celdas; switchboard / panelboard = tableros de baja tensión (términos NEC)." },
+  { id:"it6", area:"inge", p:"En mecánica, «bearing» y «shaft» son:", o:["Rodamiento (o cojinete) y eje","Engranaje y polea","Eje y acoplamiento","Rodamiento y carcasa"], ok:0, e:"Gear = engranaje; pulley = polea; coupling = acoplamiento; housing = carcasa." },
+  { id:"it7", area:"inge", p:"«Gasket» y «seal» se traducen como:", o:["Empaquetadura (junta estática) y sello (normalmente sobre una pieza en movimiento)","Gasolina y sello","Válvula y sello","Filtro y tapa"], ok:0, e:"Mechanical seal = sello mecánico de bomba; O-ring = anillo tórico." },
+  { id:"it8", area:"inge", p:"En una norma IEC o IEEE, «shall», «should» y «may» indican:", o:["Requisito obligatorio, recomendación y permiso","Lo mismo los tres","Recomendación, obligación y prohibición","Futuro, condicional y posibilidad"], ok:0, e:"Clave para leer normas: «shall» = debe (obligatorio); «should» = se recomienda; «may» = se permite." },
+  { id:"it9", area:"inge", p:"«Wye» y «delta» son:", o:["Conexiones estrella y triángulo","Dos tipos de cable","Fase y neutro","Alta y baja tensión"], ok:0, e:"También «star» (británico) = wye. Star-delta starter = arrancador estrella-triángulo." },
+  { id:"it10", area:"inge", p:"«Commissioning» es:", o:["La puesta en servicio (pruebas y entrega para operar)","La comisión de ventas","La instalación mecánica","El desmontaje"], ok:0, e:"Pre-commissioning = pruebas en frío; start-up = arranque; handover = entrega." },
+  { id:"it11", area:"inge", p:"«Troubleshooting» significa:", o:["Diagnóstico y solución de fallas","Disparar una protección","Generar problemas","Prueba de rutina"], ok:0, e:"Root cause = causa raíz; failure mode = modo de falla." },
+  { id:"it12", area:"inge", p:"«Clearance» y «creepage distance» son:", o:["Distancia en aire y distancia de fuga sobre la superficie del aislante","Holgura mecánica y desgaste","Limpieza y corrosión","Despeje de falla y retardo"], ok:0, e:"En coordinación de aislamiento: clearance = por aire; creepage = por la superficie." },
+  { id:"it13", area:"inge", p:"«Spare parts» y «consumables» son:", o:["Repuestos y consumibles","Partes sobrantes y combustibles","Piezas rotas y residuos","Accesorios y herramientas"], ok:0, e:"Critical spares = repuestos críticos; lead time = plazo de entrega." },
+  { id:"it14", area:"inge", p:"«Standby rating» de un grupo electrógeno indica:", o:["Potencia para alimentar cargas de emergencia solo mientras falta la red","Potencia para operar en paralelo con la red de forma continua","Potencia sin carga","Potencia en espera sin funcionar"], ok:0, e:"Prime = carga variable sin límite de horas; continuous = carga constante. Los límites exactos los da el fabricante e ISO 8528-1 [VERIFICAR EN DATASHEET]." },
+  { id:"it15", area:"inge", p:"«Leakage current» e «insulation resistance» son:", o:["Corriente de fuga y resistencia de aislamiento","Corriente de arranque y resistencia de tierra","Fuga de aceite y aislamiento térmico","Corriente de falla y resistencia del devanado"], ok:0, e:"Insulation resistance test = prueba de megado; polarization index (PI) = índice de polarización." },
+  { id:"it16", area:"inge", p:"«Impeller» en una bomba es:", o:["El rodete o impulsor","La carcasa","El sello","La válvula de pie"], ok:0, e:"Casing = carcasa; suction = succión; discharge = descarga; cavitation = cavitación." },
+  { id:"it17", area:"inge", p:"«Feeder» y «busbar» son:", o:["Alimentador y barra","Fusible y barra","Alimentador y bornera","Transformador y barra"], ok:0, e:"Branch circuit = circuito derivado; main breaker = interruptor general." },
+  { id:"it18", area:"inge", p:"«Misalignment» en un acoplamiento motor-bomba produce típicamente:", o:["Vibración alta a 1× y 2× la velocidad de giro, y desgaste de rodamientos","Baja tensión","Sobrevelocidad","Menor corriente de vacío"], ok:0, e:"Alignment = alineamiento; soft foot = pata coja; laser alignment = alineamiento láser." },
   // ---- fundamentos
   { id:"f1", area:"fund", p:"En un sistema trifásico equilibrado conectado en estrella, la tensión de línea respecto a la de fase es:", o:["√3 veces mayor y desfasada 30°","Igual en módulo, desfasada 120°","3 veces mayor y en fase","√2 veces mayor"], ok:0, e:"V_L = √3 · V_F, con 30° de desfase. 380 V entre fases corresponden a 220 V fase-neutro." },
   { id:"f2", area:"fund", p:"Una carga con fp 0,8 inductivo. ¿Qué ocurre con la corriente respecto a la tensión?", o:["Atrasa unos 36,9°","Adelanta unos 36,9°","Atrasa 53,1°","Está en fase"], ok:0, e:"φ = arccos 0,8 = 36,87°. Inductivo: la corriente atrasa." },
@@ -488,6 +631,14 @@ const PREG = [
 ];
 
 const CASOS = [
+  { id:"k22", area:"bess", p:"Caso de campo: con la red caída, el BESS alimenta la planta en isla y ocurre un cortocircuito en un circuito derivado. El interruptor no dispara y el BESS se apaga por sobrecorriente. Lo más probable:", o:["La corriente de falla del inversor es limitada (cerca de su nominal) y no alcanza el disparo magnético; hay que revisar la sensibilidad en modo isla","El interruptor está sobredimensionado por error de compra","El BESS está descargado","Falta el neutro en la carga"], ok:0, e:"En isla con fuentes de inversor la falla puede ser de 1–2 veces la nominal. Se resuelve con protecciones más sensibles o un segundo grupo de ajustes [VERIFICAR CON EL FABRICANTE]." },
+  { id:"k23", area:"bess", p:"Caso de campo: el BMS reporta 40 mV de diferencia entre celdas de un mismo módulo al final de la descarga. Haces:", o:["Revisas el balanceo y las tendencias del BMS, y lo comparas con el límite del fabricante antes de seguir ciclando","Lo ignoras: es normal en cualquier caso","Cargas al 100 % varias veces seguidas","Abres el módulo en campo"], ok:0, e:"El límite de desbalance lo fija el fabricante [VERIFICAR EN MANUAL]. Abrir módulos sin procedimiento es peligroso." },
+  { id:"k24", area:"ctrl", p:"Caso de campo: un pulsador de parada se lee bien en el panel, pero a veces el PLC no reacciona a pulsos cortos de un sensor de velocidad. Lo más probable:", o:["El pulso dura menos que el ciclo de scan más el filtro de entrada: usa una entrada rápida, un contador de alta velocidad o una interrupción","El sensor está quemado","Falta el blindaje en el pulsador","El PLC necesita más memoria"], ok:0, e:"Peor caso ≈ t_filtro + 2·t_ciclo + t_salida. Mide la duración real del pulso." },
+  { id:"k25", area:"prot", p:"Caso de campo: tras ampliar un tablero, el diferencial general dispara solo en horas de carga alta. Lo primero que buscas:", o:["Una unión neutro-tierra nueva aguas abajo del diferencial","Un interruptor de mayor calibre","Un banco de condensadores","Cambiar el diferencial por uno de 300 mA"], ok:0, e:"La corriente que retorna por el PE crece con la carga: con un doble N-PE el diferencial dispara al subir la carga." },
+  { id:"k18", area:"inge", p:"Caso de campo: el manual del transformador dice «Do not operate the tap changer while the transformer is energized». ¿Qué significa?", o:["El conmutador de tomas solo se mueve con el transformador desenergizado","Se puede mover el conmutador con carga baja","El conmutador se opera automáticamente","No hay que tocar nunca el conmutador"], ok:0, e:"«Energized» = con tensión. Es un conmutador para operar sin tensión (de-energized tap changer), no un cambiador bajo carga (OLTC)." },
+  { id:"k19", area:"inge", p:"Caso de campo: la hoja técnica dice «Derate output by 1 % per 100 m above 1000 m». Si así fuera, ¿cuánto pierdes a 3400 m s. n. m.?", o:["24 %","34 %","3,4 %","10 %"], ok:0, e:"(3400 − 1000) / 100 · 1 % = 24 %. «Derate» = reducir la capacidad nominal. El porcentaje real es el de cada fabricante [VERIFICAR EN DATASHEET]." },
+  { id:"k20", area:"inge", p:"Caso de campo: el fabricante responde «The unit is out of warranty; a field service visit will be quoted separately». Significa:", o:["El equipo ya no tiene garantía y la visita técnica se cotizará aparte","La visita está incluida en la garantía","El equipo está fuera de servicio","La garantía vence la próxima semana"], ok:0, e:"Out of warranty = fuera de garantía; to quote = cotizar; quotation = cotización." },
+  { id:"k21", area:"inge", p:"Caso de campo: una etiqueta dice «WARNING: Hazardous voltage. Disconnect all power sources before servicing. More than one live circuit». ¿Qué haces?", o:["Identificas y bloqueas todas las fuentes, porque hay más de un circuito con tensión","Abres solo el interruptor principal","Trabajas con guantes sin cortar","Ignoras la etiqueta si el equipo está apagado"], ok:0, e:"«More than one live circuit» = hay más de una alimentación (por ejemplo, red y BESS). «Servicing» = mantenimiento." },
   { id:"k1", area:"gen", p:"Caso de campo: falla la red, el grupo arranca y alcanza su velocidad, pero el TTA no transfiere la carga. ¿Qué revisas primero?", o:["Que tensión y frecuencia del grupo estén dentro de la ventana de aceptación del controlador y los temporizadores de transferencia","Cambiar el interruptor de la red","Reemplazar las baterías","Cargar más combustible"], ok:0, e:"El controlador solo transfiere con el grupo dentro de su ventana de tensión/frecuencia y tras el tiempo de calentamiento. Luego: bobinas de cierre y enclavamientos." },
   { id:"k2", area:"prot", p:"Caso de campo: cada mañana dispara el interruptor del alimentador al arrancar un compresor grande. ¿Qué haces?", o:["Compruebas el ajuste magnético o de corto retardo frente a la corriente de arranque real y el método de arranque","Subes el calibre del interruptor sin más","Puenteas el interruptor","Cambias el conductor por uno más delgado"], ok:0, e:"Mide la corriente de arranque (pinza con captura de pico). Ajusta o cambia el arranque, sin dejar desprotegido el conductor." },
   { id:"k3", area:"prot", p:"Caso de campo: en una oficina con muchas computadoras, el diferencial de 30 mA dispara sin causa aparente. Lo más probable es:", o:["Suma de corrientes de fuga de las fuentes (filtros EMI); hay que repartir circuitos o usar un diferencial adecuado","Que el diferencial sobra y hay que quitarlo","Un cortocircuito franco","Sobrecarga del alimentador"], ok:0, e:"Mide la fuga con pinza de fuga. Nunca elimines el diferencial." },
@@ -524,6 +675,9 @@ const HABITOS = [
   "Haz un diagrama a mano alzada del recorrido de la corriente de falla a tierra en tu instalación.",
   "Mide algo hoy (tensión, corriente, temperatura) y compáralo con lo que esperabas calcular.",
   "Antes de abrir un tablero, lee su etiqueta de arco y pregúntate si de verdad no se puede desenergizar.",
+  "Inglés: lee en voz alta un párrafo del manual en inglés de un equipo que mantienes y anota 5 palabras nuevas.",
+  "Inglés: escribe en 3 líneas, en inglés, lo que hiciste hoy en el trabajo (shift report).",
+  "Inglés: pídele al Tutor IA una conversación de 5 minutos en inglés sobre una falla de campo y que te corrija.",
   "Sentirse inseguro no es falta de capacidad: es la señal de que te importa hacerlo bien. Practica y mide.",
 ];
 
@@ -540,6 +694,10 @@ const PROYECTOS = [
   { t:"Red de 4 barras en pandapower", d:"Modela una red simple (transformador, dos alimentadores, cargas) y corre flujo de potencia y cortocircuito.", c:["Modelo con datos reales o razonables","Tensiones en barras","Cargabilidad de líneas","Icc en cada barra","Comparación con un cálculo manual"] },
   { t:"Análisis de un recibo de electricidad", d:"Toma un recibo real con reactiva: energía, potencia, factor de potencia y propuesta de compensación con ahorro estimado.", c:["Lectura de cada concepto del recibo","fp calculado","kvar del banco","Ahorro y retorno estimados"] },
   { t:"Procedimiento de trabajo seguro según NFPA 70E", d:"Para un tablero real de tu trabajo: condición de trabajo eléctricamente segura, evaluación de riesgo de choque y arco, y permiso de trabajo energizado si se justifica.", c:["Fuentes de energía identificadas (incluye UPS, grupos y condensadores)","Pasos de bloqueo y etiquetado","Verificación de ausencia de tensión con prueba del detector","Límites de aproximación y EPP con su fuente [VERIFICAR EN NORMA]","Relación con el RESESATE y el estándar de la empresa"] },
+  { t:"Glosario técnico inglés-español de tus equipos", d:"Toma el manual en inglés de un equipo que mantienes (grupo, BESS, bomba o tablero) y arma tu glosario con los términos que te costaron.", c:["50 términos con traducción y contexto","Frases de advertencia (WARNING, CAUTION) traducidas","Unidades inglesas convertidas","Diferencias US/UK (ground/earth, wye/star)","Repaso semanal del glosario"] },
+  { t:"Correo técnico en inglés a un fabricante", d:"Redacta un correo real pidiendo datos que te faltan (por ejemplo, la corriente de falla de un inversor o el derrateo por altitud).", c:["Asunto claro con modelo y número de serie","Pregunta concreta con datos del sitio","Tono cortés (Could you please…)","Cierre profesional","Revisado por el Tutor IA o un colega"] },
+  { t:"BESS de respaldo con transferencia", d:"Para una carga crítica real: energía y potencia del BESS, autonomía, transformador si hace falta, transferencia y verificación de protecciones en isla.", c:["Cuadro de cargas críticas y perfil","Energía útil con DoD y eficiencia del datasheet","Potencia del PCS y tasa C","Unifilar con transferencia y unión N-PE","Sensibilidad de protecciones en isla","Lista de [VERIFICAR] para el fabricante"] },
+  { t:"Programa de PLC para una transferencia automática", d:"Lógica en LAD o FBD de una transferencia red-grupo con enclavamientos, retardos y alarmas, probada en simulador.", c:["Tabla de entradas y salidas","Enclavamiento por hardware documentado","Retardos de confirmación y retorno","Alarmas y registro de eventos","Prueba en simulador con fallas forzadas"] },
   { t:"Sistema fotovoltaico aislado", d:"Para una carga rural: consumo diario, paneles, baterías, controlador e inversor.", c:["Consumo diario justificado","HSP del lugar con fuente","Número de paneles","Capacidad de baterías","Selección de inversor y protecciones DC"] },
 ];
 
@@ -624,8 +782,15 @@ function armarSesion(fecha, modo, area) {
   const vence = baraja(base.filter(x => E.items[x.id] && E.items[x.id].prox <= fecha))
     .sort((a, b) => E.items[a.id].prox.localeCompare(E.items[b.id].prox) || E.items[a.id].caja - E.items[b.id].caja);
   vence.slice(0, Math.ceil(N * 0.6)).forEach(meter);
-  const orden = area ? [area] : [areaDeLaSemana(fecha), ...areasDebiles()];
+  const debiles = areasDebiles();
+  const orden = area ? [area] : [areaDeLaSemana(fecha), ...debiles];
   const rango = x => orden.indexOf(x.area) < 0 ? 99 : orden.indexOf(x.area);
+  // 1b. refuerzo: al menos 2 ítems de cada una de las 2 áreas más débiles (lo menos dominado primero)
+  if (!area) for (const a of debiles.slice(0, 2)) {
+    for (const x of baraja(base.filter(x => x.area === a && !usado.has(x.id))).sort((p, q) => ((E.items[p.id]||{}).caja||0) - ((E.items[q.id]||{}).caja||0))) {
+      if (cola.filter(c => POR_ID[c.id].area === a).length >= 2 || cola.length >= N) break; meter(x);
+    }
+  }
   // 2. al menos 3 cálculos (o un tercio de la sesión): lo nuevo y lo flojo primero, de las áreas prioritarias
   const nCalc = () => cola.filter(c => POR_ID[c.id].tipo === "calc").length;
   for (const x of baraja(base.filter(x => x.tipo === "calc" && !usado.has(x.id)))
@@ -665,17 +830,47 @@ function esCorrecta(inst, valor) {
 /* ============================================================
    TUTOR CON IA — prepara la consulta; la decisión es tuya.
    ============================================================ */
-function promptError(inst, tuya) {
-  const correcta = inst.tipo === "calc" ? `${f(inst.resp, 3)} ${inst.unidad}` : inst.opciones[inst.correcta];
-  const tu = inst.tipo === "calc" ? `${tuya} ${inst.unidad}` : inst.opciones[tuya];
-  const sol = inst.tipo === "calc" ? inst.pasos.join("\n") : inst.expl;
-  return `Soy ingeniero electricista colegiado en Perú y estoy entrenando todos los días para ganar seguridad en el ejercicio profesional. Fallé este ejercicio (${NOMBRE_AREA[inst.area]}):
+// Contexto completo de un ítem respondido: es lo que viaja al Tutor IA (o al portapapeles si no hay clave).
+function contextoItem(inst, valor, cardId) {
+  const calc = inst.tipo === "calc";
+  return { area:inst.area, tipo:inst.tipo, enunciado:inst.enun, cardId,
+    respuestaUsuario: calc ? `${valor} ${inst.unidad}` : inst.opciones[valor],
+    respuestaCorrecta: calc ? `${f(inst.resp, 3)} ${inst.unidad}` : inst.opciones[inst.correcta],
+    calculosVerificados: calc ? inst.pasos.slice() : [], explicacion: calc ? "" : (inst.expl || "") };
+}
+// Un fallo del cuaderno de errores: no guarda los pasos, así que el tutor debe rehacerlos con la calculadora.
+function contextoError(e) {
+  const x = POR_ID[e.id] || {};
+  return { area:x.area || "fund", tipo:x.tipo || "conc", enunciado:e.enun, cardId:e.id, respuestaUsuario:e.tuya, respuestaCorrecta:e.correcta,
+    calculosVerificados:[], explicacion: x.tipo && x.tipo !== "calc" ? x.ref.e : "" };
+}
+// Fuerza un repaso corto en FSRS (mañana) para el ítem fallado.
+function forzarRepasoCorto(ctx) {
+  if (!window.TUTOR || !TUTOR.fsrsRepasar) return null;
+  E.fsrs = E.fsrs || {};
+  const id = "fallo-" + String(ctx.cardId).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const t = E.fsrs[id] || (E.fsrs[id] = { id, concepto:ctx.enunciado.slice(0, 160), area:ctx.area, origen:"explicame_ia", cardId:ctx.cardId });
+  t.criterio = ("Resolverlo de nuevo y explicar por qué la respuesta correcta es: " + ctx.respuestaCorrecta).slice(0, 400);
+  TUTOR.fsrsRepasar(t, 1, hoy()); guardar(); return t;
+}
+function explicarConTutorIA(ctx) {
+  const texto = promptError(ctx), visible = "▶ Explícame este error: " + ctx.enunciado.slice(0, 90) + (ctx.enunciado.length > 90 ? "…" : "");
+  forzarRepasoCorto(ctx);
+  if (!window.TUTOR || !TUTOR.explicar || !window.pintarTutor) { abrirIA(texto); return Promise.resolve("respaldo"); }
+  ir("tutor");
+  return TUTOR.explicar(ctx, texto, visible);
+}
+function promptError(ctx) {
+  const sol = ctx.calculosVerificados.length
+    ? "Cálculo verificado por la calculadora de la app (no lo rehagas de memoria):\n" + ctx.calculosVerificados.join("\n")
+    : ctx.explicacion ? "Explicación de referencia:\n" + ctx.explicacion
+    : "No tengo los pasos guardados: si hace falta una cifra, calcúlala con la herramienta calcular y muestra la operación.";
+  return `Soy ingeniero electricista colegiado en Perú y estoy entrenando todos los días para ganar seguridad en el ejercicio profesional. Fallé este ejercicio (${NOMBRE_AREA[ctx.area] || ctx.area}, ${ctx.tipo === "calc" ? "cálculo" : ctx.tipo === "caso" ? "caso de campo" : "concepto"}, ítem ${ctx.cardId}):
 
-${inst.enun}
+${ctx.enunciado}
 
-Mi respuesta: ${tu}
-Respuesta correcta: ${correcta}
-Solución de referencia:
+Mi respuesta: ${ctx.respuestaUsuario}
+Respuesta correcta: ${ctx.respuestaCorrecta}
 ${sol}
 
 Por favor:
@@ -683,7 +878,8 @@ Por favor:
 2. Dime cuál es el error más probable que cometí.
 3. Cuéntame un caso real de campo donde este concepto importa.
 4. Dame 2 ejercicios parecidos, con la respuesta al final.
-Si mencionas normas (CNE, IEC, IEEE, NFPA), di qué sección revisar y recuérdame verificarla en el texto oficial vigente.`;
+Si mencionas normas (CNE, IEC, IEEE, NFPA), di qué sección revisar y recuérdame verificarla en el texto oficial vigente.
+Toda cifra nueva que des (incluidos tus ejercicios) debe salir de la herramienta calcular; si no tienes calculadora, muestra la operación completa para que yo la verifique.`;
 }
 function promptPlan() {
   const filas = AREAS.map(a => `- ${a.nombre}: dominio ${dominio(a.id)} %, precisión ${precision(a.id) ?? "sin datos"}${precision(a.id) === null ? "" : " %"}`).join("\n");
@@ -736,7 +932,7 @@ function pintar() {
   if (E.sesion && vista === "sesion") return pintarSesion();
   if (vista === "actualidad") return pintarActualidad();
   if (vista === "tutor") return window.pintarTutor ? window.pintarTutor() : (app.innerHTML = `<p>Cargando el tutor…</p>`);
-  ({ inicio:pintarInicio, practica:pintarPractica, progreso:pintarProgreso, proyectos:pintarProyectos, metodo:pintarMetodo, sesion:pintarInicio }[vista] || pintarInicio)();
+  ({ inicio:pintarInicio, practica:pintarPractica, ingles:pintarIngles, progreso:pintarProgreso, proyectos:pintarProyectos, metodo:pintarMetodo, sesion:pintarInicio }[vista] || pintarInicio)();
 }
 
 function barrasAreas() {
@@ -850,7 +1046,8 @@ function responder(valor) {
     <div class="fila" style="margin-top:.8rem"><button class="prim" id="sig">${S.i >= S.cola.length ? "Ver resumen" : "Siguiente"}</button>
     <button id="ia">Explícamelo con IA</button></div>`;
   $("#sig").onclick = () => pintarSesion();
-  $("#ia").onclick = () => preguntarIA(promptError(INST, valor), "▶ Explícame este error: " + INST.enun.slice(0, 90) + "…");
+  const ctx = contextoItem(INST, valor, c.id);
+  $("#ia").onclick = () => explicarConTutorIA(ctx);
   $("#sig").focus();
 }
 
@@ -874,9 +1071,71 @@ function pintarPractica() {
   <section class="tarjeta">${AREAS.map(a => `<div class="fila entre" style="margin:.4rem 0"><span>${a.nombre} <span class="peq">· ${TODOS.filter(x => x.area === a.id).length} ítems · ${nivel(dominio(a.id))}</span></span>
     <button data-a="${a.id}">Practicar</button></div>`).join("")}</section>
   <section class="tarjeta"><h2>Cuaderno de errores</h2>
-  ${E.errores.length ? `<ul class="lista">${E.errores.slice(-15).reverse().map(e => `<li><span class="peq">${e.fecha}</span> ${esc(e.enun.slice(0,150))}${e.enun.length > 150 ? "…" : ""}<br><span class="peq">Tú: ${esc(e.tuya)} · Correcto: ${esc(e.correcta)}</span></li>`).join("")}</ul>`
+  ${E.errores.length ? `<ul class="lista">${E.errores.slice(-15).reverse().map((e, k) => `<li><span class="peq">${e.fecha}</span> ${esc(e.enun.slice(0,150))}${e.enun.length > 150 ? "…" : ""}<br><span class="peq">Tú: ${esc(e.tuya)} · Correcto: ${esc(e.correcta)}</span> <button class="mini" data-err="${E.errores.length - 1 - k}">Explícamelo con IA</button></li>`).join("")}</ul>`
     : `<p class="peq">Todavía no hay errores. Aparecerán aquí para que veas tus patrones.</p>`}</section>`;
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => iniciar("practica", b.dataset.a));
+  document.querySelectorAll("[data-err]").forEach(b => b.onclick = () => explicarConTutorIA(contextoError(E.errores[+b.dataset.err])));
+}
+
+/* ============================================================
+   INGLÉS — conversación e inglés de ingeniería.
+   Frases para escuchar (voz del equipo, sin internet) y
+   conversaciones simuladas con el Tutor IA.
+   ============================================================ */
+const FRASES_ING = [
+  { g:"Conversación: presentarte y saludar", f:[
+    ["Hi, I'm the electrical engineer in charge of maintenance.", "Hola, soy el ingeniero electricista a cargo del mantenimiento."],
+    ["Nice to meet you. How long have you been working here?", "Mucho gusto. ¿Cuánto tiempo llevas trabajando aquí?"],
+    ["Sorry, I didn't catch that. Could you say it again more slowly?", "Perdón, no lo entendí. ¿Puedes repetirlo más despacio?"],
+    ["Let me check and get back to you this afternoon.", "Déjame revisar y te respondo esta tarde."] ] },
+  { g:"Conversación: reuniones y llamadas", f:[
+    ["Could we schedule a call for tomorrow morning?", "¿Podemos programar una llamada para mañana en la mañana?"],
+    ["I agree, but I'm concerned about the lead time.", "Estoy de acuerdo, pero me preocupa el plazo de entrega."],
+    ["To sum up, we need the datasheet before Friday.", "En resumen, necesitamos la hoja técnica antes del viernes."],
+    ["Hold on a second, I'll share my screen.", "Espera un momento, voy a compartir mi pantalla."] ] },
+  { g:"Ingeniería eléctrica: en campo", f:[
+    ["The breaker tripped on overcurrent during motor start-up.", "El interruptor disparó por sobrecorriente en el arranque del motor."],
+    ["We measured 400 volts phase to phase and 231 volts phase to neutral.", "Medimos 400 V entre fases y 231 V fase-neutro."],
+    ["The insulation resistance is below the acceptance value.", "La resistencia de aislamiento está por debajo del valor de aceptación."],
+    ["Lock out and tag out all energy sources before starting work.", "Bloquea y etiqueta todas las fuentes de energía antes de empezar."],
+    ["The transfer switch did not transfer to the emergency source.", "El conmutador de transferencia no pasó a la fuente de emergencia."] ] },
+  { g:"Ingeniería mecánica: en campo", f:[
+    ["The pump bearing shows high vibration at one times running speed.", "El rodamiento de la bomba muestra vibración alta a 1× la velocidad de giro."],
+    ["Check the coupling alignment and look for soft foot.", "Revisa el alineamiento del acoplamiento y busca pata coja."],
+    ["Tighten the bolts to the specified torque in a cross pattern.", "Aprieta los pernos al par especificado en secuencia cruzada."],
+    ["The mechanical seal is leaking; we need a spare.", "El sello mecánico está goteando; necesitamos un repuesto."],
+    ["The hydraulic oil temperature is too high.", "La temperatura del aceite hidráulico está demasiado alta."] ] },
+];
+const ESCENAS_ING = [
+  { t:"Charla informal con un colega extranjero", n:"conversación", p:"a friendly foreign colleague meeting me at the site canteen. Small talk about work, family, Peru and food" },
+  { t:"Entrevista de trabajo como ingeniero", n:"conversación", p:"an interviewer at an international mining company hiring an electrical maintenance engineer. Ask me typical interview questions one at a time" },
+  { t:"Llamada al soporte técnico de un fabricante", n:"ingeniería", p:"a technical support engineer from a generator and battery storage manufacturer. I am calling because the automatic transfer switch does not transfer to the backup source. Ask me for model, serial number, alarms and measurements" },
+  { t:"Reunión de arranque (kick-off) de un proyecto", n:"ingeniería", p:"a project manager in a kick-off meeting for the installation of a 480/400 V transformer and a transfer panel. Discuss scope, schedule, risks and safety" },
+  { t:"Reporte de turno a un supervisor", n:"ingeniería", p:"my shift supervisor. I must give a shift report about a pump with high vibration and a breaker that tripped. Ask follow-up questions" },
+];
+function promptIngles(e) {
+  return `Let's practice spoken English. You are ${e.p}. Rules: (1) speak only in English, short turns of 1 to 3 sentences, and wait for my reply; ` +
+    `(2) after each of my answers, add one line starting with "✔ Better:" with a corrected, more natural version of what I said, and one line "Tip (español):" with a brief explanation in Spanish; ` +
+    `(3) adapt to an intermediate level and use real technical vocabulary when it fits; (4) after 8 turns, give me a short summary in Spanish of my most frequent mistakes and 5 useful phrases. Start now with your first line.`;
+}
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) { aviso("Este equipo no tiene voz para leer en inglés."); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = "en-US"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(x => /^en(-|_)/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function pintarIngles() {
+  const area = id => { const a = AREAS.find(x => x.id === id); return `<div class="fila entre" style="margin:.4rem 0"><span>${a.nombre} <span class="peq">· ${TODOS.filter(x => x.area === id).length} ítems · ${nivel(dominio(id))}</span></span><button data-a="${id}">Practicar</button></div>`; };
+  app.innerHTML = `<header><h1>Inglés</h1><p class="sub">Conversación e inglés de ingeniería eléctrica y mecánica. Diez minutos al día bastan si son todos los días.</p></header>
+  <section class="tarjeta"><h2>Ejercicios</h2>${area("ingc")}${area("inge")}
+    <p class="peq">Vocabulario, falsos amigos, gramática del trabajo, cómo leer una norma en inglés («shall», «should», «may») y conversión de unidades inglesas de datasheets.</p></section>
+  <section class="tarjeta"><h2>Conversar con el Tutor IA</h2><p class="peq">El tutor hace un papel, te habla en inglés y corrige cada respuesta tuya con una versión mejor y una explicación en español.</p>
+    ${ESCENAS_ING.map((e, i) => `<div class="fila entre" style="margin:.4rem 0"><span>${esc(e.t)} <span class="peq">· ${e.n}</span></span><button data-e="${i}">Conversar</button></div>`).join("")}</section>
+  <section class="tarjeta"><h2>Frases para escuchar y repetir</h2><p class="peq">Toca «Escuchar», repite en voz alta y compara. Usa la voz en inglés de tu equipo; no necesita internet.</p>
+    ${FRASES_ING.map((g, gi) => `<details><summary>${esc(g.g)}</summary><ul class="lista">${g.f.map((x, i) => `<li><strong>${esc(x[0])}</strong><br><span class="peq">${esc(x[1])}</span><br><button data-h="${gi}:${i}">Escuchar</button></li>`).join("")}</ul></details>`).join("")}</section>`;
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => iniciar("practica", b.dataset.a));
+  document.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = ESCENAS_ING[+b.dataset.e]; preguntarIA(promptIngles(e), "▶ Inglés: " + e.t); });
+  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { const [g, i] = b.dataset.h.split(":").map(Number); hablar(FRASES_ING[g].f[i][0]); });
 }
 
 function pintarProgreso() {

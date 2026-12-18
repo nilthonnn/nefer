@@ -336,9 +336,10 @@ function fuentesDe(content) {
 }
 
 async function turno(texto, visible) {
-  if (OCUPADO) return; const A = sdk();
-  if (!A) { aviso("No se cargó el conector de IA. Abre la app desde la web."); return; }
-  if (!leerClave()) { aviso("Primero guarda tu clave de API."); return; }
+  if (OCUPADO) return null; const A = sdk();
+  if (!A) { aviso("No se cargó el conector de IA. Abre la app desde la web."); return null; }
+  if (!leerClave()) { aviso("Primero guarda tu clave de API."); return null; }
+  let resultado = null;
   OCUPADO = true;
   const T = tutor(), cfg = ajustesIA(), largoAntes = T.mensajes.length, burbujasAntes = T.burbujas.length;
   T.mensajes.push({ role:"user", content:texto });
@@ -383,6 +384,7 @@ async function turno(texto, visible) {
       pintarVivo(b);
     }
     if (!b.texto.trim()) b.texto = "_(sin texto)_";
+    resultado = b;
   } catch (err) {
     T.mensajes.length = largoAntes; T.burbujas.length = burbujasAntes;   // la conversación vuelve a quedar coherente
     T.borrador = texto;
@@ -390,6 +392,45 @@ async function turno(texto, visible) {
   } finally {
     OCUPADO = false; recortar(T); guardar(); pintarChat(false);
   }
+  return resultado;
+}
+
+/* ---------- «Explícamelo con IA»: del fallo al tutor, con respaldo sin clave ---------- */
+function respaldo(T, ctx, texto, estado) {
+  T.pendiente = { estado, texto, cardId:ctx.cardId, enunciado:ctx.enunciado.slice(0, 200) };
+  try { navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
+}
+async function explicar(ctx, texto, visible) {
+  const T = tutor(); T.contexto = ctx; T.pendiente = null;
+  if (!(sdk() && leerClave())) { respaldo(T, ctx, texto, "sin_clave"); guardar(); pintarTutor(); return "respaldo"; }
+  if (OCUPADO) { T.borrador = texto; aviso("El tutor está respondiendo: tu consulta quedó en el cuadro para enviarla después."); pintarChat(true); return "ocupado"; }
+  if (T.ajustes) { T.ajustes = false; pintarTutor(); }
+  const b = await turno(texto, visible);
+  if (!b) { respaldo(T, ctx, texto, "error"); T.borrador = texto; guardar(); pintarTutor(); return "respaldo"; }
+  E.bitacora = E.bitacora || [];
+  E.bitacora.push({ fecha:hoy(), tema:("Explícame: " + ctx.enunciado).slice(0, 200), resumen:b.texto.slice(0, 1500),
+    manana:"Repasar el ítem " + ctx.cardId + " (repaso corto en FSRS).", fuentes:(b.fuentes || []).slice(0, 10),
+    origen:"explicame_ia", cardId:ctx.cardId, area:ctx.area });
+  if (E.bitacora.length > 365) E.bitacora = E.bitacora.slice(-365);
+  guardar(); pintarTutor();
+  return "ok";
+}
+function tarjetaPendiente() {
+  const P = tutor().pendiente; if (!P) return "";
+  const motivo = P.estado === "sin_clave" ? "No hay clave de API en este equipo, así que no pude pedir la explicación aquí."
+    : "La API no respondió (sin conexión, clave inválida o servicio caído). Tu consulta no se perdió.";
+  const puede = !!(sdk() && leerClave());
+  return `<section class="tarjeta" id="pendiente"><h2>Explicación pendiente</h2><p>${esc(motivo)} La copié al portapapeles: pégala en Claude${puede ? " o reintenta aquí" : " o guarda tu clave y reintenta"}.</p>
+    <p class="peq">${esc(P.enunciado)}</p>
+    <div class="fila"><a class="boton" id="pabrir" href="https://claude.ai/new?q=${encodeURIComponent(P.texto)}" target="_blank" rel="noopener noreferrer">Abrir en claude.ai</a>
+    <button id="pcopiar">Copiar de nuevo</button>${puede ? `<button class="prim" id="preintentar">Reintentar con el tutor</button>` : ""}<button id="pdescartar">Descartar</button></div></section>`;
+}
+function conectarPendiente() {
+  const T = tutor(); if (!T.pendiente) return;
+  const c = document.getElementById("pcopiar"); if (c) c.onclick = () => { try { navigator.clipboard.writeText(T.pendiente.texto).then(() => aviso("Consulta copiada."), () => aviso("No se pudo copiar.")); } catch (e) {} };
+  const d = document.getElementById("pdescartar"); if (d) d.onclick = () => { T.pendiente = null; guardar(); pintarTutor(); };
+  const r = document.getElementById("preintentar"); if (r) r.onclick = () => { const P = T.pendiente; if (!P || OCUPADO) return; const ctx = T.contexto || { cardId:P.cardId, enunciado:P.enunciado, area:"fund" };
+    explicar(ctx, P.texto, "▶ Explícame este error: " + P.enunciado.slice(0, 90)); };
 }
 function mensajeError(e) {
   const A = sdk();
@@ -456,6 +497,7 @@ function pintarTutor() {
   if (!sdk()) { app.innerHTML = `<header><h1>Tutor IA</h1></header><section class="tarjeta"><p>El conector de IA no se cargó. Abre la app desde su dirección web (no desde un archivo suelto) y con internet.</p></section>`; return; }
   if (!clave || T.ajustes) {
     app.innerHTML = `<header><h1>Tutor IA</h1><p class="sub">Un agente que conduce tu sesión diaria, busca artículos actuales en Internet, verifica cada número con una calculadora y programa tus repasos con FSRS.</p></header>
+    ${tarjetaPendiente()}
     <section class="tarjeta"><h2>Conectar con Claude</h2>
       <ol class="lista"><li>Crea una clave en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">console.anthropic.com</a> → API Keys. La API se factura aparte de un plan de claude.ai.</li>
       <li>Pégala aquí. Se guarda <strong>solo en este equipo</strong> y no va en el respaldo exportado.</li></ol>
@@ -470,9 +512,11 @@ function pintarTutor() {
     $("#modelo").onchange = e => { cfg.modelo = e.target.value; guardar(); };
     $("#esfuerzo").onchange = e => { cfg.esfuerzo = e.target.value; guardar(); };
     $("#copiar").onclick = () => abrirIA(SISTEMA + "\n\n" + mensajeSesion("", SUBAREAS[0], 45));
+    conectarPendiente();
     return;
   }
   app.innerHTML = `<header class="fila entre"><h1>Tutor IA</h1><span class="fila"><button id="nueva">Nueva conversación</button><button id="ajustes">Ajustes</button></span></header>
+  ${tarjetaPendiente()}
   <section class="tarjeta" id="arranque"><details ${T.burbujas.length ? "" : "open"}><summary>${T.burbujas.length ? "Empezar otra sesión" : "Empezar"}</summary>
     <div class="fila" style="margin-top:.5rem"><input type="text" id="tema" placeholder="Tema (vacío = según tus brechas)" style="flex:1;min-width:12rem">
       <select id="sub">${SUBAREAS.map(s => `<option>${esc(s)}</option>`).join("")}</select>
@@ -487,7 +531,7 @@ function pintarTutor() {
     <p class="peq">Atajos: <button type="button" class="mini" data-txt="pista">pista</button> <button type="button" class="mini" data-txt="Corrígeme y sigue con el siguiente drill.">siguiente drill</button>
       <button type="button" class="mini" data-txt="Cierra la sesión: radar IA, programar_repaso y bitácora.">cerrar sesión</button></p></section>
   ${(E.bitacora || []).length ? `<section class="tarjeta"><h2>Bitácora</h2>${E.bitacora.slice(-5).reverse().map(x => `<details><summary>${esc(x.fecha)} · ${esc(x.tema)}</summary>${md(x.resumen)}<p class="peq">Mañana: ${esc(x.manana)}</p>${(x.fuentes || []).length ? `<ul class="lista">${x.fuentes.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.titulo)}</a></li>`).join("")}</ul>` : ""}</details>`).join("")}</section>` : ""}`;
-  pintarChat(OCUPADO);
+  pintarChat(OCUPADO); conectarPendiente();
   $("#ajustes").onclick = () => { T.ajustes = true; pintarTutor(); };
   $("#nueva").onclick = () => { if (OCUPADO) return; T.mensajes = []; T.burbujas = []; T.container = null; guardar(); pintarChat(false); };
   document.querySelectorAll("[data-arranque]").forEach(x => x.onclick = () => {
@@ -503,6 +547,6 @@ function pintarTutor() {
   $("#msg").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#fmsg").requestSubmit(); };
 }
 
-window.TUTOR = { listo:() => !!(sdk() && leerClave()), calcularExpresion, fsrsRepasar, fsrsIntervalo, tarjetasPendientes, validar, ejecutar, md, turno, mensajeRadar, SISTEMA, HERRAMIENTAS };
+window.TUTOR = { listo:() => !!(sdk() && leerClave()), explicar, calcularExpresion, fsrsRepasar, fsrsIntervalo, tarjetasPendientes, validar, ejecutar, md, turno, mensajeRadar, SISTEMA, HERRAMIENTAS };
 window.pintarTutor = pintarTutor;
 if (typeof vista !== "undefined" && vista === "tutor") pintarTutor();

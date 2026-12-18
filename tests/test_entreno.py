@@ -57,6 +57,12 @@ def test_los_generadores_dan_respuestas_validas(pag):
     assert not malos, malos
 
 
+def test_ids_unicos_en_todo_el_banco(pag):
+    """Un id repetido hace que una pregunta pise a otra en POR_ID y en el progreso guardado."""
+    assert pag.evaluate("TODOS.length") == pag.evaluate("new Set(TODOS.map(x => x.id)).size")
+    assert pag.evaluate("Object.keys(POR_ID).length") == pag.evaluate("TODOS.length")
+
+
 def test_las_preguntas_estan_bien_armadas(pag):
     malas = pag.evaluate("""TODOS.filter(x => x.tipo !== 'calc')
       .filter(x => x.ref.o.length < 3 || !(x.ref.ok in x.ref.o) || !x.ref.e || new Set(x.ref.o).size !== x.ref.o.length)
@@ -139,6 +145,149 @@ def test_recordatorio_diario(pag):
 
 def test_prompt_de_ia_lleva_el_ejercicio(pag):
     pag.click("#empezar")
-    texto = pag.evaluate("promptError(INST, INST.tipo === 'calc' ? '1' : (INST.correcta + 1) % INST.opciones.length)")
+    texto = pag.evaluate("promptError(contextoItem(INST, INST.tipo === 'calc' ? '1' : (INST.correcta + 1) % INST.opciones.length, 'q:x'))")
     enun = pag.evaluate("INST.enun")
     assert enun in texto and "texto oficial" in texto
+
+
+# ---------- ampliación: generación, protecciones, BESS y control ----------
+NUEVOS = {
+    "g:kvargen": "kvar", "g:derrht": "kW", "g:ttransf": "s", "g:ikmin": "A", "g:ajuste51": "A sec", "g:inrush": "A",
+    "g:rtrip": "kWh", "g:strings": "A", "g:bessderat": "kW", "g:escala010": "u. ing.", "g:scanresp": "ms",
+    "g:unidades": None,
+}
+
+
+def test_generadores_ampliados_rangos_unidades_e_invariantes(pag):
+    """Muchas semillas: cada cifra sale de la fórmula del enunciado y respeta su física."""
+    malos = pag.evaluate(r"""(nuevos) => {
+      const m = [], num = s => leerNumero(s);
+      for (const [id, unidad] of Object.entries(nuevos)) {
+        if (!POR_ID[id]) { m.push('falta ' + id); continue; }
+        for (let s = 1; s <= 300; s++) {
+          const i = instancia({ id, seed: s * 104729 });
+          if (unidad && i.unidad !== unidad) m.push('unidad ' + id + ' ' + i.unidad);
+          if (!(i.resp > 0 && isFinite(i.resp))) m.push('valor ' + id);
+          const n = (i.enun.match(/-?\d[\d\u202F]*(?:,\d+)?/g) || []).map(num);
+          if (id === 'g:kvargen' && !(i.resp < n[0] * 0.8)) m.push('kvar > 0,75·P ' + id);
+          if (id === 'g:derrht' && !(i.resp < n[0])) m.push('derrateo no reduce ' + id);
+          if (id === 'g:bessderat' && !(i.resp < n[0] && i.resp > 0.6 * n[0])) m.push('derrateo BESS ' + id);
+          if (id === 'g:strings' && !(i.resp > 0 && i.resp < n[0])) m.push('divisor ' + id);
+          if (id === 'g:rtrip' && !(i.resp > n[0])) m.push('ida y vuelta ' + id);
+          if (id === 'g:ikmin' && !(i.resp < 0.95 * 230 / 0.05 + 1)) m.push('Ik sobre el tope ' + id);
+          if (id === 'g:scanresp' && !(Number.isInteger(i.resp))) m.push('ms enteros ' + id);
+          if (!i.pasos.some(p => /=/.test(p))) m.push('pasos sin operación ' + id);
+        }
+      }
+      return [...new Set(m)];
+    }""", NUEVOS)
+    assert not malos, malos
+
+
+def test_valores_exactos_de_los_generadores(pag):
+    """Comprueba la fórmula de cada bloque contra un cálculo independiente en Python."""
+    import math
+    for id_, seed in [("g:kvargen", 11), ("g:ikmin", 23), ("g:strings", 5), ("g:inrush", 9), ("g:escala010", 3)]:
+        i = pag.evaluate("([id, s]) => instancia({ id, seed: s })", [id_, seed])
+        n = [float(x.replace("\u202f", "").replace(",", ".")) for x in __import__("re").findall(r"-?\d[\d\u202f]*(?:,\d+)?", i["enun"])]
+        if id_ == "g:kvargen":
+            esperado = n[0] * math.tan(math.acos(n[1]))
+        elif id_ == "g:ikmin":   # L, S, U0, Zs, c, rho
+            L, S, U0, Zs, c, rho = n[0], n[1], n[2], n[3], n[4], n[5]
+            esperado = c * U0 / (Zs + 2 * rho * L / S)
+        elif id_ == "g:strings":
+            I, R1, R2 = n[0], n[1], n[2]
+            esperado = I * R2 / (R1 + R2)
+        elif id_ == "g:inrush":
+            S, V, k = n[0], n[1] * 1000, n[2]
+            esperado = k * S * 1000 / (math.sqrt(3) * V)
+        else:   # escala010: 0–10 V, 0..N, lo, hi, raw
+            N, lo, hi, raw = n[3], n[4], n[5], n[6]
+            esperado = lo + raw / N * (hi - lo)
+        assert i["resp"] == pytest.approx(esperado, rel=1e-3), (id_, i["enun"])
+
+
+def test_areas_nuevas_en_diagnostico_practica_y_proyectos(pag):
+    ids = pag.evaluate("AREAS.map(a => a.id)")
+    assert {"gen", "prot", "bess", "ctrl", "ingc", "inge"} <= set(ids)
+    cuenta = pag.evaluate("Object.fromEntries(['gen','prot','bess','ctrl'].map(a => [a, TODOS.filter(x => x.area === a).length]))")
+    assert cuenta["bess"] >= 12 and cuenta["ctrl"] >= 14, cuenta
+    assert pag.evaluate("TUTOR.HERRAMIENTAS.find(h => h.name === 'programar_repaso').input_schema.properties.tarjetas.items.properties.area.enum").count("bess") == 1
+    pag.click("#empezar")
+    assert pag.evaluate("new Set(E.sesion.cola.map(c => POR_ID[c.id].area)).has('bess')")
+    titulos = pag.evaluate("PROYECTOS.map(p => p.t)")
+    assert any("BESS" in t for t in titulos) and any("PLC" in t for t in titulos)
+
+
+def test_refuerzo_de_las_dos_areas_mas_debiles(pag):
+    pag.evaluate("""() => {
+      for (const a of AREAS) for (const x of TODOS.filter(t => t.area === a.id).slice(0, 3)) registrar(x.id, !['bess','ctrl'].includes(a.id), '2026-12-01');
+      E.diag = '2026-12-01';
+    }""")
+    assert pag.evaluate("areasDebiles().slice(0, 2).sort()") == ["bess", "ctrl"]
+    cola = pag.evaluate("armarSesion('2026-12-10', 'diaria').map(c => POR_ID[c.id].area)")
+    assert cola.count("bess") >= 2 and cola.count("ctrl") >= 2, cola
+
+
+def test_migracion_de_un_progreso_antiguo(pag):
+    """Un respaldo de antes de BESS (con un ítem que ya no existe) carga sin perder nada."""
+    viejo = {"v": 1, "items": {"g:bessaut": {"caja": 3, "prox": "2026-12-12", "aciertos": 3, "fallos": 0},
+                               "q:p1": {"caja": 2, "prox": "2026-12-11", "aciertos": 2, "fallos": 1},
+                               "q:borrado": {"caja": 1, "prox": "2026-12-01", "aciertos": 0, "fallos": 1}},
+             "dias": {"2026-12-09": {"n": 10, "ok": 8, "completa": True}}, "errores": [], "proyectos": {},
+             "ajustes": {"hora": "07:00", "n": 10}, "sesion": None, "diag": "2026-12-01"}
+    import json as _json
+    pag.evaluate("(s) => { localStorage.setItem('entreno-ie-v1', s); }", _json.dumps(viejo))
+    pag.reload()
+    pag.evaluate("RELOJ = new Date(2026, 11, 10, 9).getTime(); ir('inicio')")
+    assert pag.evaluate("E.items['g:bessaut'].caja") == 3
+    assert pag.evaluate("POR_ID['g:bessaut'].area") == "bess"
+    assert pag.evaluate("dominio('bess')") > 0 and pag.evaluate("E.diag") == "2026-12-01"
+    assert pag.evaluate("Array.isArray(E.bitacora) && typeof E.fsrs === 'object'")
+    pag.click("#empezar")
+    assert pag.evaluate("E.sesion.cola.every(c => POR_ID[c.id])")
+    pag.evaluate("ir('progreso')")
+    assert "BESS y almacenamiento" in pag.inner_text("#app")
+
+
+def test_explicame_sin_clave_cae_al_respaldo(pag):
+    """Sin clave: va al Tutor, deja la consulta lista para claude.ai y programa el repaso corto."""
+    pag.evaluate("E.sesion = { fecha:'2026-12-10', modo:'practica', area:null, cola:[{ id:'g:ikmin', seed:77 }], i:0, ok:0, fallos:[] }; ir('sesion')")
+    pag.fill("#valor", "1")
+    pag.click("#fcalc button")
+    enun = pag.evaluate("INST.enun")
+    pag.click("#ia")
+    pag.wait_for_selector("#pendiente")
+    assert pag.evaluate("vista") == "tutor"
+    assert "No hay clave" in pag.inner_text("#pendiente")
+    href = pag.get_attribute("#pabrir", "href")
+    assert href.startswith("https://claude.ai/new?q=") and "c%C3%A1lculo" in href.lower() or "verificado" in href.lower()
+    assert enun[:40] in pag.evaluate("E.tutor.pendiente.texto")
+    tarjeta = pag.evaluate("E.fsrs['fallo-g-ikmin']")
+    assert tarjeta["prox"] == "2026-12-11" and tarjeta["origen"] == "explicame_ia" and tarjeta["area"] == "prot"
+    assert not pag.locator("#preintentar").count()
+    pag.click("#pdescartar")
+    assert not pag.locator("#pendiente").count()
+
+
+def test_cuaderno_de_errores_explica_con_ia(pag):
+    pag.evaluate("E.errores.push({ fecha:'2026-12-09', id:'q:bs1', enun:'Pregunta de BESS', tuya:'Solo carga baterías', correcta:'Fija tensión y frecuencia' }); ir('practica')")
+    pag.click("[data-err]")
+    pag.wait_for_selector("#pendiente")
+    texto = pag.evaluate("E.tutor.pendiente.texto")
+    assert "Pregunta de BESS" in texto and "grid-forming" in texto   # trae la explicación del banco
+
+
+def test_menu_ingles(pag):
+    pag.click('#nav button[data-v="ingles"]')
+    app = pag.inner_text("#app")
+    assert "Inglés de conversación" in app and "ingeniería eléctrica y mecánica" in app
+    assert pag.locator("[data-e]").count() >= 5 and pag.locator("[data-h]").count() >= 15
+    pag.evaluate("window.dichas = []; Object.defineProperty(window, 'speechSynthesis', { configurable:true, value:{ cancel(){}, getVoices(){ return []; }, speak(u){ dichas.push([u.text, u.lang]); } } })")
+    pag.locator("details summary").first.click()
+    pag.locator("[data-h]").first.click()
+    assert pag.evaluate("dichas")[0][1] == "en-US"
+    pag.click('[data-a="inge"]')
+    assert pag.evaluate("E.sesion.cola.every(c => POR_ID[c.id].area === 'inge')")
+    texto = pag.evaluate("promptIngles(ESCENAS_ING[2])")
+    assert "✔ Better:" in texto and "transfer switch" in texto
