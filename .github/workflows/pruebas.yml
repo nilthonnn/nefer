@@ -189,7 +189,7 @@ jobs:
             tests/test_trabajo_fotos.py \
             tests/test_auditoria_app.py \
             tests/test_banco_itm.py \
-            tests/test_normas_calidad.py \
+            tests/test_normas_calidad.py tests/test_evidencias.py \
             tests/test_build_extract.py \
             tests/test_layout.py \
             tests/test_schema.py \

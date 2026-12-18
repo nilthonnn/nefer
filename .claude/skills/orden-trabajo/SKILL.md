@@ -86,8 +86,17 @@ Código: `clientes/campo/docs/app/index.html`, bloques `MANT.modelo`,
    con huella del contenido (si cambia después de aprobada, aviso). El pie
    de cada documento lleva código, revisión y fecha del formato (Ajustes),
    estado (BORRADOR / REVISADO / APROBADO) y fecha de emisión.
+8h. **Registro fotográfico de trabajos (t01)**: cada foto de evidencia lleva
+   la operación de la OT (0010, 0020…), el momento (antes / durante /
+   después) y qué trabajo muestra. Avisa si no hay evidencias (en el
+   correctivo, «Revisar»), si una evidencia no tiene descripción, operación
+   o momento, si una operación descrita no tiene foto y, en el correctivo,
+   si falta el después. Van al resumen («Trabajo realizado») y al anexo
+   ordenadas por operación y momento. Nunca se usa la foto de otro equipo.
 9. **Correctivo**: falla, causa, acción y pruebas después de reparar. No se
-   declara apto sin acción ni pruebas (aviso).
+   declara apto sin acción ni pruebas (aviso). Fotos obligatorias sólo las
+   de identificación y la falla: c01 (TAG), c05 (placa), c06 (horómetro) y
+   c23 (hallazgo / falla); no repite la ronda del preventivo.
 10. Revisar los avisos (`MANT.validaciones.validarMantenimiento`). Avisan, no
    bloquean; «Lo revisé, sigo» deja constancia con fecha y técnico.
 

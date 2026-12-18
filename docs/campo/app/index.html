@@ -4233,9 +4233,17 @@ MANT.modelo = (function () {
       ["g08", "7. Tablero", "Parada de emergencia", true, ["emergencia"]],
       ["g09", "8. Salida de potencia", "Interruptor principal", true, ["interruptor", "breaker"]],
       ["g11", "8. Salida de potencia", "Puesta a tierra", true, ["tierra"]],
-      ["g12", "9. Prueba", "Parámetros con carga (25 / 50 / 100 %)", false, ["carga_25", "carga_50", "carga_100"]]
+      ["g12", "9. Prueba", "Parámetros con carga (25 / 50 / 100 %)", false, ["carga_25", "carga_50", "carga_100"]],
+      ["t01", "10. Trabajos realizados", "Evidencia del trabajo realizado (antes / durante / después)", false, ["evidencia", "trabajo", "antes", "despues"]]
     ],
     HALLAZGO: "c23",
+    /* Registro fotográfico de los trabajos: varias fotos, cada una con la
+       operación de la OT a la que pertenece, el momento y qué se hizo. */
+    TRABAJO: "t01",
+    MOMENTOS: [["ANTES", "Antes"], ["DURANTE", "Durante"], ["DESPUES", "Después"]],
+    /* El correctivo no repite la ronda del preventivo: sólo identifica el
+       equipo (TAG, placa, horómetro) y muestra la falla. */
+    OBLIGATORIAS_CORRECTIVO: ["c01", "c05", "c06", "c23"],
 
     /* Qué mirar en cada foto, como lo miraría un especialista en grupos
        electrógenos: [qué revisar, cuándo es Observado, cuándo es Falla].
@@ -4286,6 +4294,9 @@ MANT.modelo = (function () {
             "SOH < 70 %: evaluar reemplazo (ítem 10/19 del check-list)."],
       c22: ["Candado y tarjeta personales en el punto de bloqueo; interruptor en OFF; batería desconectada.",
             "Bloqueo aplicado pero tarjeta incompleta.", "Sin bloqueo o sin tarjeta."],
+      t01: ["Se ve el trabajo y el componente, con el TAG o una referencia del equipo; el después, terminado y limpio.",
+            "No se distingue el trabajo descrito o falta una referencia del equipo.",
+            "Es de otro equipo, de otra fecha o no corresponde a la operación de la OT."],
       c23: ["Qué es, dónde está, qué riesgo tiene y qué se hizo o falta hacer.", "", ""],
       g03: ["Controlador sin alarmas ni advertencias activas, en el modo que corresponde, con la hora correcta.",
             "Advertencia activa o reloj desfasado.", "Alarma de parada activa o pantalla sin funcionar."],
@@ -4550,6 +4561,16 @@ MANT.modelo = (function () {
 
   function estado(x) { return ESTADOS.indexOf(x) !== -1 ? x : null; }
 
+  /* Las fotos obligatorias según el tipo de servicio: la visita no exige
+     ninguna, el correctivo sólo las de identificación y la falla. */
+  function fotosObligatorias(tipo) {
+    if (tipo === "VISITA") return [];
+    if (tipo === "CORRECTIVO") return FORMATO.fotos.filter(function (c) { return FORMATO.OBLIGATORIAS_CORRECTIVO.indexOf(c[0]) !== -1; });
+    return FORMATO.fotos.filter(function (c) { return c[3]; });
+  }
+  // Casillas que admiten varias fotos: hallazgos y evidencias de trabajo.
+  function variasFotos(idc) { return idc === FORMATO.HALLAZGO || idc === FORMATO.TRABAJO; }
+
   function casilla(idc) {
     for (var i = 0; i < FORMATO.fotos.length; i++) if (FORMATO.fotos[i][0] === idc) return FORMATO.fotos[i];
     return null;
@@ -4564,7 +4585,7 @@ MANT.modelo = (function () {
      más larga que aparezca en el nombre. Es sólo una propuesta. */
   function proponerCasilla(nombre) {
     var n = plano(nombre).replace(/\.[a-z0-9]+$/, "");
-    var m = /(?:^|[_\-\s])([cg]\d{2})(?=[_\-\s]|$)/.exec(n);
+    var m = /(?:^|[_\-\s])([cgt]\d{2})(?=[_\-\s]|$)/.exec(n);
     if (m && casilla(m[1])) return m[1];
     var mejor = null, largo = 0;
     FORMATO.fotos.forEach(function (c) {
@@ -4577,12 +4598,14 @@ MANT.modelo = (function () {
 
   // El nombre con que se guarda una foto tomada en su casilla, para que la
   // colocación automática la reconozca si vuelve a cargarse.
-  function nombreFoto(tag, idc, cuando) {
+  // `n`: el número de la foto en una casilla de varias (hallazgos, evidencias),
+  // para que dos fotos del mismo minuto no se pisen en la galería.
+  function nombreFoto(tag, idc, cuando, n) {
     var c = casilla(idc), d = cuando ? new Date(cuando) : new Date();
     var z = function (x) { return ("0" + x).slice(-2); };
     return [tag || "equipo", "grupo", idc, c ? c[4][0] : "foto",
             d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes())
-           ].join("_").replace(/[^A-Za-z0-9_.-]+/g, "") + ".jpg";
+           ].concat(n > 1 ? [n] : []).join("_").replace(/[^A-Za-z0-9_.-]+/g, "") + ".jpg";
   }
 
   function tipoServicio(id) {
@@ -5225,7 +5248,7 @@ MANT.modelo = (function () {
     PUNTOS_VIBRACION: PUNTOS_VIBRACION, mecanica: mecanica, MODOS_FALLA: MODOS_FALLA, MECANISMOS_FALLA: MECANISMOS_FALLA,
     CAUSAS_FALLA: CAUSAS_FALLA, rotuloCodigo: rotuloCodigo, noConformidad: noConformidad, huella: huella,
     seguridad: seguridad, instrumento: instrumento,
-    casilla: casilla, proponerCasilla: proponerCasilla, nombreFoto: nombreFoto,
+    casilla: casilla, fotosObligatorias: fotosObligatorias, variasFotos: variasFotos, proponerCasilla: proponerCasilla, nombreFoto: nombreFoto,
     normalizar: { equipo: nEquipo, ordenTrabajo: nOT, informe: nInforme,
                   checklist: nChecklist, mantenimiento: nMantenimiento },
     aKit: aKit
@@ -5740,6 +5763,34 @@ MANT.validaciones = (function () {
        ficha  la ficha actual del equipo (tienda `equipos`), o null
        otros  los demás proyectos guardados, para la duplicidad
        id     el id de este proyecto */
+  /* Registro fotográfico de los trabajos (evidencia según la OT): avisa lo
+     que falta para que la evidencia se entienda sola; no bloquea. */
+  function validarEvidencias(m) {
+    var a = [], T = M.FORMATO.TRABAJO, tipo = m.clasificacion.tipo;
+    var ev = m.fotos.filter(function (f) { return f.casilla === T && f.foto; });
+    var ops = m.ot.operaciones.filter(function (op) { return !vacio(op.descripcion) || !vacio(op.inicio); });
+    if (!ev.length) {
+      a.push(alerta(tipo === "CORRECTIVO" ? "aviso" : "info", "fotos",
+        "Sin fotos de evidencia de los trabajos realizados: tome el antes y el después de cada trabajo de la OT"));
+      return a;
+    }
+    ev.forEach(function (f) {
+      var quien = "Evidencia " + (f.operacion ? "de la operación " + f.operacion : "sin operación");
+      if (vacio(f.texto)) a.push(alerta("aviso", "fotos", quien + ": describa qué trabajo muestra la foto"));
+      if (!f.operacion && m.ot.operaciones.length > 1) a.push(alerta("info", "fotos", quien + ": indique a qué operación de la OT pertenece"));
+      if (!f.momento) a.push(alerta("info", "fotos", quien + ": marque si es antes, durante o después"));
+    });
+    ops.forEach(function (op) {
+      var suyas = ev.filter(function (f) { return f.operacion === op.numero; });
+      if (!suyas.length) {
+        a.push(alerta("info", "fotos", "Operación " + op.numero + (op.descripcion ? " (" + op.descripcion + ")" : "") + " sin foto de evidencia"));
+      } else if (tipo === "CORRECTIVO" && !suyas.some(function (f) { return f.momento === "DESPUES"; })) {
+        a.push(alerta("info", "fotos", "Operación " + op.numero + ": falta la foto del después (trabajo terminado)"));
+      }
+    });
+    return a;
+  }
+
   function validarMantenimiento(x, ctx) {
     ctx = ctx || {};
     var m = M.normalizar.mantenimiento(x);
@@ -5963,16 +6014,17 @@ MANT.validaciones = (function () {
       }
     }
 
-    // Fotos de la inspección: las obligatorias que faltan y las propuestas
-    // que el técnico todavía no confirmó. La visita técnica no las exige.
+    // Fotos de la inspección: las obligatorias que faltan (según el tipo de
+    // servicio) y las propuestas que el técnico todavía no confirmó.
     if (c.tipo && c.tipo !== "VISITA") {
       var puestas = {};
       m.fotos.forEach(function (f) { if (f.casilla && f.foto) puestas[f.casilla] = true; });
-      var faltan = M.FORMATO.fotos.filter(function (x) { return x[3] && !puestas[x[0]]; });
+      var faltan = M.fotosObligatorias(c.tipo).filter(function (x) { return !puestas[x[0]]; });
       if (faltan.length) {
         a.push(alerta("info", "fotos", "Faltan " + faltan.length + " fotos obligatorias: " +
           faltan.map(function (x) { return x[2]; }).join(", ")));
       }
+      a = a.concat(validarEvidencias(m));
     }
     var propuestas = m.fotos.filter(function (f) { return f.propuesta && f.casilla; }).length;
     if (propuestas) {
@@ -5987,7 +6039,9 @@ MANT.validaciones = (function () {
     var fallas = [];
     Object.keys(m.estados || {}).forEach(function (idc) {
       var e = m.estados[idc] || {}, cas = M.casilla(idc), nom = cas ? cas[2] : idc;
-      if ((e.estado === "OBS" || e.estado === "FALLA") && vacio(e.nota)) {
+      // En las casillas de varias fotos la descripción puede ir en la foto.
+      var descrita = m.fotos.some(function (f) { return f.casilla === idc && !vacio(f.texto); });
+      if ((e.estado === "OBS" || e.estado === "FALLA") && vacio(e.nota) && !descrita) {
         a.push(alerta("aviso", "estados." + idc, nom + ": " + (e.estado === "FALLA" ? "falla" : "observado") +
           " sin describir qué se ve"));
       }
@@ -6854,7 +6908,7 @@ MANT.ordenes = (function () {
      `fotos` en cuanto entran, una por registro: guardar un texto no
      reescribe los megas de todas. La orden sólo guarda el id. */
   var urls = {};                 // id de foto → URL en memoria para la miniatura
-  var HALLAZGO = M.FORMATO.HALLAZGO;
+  var HALLAZGO = M.FORMATO.HALLAZGO, TRABAJO = M.FORMATO.TRABAJO;
 
   function entradaFoto(idc, rotulo) {
     var i = "m-o-foto-" + idc;
@@ -6896,6 +6950,28 @@ MANT.ordenes = (function () {
       "Luz pareja; si hay sol directo, póngase entre el sol y el equipo.";
   }
 
+  /* Evidencia de un trabajo: a qué operación de la OT pertenece, si es antes,
+     durante o después, y qué se hizo. */
+  function camposEvidencia(i) {
+    var f = m.fotos[i], b = "fotos." + i + ".";
+    return selector(b + "operacion", "Operación de la OT", m.ot.operaciones.map(function (op) {
+        return [op.numero, op.descripcion || op.especialidad || "operación"]; })) +
+      '<div class="m-sn" role="group" aria-label="Momento de la foto">' + M.FORMATO.MOMENTOS.map(function (x) {
+        return '<button type="button" data-momento="' + i + '" data-valor="' + x[0] + '" aria-pressed="' + (f.momento === x[0]) + '">' + x[1] + "</button>";
+      }).join("") + "</div>" +
+      campos([[b + "texto", "Trabajo realizado · qué muestra la foto", "area"]]);
+  }
+
+  /* Registro fotográfico de los trabajos realizados, en el paso Hallazgos de
+     la guía: las evidencias ya tomadas y el botón para otra. */
+  function pintarEvidencias() {
+    var idxs = [];
+    m.fotos.forEach(function (f, i) { if (f.casilla === TRABAJO) idxs.push(i); });
+    return '<p class="m-nota-sn">Una foto por trabajo de la OT: el antes y el después, con la operación y qué se hizo.</p>' +
+      '<div class="m-casilla" data-casilla="' + TRABAJO + '">' + idxs.map(fichaFoto).join("") +
+      '<div class="m-sn">' + entradaFoto(TRABAJO, idxs.length ? "+ Otra evidencia" : "Tomar o elegir foto del trabajo") + "</div></div>";
+  }
+
   function fichaFoto(i) {
     var f = m.fotos[i], guiada = modo === "guiado";
     return '<div class="m-foto' + (f.propuesta ? " propuesta" : "") + '">' +
@@ -6904,6 +6980,7 @@ MANT.ordenes = (function () {
       avisosCalidad(f) +
       (f.copia ? '<p class="m-nota-sn">Copia en el teléfono: ' + esc(f.copia.ruta) + "</p>" : "") +
       (f.casilla === HALLAZGO ? campos([["fotos." + i + ".texto", "Descripción del hallazgo", "area"]]) : "") +
+      (f.casilla === TRABAJO ? camposEvidencia(i) : "") +
       (f.casilla && MANT.lector && (MANT.lector.LEE[f.casilla] || f.casilla === "c01")
         ? '<div class="m-sn" style="margin:.3rem 0">' +
           '<button type="button" class="primary" data-accion="foto-leer" data-i="' + i + '">Leer datos de la foto</button>' +
@@ -6941,7 +7018,8 @@ MANT.ordenes = (function () {
     return lista.reduce(function (cadena, f) {
       return cadena.then(function () { return A.fotos.leer(f.foto); }).then(function (r) {
         if (!r || !r.archivo) return;
-        var nombre = M.nombreFoto(m.tag, f.casilla || "sc", r.fecha || Date.now());
+        var previas = lista.slice(0, lista.indexOf(f)).filter(function (g) { return g.casilla === f.casilla; }).length;
+        var nombre = M.nombreFoto(m.tag, f.casilla || "sc", r.fecha || Date.now(), previas + 1);
         var url = URL.createObjectURL(r.archivo), a = document.createElement("a");
         a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -6958,7 +7036,7 @@ MANT.ordenes = (function () {
   function resumenFotos() {
     var por = {};
     m.fotos.forEach(function (f) { if (f.casilla) por[f.casilla] = 1; });
-    var oblig = M.FORMATO.fotos.filter(function (c) { return c[3]; });
+    var oblig = M.fotosObligatorias(m.clasificacion.tipo);
     var hay = oblig.filter(function (c) { return por[c[0]]; }).length;
     var sueltas = m.fotos.filter(function (f) { return !f.casilla; }).length;
     return hay + " / " + oblig.length + (sueltas ? " · " + sueltas + " sin casilla" : "");
@@ -6969,7 +7047,7 @@ MANT.ordenes = (function () {
     m.fotos.forEach(function (f, i) {
       if (f.casilla) (por[f.casilla] = por[f.casilla] || []).push(i); else sueltas.push(i);
     });
-    var oblig = F.filter(function (c) { return c[3]; });
+    var oblig = M.fotosObligatorias(m.clasificacion.tipo);
     var faltan = oblig.filter(function (c) { return !por[c[0]]; }).length;
     var prop = m.fotos.filter(function (f) { return f.propuesta; }).length;
     var html = '<p class="m-sub" id="m-o-fotos-cuenta">' + (faltan ? "faltan " + faltan + " de " + oblig.length +
@@ -7002,8 +7080,9 @@ MANT.ordenes = (function () {
       html += '<div class="m-casilla" data-casilla="' + c[0] + '"><span class="lb">' + c[0] + " · " +
         esc(c[2]) + (c[3] ? " *" : "") + "</span>" + idxs.map(fichaFoto).join("") +
         (!idxs.length ? entradaFoto(c[0], "Tomar o elegir foto")
-          : c[0] === HALLAZGO ? entradaFoto(c[0], "+ Otro hallazgo") : "") +
-        (c[0] === HALLAZGO ? "" : pintarEstado(c[0])) + "</div>";
+          : c[0] === HALLAZGO ? entradaFoto(c[0], "+ Otro hallazgo")
+          : c[0] === TRABAJO ? entradaFoto(c[0], "+ Otra evidencia") : "") +
+        (M.variasFotos(c[0]) ? "" : pintarEstado(c[0])) + "</div>";
     });
     if (abierto) html += "</div></details>";
     return html;
@@ -7299,14 +7378,15 @@ MANT.ordenes = (function () {
             for (var k = 0; k < m.fotos.length; k++) if (m.fotos[k].casilla === c && !m.fotos[k].bateria) return k;
             return -1;
           };
-          var previa = dest && dest !== HALLAZGO && !sumar ? ocupada(dest) : -1;
+          var previa = dest && !M.variasFotos(dest) && !sumar ? ocupada(dest) : -1;
           var antes = Promise.resolve();
           if (previa !== -1) {
             if (idc) antes = quitarFoto(previa);  // en su casilla: la nueva reemplaza
             else dest = null;                     // propuesta a casilla llena: queda suelta
           }
           var fid = nuevoIdFoto(), ahora = Date.now();
-          var nombre = idc ? M.nombreFoto(m.tag, idc, ahora) : (origen.name || "foto.jpg");
+          var nro = dest && M.variasFotos(dest) ? m.fotos.filter(function (g) { return g.casilla === dest; }).length + 1 : 1;
+          var nombre = idc ? M.nombreFoto(m.tag, idc, ahora, nro) : (origen.name || "foto.jpg");
           var registro = { casilla: dest || null, foto: fid, texto: "", nombre: nombre,
                            propuesta: !idc && !!dest, calidad: null, copia: null };
           if (sumar) registro.bateria = extra.bateria;
@@ -7323,7 +7403,7 @@ MANT.ordenes = (function () {
                 if (q) registro.calidad = { nitidez: q.nitidez, brillo: q.brillo, reflejo: q.reflejo,
                                             avisos: q.avisos.map(function (a) { return a.clave; }) };
               }),
-              R.copiaFotos.guardar(origen, M.nombreFoto(m.tag, dest || "sc", ahora).replace(/\.jpg$/,
+              R.copiaFotos.guardar(origen, M.nombreFoto(m.tag, dest || "sc", ahora, nro).replace(/\.jpg$/,
                 "-" + ("0" + new Date(ahora).getSeconds()).slice(-2) + ".jpg"), m.tag).then(function (ruta) {
                 if (ruta) registro.copia = { ruta: ruta, fecha: new Date(ahora).toLocaleString("es-PE") };
               })
@@ -7861,7 +7941,8 @@ MANT.ordenes = (function () {
     pintar();
     window.scrollTo(0, 0);
   }
-  function casillasGuia() { return M.FORMATO.fotos.filter(function (c) { return c[3]; }); }
+  // La guía recorre las obligatorias del servicio (la visita, las del preventivo).
+  function casillasGuia() { return M.fotosObligatorias(m.clasificacion.tipo === "CORRECTIVO" ? "CORRECTIVO" : "PREVENTIVO"); }
   function fotoDe(idc) {
     // Las fotos del probador de la batería 2 en adelante no ocupan la casilla.
     for (var i = 0; i < m.fotos.length; i++) if (m.fotos[i].casilla === idc && !m.fotos[i].bateria) return i;
@@ -8043,6 +8124,8 @@ MANT.ordenes = (function () {
       (m.clasificacion.tipo === "CORRECTIVO" ? campos([["correctivo.falla", "Falla reportada", "area"],
         ["correctivo.causa", "Causa encontrada", "area"], ["correctivo.accion", "Acción correctiva", "area"],
         ["correctivo.pruebas", "Pruebas después de reparar", "area"]]) + pintarCodigosFalla() : "") +
+      '<details class="m-criterio" id="m-o-g-evidencias" open><summary>Trabajos realizados · registro fotográfico</summary>' +
+      pintarEvidencias() + "</details>" +
       '<details class="m-criterio" id="m-o-g-nc"' + (m.noConformidades.length || malos.some(function (c) { return m.estados[c[0]].estado === "FALLA"; }) ? " open" : "") +
       "><summary>No conformidades y acción correctiva (" + m.noConformidades.length + ")</summary>" + pintarNoConformidades() + "</details>" +
       sn("ot.crearAviso", "¿Queda trabajo pendiente? · Crear aviso", "Sí", "No") +
@@ -8436,6 +8519,11 @@ MANT.ordenes = (function () {
     if (b.dataset.ipercNivel) {
       var pz = b.dataset.ipercNivel.split("|"), rn = m.iperc.filas[Number(pz[0])];
       if (rn) rn[pz[1]].nivel = rn[pz[1]].nivel === pz[2] ? "" : pz[2];
+      tocar(); pintar(); return;
+    }
+    if (b.dataset.momento !== undefined) {
+      var fm = m.fotos[Number(b.dataset.momento)];
+      if (fm) fm.momento = fm.momento === b.dataset.valor ? "" : b.dataset.valor;
       tocar(); pintar(); return;
     }
     if (b.dataset.estadoFoto) {
@@ -8856,7 +8944,7 @@ MANT.ordenes = (function () {
     if (n.type === "file") return;          // lo atiende alElegirFotos
     if (n.dataset && n.dataset.mover !== undefined) {
       var i = Number(n.dataset.mover), destino = n.value || null, f = m.fotos[i];
-      if (destino && destino !== HALLAZGO) {
+      if (destino && !M.variasFotos(destino)) {
         // La casilla elegida ya tenía foto: esa pasa a «sin casilla».
         m.fotos.forEach(function (g, k) { if (k !== i && g.casilla === destino) g.casilla = null; });
       }
@@ -13229,6 +13317,11 @@ MANT.reporte = (function () {
         actividades.push(cas[2] + ": " + String(e.nota).trim().replace(/\s+/g, " "));
       }
     });
+    // Lo descrito en las fotos de evidencia de los trabajos, sin repetir.
+    m.fotos.forEach(function (f) {
+      var t = f.casilla === M.FORMATO.TRABAJO && String(f.texto || "").trim().replace(/\s+/g, " ");
+      if (t && actividades.indexOf(t) === -1) actividades.push(t);
+    });
     if (!actividades.length) {
       actividades = m.ot.operaciones.map(function (op) { return op.descripcion; }).filter(Boolean);
     }
@@ -14593,7 +14686,37 @@ MANT.documentos = (function () {
         r.push("Trabajo · " + c[2] + ": " + String(e.nota).trim());
       }
     });
+    // El registro fotográfico de los trabajos, por operación de la OT.
+    evidencias(m).forEach(function (f) {
+      var hh = horaDeFoto(f);
+      r.push("Trabajo · " + notaEvidencia(f) + " (foto en el anexo" + (hh ? ", " + hh : "") + ")");
+    });
     return r;
+  }
+  // Las fotos de evidencia ordenadas por operación y por momento.
+  function evidencias(m) {
+    var orden = { ANTES: 0, DURANTE: 1, DESPUES: 2 };
+    return m.fotos.map(function (f, i) { return { f: f, i: i }; })
+      .filter(function (x) { return x.f.casilla === M.FORMATO.TRABAJO && x.f.foto; })
+      .sort(function (a, b) {
+        return String(a.f.operacion || "9999").localeCompare(String(b.f.operacion || "9999")) ||
+          ((orden[a.f.momento] === undefined ? 3 : orden[a.f.momento]) - (orden[b.f.momento] === undefined ? 3 : orden[b.f.momento])) || a.i - b.i;
+      }).map(function (x) { return x.f; });
+  }
+  function notaEvidencia(f) {
+    var mo = {}; M.FORMATO.MOMENTOS.forEach(function (x) { mo[x[0]] = x[1]; });
+    return [f.operacion ? "Op. " + f.operacion : "Sin operación", mo[f.momento] || ""].filter(Boolean).join(" · ") +
+      ": " + (String(f.texto || "").trim() || "sin descripción");
+  }
+  // La nota de una foto en el anexo, según su casilla.
+  function notaFoto(m, cas, f) {
+    if (cas[0] === M.FORMATO.HALLAZGO) return f.texto || "";
+    if (cas[0] === M.FORMATO.TRABAJO) return notaEvidencia(f);
+    var es = (m.estados || {})[cas[0]];
+    return es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "";
+  }
+  function fotosDeCasilla(m, cas) {
+    return cas[0] === M.FORMATO.TRABAJO ? evidencias(m) : m.fotos.filter(function (f) { return f.casilla === cas[0] && f.foto; });
   }
 
   /* ---------- resumen de la orden (primera página) ----------
@@ -14607,7 +14730,7 @@ MANT.documentos = (function () {
     var puestas = {}, cuenta = { OK: 0, OBS: 0, FALLA: 0 };
     m.fotos.forEach(function (f) { if (f.casilla && f.foto) puestas[f.casilla] = true; });
     Object.keys(m.estados || {}).forEach(function (k) { var x = m.estados[k]; if (x && cuenta[x.estado] !== undefined) cuenta[x.estado]++; });
-    var oblig = F.fotos.filter(function (x) { return x[3]; });
+    var oblig = M.fotosObligatorias(c.tipo);
     var faltan = c.tipo === "VISITA" ? [] : oblig.filter(function (x) { return !puestas[x[0]]; });
     var hallazgos = [];
     F.fotos.forEach(function (cas) {
@@ -15211,7 +15334,7 @@ MANT.documentos = (function () {
     nueva();
     var seccion = "";
     M.FORMATO.fotos.forEach(function (cas) {
-      var fotos = m.fotos.filter(function (f) { return f.casilla === cas[0] && f.foto && im[f.foto]; });
+      var fotos = fotosDeCasilla(m, cas).filter(function (f) { return im[f.foto]; });
       fotos.forEach(function (f) {
         if (cas[1] !== seccion) {
           if (col) { col = 0; y += bloque; }
@@ -15225,8 +15348,7 @@ MANT.documentos = (function () {
         L.imagen(g.ref, x + (celdaW - g.w * k) / 2, y + (fotoH - g.h * k) / 2, g.w * k, g.h * k);
         var es = (m.estados || {})[cas[0]], hh = horaDeFoto(f), leyenda = cas[0] + " · " + cas[2] + (f.bateria ? " · Batería " + f.bateria : "") + (hh ? " · " + hh : "");
         celda(L, x, y + fotoH, celdaW, 14, leyenda, 7.5, true, CLARO);
-        var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto :
-          (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
+        var nota = notaFoto(m, cas, f);
         if (nota) E.envolver(nota, 7.5, false, celdaW - 4, 2).forEach(function (l, k) {
           L.texto(l, x + 2, y + fotoH + 24 + k * 9.5, 7.5, false, es && es.estado === "FALLA" ? "0.65 0.1 0.05" : "0 0 0");
         });
@@ -15516,10 +15638,8 @@ MANT.documentos = (function () {
     anexo: function (m) {
       var lista = [];
       M.FORMATO.fotos.forEach(function (cas) {
-        m.fotos.filter(function (f) { return f.casilla === cas[0] && f.foto; }).forEach(function (f) {
-          var es = (m.estados || {})[cas[0]];
-          var nota = cas[0] === M.FORMATO.HALLAZGO ? f.texto || "" :
-            (es && es.estado ? { OK: "OK", OBS: "Observado", FALLA: "Falla" }[es.estado] + (es.nota ? ": " + es.nota : "") : "");
+        fotosDeCasilla(m, cas).forEach(function (f) {
+          var nota = notaFoto(m, cas, f);
           var hh = horaDeFoto(f);
           lista.push({ id: f.foto, seccion: cas[1], casilla: cas[0], leyenda: cas[0] + " · " + cas[2] + (f.bateria ? " · Batería " + f.bateria : "") + (hh ? " · " + hh : ""), nota: nota,
                        archivo: f.nombre || "" });
