@@ -252,3 +252,15 @@ def test_explicame_con_api_caida_cae_al_respaldo_y_reintenta(pag):
     assert "divisor de corriente" in pag.inner_text("#chat")
     assert pag.evaluate("E.bitacora[E.bitacora.length - 1].origen") == "explicame_ia"
     assert not pag.locator("#pendiente").count()
+
+
+def test_simulador_de_ingles_va_al_tutor_con_el_protocolo(pag):
+    pag.respuestas.append((200, sse([inicio("m1"), *texto(0, "COMMS LOOP: Control, this is Bus A. Stand by for switching order."), *fin("end_turn")])))
+    pag.evaluate("ir('ingles')")
+    pag.locator('details[data-nivel="L1"] summary').click()
+    pag.locator('details[data-nivel="L1"] [data-e]').first.click()
+    _esperar_fin(pag)
+    pedido = pag.pedidos[0]
+    assert pedido["messages"][0]["content"].startswith("ENGLISH OPS SIMULATOR — level L1")
+    assert "ENGLISH OPS SIMULATOR" in pedido["system"] if isinstance(pedido["system"], str) else "ENGLISH OPS SIMULATOR" in json.dumps(pedido["system"])
+    assert "Inglés L1" in pag.inner_text(".burbuja.yo") and "Stand by" in pag.inner_text("#chat")

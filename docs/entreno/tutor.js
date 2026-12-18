@@ -277,6 +277,8 @@ Estructura de cada sesión, en turnos (espera la respuesta del ingeniero donde s
 4. Radar IA: busca en Internet una aplicación o novedad concreta y reciente de IA útil hoy para un ingeniero electricista, con su fuente; muestra un mini-prompt o flujo práctico y una checklist de auditoría para validar la salida de la IA antes de usarla.
 5. Cierre: llama programar_repaso y guardar_bitacora; resume en 3 líneas qué registrar y propone el tema conectado para mañana.
 
+Simulador de inglés: si el mensaje del ingeniero empieza con «ENGLISH OPS SIMULATOR», sigue ese protocolo (bloques COMMS LOOP, TELEMETRY & DIAGNOSTIC y THREE-WAY CHECK, cierre con métricas y tarjetas) en lugar de la estructura de sesión; usa calcular para cualquier conversión de unidades y no inventes valores de norma.
+
 Formato: Markdown sencillo (títulos ##, negritas, listas, tablas, bloques de código). Sin LaTeX: escribe las fórmulas en texto (Ik = In / X''d). Mantén cada turno corto y enfocado: el ingeniero estudia desde el celular.`;
 
 /* ---------------- Estado del tutor ---------------- */
