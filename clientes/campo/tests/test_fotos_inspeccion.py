@@ -219,7 +219,8 @@ def test_la_visita_tecnica_no_exige_fotos(pw, servidor):
       const f = (m) => MANT.validaciones.validarMantenimiento(m, {}).filter(x => x.campo === 'fotos').length;
       return [f(v), f(i)];
     }""")
-    assert a == [0, 1]
+    # La inspección: las obligatorias que faltan y la evidencia de los trabajos.
+    assert a == [0, 2]
     nav.close()
 
 
