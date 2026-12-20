@@ -613,3 +613,157 @@ Nota 7: Para algunas instalaciones y para otros métodos no provistos en la Tabl
             111-125                   125               551-600                   600
   Nota: Se recomienda verificar con las curvas Tiempo-Corriente del fabricante en particular.
 ```
+
+## 160-106 Conductores, Motores Individuales
+
+```text
+  160-106          Conductores, Motores Individuales
+
+         (1)       Los conductores de un circuito derivado que alimenta a un motor
+                   utilizado con un régimen de servicio continuo, deben tener una
+                   capacidad de conducción no menor que el 125% de la corriente nominal
+                   a plena carga del motor.
+
+         (2)       Los conductores de un circuito derivado que alimenta a un motor con un
+                   régimen de servicio no continuo, deben tener una capacidad de
+                   conducción no menor que el valor resultante de multiplicar la corriente
+                   nominal a plena carga del motor, por el porcentaje aplicable de la Tabla
+                   27, correspondiente al régimen de servicio, o cuando se permita una
+                   excepción en aplicación de la Regla 020-030 para un régimen de
+                   servicio variable, por un porcentaje menor.
+
+         (3)       Los conductores derivados que alimentan motores individuales, desde
+                   un juego único de dispositivos de sobrecorriente de un circuito derivado
+                   que alimentan a dos o más motores, deben tener al menos, una
+                   capacidad de conducción igual a la de los conductores del circuito
+                   derivado, excepto que, si la longitud de dichos conductores derivados
+                   no excede los 7,5 m, se permite que sean dimensionados de acuerdo
+                   con las Subreglas (1) y (2), de modo que su capacidad así determinada,
+                   no sea inferior a 1/3 de la capacidad de conducción de los conductores
+                   del circuito derivado.
+```
+
+## 160-200 Protección de Circuitos Derivados Contra Sobrecorrientes
+
+```text
+  160-200          Protección de Circuitos Derivados Contra Sobrecorrientes
+
+                   Cada conductor no puesto a tierra de un circuito derivado que alimenta
+                   a motores, debe ser protegido por un dispositivo de sobrecorriente que
+                   cumpla con lo siguiente:
+
+                   (a)   Un circuito derivado que alimente a un solo motor debe ser
+                         protegido por un dispositivo de sobrecorriente, cuya capacidad
+                         nominal no exceda los valores de la Tabla 29, usando para tal
+                         efecto la corriente nominal a plena carga del motor, excepto lo
+                         permitido por el párrafo (c); y
+
+                   (b)   No obstante el párrafo (a), se permite un dispositivo de
+                         sobrecorriente con una capacidad nominal o ajuste mínimo de
+                         15 A, aún si éste excede los valores de la Tabla 29; y
+
+                   (c)   Se permiten interruptores automáticos de disparo instantáneo
+                         (sólo magnético), cuando son usados de acuerdo con la Regla
+                         160-210; y
+
+                   (d)   Cuando los dispositivos de sobrecorriente determinados según el
+                         párrafo (a), no admiten el arranque del motor, se permite el
+                         incremento de la capacidad nominal o ajuste del dispositivo de
+                         sobrecorriente, como sigue:
+
+                         (i)      Un fusible sin retardo de tiempo:
+
+                                  (A)   Que no exceda el 400% de la corriente a plena carga
+                                        del motor, para fusibles con corrientes nominales de
+                                        hasta 600 A; o
+
+                                  (B)   Que no exceda el 300% de la corriente a plena carga
+                                        del motor, para fusibles con corrientes nominales entre
+                                        601 y 6 000 A; o
+
+                         (ii)     Un fusible con retardo de tiempo, con un máximo del 225%
+                                  de la corriente a plena carga del motor; o
+
+                         (iii)    Un interruptor automático de tiempo inverso:
+
+                                  (A)   Que no exceda el 400% de la corriente a plena carga
+                                        del motor, para interruptores con corrientes nominales
+                                        de hasta 100 A; o
+
+                                  (B)   Que no exceda el 300% de la corriente a plena carga
+                                        del motor, para interruptores con corriente nominales
+                                        mayores que 100 A; y
+
+                   (e)   Cuando el dispositivo de sobrecorriente es un interruptor
+                         termomagnético, con ajuste de disparo instantáneo separado, el
+
+                         ajuste de disparo instantáneo no debe ser mayor que el
+                         especificado en la Regla 160-210; y
+
+                   (f)   Para un circuito derivado que alimenta dos o más motores, la
+                         capacidad nominal o el ajuste del dispositivo de sobrecorriente, no
+                         debe exceder el máximo valor permitido por la Regla 160-206.
+```
+
+## 160-306 Capacidad Nominal o Selección de Disparo de los Dispositivos de Sobrecarga
+
+```text
+  160-306          Capacidad Nominal o Selección de Disparo de los Dispositivos de
+                   Sobrecarga
+
+         (1)       Los dispositivos de sobrecarga que responden a la corriente del motor,
+                   si son fijos, deben ser seleccionados, o si son ajustables, deben ser
+                   ajustados, de modo que el disparo se produzca a no más de:
+
+                   (a)   125% de la corriente nominal a plena carga de un motor, marcado
+                         con un factor de servicio de 1,15 o mayor; o
+
+                   (b)   115% de la corriente nominal a plena carga de un motor que no
+                         tenga marcado el factor de servicio, o cuando la marca del factor
+                         de servicio sea inferior a 1,15.
+
+           (2)    Cuando el dispositivo de sobrecarga de un motor es conectado de modo
+                  que no lleve la corriente total de la placa de características del motor, tal
+                  como para el arranque estrella-delta, se debe marcar claramente sobre
+                  el arrancador del motor el porcentaje de dicha corriente que se utiliza en
+                  la selección o ajuste del dispositivo de sobrecarga, tal como es
+                  mostrado en la tabla de selección de sobrecarga del fabricante del
+                  arrancador.
+```
+
+## Tabla 29 Dispositivos de sobrecorriente para circuitos derivados de motores
+
+```text
+                                          Tabla 29
+                      (Ver Reglas 160-200, 160-206, 160-208 y 160-308)
+                   Capacidad nominal o ajuste de dispositivos de sobrecorriente
+                       para protección de circuitos derivados para motores
+
+                                               Porcentaje de corriente a plena carga
+
+            Tipo de motor               Capacidad nominal máxima
+                                                                     Ajuste máximo de
+                                                de fusibles
+                                                                  interruptores del tipo de
+                                        Fusibles con Fusibles sin       tiempo límite
+                                         retardo *        retardo
+   Corriente alterna
+   Monofásico todos los tipos                175             300                    250
+   Jaula de ardilla y síncronos:
+    •   Plena tensión, arranque con
+       resistencias y reactores              175             300                    250
+   Arranque por autotransformador y
+   arranque estrella-delta:
+    •   No más de 30 A                       175             250                    200
+    •   Más de 30 A                          175             200                    200
+   Rotor Bobinado                            150             150                    150
+   Corriente continua                        150             150                    150
+
+   * Incluyen los fusibles de tiempo retardado “FT” referidos en la Regla 080-200
+Nota 1: Los motores síncronos del tipo de bajo par motor y baja velocidad (usualmente 450 rpm o
+        menos) como los utilizados en compresoras reciprocantes, bombas, etc., y que arrancan sin
+        carga, no requieran fusibles con capacidad nominal o de interruptores con ajuste mayor del
+        200% de la corriente a plena carga.
+Nota 2: Para el uso de interruptores de disparo instantáneo (sólo magnético) en circuitos derivados
+        para motores ver Regla 160-210.
+```

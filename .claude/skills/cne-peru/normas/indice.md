@@ -18,3 +18,7 @@ este índice antes de abrir una norma y lee solo el rango indicado.
 | CNE-U 2006 | Tabla 5B | Factores por resistividad térmica del suelo, método D | cne-utilizacion.md | 494-520 |
 | CNE-U 2006 | Tabla 5C | Factores de reducción por agrupamiento de circuitos | cne-utilizacion.md | 522-580 |
 | CNE-U 2006 | Tabla 13 | Capacidad o ajuste del dispositivo de sobrecorriente según la capacidad del conductor | cne-utilizacion.md | 582-615 |
+| CNE-U 2006 | 160-106 | Conductores de un motor: capacidad ≥ 125 % de la corriente a plena carga | cne-utilizacion.md | 617-644 |
+| CNE-U 2006 | 160-200 | Protección del circuito derivado de motores: máximo según Tabla 29, mínimo 15 A, ampliación para el arranque | cne-utilizacion.md | 646-706 |
+| CNE-U 2006 | 160-306 | Ajuste del relé de sobrecarga: 125 % (FS ≥ 1,15) o 115 % | cne-utilizacion.md | 708-732 |
+| CNE-U 2006 | Tabla 29 | % máximo de fusibles e interruptores de tiempo inverso para motores | cne-utilizacion.md | 734-769 |
