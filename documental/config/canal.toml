@@ -29,6 +29,11 @@ lufs = -14.0          # sonoridad de referencia de YouTube
 pico_db = -1.0
 musica_db = -20.0     # nivel base de la música bajo la voz
 musica = "assets/musica"
+# Si no hay pistas propias y existe ELEVENLABS_API_KEY, la música se genera con
+# ElevenLabs Music (instrumental) y cada capítulo empieza con un golpe sonoro.
+musica_ia = "auto"         # auto | si | no
+efectos_capitulo = true
+efectos_db = -9.0
 
 [subtitulos]
 quemados = true       # subtítulos dinámicos dentro del video (retienen audiencia)

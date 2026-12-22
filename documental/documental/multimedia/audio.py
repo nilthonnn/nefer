@@ -59,25 +59,44 @@ def creditos_musica(pista: Path | None) -> str:
     return txt.read_text(encoding="utf-8").strip() if txt.is_file() else ""
 
 
-def mezclar(voz: Path, musica: Path | None, salida: Path, duracion: float, cfg: Config) -> None:
-    """Mezcla voz y música (opcional) y normaliza a la sonoridad configurada."""
+def mezclar(voz: Path, musica: Path | None, salida: Path, duracion: float, cfg: Config,
+            efectos: list[tuple[Path, float]] | None = None) -> None:
+    """Mezcla voz, música (opcional) y efectos puntuales, y normaliza a la sonoridad configurada.
+
+    ``efectos`` son (audio, segundo de inicio): suenan sobre la mezcla sin
+    bajar la música (no pasan por el sidechain) y sin tapar la voz, porque se
+    colocan en las tarjetas de capítulo, donde no se habla.
+    """
     a = cfg.audio
+    efectos = efectos or []
+    entradas = ["-i", str(voz)]
     if musica is not None:
         desvanecer = max(0.0, duracion - 4)
-        grafo = (
-            "[0:a]aformat=channel_layouts=stereo,asplit=2[voz][llave];"
+        grafo = [
+            "[0:a]aformat=channel_layouts=stereo,asplit=2[voz][llave]",
             f"[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=duration={duracion:.3f},"
-            f"volume={a.musica_db}dB,afade=t=in:d=2,afade=t=out:st={desvanecer:.3f}:d=4[mus];"
-            "[mus][llave]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=450[ducked];"
-            "[voz][ducked]amix=inputs=2:normalize=0:duration=first[mezcla]"
-        )
-        entradas = ["-i", str(voz), "-stream_loop", "-1", "-i", str(musica)]
+            f"volume={a.musica_db}dB,afade=t=in:d=2,afade=t=out:st={desvanecer:.3f}:d=4[mus]",
+            "[mus][llave]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=450[ducked]",
+        ]
+        entradas += ["-stream_loop", "-1", "-i", str(musica)]
+        capas = ["[voz]", "[ducked]"]
     else:
-        grafo = "[0:a]aformat=channel_layouts=stereo[mezcla]"
-        entradas = ["-i", str(voz)]
+        grafo = ["[0:a]aformat=channel_layouts=stereo[voz]"]
+        capas = ["[voz]"]
+    primera = len(entradas) // 2 if musica is None else 2
+    for k, (ruta, inicio) in enumerate(efectos):
+        entradas += ["-i", str(ruta)]
+        ms = max(0, round(inicio * 1000))
+        grafo.append(f"[{primera + k}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                     f"volume={a.efectos_db}dB,adelay={ms}:all=1[e{k}]")
+        capas.append(f"[e{k}]")
+    if len(capas) == 1:
+        grafo.append("[voz]anull[mezcla]")
+    else:
+        grafo.append(f"{''.join(capas)}amix=inputs={len(capas)}:normalize=0:duration=first[mezcla]")
 
     previa = salida.with_suffix(".previa.wav")
-    ffmpeg([*entradas, "-filter_complex", grafo, "-map", "[mezcla]", "-t", f"{duracion:.3f}", "-c:a", "pcm_s16le", str(previa)], "mezclar audio")
+    ffmpeg([*entradas, "-filter_complex", ";".join(grafo), "-map", "[mezcla]", "-t", f"{duracion:.3f}", "-c:a", "pcm_s16le", str(previa)], "mezclar audio")
     normalizar_sonoridad(previa, salida, a.lufs, a.pico_db)
     previa.unlink(missing_ok=True)
     verificar(salida, duracion=duracion, audio=True, tolerancia=0.1)

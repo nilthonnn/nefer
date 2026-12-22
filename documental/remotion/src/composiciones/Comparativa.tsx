@@ -3,6 +3,7 @@
 // la mayor por defecto, o la menor cuando menos es mejor (pérdidas, costos).
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { FondoVivo } from "../FondoVivo";
 import { tema } from "../tema";
 
 export type Barra = { etiqueta: string; valor: number };
@@ -19,9 +20,11 @@ export const Comparativa: React.FC<PropsComparativa> = ({ titulo, unidad, barras
   const frame = useCurrentFrame();
   const maximo = Math.max(1, ...barras.map((b) => b.valor));
   const ganador = destacar === "menor" ? Math.min(...barras.map((b) => b.valor)) : maximo;
-  const ANCHO_MAX = 1100;
+  // Deja sitio a la cifra a la derecha de la barra más larga (sin partirla en dos líneas).
+  const ANCHO_MAX = 880;
   return (
-    <AbsoluteFill style={{ background: tema.fondo, fontFamily: tema.fuente, padding: 120 }}>
+    <AbsoluteFill style={{ fontFamily: tema.fuente, padding: 120 }}>
+      <FondoVivo />
       <div style={{ color: tema.texto, fontSize: 72, fontWeight: 800, marginBottom: 80 }}>{titulo}</div>
       {barras.map((b, i) => {
         const crece = interpolate(frame, [10 + i * 12, 50 + i * 12], [0, 1], {
@@ -40,7 +43,7 @@ export const Comparativa: React.FC<PropsComparativa> = ({ titulo, unidad, barras
                 borderRadius: 8,
               }}
             />
-            <div style={{ color: tema.texto, fontSize: 44, fontWeight: 700, marginLeft: 24, opacity: crece }}>
+            <div style={{ color: tema.texto, fontSize: 44, fontWeight: 700, marginLeft: 24, opacity: crece, whiteSpace: "nowrap" }}>
               {Math.round(b.valor * crece).toLocaleString("es-419")} {unidad}
             </div>
           </div>

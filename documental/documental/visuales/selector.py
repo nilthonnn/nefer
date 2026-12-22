@@ -1,7 +1,7 @@
 """Elige el proveedor de cada escena y cae a un respaldo si el principal falla.
 
 Orden de preferencia:
-  stock        → MoneyPrinterTurbo  → tarjeta "frase" (la idea clave en grande)
+  stock        → MoneyPrinterTurbo  → frase animada en Remotion → tarjeta "frase" fija
   infografías  → Remotion           → tarjeta Pillow equivalente
   imagen       → Ken Burns sobre la imagen
 
@@ -65,6 +65,12 @@ class Selector:
         elif escena.visual.tipo == "stock":
             self.respaldos[escena.id] = "stock no configurado"
 
+        if escena.visual.tipo == "stock" and self.remotion is not None:
+            # Sin stock, la idea clave animada (Remotion) retiene mucho más que una tarjeta fija.
+            try:
+                return self.remotion.frase(escena, duracion, destino)
+            except DocumentalError as e:
+                slog.warning("Remotion (frase) falló, uso tarjeta fija: %s", e)
         tipo = "frase" if escena.visual.tipo == "stock" else escena.visual.tipo
         clip = self.tarjetas.generar(escena, duracion, destino, tipo=tipo)
         return clip

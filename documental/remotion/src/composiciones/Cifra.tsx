@@ -3,6 +3,7 @@
 // credibilidad y YouTube premia el contenido que aporta valor verificable.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { FondoVivo } from "../FondoVivo";
 import { tema } from "../tema";
 
 export type PropsCifra = {
@@ -26,8 +27,9 @@ export const Cifra: React.FC<PropsCifra> = ({ valor, prefijo, sufijo, decimales,
   });
   return (
     <AbsoluteFill
-      style={{ background: tema.fondo, fontFamily: tema.fuente, alignItems: "center", justifyContent: "center" }}
+      style={{ fontFamily: tema.fuente, alignItems: "center", justifyContent: "center" }}
     >
+      <FondoVivo />
       <div style={{ color: tema.acento, fontSize: 260, fontWeight: 900, letterSpacing: -6 }}>
         {prefijo}
         {numero}
