@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23T17:31:25Z",
+ "generado": "2026-12-24T17:25:39Z",
  "dias": 30,
  "fuentes": [
   {
@@ -12,7 +12,7 @@
    "n": 45,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-tpwrd",
@@ -24,7 +24,7 @@
    "n": 46,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-tsg",
@@ -36,7 +36,7 @@
    "n": 45,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-tia",
@@ -48,7 +48,7 @@
    "n": 45,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-tec",
@@ -60,7 +60,7 @@
    "n": 47,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-pem",
@@ -72,7 +72,7 @@
    "n": 23,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-elec",
@@ -84,7 +84,7 @@
    "n": 19,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "epsr",
@@ -93,10 +93,10 @@
    "idioma": "en",
    "sitio": "https://www.sciencedirect.com/journal/electric-power-systems-research",
    "ok": true,
-   "n": 99,
+   "n": 100,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ijepes",
@@ -108,7 +108,7 @@
    "n": 76,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "jes",
@@ -120,7 +120,7 @@
    "n": 100,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "iet-gtd",
@@ -132,7 +132,7 @@
    "n": 302,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "arxiv-eess-sy",
@@ -141,10 +141,10 @@
    "idioma": "en",
    "sitio": "https://arxiv.org/list/eess.SY/recent",
    "ok": true,
-   "n": 9,
+   "n": 10,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "nature-energy",
@@ -156,7 +156,7 @@
    "n": 8,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ieee-spectrum",
@@ -168,7 +168,7 @@
    "n": 26,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "utility-dive",
@@ -180,7 +180,7 @@
    "n": 9,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "ess-news",
@@ -192,7 +192,7 @@
    "n": 293,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "pv-magazine",
@@ -204,7 +204,7 @@
    "n": 10,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "canary",
@@ -213,10 +213,10 @@
    "idioma": "en",
    "sitio": "https://www.canarymedia.com/",
    "ok": true,
-   "n": 70,
+   "n": 69,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "pv-magazine-latam",
@@ -225,10 +225,10 @@
    "idioma": "es",
    "sitio": "https://www.pv-magazine-latam.com/",
    "ok": true,
-   "n": 10,
+   "n": 9,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "periodico-energia",
@@ -237,10 +237,10 @@
    "idioma": "es",
    "sitio": "https://elperiodicodelaenergia.com/",
    "ok": true,
-   "n": 25,
+   "n": 23,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "energiminas",
@@ -249,10 +249,10 @@
    "idioma": "es",
    "sitio": "https://energiminas.com/",
    "ok": true,
-   "n": 3,
+   "n": 2,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   },
   {
    "id": "rumbo-minero",
@@ -264,10 +264,1394 @@
    "n": 1,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-23T17:31:25Z"
+   "ultimo_ok": "2026-12-24T17:25:39Z"
   }
  ],
  "items": [
+  {
+   "id": "910dbea09ad5",
+   "titulo": "Low-carbon economic dispatch strategy for distribution networks based on dynamic compensation of nodal carbon intensity",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020535?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Zixing Fang, Zhuoqun Li, Shuaibing Li, Yongqiang Kang, Yunyun Yun, Xiping Ma",
+   "areas": [
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114772",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "bdc2fed25ad3",
+   "titulo": "Two-stage distributed market clearing for multi-community energy systems with shared day-ahead and real-time flexibility",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020778?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Pouya Ramezanzadeh, Mohsen Parsa Moghaddam, Hamed Delkhosh, Payam Teimourzadeh Baboli",
+   "areas": [
+    "prof",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114796",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "c9811a52e698",
+   "titulo": "SCORE: A self-maintaining multi-timescale online adaptation framework for photovoltaic power forecasting under short- and long-term distribution shifts",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020675?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Tianxiang Hu",
+   "areas": [
+    "gen",
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114786",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "8300790b7fa5",
+   "titulo": "Unified algebraic derivation of distribution factors in linear power flow",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020584?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Distribution factors are indispensable tools in the analysis and operation of power transmission grids, as they quantify the impact of changes in power injections or network topology on line flows. Their relevance has increased in the context of topology optimization, motivating the introduction of…",
+   "areas": [
+    "tierra",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114777",
+   "oa_intentos": 1,
+   "abstract": "Distribution factors are indispensable tools in the analysis and operation of power transmission grids, as they quantify the impact of changes in power injections or network topology on line flows. Their relevance has increased in the context of topology optimization, motivating the introduction of bus merge and bus split distribution factors in addition to classical power transfer and line outage distribution factors. In this article, we present a unified algebraic derivation of distribution factors for topology modifications within the linear (DC) power flow framework. Line modifications, line outages, line closings, bus mergers, and bus splits are formulated as low-rank updates of the grounded nodal susceptance matrix and treated using the Woodbury matrix identity. This yields compact update formulas that place different switching actions on an equal footing and readily extend to multiple simultaneous topology modifications. We complement the theoretical derivation with numerical experiments demonstrating the computational efficiency of low-rank updates compared with repeated direct DC power flow solutions. We analyze the trade-off between preprocessing and evaluation costs for…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.epsr.2026.114777",
+   "oa_tipo": "hybrid"
+  },
+  {
+   "id": "88e7eae76db5",
+   "titulo": "A prediction-residual-based framework using transformer-LSTM for FDI and DoS attack detection and localization in islanded AC microgrids",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020432?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Zhengwei Qu, Yishuai Mao, Tianyuan Zhao, Yunjing Wang",
+   "areas": [
+    "gen",
+    "maq",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114762",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "76a826bcaf0c",
+   "titulo": "Photovoltaic output forecasting under data missingness: A time-series alignment and dynamic ensemble learning approach",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020547?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Xinqi Lin, Yi Dai, Dapeng Wu, Zhiyuan Zhu, Yaping Cui, Peng He, Ruyan Wang",
+   "areas": [
+    "gen",
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114773",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "80e50a3b0354",
+   "titulo": "An improved multi-scale electric load forecasting method based on Pathformer",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020602?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Fei Xu, Weibing Chen",
+   "areas": [
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.epsr.2026.114779",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "8e79358e688a",
+   "titulo": "Soft adaptive virtual impedance control for fault ride-through of grid-forming inverters",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020687?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Maintaining transient stability while enforcing semiconductor current limits remains a challenge for grid-forming (GFM) inverters during severe grid voltage sags. This paper proposes a Soft Adaptive Virtual Impedance (SAVI) strategy that coordinates the mode-dependent adjustment of the virtual…",
+   "areas": [
+    "prot",
+    "gen",
+    "cal",
+    "bt"
+   ],
+   "peru": true,
+   "doi": "10.1016/j.epsr.2026.114787",
+   "oa_intentos": 1,
+   "abstract": "Maintaining transient stability while enforcing semiconductor current limits remains a challenge for grid-forming (GFM) inverters during severe grid voltage sags. This paper proposes a Soft Adaptive Virtual Impedance (SAVI) strategy that coordinates the mode-dependent adjustment of the virtual resistance, virtual reactance, and active- and reactive-power droop coefficients. A nonlinear reduced-order model is developed to retain the coupled internal-voltage and power-angle dynamics under circular current saturation rather than assuming a constant internal voltage. Direct comparison with a detailed switching model reproduces the dominant stable trajectories but reveals an optimistic estimate of the first-swing clearing boundary. The controller parameters are determined using a hierarchical sequential optimization procedure. The four-parameter design is decomposed into two successive two-dimensional searches for each mode, with the search order adapted to the operating objective. A mode-switching automaton and a smoothing mechanism provide continuous transitions between the normal- and fault-mode parameter sets. The proposed method is validated through time-domain simulations and…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.epsr.2026.114787",
+   "oa_tipo": "hybrid"
+  },
+  {
+   "id": "3be9a3d0ecb7",
+   "titulo": "Research on two-stage distribution network distributed photovoltaic hosting capacity enhancement strategy considering operational risk",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007684?dgcid=rss_sd_all",
+   "fuente": "ijepes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "To address the challenges of insufficient distributed photovoltaic hosting capacity (PVHC) and escalating system operational risks in distribution networks with high-proportion distributed photovoltaic integration, a two-stage distributed PVHC enhancement strategy considering operational risk…",
+   "areas": [
+    "prot",
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.ijepes.2026.112326",
+   "oa_intentos": 1,
+   "abstract": "To address the challenges of insufficient distributed photovoltaic hosting capacity (PVHC) and escalating system operational risks in distribution networks with high-proportion distributed photovoltaic integration, a two-stage distributed PVHC enhancement strategy considering operational risk correction is proposed. Firstly, in the planning decision stage, a static configuration scheme for multiple flexibility resources, including capacitor banks (CB), soft open points (SOP), and energy storage systems (ESS), is formulated with the objective of minimizing system investment and operational costs through coordinated allocation. Secondly, in the operational decision stage, a system operational risk assessment model based on the robust feasible region of photovoltaic output is developed, incorporating practical operational scenarios such as photovoltaic curtailment and load shedding. This model aims to maximize the integration capacity of distributed photovoltaic generation while minimizing system operational risks. Finally, the assessed system operational risks are fed back to the planning decision layer, where a two-stage robust distributed PVHC enhancement model, integrating…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112326",
+   "oa_tipo": "gold"
+  },
+  {
+   "id": "4a558fc21753",
+   "titulo": "Thermal management of high-current supercapacitor banks: A review of cooling strategies and testing methodologies",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060639?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Dharaga Vineeth S, Venugopal Thangavel",
+   "areas": [
+    "gen",
+    "pru"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "00a4c73f2179",
+   "titulo": "Bankability-driven pathways for second-life electric vehicle batteries in microgrids: A systematic review of data, markets, and safety",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059839?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Aila G.V. Brandão, Henrique Duarte da Fonseca Filho, J.R. Fernandez-Gamboa, L. Aguilera, Y. Leyet, Robert S. Matos",
+   "areas": [
+    "gen",
+    "prof",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126319",
+   "oa_intentos": 1,
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.est.2026.126319",
+   "oa_tipo": "hybrid"
+  },
+  {
+   "id": "691abdf67e78",
+   "titulo": "A blueprint for hydrated polymer networks as soft supercapacitors at living interfaces from network design to biointegrated devices",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606202X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Nurdiana Nordin, Nurfarhanim Abu Bakar",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126538",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "2360b37cd4e9",
+   "titulo": "Harnessing biomass precursor characteristics for tailoring porous carbons toward high volumetric energy storage in supercapacitors",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061554?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Yuhang Dai, Mohd Hasbi Ab Rahim, Izan Izwan Misnon, Lili Jiang",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "550f278577f4",
+   "titulo": "Coupled effects of fast-charging protocols and state-of-charge windows on electrochemical aging and electrode microstructural degradation in commercial lithium-ion batteries",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061402?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Mohammad Zhiani, Mohammad Moslemi, Hussein Gharibi",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "21f4c8f472e3",
+   "titulo": "Effect of magnetic actuation on triggering crystallization of supercooled sodium acetate trihydrate",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606130X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Guobing Zhou, Mingxi Sun, Guanglei Qu, Wei Chen",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "2c4cdaa8a150",
+   "titulo": "Bio-inspired tortoise-shell channel for liquid cooling of high-rate lithium-ion batteries: Design and numerical analysis",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26062006?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Li Jiuru, Sun Jinlong, Chen Juhui, Li Dan, Cao Xifeng, Zhao Chenxi",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "cd8b3aeb95d1",
+   "titulo": "Adaptive thresholding in anomaly detection - combining Gaussian Mixture Model and One-Class Support Vector Machine applied to energy storage",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606189X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Alexandre Lucas, Salvador Carvalhosa",
+   "areas": [
+    "gen",
+    "maq"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "3edd78daa4d6",
+   "titulo": "Activation-driven capacity enhancement in dual redox-active disulfide polymers for lithium-organic batteries",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060652?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Wittawat Punyaarthansakun, Thuan-Nguyen Pham-Truong, Thanh-Tuân Bui, Pierre-Henri Aubert, Mitsutaka Haruta, Thapanee Sarakonsri, Natthawat Semakul",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "00ed399d90c9",
+   "titulo": "Joint energy and frequency market participation of electric vehicles as virtual energy storage considering problem-driven scenario reduction",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059384?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Yu Yang, Boning Zhao, Lun Yang, Zhenyu Pu, Qing-Shan Jia, Xiaohong Guan",
+   "areas": [
+    "gen",
+    "prof",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "06cea448c03f",
+   "titulo": "Rapid reconstruction of the surface temperature field in lithium-ion batteries using a multi-node thermal equilibrium method",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061347?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Yutao Gong, Yue Yu, Ziye Ling, Zhengguo Zhang, Xiaoming Fang",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "a22bc61c2a7d",
+   "titulo": "Defective biochar modified graphite felt as high-performance electrodes for vanadium redox flow batteries",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26062304?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Kexin Cui, Feng Gong, Peng Zhang, Shenglin Liu, Xueqian Wu, Allah Nawaz Aqeel, Dawei Xia, Jing Sun, Rui Xiao",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "37022e032c57",
+   "titulo": "Enhanced synergistic effects and interfacial structure of Al-Co 3 O 4 /Mo 2 C hybrid composite electrodes for solid-state asymmetric supercapacitors",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606192X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Jun Huang, Weigang Gu, Dajun Wu, Paul K. Chu",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "ec03c04069e4",
+   "titulo": "Optimisation of the performance of sodium borohydride, a highly efficient hydrogen carrier, by using skeletal Raney-type Fe,Co,Ni-based materials as catalysts",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061670?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Andriy Kytsya, Khrystyna Vlad, Ihor Zavaliy, Yuriy Verbovytskyy, Vasyl Hreb, Volodymyr Yartys",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "16ef0aeafffc",
+   "titulo": "Modification of natural graphite tailings with nickel‑cobalt selenides and their granulated anodes based on electrostatic interaction for sodium-ion batteries",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061888?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Haixiong Li, Gang Peng, Qing Zhang, Zewei Zhang, Xiaofei Wang",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126524",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "56efde6e070d",
+   "titulo": "Nitrogen-doped self-activated carbon derived from potassium citrate and melamine for high-performance solid-state symmetric supercapacitors",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061086?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): S. Nagarani, Raman Arunpandian, Mohanraj kumar, Jih-Hsing Chang, Yuvaraj Monoharan",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126444",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "677a45d16f5f",
+   "titulo": "1D/2D MXene nanoribbon-like anode modification to improve electrochemical performance of symmetric coin cells",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606144X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Nida Usholihah, Ishmah Luthfiyah, Worawat Meevasana, Herlin Pujiarti, Aripriharta, Dedi, Megat Muhammad Ikhsan Megat Hasnan, Brian Yuliarto, Markus Diantoro",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126480",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "2c56e05b61a5",
+   "titulo": "Towards sustainable synthesis of Ti 3 C 2 T x -NiSe composite cathode and catalytic graphite-derived rGO anode for high-performance supercapacitors",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061451?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Kiran Kumar Garlapati, Bharat B. Panigrahi, Surendra K. Martha",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "903e80c987ae",
+   "titulo": "Architectural polarity-dependent charge transfer in microwave electrodeposited Bi₂S₃@Co(OH)₂ heterostructures for high-performance supercapacitor positive electrodes",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061724?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Lei Mao, Xinbo Xiong, Jun Ma",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126508",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "0080d1535876",
+   "titulo": "Solution-combustion-derived porous LiNiVO 4 for high-performance aqueous asymmetric supercapacitors",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061256?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Prasanna Kumari, Basavaraj Angadi, Nagendra Babu A.P., Manjunatha C., Sudha Kamath M.K., Shwetha K.P.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "8ebd46dcb2ed",
+   "titulo": "Cross-scenario prediction challenges and algorithmic solution pathways for lithium-ion battery state of health",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26055350?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Weijia Wang, Yonglian Xiong, Jiamin Lu, Xiao Wu, Qixiao Li, Feng Gong",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.125871",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "73f39b689af3",
+   "titulo": "What 100% Clean Power Actually Costs: Evidence From Great Britain's Electricity System",
+   "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70491?af=R",
+   "fuente": "iet-gtd",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-11-02T08:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "IET Generation, Transmission &Distribution, Volume 20, Issue 1, January/December 2026.",
+   "areas": [
+    "gen",
+    "ctrl",
+    "bt",
+    "pru"
+   ],
+   "peru": false,
+   "doi": "10.1049/gtd2.70491",
+   "oa_intentos": 1,
+   "abstract": "Building wind farms and solar panels is getting cheaper, but powering an entire country on clean electricity requires much more: thousands of kilometres of new transmission, storage to manage variability, and real‐time balancing to hold the system together when the wind drops. These costs rarely feature in headline figures, yet they are what consumers actually pay. This paper asks what the cost to households and businesses will be of Great Britain's Clean Power 2030 (CP2030) pathway, with at least 95% low‐carbon generation, with wind and solar supplying roughly four‐fifths of the mix. It develops the forward consumer bill model (FCBM), a structural framework that projects the complete consumer electricity bill under that pathway. Building on the total energy system consumer cost framework, the FCBM traces all 10 layers of the bill, from generation and contracts for difference settlement through transmission, distribution, balancing, long‐duration storage, capacity and legacy policy levies to decommissioning, and maps each to its actual cost‐recovery instrument. Crucially, these layers do not simply add up. As variable renewable penetration rises, they interact through shared…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1049/gtd2.70491",
+   "oa_tipo": "gold"
+  },
+  {
+   "id": "43d76da32b5a",
+   "titulo": "Inventory-Position Reduction for Battery Offers Under Linear-Ramp Dispatch",
+   "url": "https://arxiv.org/abs/2612.37968",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.37968v1 Announce Type: new Abstract: A battery in Australia's National Electricity Market ramps linearly to a new power target every 5 min and is settled on the energy under the ramp, so half of each target's energy settles at the next interval's price. Step valuation treats each target…",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.37968"
+  },
+  {
+   "id": "3b0da85ac535",
+   "titulo": "Transcending Classical LQR Design with Frequency-Aware Cost Functionals Under Model-Free Control Using Reinforcement Learning",
+   "url": "https://arxiv.org/abs/2612.38169",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.38169v1 Announce Type: new Abstract: The classical Linear Quadratic Regulator (LQR) cannot directly impose frequency-domain objectives such as disturbance rejection, resonant peak suppression, or high-frequency roll-off. Existing model-free reinforcement learning (RL) formulations of LQR…",
+   "areas": [
+    "ia",
+    "prof",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.38169"
+  },
+  {
+   "id": "6779ba3b1af0",
+   "titulo": "Recovering Secure AC Operating Points for Operational Simulation in Large-Scale Power Systems",
+   "url": "https://arxiv.org/abs/2612.38466",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.38466v1 Announce Type: new Abstract: A comprehensive analysis of operational simulation for large-scale power systems is fundamentally grounded in operating points that satisfy both power flow equations and security constraints. As renewable penetration increases, operating patterns…",
+   "areas": [
+    "gen",
+    "tierra",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.38466"
+  },
+  {
+   "id": "699784196c80",
+   "titulo": "Cross-Scenario Power System Trajectory Prediction With Hierarchical Neural Structured Differential Equations",
+   "url": "https://arxiv.org/abs/2612.38551",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.38551v1 Announce Type: new Abstract: Power system transients vary with renewable output and combinations of contingencies and network topologies. Neural predictors often encode nonlinear device dynamics and scenario-specific electrical coupling jointly, limiting generalization. For…",
+   "areas": [
+    "gen",
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.38551"
+  },
+  {
+   "id": "3154b71449e8",
+   "titulo": "Green hydrogen integration in refineries: optimizing multi-stack electrolyzer and steam-methane reformer operation under renewable intermittency and market exposure",
+   "url": "https://arxiv.org/abs/2612.38744",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.38744v1 Announce Type: new Abstract: While Steam Methane Reforming (SMR) remains the dominant production technology in the refining sector, its high carbon intensity necessitates transitional pathways that integrate renewable hydrogen production without compromising supply reliability…",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.38744"
+  },
+  {
+   "id": "9c8c24454517",
+   "titulo": "Coordinated Cross-Condition Dynamic Modeling of Power Systems via Hierarchical Neural Structured Differential Equations",
+   "url": "https://arxiv.org/abs/2612.39238",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.39238v1 Announce Type: new Abstract: Large fluctuations in renewable generation broaden the operating range of power systems, making it difficult to model nonlinear device responses and their changing electrical interactions across operating conditions. This paper proposes a hierarchical…",
+   "areas": [
+    "prot",
+    "gen",
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.39238"
+  },
+  {
+   "id": "d2c46cb10037",
+   "titulo": "Screening Generator Exposure to Oscillating Data Center Loads: A Power Fluctuation Distribution Metric and Its Validity Limits",
+   "url": "https://arxiv.org/abs/2612.39663",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2612.39663v1 Announce Type: new Abstract: Cyclic loads from hyperscale data centers training large language models can excite torsional oscillations that accumulate fatigue on generator shafts. To take appropriate monitoring and mitigation actions, utilities need efficient methods to identify…",
+   "areas": [
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2612.39663"
+  },
+  {
+   "id": "51ca5aed7a75",
+   "titulo": "Distributed Droop-Free Control of Grid-Forming Inverters with Dynamic Line and Load Modeling",
+   "url": "https://arxiv.org/abs/2609.07777",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2609.07777v2 Announce Type: replace Abstract: Droop-free distributed control has emerged as a promising alternative to conventional linear droop control for coordinating inverter-based resources in AC microgrids. However, existing droop-free methods typically rely on quasi-steady state…",
+   "areas": [
+    "prot",
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1109/smartgridcomm69338.2026.11801622",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2609.07777"
+  },
+  {
+   "id": "fdb1d7faf9fd",
+   "titulo": "Performance Limits and Tradeoffs of Power Systems Synchronization Recovery in Complex-Frequency Representation",
+   "url": "https://arxiv.org/abs/2610.02719",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2610.02719v2 Announce Type: replace Abstract: Synchronization is significant for the analysis and control of electrical power systems. Existing studies mainly ask whether synchronization can be achieved, whereas a complementary question is how well post-disturbance synchronization recovery…",
+   "areas": [
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2610.02719"
+  },
+  {
+   "id": "b0efc7634bc6",
+   "titulo": "Seeking Cost--Effective Incentive for Merchant MTDC Investment in an AC Grid: A Parametric MISOCP Model to VSC Siting and Sizing",
+   "url": "https://arxiv.org/abs/2610.30011",
+   "fuente": "arxiv-eess-sy",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-12-24T05:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "arXiv:2610.30011v2 Announce Type: replace Abstract: Deploying voltage source converter (VSC)-based multi-terminal DC (MTDC) networks in existing AC grids offers a promising solution for alleviating transmission congestion, enhancing power-transfer capability, and improving operational economy…",
+   "areas": [
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "acceso": "abierto",
+   "oa_tipo": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2610.30011"
+  },
+  {
+   "id": "c27006537cc7",
+   "titulo": "Anuario solar 2026: Uruguay impulsa una nueva etapa de expansión fotovoltaica",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/anuario-solar-2026-uruguay-impulsa-una-nueva-etapa-de-expansion-fotovoltaica/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T15:30:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El inicio de las obras del parque solar Melo, los nuevos proyectos de UTE, las inversiones anunciadas por Solaria, los avances del complejo de hidrógeno verde de HIF Global y la electrificación del transporte marcaron el año. pv magazine Latinoamérica repasa las 18 noticias más relevantes de 2026.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "3b5d3cb8cce7",
+   "titulo": "Colbún obtiene una concesión temporal para un parque solar de 400 MW en Perú",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/colbun-obtiene-una-concesion-temporal-para-un-parque-solar-de-400-mw-en-peru/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T14:55:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El Ministerio de Energía y Minas ha autorizado a Fenix Power Perú, filial de la eléctrica chilena, a realizar los estudios de factibilidad del proyecto Cumbre, en Moquegua. Los cuatro proyectos renovables de la empresa con concesiones formalizadas durante 2026 suman 1.105 MW.",
+   "areas": [
+    "gen"
+   ],
+   "peru": true,
+   "doi": ""
+  },
+  {
+   "id": "2614f1941ca4",
+   "titulo": "Bolivia anuncia el inicio de las obras de la planta solar Chichas, de 120 MW",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/bolivia-anuncia-el-inicio-de-las-obras-de-la-planta-solar-chichas-de-120-mw/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T14:20:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El proyecto, a cargo de la Empresa Nacional de Electricidad (ENDE), contará con cerca de 195.000 módulos fotovoltaicos y una financiación de 110 millones de dólares de CAF. El plazo de ejecución previsto es de 27 meses.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "05167658c0ef",
+   "titulo": "Why hail risk matters for solar projects worldwide",
+   "url": "https://www.pv-magazine.com/2026/12/24/why-hail-risk-matters-for-solar-projects-worldwide/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T14:09:41Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "As solar capacity continues to expand, understanding local hail exposure is increasingly important to protecting long-term performance. The post Why hail risk matters for solar projects worldwide appeared first on pv magazine Global .",
+   "areas": [
+    "prot",
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "a9e432fc128b",
+   "titulo": "Minem: Exportaciones de plata lograron US$ 282 millones al tercer trimestre del 2026",
+   "url": "https://www.rumbominero.com/peru/noticias/mineria/minem-exportaciones-de-plata-al-tercer-trimestre-del-2026/",
+   "fuente": "rumbo-minero",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T14:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "China concentró el 78,4 % del valor de las exportaciones de plata peruana entre enero y setiembre de 2026, seguida de Brasil (5,9 %) y Estados Unidos (5,1 %). Durante setiembre de 2026, las exportaciones de plata totalizaron un valor de US$ 35 millones, lo que representó un crecimiento de 72.3% en…",
+   "areas": [
+    "prof"
+   ],
+   "peru": true,
+   "doi": ""
+  },
+  {
+   "id": "68bf398a3f90",
+   "titulo": "Shell vende su participación en una empresa estadounidense de energía solar a fondos de inversión",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/shell-vende-su-participacion-en-una-empresa-estadounidense-de-energia-solar-a-fondos-de-inversion/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T13:10:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Shell ha acordado salir de una empresa estadounidense dedicada al desarrollo de energía solar y almacenamiento que respaldó por primera vez en 2018, vendiendo su participación a fondos administrados por la firma de inversión estadounidense Apollo por 1,46 mil millones de dólares.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "7e9801c9f462",
+   "titulo": "El Brent pierde los 90 dólares y encadena su segunda jornada a la baja tras descartar Trump un ataque inmediato a Irán",
+   "url": "https://elperiodicodelaenergia.com/el-brent-pierde-los-90-dolares-y-encadena-su-segunda-jornada-a-la-baja-tras-descartar-trump-un-ataque-inmediato-a-iran/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T13:10:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El barril de Brent para entrega en febrero cotiza en torno a 89,8 dólares en el mercado de futuros de Londres.",
+   "areas": [
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "2746a4fbd6f7",
+   "titulo": "Recuperación de plata de celdas solares al final de su vida útil con aleaciones de estaño y bismuto",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/recuperacion-de-plata-de-celdas-solares-al-final-de-su-vida-util-con-aleaciones-de-estano-y-bismuto/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T12:35:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Investigadores desarrollaron un método sin lixiviación ácida para extraer plata de celdas solares de silicio cristalino desechadas utilizando aleaciones fundidas de estaño y bismuto. En condiciones optimizadas, el proceso eliminó el 95,49 % de la plata del polvo de las celdas solares.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "a9b9936ebac9",
+   "titulo": "Una base de datos mundial rastrea casi 5.000 proyectos de almacenamiento con baterías",
+   "url": "https://www.pv-magazine-latam.com/2026/12/24/una-base-de-datos-mundial-rastrea-casi-5-000-proyectos-de-almacenamiento-con-baterias/",
+   "fuente": "pv-magazine-latam",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T12:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La plataforma Battery Storage Projects de Blackridge Research realiza un seguimiento de 4.927 proyectos de almacenamiento con baterías a escala de red en 60 países, con información sobre especificaciones técnicas, inversiones, desarrolladores y estado de desarrollo de los proyectos.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "8556912dd6c4",
+   "titulo": "El fondo GETF compra a Visalia 179 comunidades solares en España dentro de un acuerdo de hasta 50 millones",
+   "url": "https://elperiodicodelaenergia.com/el-fondo-getf-compra-a-visalia-179-comunidades-solares-en-espana-dentro-de-un-acuerdo-de-hasta-50-millones/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T11:22:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El acuerdo marco da al fondo derecho a comprar más proyectos de Visalia en los próximos meses.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "0efba9dcac51",
+   "titulo": "El ciberataque a la DGT golpea al mercado del automóvil: ¿en qué afecta?",
+   "url": "https://elperiodicodelaenergia.com/ciberataque-dgt-paraliza-matriculaciones/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T10:31:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La deducción del 15% en el IRPF por la compra de un coche eléctrico tiene como fecha límite el próximo 31 de diciembre.",
+   "areas": [
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "cf4e4ccf0449",
+   "titulo": "Avalon revives 130 MW green hydrogen project in Spain",
+   "url": "https://www.pv-magazine.com/2026/12/24/avalon-revives-130-mw-green-hydrogen-project-in-spain/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T10:30:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Avalon has revised plans for its Jaulón project in Cádiz, Spain, retaining 130 MW of electrolyzer capacity while increasing nominal solar capacity to 167.7 MW and adding a 916.76 MWh battery energy storage system (BESS). The post Avalon revives 130 MW green hydrogen project in Spain appeared first…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "09a73c374bca",
+   "titulo": "Swatten unveils 120 kWh C&I battery storage system",
+   "url": "https://www.pv-magazine.com/2026/12/24/swatten-unveils-120-kwh-ci-battery-storage-system/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T09:30:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Chinese manufacturer Swatten has introduced an air-cooled battery storage system in 100.45 kWh and 120.54 kWh variants, scalable up to 482 kWh. The post Swatten unveils 120 kWh C&I battery storage system appeared first on pv magazine Global .",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "f85d0b4bf215",
+   "titulo": "‘We came up with the recipe for the perfect solar panel in Ireland’",
+   "url": "https://www.pv-magazine.com/2026/12/24/we-came-up-with-the-recipe-for-the-perfect-solar-panel-in-ireland/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:34:14Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Irish solar installer Activ8 Solar Energies has developed its own bifacial n-type TOPCon solar panel series, with power outputs of 450 W to 470 W and efficiencies of up to 23.5%. The company has secured production slots in China for the next two years. The post ‘We came up with the recipe for the…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "a226a1230373",
+   "titulo": "UK government approves 381 MW solar plant with storage in Lincolnshire",
+   "url": "https://www.pv-magazine.com/2026/12/24/uk-government-approves-381-mw-solar-plant-with-storage-in-lincolnshire/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:30:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Recurrent Energy and Windel Energy secure development consent order for large co-located site. Approval brings total pipeline solar capacity of Nationally Significant Infrastructure Projects in Lincolnshire to more than 3.6 GW. The post UK government approves 381 MW solar plant with storage in…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "baf931d47f81",
+   "titulo": "Canary Media’s most-read stories of 2026",
+   "url": "https://www.canarymedia.com/articles/most-read-stories-2026",
+   "fuente": "canary",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:30:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Canary Media published hundreds of stories this year, but readers like you loved 10 of them more than the rest. From balcony solar updates to charts, charts, and more charts, here are our most-read stories of 2026. 10. Balcony solar is taking state legislatures by storm If 2026 was the year of…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "5d88bfa22537",
+   "titulo": "3D-printed lithium-ion battery anodes made from waste solar cells, household plastics",
+   "url": "https://www.pv-magazine.com/2026/12/24/3d-printed-lithium-ion-battery-anodes-made-from-waste-solar-cells-household-plastics/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:28:53Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Canadian researchers have developed a circular manufacturing process combining recycled silicon with waste-derived carbon nanotubes. The resulting electrodes achieved a specific capacity of up to 1,044 mAh/g and retained 73% of their capacity after 120 cycles. The post 3D-printed lithium-ion…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "5a4eec28fda9",
+   "titulo": "China retrofits coal plant with 480 MWh of molten salt storage",
+   "url": "https://www.pv-magazine.com/2026/12/24/china-retrofits-coal-plant-with-480-mwh-of-molten-salt-storage/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:25:23Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "The system enables a coal-fired unit to stop exporting electricity while maintaining heat supplies and remaining connected to the grid. The post China retrofits coal plant with 480 MWh of molten salt storage appeared first on pv magazine Global .",
+   "areas": [
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "750120020c5a",
+   "titulo": "SunWize reshores rugged small-format solar modules for off-grid industrial applications",
+   "url": "https://www.pv-magazine.com/2026/12/24/sunwize-reshores-rugged-small-format-solar-modules-for-off-grid-industrial-applications/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:19:12Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "SunWize Power & Battery is bringing small-format and specialty solar module manufacturing back to the United States as tariff shifts across Asia and customer demand for remote monitoring reshape its business. The company plans to start a 2 MW to 4 MW domestic line, targeting initial product off the…",
+   "areas": [
+    "gen",
+    "prof",
+    "fund"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "877b4253dc47",
+   "titulo": "Livguard launches all-in-one wall-mounted energy storage system for homes",
+   "url": "https://www.pv-magazine.com/2026/12/24/livguard-launches-wall-mounted-lithium-inverter-battery/",
+   "fuente": "pv-magazine",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T08:16:34Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Livguard's latest addition to the Lithium X Series combines a 1100VA pure sine wave inverter with a 100 Ah lithium battery. It features app-based monitoring and comes with a five-year warranty on backup performance. The post Livguard launches all-in-one wall-mounted energy storage system for homes…",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "322c9621c509",
+   "titulo": "Taiwán cuadruplicará su eólica marina hasta 2035 para alimentar a su industria de chips",
+   "url": "https://elperiodicodelaenergia.com/taiwan-cuadruplicara-su-eolica-marina-hasta-2035-para-alimentar-a-su-industria-de-chips/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T07:25:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La eólica marina de Taiwán se multiplicará por más de cuatro entre 2025 y 2035, según GlobalData.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "f9e071f81f88",
+   "titulo": "Petrobras vuelve a la eólica cinco años después: construirá con EDF un parque de 167 MW en Brasil",
+   "url": "https://elperiodicodelaenergia.com/petrobras-vuelve-a-la-eolica-cinco-anos-despues-construira-con-edf-un-parque-de-167-mw-en-brasil/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T07:24:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Petrobras regresa a la generación eólica con un parque de 167 MW en Bahía junto a EDF power solutions.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "ce3330020016",
+   "titulo": "¿Quién construirá los SMR? La falta de mano de obra amenaza el despegue de los pequeños reactores nucleares",
+   "url": "https://elperiodicodelaenergia.com/quien-construira-los-smr-la-falta-de-mano-de-obra-amenaza-el-despegue-de-los-pequenos-reactores-nucleares/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T07:14:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El OIEA prevé hasta 284 GW de SMR en 2060, pero el sector nuclear arrastra un déficit de operadores, soldadores, electricistas e ingenieros tras dos décadas sin apenas obra nueva.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "d6e9a4df30e9",
+   "titulo": "Year in Review: TWAICE on the BESS industry’s shifting approach to battery analytics",
+   "url": "https://www.energy-storage.news/year-in-review-twaice-on-the-bess-industrys-shifting-approach-to-battery-analytics/",
+   "fuente": "ess-news",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T07:09:39Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Stephan Rohr, Founder and Co-CEO of TWAICE, discusses how the industry's approach to battery analytics is changing, as part of our annual Year in Review series.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "59fb335aff24",
+   "titulo": "A year in Energy-Storage.news exclusive Guest Blogs Part Two: July to December",
+   "url": "https://www.energy-storage.news/a-year-in-energy-storage-news-exclusive-guest-blogs-part-two-july-to-december/",
+   "fuente": "ess-news",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T06:58:15Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "It’s Part 2 in our full recap of Energy-Storage.news Guest Blogs, covering the second half of 2026.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "0399e97caec8",
+   "titulo": "VÍDEO| Prueba del Renault Megane E-Tech 2027: todavía tiene mucho que decir",
+   "url": "https://elperiodicodelaenergia.com/video-prueba-del-renault-megane-e-tech-2027-todavia-tiene-mucho-que-decir/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:55:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La gama se simplifica a dos acabados con 220 CV y precios promocionales desde 33.410 euros",
+   "areas": [
+    "pru"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "c70e97f735ed",
+   "titulo": "Nuevo récord de generación renovable: las energías limpias cubren el 158,7% de la demanda eléctrica de Australia Meridional",
+   "url": "https://elperiodicodelaenergia.com/nuevo-record-de-generacion-renovable-las-energias-limpias-cubren-el-158-7-de-la-demanda-electrica-de-australia-meridional/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:51:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El nuevo récord se registró a primera hora de la mañana, tras el paso de un frente frío por el estado.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "ca5f39af69e7",
+   "titulo": "Los espeleólogos piden revisar la autorización de las baterías Bess Cantabria 1 por su efecto en las cuevas de Matienzo",
+   "url": "https://elperiodicodelaenergia.com/los-espeleologos-piden-revisar-la-autorizacion-de-las-baterias-bess-cantabria-1-por-su-efecto-en-las-cuevas-de-matienzo/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:49:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La Federación Cántabra de Espeleología y vecinos de Voto y Ruesga reclaman más garantías ambientales para las baterías previstas en Fuente Las Varas.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "8828fed9702b",
+   "titulo": "Solaria nombra consejero independiente a Roberto Centeno, presidente de Atitlan",
+   "url": "https://elperiodicodelaenergia.com/solaria-nombra-consejero-independiente-a-roberto-centeno-presidente-de-atitlan/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:49:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Roberto Centeno, presidente y cofundador de Atitlan, se incorpora al consejo de Solaria como independiente tras la renuncia de Manuel Azpilicueta.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "b71a89ea251c",
+   "titulo": "EEUU casi triplicará su capacidad instalada de energía solar de aquí a 2035",
+   "url": "https://elperiodicodelaenergia.com/eeuu-casi-triplicara-su-capacidad-instalada-de-energia-solar-de-aqui-a-2035/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:48:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Pese al giro de la política federal hacia otras fuentes de energía, la fotovoltaica concentrará buena parte de las nuevas inversiones en generación, según GlobalData.",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "ce6672a82b9c",
+   "titulo": "Reino Unido prepara una reforma del mercado eléctrico para limitar los beneficios de las centrales de gas",
+   "url": "https://elperiodicodelaenergia.com/reino-unido-prepara-una-reforma-del-mercado-electrico-para-limitar-los-beneficios-de-las-centrales-de-gas/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:47:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "El Gobierno británico estudia nuevos modelos de remuneración para las centrales de gas y más contratos a precio fijo para las renovables.",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "1436225e601b",
+   "titulo": "Aurora pide a Chile reglas más claras para retribuir las baterías y las renovables",
+   "url": "https://elperiodicodelaenergia.com/aurora-pide-a-chile-reglas-mas-claras-para-retribuir-las-baterias-y-las-renovables/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:46:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Chile tiene 4 GW de baterías operativos y otros 6 GW en construcción, pero Aurora ve falta de transparencia en cómo se remuneran.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "1c01737e2460",
+   "titulo": "Fotovoltaica: una oportunidad y muchos desafíos",
+   "url": "https://elperiodicodelaenergia.com/fotovoltaica-una-oportunidad-y-muchos-desafios/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:45:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "José Donoso, CEO de UNEF, repasa los desafíos que debe resolver la nueva legislatura para convertir la fotovoltaica en una ventaja industrial.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "4117410f131e",
+   "titulo": "GreenGo se adjudica contratos para tres proyectos de almacenamiento en baterías en Italia, con una potencia conjunta de 219,5 MW",
+   "url": "https://elperiodicodelaenergia.com/greengo-se-adjudica-contratos-para-tres-proyectos-de-almacenamiento-en-baterias-en-italia-con-una-potencia-conjunta-de-219-5-mw/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:43:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La empresa estima que estas adjudicaciones generarán unos ingresos de alrededor de 1,6 millones de euros anuales.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "e4a0b00696ff",
+   "titulo": "Hithium and Rept Battero sign BESS deals in Thailand and Japan",
+   "url": "https://www.energy-storage.news/hithium-and-rept-battero-sign-bess-deals-in-thailand-and-japan/",
+   "fuente": "ess-news",
+   "tipo": "noticia",
+   "idioma": "en",
+   "fecha": "2026-12-24T06:07:40Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Major Chinese energy storage players Hithium and Rept Battero have announced deals that advance their position in markets across Asia.",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "c67a0064978f",
+   "titulo": "Repsol pone en marcha su primer gran proyecto renovable en la Comunidad Valenciana",
+   "url": "https://elperiodicodelaenergia.com/repsol-pone-en-marcha-su-primer-gran-proyecto-renovable-en-la-comunidad-valenciana/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-24T06:00:00Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "La compañía incorpora su primer gran activo fotovoltaico en la región y refuerza su cartera de generación renovable en España, en un proyecto cuyo desarrollo estuvo condicionado por las negociaciones sobre su impacto territorial en Villena.",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "5b537c11df38",
+   "titulo": "Ya está el dinero para construir Solimana: Celepsa y BBVA suscriben préstamo de US$ 200 millones",
+   "url": "https://energiminas.com/2026/12/23/celepsa-bbva-prestamo-200-millones-solimana/?utm_source=rss&utm_medium=rss&utm_campaign=celepsa-bbva-prestamo-200-millones-solimana",
+   "fuente": "energiminas",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-23T18:05:28Z",
+   "visto": "2026-12-24T17:25:39Z",
+   "resumen": "Celepsa, compañía de generación eléctrica del Grupo UNACEM, obtuvo un financiamiento de hasta US$ 200 millones del BBVA Perú para desarrollar el proyecto de la Central Solar Fotovoltaica Solimana, que se construirá en el distrito de Ocoña, provincia de Camaná, Arequipa. Según informó UNACEM a la…",
+   "areas": [
+    "gen"
+   ],
+   "peru": true,
+   "doi": ""
+  },
   {
    "id": "857532ec9ad5",
    "titulo": "Self-tuning power-compensated virtual impedance for accurate power sharing among grid-forming converters in islanded AC microgrids",
@@ -283,8 +1667,9 @@
     "fund"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.epsr.2026.114790",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "633d17377beb",
@@ -301,8 +1686,9 @@
     "fund"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.epsr.2026.114783",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "711d1cae7fa5",
@@ -321,8 +1707,9 @@
     "fund"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.epsr.2026.114770",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "cb3a329fad78",
@@ -340,8 +1727,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114778",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a0b01101dd3c",
@@ -359,8 +1746,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114771",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a120859f929f",
@@ -380,8 +1767,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114742",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "868c0a02601b",
@@ -399,8 +1786,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114741",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "486c5612324c",
@@ -418,10 +1805,10 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114781",
-   "oa_intentos": 1,
-   "acceso": "abierto",
    "oa_url": "https://arxiv.org/pdf/2612.36325",
-   "oa_tipo": "green"
+   "acceso": "abierto",
+   "oa_tipo": "green",
+   "oa_intentos": 1
   },
   {
    "id": "add671dcbc71",
@@ -441,8 +1828,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114753",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "0ac3748a9cc6",
@@ -461,8 +1848,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114766",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1016a7a31360",
@@ -479,8 +1866,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114747",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "493344f4642f",
@@ -498,8 +1885,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114751",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "91112c7991ad",
@@ -519,11 +1906,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114705",
-   "oa_intentos": 1,
    "abstract": "The increasing penetration of converter-interfaced renewable energy sources has significantly reduced synchronous inertia in modern power systems, leading to faster frequency dynamics and reduced stability margins. Under these conditions, accurate inertia estimation (IE) has become essential for frequency control, reserve activation, and proactive system operation. Despite extensive research, existing reviews typically analyze IE techniques or operational time horizons independently, providing limited integrated guidance for real-world low-inertia power system operation. This paper reviews IE techniques and proposes a unified two-dimensional classification framework that links estimation methodologies with their operational time horizons. Model-based, measurement-based, hybrid, and optimization-driven approaches are systematically mapped to offline, online, and forecasting-based estimation contexts, clarifying their roles in control, protection, and planning. The framework also incorporates emerging data-driven and AI-enabled techniques for real-time inertia monitoring and future kinetic-energy forecasting in converter-dominated systems. In addition, a comparative analysis of…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.epsr.2026.114705",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "43e639563ca5",
@@ -534,14 +1921,19 @@
    "idioma": "en",
    "fecha": "",
    "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: January 2027 Source: International Journal of Electrical Power & Energy Systems, Volume 184 Author(s): Xianglong Li, Liulin Yang, Ying Hong",
+   "resumen": "The growing penetration of inverter-based renewable generation reduces power-system inertia and increases the need for reliable online inertia estimation under noisy and incomplete dynamic observations. To address this issue, this paper proposes an integral physics-informed graph neural network…",
    "areas": [
     "gen",
+    "ia",
     "fund"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.ijepes.2026.112345",
+   "oa_intentos": 2,
+   "abstract": "The growing penetration of inverter-based renewable generation reduces power-system inertia and increases the need for reliable online inertia estimation under noisy and incomplete dynamic observations. To address this issue, this paper proposes an integral physics-informed graph neural network (PI-GNN) for estimating the inertia constants of individual generating units. A sparse graph derived from the Kron-reduced generator coupling matrix guides both missing-data reconstruction and feature aggregation across generators. An integral swing-equation constraint avoids differentiating the predicted frequency. The estimator updates individual inertia estimates in sliding windows and aggregates them to screen for violations of the initial rate-of-change-of-frequency limit. In IEEE 118-bus simulations with 50% packet loss, replacing the differential constraint with the integral constraint reduced the mean absolute percentage error (MAPE) from 75.6% to 13.1%, a relative reduction of 82.7%. With the same five-step graph-based reconstruction, the fully fitted PI-GNN reduced MAPE relative to integral least squares from 17.52% to 13.37% at 50 dB and from 39.52% to 25.45% at 20 dB. At 70%…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112345",
+   "oa_tipo": "gold"
   },
   {
    "id": "7dd57c88cfa4",
@@ -561,11 +1953,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.ijepes.2026.112356",
-   "oa_intentos": 1,
    "abstract": "For hybrid AC/DC power systems with high penetration of renewable energy, the characteristics of weak reactive power support and anti-disturbance capabilities significantly increase the risk of voltage instability. To guarantee the secure and stable operation under unanticipated operating conditions and fault scenarios, this paper proposes a physics-informed intelligent voltage stability assessment and emergency control approach for hybrid AC/DC power systems. First, the voltage stability evaluation model based on squeeze and excitation-graph temporal network (SEGTNet) is established, and the physics-informed operating constraints of hybrid AC/DC power systems are incorporated into the intelligent learning process to enhance the model prediction performance. Second, the piecewise linear control sensitivity index is defined to characterize the impact of candidate control actions on voltage stability enhancement across different control intervals, and the calculation procedure based on intelligent voltage stability assessment model is developed by identifying the trend turning points. Finally, considering the piecewise linear control sensitivity of generator tripping and load…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112356",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "25b8d1192c71",
@@ -579,17 +1971,16 @@
    "resumen": "Remote renewable bases are increasingly connected to load centers through HVDC corridors, creating challenges for day-ahead market clearing. Renewable variability at sending areas, high load density at receiving areas, and security and stability criteria may make network-constrained unit commitment…",
    "areas": [
     "gen",
-    "cal",
-    "pru",
-    "prof"
+    "prof",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1016/j.ijepes.2026.112310",
-   "oa_intentos": 1,
    "abstract": "Remote renewable bases are increasingly connected to load centers through HVDC corridors, creating challenges for day-ahead market clearing. Renewable variability at sending areas, high load density at receiving areas, and security and stability criteria may make network-constrained unit commitment (NCUC) infeasible, typically manifesting as violations of security-critical transmission interfaces or line-flow limits. In China’s hybrid planned-market environment, inter-regional HVDC schedules, non-market generators, renewable dispatch limits, and adjustable loads can serve as adjustable boundary parameters for NCUC feasibility restoration, subject to transaction and dispatch-authority constraints. This paper proposes a slack-augmented NCUC feasibility-screening, interface-security-guided boundary-parameter adjustment, and post-adjustment NCUC clearing framework. Slack variables identify violation locations, periods, and magnitudes; boundary parameters are adjusted sequentially to generate adjusted inputs for post-adjustment NCUC clearing. The re-cleared schedule is then verified. To represent HVDC scheduling flexibility and local station-side implementability, a unified…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112310",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "e5aea4c300f5",
@@ -605,8 +1996,9 @@
     "gen"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126468",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "c3785cb226ec",
@@ -622,8 +2014,9 @@
     "gen"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126498",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "d45fe14e409b",
@@ -640,8 +2033,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126502",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "2aea02005d0b",
@@ -658,8 +2051,9 @@
     "prof"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126410",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "91f7444a45d7",
@@ -675,8 +2069,9 @@
     "gen"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126269",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "9cdb58afbe9f",
@@ -692,8 +2087,9 @@
     "gen"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126433",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "5983282ef1da",
@@ -710,7 +2106,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 1
+   "oa_intentos": 2
   },
   {
    "id": "2546949935a7",
@@ -721,13 +2117,19 @@
    "idioma": "en",
    "fecha": "",
    "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Ayomide Benjamin Oluwatayo, Bilainu Oboirien",
+   "resumen": "This study proposes and evaluates a conceptual hybrid energy system integrating solar photovoltaic (PV) generation with compressed carbon dioxide energy storage (CCES). Two distinct 100 MW × 4-h CCES configurations were assessed. This includes an above-ground vapor-liquid system (VL-CCES) and an…",
    "areas": [
-    "gen"
+    "gen",
+    "tierra",
+    "fund"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126367",
+   "oa_intentos": 2,
+   "abstract": "This study proposes and evaluates a conceptual hybrid energy system integrating solar photovoltaic (PV) generation with compressed carbon dioxide energy storage (CCES). Two distinct 100 MW × 4-h CCES configurations were assessed. This includes an above-ground vapor-liquid system (VL-CCES) and an underground aquifer-based system (CCES-A). Daily charge–discharge windows (08:00–16:00 charging; 22:00–02:00 discharging) are prescribed to represent typical South African solar-surplus and evening-peak conditions, informed by published irradiance statistics and load-shedding/demand patterns, but without an explicit PV plant or grid-dispatch optimisation model. Schedule-discretized design point quasi-dynamic thermodynamic models are developed in Python integrated with the CoolProp thermophysical property database which implements the high-accuracy Span-Wagner equation of state for CO 2 using a base time step of Δt = 0.5 h. At a thermal storage temperature (TES) of 140 °C, the VL-CCES system achieves a round-trip efficiency (RTE) of 68.90%, with a low-pressure energy storage density (LESD) of 0.11 kWh/m 3 and a high-pressure energy storage density (HESD) of 39.61 kWh·m −3 . The CCES-A…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.est.2026.126367",
+   "oa_tipo": "hybrid"
   },
   {
    "id": "c35bba51bf93",
@@ -744,7 +2146,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 1
+   "oa_intentos": 2
   },
   {
    "id": "e05c15f4b5be",
@@ -760,8 +2162,9 @@
     "gen"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126517",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "e9498e71ce76",
@@ -778,8 +2181,9 @@
     "prof"
    ],
    "peru": false,
-   "doi": "",
-   "oa_intentos": 1
+   "doi": "10.1016/j.est.2026.126511",
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "0783173ad014",
@@ -797,7 +2201,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 1
+   "oa_intentos": 2
   },
   {
    "id": "00d32a00f3b6",
@@ -815,8 +2219,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126499",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "b388e28497c0",
@@ -833,8 +2237,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126388",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "eff16b1b4e44",
@@ -851,8 +2255,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126471",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "856cba0854fa",
@@ -870,7 +2274,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 1
+   "oa_intentos": 2
   },
   {
    "id": "fcaf622b359c",
@@ -888,11 +2292,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126415",
-   "oa_intentos": 1,
    "abstract": "Firm import relief from battery energy storage systems (BESS) depends on event duration, stored energy, demand-response (DR) availability, and network constraints. This paper evaluates duration-dependent Firm Import-Relief Capacity (FIRC) using 15-min operational data, mixed-integer dispatch, and benchmark network screening. Single-event FIRC is assessed separately from repeated-event recovery. For a 60-min shortage, increasing the BESS energy-to-power ratio from 1 to 3 h raises F I R C 95 from 3.5 to 8.5 MW; further energy capacity gives no additional relief. Increasing pre-event state of charge from 40% to 70% raises the same measure from 4.5 to 8.5 MW. For the largest portfolio, complete-event coverage is 83.82% and mean delivered-energy coverage is 95.55% across the engineered shortage and resource scenarios. Here, F I R C 95 denotes coverage of a specified engineering scenario set, rather than annual reliability. MATLAB power-flow results were checked against OpenDSS on the IEEE 33-bus benchmark and MATPOWER on the IEEE 69-bus benchmark. The resulting passports identify duration- and location-dependent limits within the tested operating assumptions.",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126415",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "e4565455eb3f",
@@ -910,8 +2314,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126246",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "196a04d908f7",
@@ -930,335 +2334,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126335",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "176c027089a7",
-   "titulo": "Broad-temperature-range supercapacitors based on N/O-enriched porous carbon fabricated from coal liquefaction byproduct via molten salt activation strategy",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061062?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Zhenjie Lu, Binbin Yu, Tao Wang, Haoran Pan, Xinning Huang, Jinxiao Dou, Dongling Wu, Xingxing Chen",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126442",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "b9110fe24917",
-   "titulo": "Comparative optimization of beeswax and palm wax for enhanced heat storage in an inclined stepped solar still",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060615?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Wesley Jeevadason Aruldoss, P. Prem, P. John Britto, K. Saravanan, Parshuram Singh, Vijayakumar Rajendran",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126397",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "4d5b36e3dcfa",
-   "titulo": "Adaptive data-physics fusion framework for robust lithium-ion battery state of charge estimation across wide temperature ranges and dynamic load profiles",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059773?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Pengya Fang, Chenxi Li, Gang Chen, Qingwei Liu, Yirui Li, Jianli Li",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126313",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "edd53bd47552",
-   "titulo": "Integrating statistical optimization and data-driven geometry design in laser-fabricated rGO/cobalt oxide electrodes for supercapacitors",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060020?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Muhammad Tufail, Hira Jalil, Maxim Fomenko, Svetlana Serebrennikova, H.M. Indunil Abayarathne, K.I. Maslakov, Stanislav Evlashin, Albert G. Nasibulin, Fedor S. Fedorov",
-   "areas": [
-    "gen",
-    "ia"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126338",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "eabfe25445f6",
-   "titulo": "Optimizing the size and design of hybrid wind-photovoltaic systems with energy storage solutions for enhanced power management and control strategies",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059098?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): T. PraveenKumar, B. Muralikrishna",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126245",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "55a392abd566",
-   "titulo": "Online Open Circuit Voltage profile and maximum capacity characterization for real-time state of charge estimation of lithium-ion batteries",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059608?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "This paper presents a methodology for characterizing the relationship between the Open Circuit Voltage ( O C V ) and the State of Charge ( S O C ) as a function O C V ( S O C ) for Lithium-Ion batteries. The methodology also provides the maximum battery capacity Q m a x . Both information O C V ( S…",
-   "areas": [
-    "gen",
-    "pru",
-    "prof"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126296",
-   "oa_intentos": 1,
-   "abstract": "This paper presents a methodology for characterizing the relationship between the Open Circuit Voltage ( O C V ) and the State of Charge ( S O C ) as a function O C V ( S O C ) for Lithium-Ion batteries. The methodology also provides the maximum battery capacity Q m a x . Both information O C V ( S O C ) and Q m a x are obtained during the regular battery operation, requiring no offline characterization of the cell under estimation. Only chemistry-specific calibration functions obtained once from reference cells are needed. The O C V ( S O C ) and Q m a x are used by an Extended Kalman Filter (EKF) to track the S O C in real time. Existing identification schemes require prior testing to retrieve the O C V ( S O C ) relationship, and those that identify it during operation constrain the curve to a fixed analytical form, considering Q m a x as a known input. The paper also proposes a strategy to calibrate the S O C estimates using boundary events that occur during normal operation. This prevents the battery from operating at the upper and lower voltage limits. The proposed identification scheme also accounts for variations in the battery’s internal parameters with temperature and…",
-   "acceso": "abierto",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126296",
-   "oa_tipo": "hybrid"
-  },
-  {
-   "id": "8b6645becf66",
-   "titulo": "Ultralight flexible all-solid-state asymmetric fabric supercapacitor with Au@MnO 2 and Au@polypyrrole electrodes for powering wearable electronic devices",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060706?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Kamaraj R. Shakthivel, S. Kiruthika",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126406",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "003277fe9677",
-   "titulo": "Microencapsulation of phase change materials by solvent evaporation using polymethylmethacrylate waste: assessment of processing conditions",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061499?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Phase change materials (PCM) are widely used for thermal energy storage (TES) applications, particularly in buildings, to reduce the energy demand associated with heating, ventilation, and air conditioning (HVAC) systems. Microencapsulation is an effective strategy to prevent PCM leakage when…",
-   "areas": [
-    "gen",
-    "bt",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126485",
-   "oa_intentos": 1,
-   "abstract": "Phase change materials (PCM) are widely used for thermal energy storage (TES) applications, particularly in buildings, to reduce the energy demand associated with heating, ventilation, and air conditioning (HVAC) systems. Microencapsulation is an effective strategy to prevent PCM leakage when incorporated into cementitious materials. This study addresses both TES requirements and plastic waste management challenges through the development of sustainable microencapsulated PCM (MPCM). Microcapsules were produced by solvent evaporation using polymethyl methacrylate (PMMA) waste as a shell material precursor and a commercial non-eutectic ester mixture with a melting point of 24 °C as the PCM core material. The influence of processing parameters, including emulsifier types, solvents, and polymer dissolution time, on the microencapsulation process was systematically investigated. The resulting MPCM were comprehensively characterised by scanning electron microscopy (SEM), Fourier transformed infrared spectroscopy (FTIR), differential scanning calorimetry (DSC), and thermogravimetric analysis (TGA). The formulation prepared using dichloromethane (DCM) and poly(vinyl alcohol) (PVA)…",
-   "acceso": "abierto",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126485",
-   "oa_tipo": "hybrid"
-  },
-  {
-   "id": "a5bcf5ae420a",
-   "titulo": "Integrated dynamic and neural network modelling for design and state estimation of pillow plate latent heat storage systems",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059682?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "This work proposes a combined framework coupling a physics-based dynamic model with a recurrent neural network surrogate, using design-stage insight to shape the training of a real-time state-of-charge (SoC) estimator for latent heat thermal energy storage. Design and control stages are physically…",
-   "areas": [
-    "gen",
-    "ia",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126304",
-   "oa_intentos": 1,
-   "abstract": "This work proposes a combined framework coupling a physics-based dynamic model with a recurrent neural network surrogate, using design-stage insight to shape the training of a real-time state-of-charge (SoC) estimator for latent heat thermal energy storage. Design and control stages are physically coupled through system dynamics, yet this coupling is rarely made explicit at the component level. Here, two one-dimensional coupled dynamic models of heat transfer fluid and phase change material resolve the design-relevant parametric response to geometry and operating conditions, while a type of recurrent neural network surrogate, trained using sensitive-region sampling and a monotonicity-constrained loss derived from that response, delivers rapid SoC estimation for control. The framework is assessed on a reference 25 kWh pillow-plate latent heat thermal energy storage unit. Results show that the plate spacing dominates charge and discharge dynamics, while plate height and length act mainly through geometric correction factors; the sensitivity analysis of controlled variables identifies the operating region of highest dynamic sensitivity used to inform the surrogate's training as well…",
-   "acceso": "abierto",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126304",
-   "oa_tipo": "hybrid"
-  },
-  {
-   "id": "84383c427ece",
-   "titulo": "Transient-uniformity-oriented thermal–hydraulic optimization of a trabecular-bone-inspired lattice liquid cooling plate for battery thermal management",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061025?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Yong Han, Lebin Yang, Fanlin Meng, Xuehong Wu, Cai Lv, Yanling Wang, Jiajing Zhang",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126438",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "149ce2aca1f4",
-   "titulo": "Preparation of porous carbon from lignite and starch for zinc-ion hybrid capacitors",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061475?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Wenkai Song, Junsheng Zhu",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126483",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "557694bf7510",
-   "titulo": "Determination of tetrabutylammonium benzoate hydrate thermophysical properties for use as a phase change material in the cold chain",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26058044?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "This study focuses on the phase equilibrium temperature and dissociation heat at atmospheric pressure of an ionic semiclathrate hydrate called tetrabutylammonium benzoate hydrate (TBA benzoate hydrate) at different mass fractions between 0.270 ≤ w TBABen ≤ 0.471 , to determine the maximum. The…",
-   "areas": [],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126140",
-   "oa_intentos": 1,
-   "abstract": "This study focuses on the phase equilibrium temperature and dissociation heat at atmospheric pressure of an ionic semiclathrate hydrate called tetrabutylammonium benzoate hydrate (TBA benzoate hydrate) at different mass fractions between 0.270 ≤ w TBABen ≤ 0.471 , to determine the maximum. The phase equilibrium temperature is determined by visually observing the hydrate dissociating process with a CMOS camera and a microscope. Two crystalline forms of the hydrate were observed, with maximum temperatures of respectively 3.8 °C and 6.4 °C at mass fractions of respectively 0.300 and 0.330 ≤ w TBABen ≤ 0.400 . The hydrate form with the higher phase equilibrium temperature was more stable than the second one. The dissociation heat is measured by differential scanning calorimetry. A maximum dissociation heat of 167.3 ± 7.7 kJ/kg was measured at 0.360 of mass fraction. Therefore, these results highlight the potential of tetrabutylammonium benzoate hydrate as a promising PCM used in the cold chain, having a phase equilibrium temperature and a dissociation heat adapted to prevent perishable food and vaccines deterioration.",
-   "acceso": "abierto",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126140",
-   "oa_tipo": "hybrid"
-  },
-  {
-   "id": "b4eb527d5bbb",
-   "titulo": "Trust-aware multi-fidelity global sensitivity analysis for fast-charging lithium-ion cells: Single particle model parameter rankings across the Doyle–Fuller–Newman fidelity gap",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059232?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Anh Nguyen, Nguyen Hong Duc, Nguyen Hoang Khan",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126259",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "f0dc62c7150f",
-   "titulo": "Adsorption-catalysis synergy of a polar BeN 4 monolayer for efficient polysulfide regulation and sulfur conversion in lithium‑sulfur batteries: A first-principles study",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060330?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Nan Li, Xinran Fang, Yunhe Hua, Lina Bai",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126369",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "c834819bce9c",
-   "titulo": "Nitrogen/oxygen co-doping in coal tar-derived porous carbon toward accelerated ion/electron transport for high-mass-loading supercapacitors",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061438?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Zhichao Ren, Yanchun Pei, Xueyan Wu, Hankiz Yakup, Yan Lv, Rui Xue, Xingyun Li, Jixi Guo, Xiaogang Zhang",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126479",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "d0ec8a353ef5",
-   "titulo": "Bilayer solid polymer electrolyte with decoupled anode protection and cathode activation for long-life lithium-oxygen batteries",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059414?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Hyocheol Lee, Anh Le Mong, Seungho Jung, Myeong-Chang Sung, Dong-Wan Kim, Dukjoon Kim",
-   "areas": [
-    "prot",
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126277",
-   "oa_intentos": 1,
-   "acceso": "pago"
-  },
-  {
-   "id": "e58d55ecb048",
-   "titulo": "Cocklebur-inspired spiny phase change microcapsules for thermal protective textiles and battery thermal management",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060032?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Chaochao Du, Zexiao Li, Xiao-Qi Qiang, Miao Miao, Qufu Wei, Nana Li",
-   "areas": [
-    "prot",
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126339",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "24581b5ef4ec",
@@ -1274,15 +2351,15 @@
     "prot",
     "gen",
     "tierra",
-    "bt"
+    "fund"
    ],
    "peru": false,
    "doi": "10.1049/gtd2.70479",
-   "oa_intentos": 1,
    "abstract": "Switching overvoltage is a critical factor governing insulation coordination in high‐voltage alternating‐current (HVAC) systems. Existing mitigation measures, including breaker closing resistors, shunt reactors, controlled switching and controllable arresters, can reduce switching surges but may introduce additional mechanical complexity, maintenance burden, cost, or technology‐maturity concerns. This paper presents a configuration‐selection framework for applying non‐gap metal‐oxide line arresters (NGLAs) to suppress switching overvoltage in canonical 750 kV HVAC lines. The novelty lies in using a high‐position‐resolution ATP‐MATLAB co‐simulation routine to connect statistical switching‐overvoltage indices with arrester location, rated voltage and energy sharing, thereby deriving practical single‐ and dual‐NGLA configuration rules rather than only evaluating a fixed arrester layout. In the framework, ATP‐EMTP models the frequency‐dependent line, statistical breaker operation and MOV nonlinearity, while MATLAB automatically updates NGLA positions at 5 km resolution and evaluates the expected 2% switching overvoltage V 2%, the maximum overvoltage along the line and arrester energy…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1049/gtd2.70479",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "2a5d660349a9",
@@ -1477,7 +2554,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1038/s41560-026-02193-5",
-   "oa_intentos": 1
+   "oa_intentos": 2,
+   "acceso": "pago"
   },
   {
    "id": "c2d62aa5f620",
@@ -2336,23 +3414,6 @@
    "doi": ""
   },
   {
-   "id": "93d66c5e243e",
-   "titulo": "Argentina licita su cuarta central nuclear: un SMR de hasta 400 MW junto a Atucha y 1.200 millones de inversión privada",
-   "url": "https://elperiodicodelaenergia.com/argentina-licita-su-cuarta-central-nuclear-un-smr-de-hasta-400-mw-junto-a-atucha-y-1-200-millones-de-inversion-privada/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T06:59:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "El Gobierno de Milei asegura que la construcción del nuevo reactor será financiada íntegramente por el sector privado y generará unos 2.000 empleos directos.",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "36e614b4eff7",
    "titulo": "Latam y el Caribe producen el doble de energía renovable superando el promedio mundial, pero aún hay 17 millones sin servicio",
    "url": "https://energiminas.com/2026/12/22/panorama-energetico-latam-el-caribe/?utm_source=rss&utm_medium=rss&utm_campaign=panorama-energetico-latam-el-caribe",
@@ -2436,11 +3497,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114792",
-   "oa_intentos": 2,
    "abstract": "The integration of residential photovoltaic (PV) systems in low-voltage (LV) networks featuring long, resistive feeders is primarily constrained by localized overvoltages. This paper evaluates active voltage regulation strategies to maximize PV Hosting Capacity (HC) in a real, unbalanced LV network in northeastern Argentina. Using three-phase OpenDSS simulations under deterministic steady-state conditions, the study quantifies the physical limitations of passive grid management and the performance of active compensation. While the most favorable spatial scenario allows an HC of 68.9%, the most critical spatial scenario (PV allocation clustered at feeder ends) restricts the HC to a maximum of 14.8% even under ideal phase balancing, confirming that passive strategies cannot overcome the network's inherent voltage boundaries. To address this, centralized compensation via a d-STATCOM deployed at the MV/LV transformer secondary busbar is evaluated and contrasted with decentralized inverter control. Implementing the d-STATCOM mitigates overvoltages, raising the HC to 90.2% under existing infrastructure limits. Although this centralized approach demands slightly higher total reactive…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.epsr.2026.114792",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 2
   },
   {
    "id": "0712fd5af73a",
@@ -2673,45 +3734,6 @@
    "acceso": "abierto",
    "oa_tipo": "gold",
    "oa_intentos": 1
-  },
-  {
-   "id": "da83f8a048f6",
-   "titulo": "Organic cathodes for aqueous zinc-ion batteries: Molecular design strategies toward safer energy storage",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059219?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Aqueous zinc-ion batteries (AZiBs) have emerged as attractive alternatives to lithium-based systems owing to their intrinsic safety, low cost, environmental compatibility, and the high theoretical capacity of metallic zinc. Among the various cathode materials investigated, organic compounds offer…",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126257",
-   "abstract": "Aqueous zinc-ion batteries (AZiBs) have emerged as attractive alternatives to lithium-based systems owing to their intrinsic safety, low cost, environmental compatibility, and the high theoretical capacity of metallic zinc. Among the various cathode materials investigated, organic compounds offer unique advantages, including structural diversity, molecular tunability, abundant elemental resources, light weight, and compatibility with flexible and wearable energy-storage devices. Unlike inorganic cathodes that rely on rigid crystal lattices, organic materials store charge through reversible redox reactions at molecularly defined active sites, enabling versatile electrochemical behavior and multi-electron storage. This review provides a comprehensive overview of organic cathodes for AZiBs, including quinones, quinoxaline/phenazine derivatives, small redox-active molecules, conducting polymers, and covalent organic frameworks (COFs). Particular emphasis is placed on understanding the structure–property–performance relationships that govern Zn 2+ /H + storage mechanisms, redox chemistry, and material characteristics. A distinctive feature of this review is the integration of…",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126257",
-   "acceso": "abierto",
-   "oa_tipo": "hybrid",
-   "oa_intentos": 1
-  },
-  {
-   "id": "24f036ba61f3",
-   "titulo": "Redox active materials across battery operation and recycling: From electrolyte shuttles to energy storage and resource recovery",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059554?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Publication date: 6 March 2027 Source: Journal of Energy Storage, Volume 188, Part B Author(s): Le Huang, Wenhao Jia, Shuting Sun, Meng Zhang, Mingjiong Zhou, Kecen Liu, Jiashu Yuan",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126291",
-   "oa_intentos": 1,
-   "acceso": "pago"
   },
   {
    "id": "fb5d1ac6db0e",
@@ -3144,22 +4166,6 @@
    "doi": ""
   },
   {
-   "id": "90f6af55804c",
-   "titulo": "Shell vende a Apollo por 1.360 millones su participación en Silicon Ranch, uno de los mayores productores solares independientes de EEUU",
-   "url": "https://elperiodicodelaenergia.com/shell-vende-a-apollo-por-1-360-millones-su-participacion-en-silicon-ranch-uno-de-los-mayores-productores-solares-independientes-de-eeuu/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T16:48:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Shell se desprende de su participación en Silicon Ranch, con 4,5 GW solares y de baterías en operación en Estados Unidos.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "24e348d344d0",
    "titulo": "Texas approves Amazon-Vistra nuclear co-location deal",
    "url": "https://www.utilitydive.com/news/texas-approves-amazon-vistra-nuclear-co-location-deal/886468/",
@@ -3194,71 +4200,6 @@
    "doi": ""
   },
   {
-   "id": "1ca11f1248e5",
-   "titulo": "Copenhagen Infrastructure Partners (CIP) compra a SSE el 50% de Berwick Bank B, un proyecto eólico marino de 1,4 GW en Escocia",
-   "url": "https://elperiodicodelaenergia.com/copenhagen-infrastructure-partners-cip-compra-a-sse-el-50-de-berwick-bank-b-un-proyecto-eolico-marino-de-1-4-gw-en-escocia/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T16:09:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "CIP entra al 50% en Berwick Bank B, la segunda fase del gran complejo eólico marino de SSE frente a la costa escocesa.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "8ff69be6e8d7",
-   "titulo": "Europa tendrá que buscar nuevas fuentes de inercia para mantener la estabilidad de su sistema eléctrico",
-   "url": "https://elperiodicodelaenergia.com/europa-tendra-que-buscar-nuevas-fuentes-de-inercia-para-mantener-la-estabilidad-de-su-sistema-electrico/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T15:46:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "El operador europeo identifica la pérdida de inercia como uno de los grandes desafíos técnicos de la transición energética y plantea recurrir a inversores grid-forming, condensadores síncronos, almacenamiento y servicios específicos para reforzar la resiliencia de la red.",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "bc43e6b6f4ac",
-   "titulo": "Lituania aprueba un impuesto temporal del 36% sobre los beneficios extraordinarios de las petroleras",
-   "url": "https://elperiodicodelaenergia.com/lituania-aprueba-un-impuesto-temporal-del-36-sobre-los-beneficios-extraordinarios-de-las-petroleras/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T15:37:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "El Seimas ha aprobado un gravamen temporal del 36% sobre los beneficios extraordinarios de las petroleras para 2027, con el que prevé recaudar entre 30 y 40 millones.",
-   "areas": [
-    "pru"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "78bf0ae2de09",
-   "titulo": "Atome acudirá al arbitraje del CIADI contra Paraguay a mediados de enero si no hay una solución amistosa",
-   "url": "https://elperiodicodelaenergia.com/atome-acudira-al-arbitraje-del-ciadi-contra-paraguay-a-mediados-de-enero-si-no-hay-una-solucion-amistosa/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T15:34:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "La ANDE sostiene que la reclamación no tiene base y que sigue vigente la tarifa del contrato de 2022, de unos 33 dólares por MWh.",
-   "areas": [
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "cda8430b0b69",
    "titulo": "Global database tracks nearly 5,000 battery storage projects",
    "url": "https://www.pv-magazine.com/2026/12/22/global-database-tracks-nearly-5000-battery-storage-projects/",
@@ -3271,39 +4212,6 @@
    "areas": [
     "gen",
     "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "9b99f4c94e35",
-   "titulo": "El Cabildo de Fuerteventura reduce más de un 90% la superficie de la isla apta para renovables",
-   "url": "https://elperiodicodelaenergia.com/el-cabildo-de-fuerteventura-reduce-mas-de-un-90-la-superficie-de-la-isla-apta-para-renovables/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T15:28:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "El Cabildo se opone a que el Ministerio imponga instalaciones en el mar, lo que dejaría la superficie en unos 9 km2.",
-   "areas": [
-    "gen",
-    "bt"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "679eecfd4306",
-   "titulo": "Iberdrola proyecta un sistema de baterías de 202 millones en su planta solar Núñez de Balboa, en Badajoz",
-   "url": "https://elperiodicodelaenergia.com/iberdrola-proyecta-un-sistema-de-baterias-de-202-millones-en-su-planta-solar-nunez-de-balboa-en-badajoz/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T15:27:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "El BOE publica el anuncio de información pública del proyecto, situado entre Hinojosa del Valle y Usagre.",
-   "areas": [
-    "gen"
    ],
    "peru": false,
    "doi": ""
@@ -3457,71 +4365,6 @@
    "doi": ""
   },
   {
-   "id": "acc3614fb621",
-   "titulo": "El MITECO y UNEF publican dos guías para impulsar la agrovoltaica y la biodiversidad en las plantas solares",
-   "url": "https://elperiodicodelaenergia.com/el-miteco-y-unef-publican-dos-guias-para-impulsar-la-agrovoltaica-y-la-biodiversidad-en-las-plantas-solares/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T12:54:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "El IDAE y UNEF publican una guía de agrovoltaica y otra sobre biodiversidad en instalaciones fotovoltaicas.",
-   "areas": [
-    "gen",
-    "bt"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "14a22aadf9a7",
-   "titulo": "Acciona cierra un préstamo de 1.134 millones respaldado por Alemania para financiar renovables, baterías e infraestructuras",
-   "url": "https://elperiodicodelaenergia.com/acciona-cierra-un-prestamo-de-1-134-millones-respaldado-por-alemania-para-financiar-renovables-baterias-e-infraestructuras/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T12:54:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Acciona firma una \"shopping line\" de 1.134,5 millones vinculada a la compra de equipos y servicios a proveedores alemanes.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "513cc5c9b6f2",
-   "titulo": "APPA alerta de que España desperdicia ya un 25% de su producción renovable por los vertidos",
-   "url": "https://elperiodicodelaenergia.com/appa-alerta-de-que-espana-desperdicia-ya-un-25-de-su-produccion-renovable-por-los-vertidos/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T12:47:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "APPA Renovables calcula que España pierde cerca de 40 TWh renovables al año entre vertidos técnicos y económicos.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "863b73caa065",
-   "titulo": "Quantica cierra 2026 con 37 proyectos de autoconsumo en licitaciones públicas y un 33,6% más de potencia",
-   "url": "https://elperiodicodelaenergia.com/quantica-cierra-2026-con-37-proyectos-de-autoconsumo-en-licitaciones-publicas-y-un-33-6-mas-de-potencia/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T12:43:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Cataluña concentra 15 de los 37 proyectos del año, seguida de Andalucía y Castilla-La Mancha, con ocho cada una.",
-   "areas": [
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "7ceaa477655e",
    "titulo": "Los centros de datos de IA impulsarán la nueva demanda mundial de almacenamiento energético en 2035",
    "url": "https://www.pv-magazine-latam.com/2026/12/22/los-centros-de-datos-de-ia-impulsaran-la-nueva-demanda-mundial-de-almacenamiento-energetico-en-2035/",
@@ -3552,22 +4395,6 @@
     "prot",
     "gen",
     "maq"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "a52526b078d2",
-   "titulo": "El Gobierno prorroga hasta el 31 de enero la prohibición de cortar la luz, el agua y el gas a los consumidores vulnerables",
-   "url": "https://elperiodicodelaenergia.com/el-gobierno-prorroga-hasta-el-31-de-enero-la-prohibicion-de-cortar-la-luz-el-agua-y-el-gas-a-los-consumidores-vulnerables/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T12:12:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "La extensión de las medidas evita que los hogares en situación de vulnerabilidad pierdan la protección frente a los cortes de suministros y mantiene las bonificaciones extraordinarias de la factura eléctrica durante el primer mes de 2027.",
-   "areas": [
-    "prot"
    ],
    "peru": false,
    "doi": ""
@@ -3615,55 +4442,6 @@
    "fecha": "2026-12-22T11:30:00Z",
    "visto": "2026-12-22T17:39:50Z",
    "resumen": "A Vietnamese hydropower developer has signed a feasibility study agreement for a $3 billion project in southern Laos that could supply power to Vietnam. The post Laos weighs 3.28 GW solar project with 6.56 GWh of storage appeared first on pv magazine Global .",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "49e8e4af2efa",
-   "titulo": "Lhyfe encarga a Schneider Electric la subestación de Green Horizon, su gran proyecto de hidrógeno verde de 100 MW",
-   "url": "https://elperiodicodelaenergia.com/lhyfe-encarga-a-schneider-electric-la-subestacion-de-green-horizon-su-gran-proyecto-de-hidrogeno-verde-de-100-mw/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T11:27:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Lhyfe asegura los equipos de conexión a la red de Green Horizon y recibe un segundo pago de 18,6 millones; la FID se espera en 2027.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "c735f6d24f8b",
-   "titulo": "GRS instala el último panel de Blind Creek, su planta híbrida de 300 MW con baterías en Australia",
-   "url": "https://elperiodicodelaenergia.com/grs-instala-el-ultimo-panel-de-blind-creek-su-planta-hibrida-de-300-mw-con-baterias-en-australia/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T11:26:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "GRS, del Grupo Gransolar, completa la instalación de 505.992 paneles en Blind Creek, planta solar con almacenamiento de Octopus Australia.",
-   "areas": [
-    "gen",
-    "bt"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "f52c771d234c",
-   "titulo": "Qualitas Energy compra a FRV en Chile un proyecto híbrido de 168 MWp solares y 1,34 GWh de baterías",
-   "url": "https://elperiodicodelaenergia.com/qualitas-energy-compra-a-frv-en-chile-un-proyecto-hibrido-de-168-mwp-solares-y-1-34-gwh-de-baterias/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-22T11:25:00Z",
-   "visto": "2026-12-22T17:39:50Z",
-   "resumen": "Qualitas Energy adquiere a Fotowatio Renewable Ventures el proyecto Tarapacá, que generará unos 470 GWh renovables al año en Chile.",
    "areas": [
     "gen"
    ],
@@ -3983,41 +4761,6 @@
    "oa_intentos": 1
   },
   {
-   "id": "02b3592a1c7c",
-   "titulo": "Tuning the electrochemical performance of supercapacitors based on the Ni 1-x Cu x Co 2 O 4 spinel oxides via electrolyte optimization",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060718?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "Publication date: 6 March 2027 Source: Journal of Energy Storage, Volume 188, Part B Author(s): Ronier A. Oliveira, Alanna K.L. Costa, Pedro Lavela, Marcio D. Teodoro, Frederico B. Sousa, Ricardo L. Tranquilin, Elson Longo, Mauricio Bomio, Fabiana V. Motta",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "",
-   "oa_intentos": 3
-  },
-  {
-   "id": "32489ff3ab4c",
-   "titulo": "Microstructure-driven transport limitations in high-power supercapacitors: A unified modeling study of galvanostatic-potentiostatic cycling and constant power charging",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060299?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "Publication date: 6 March 2027 Source: Journal of Energy Storage, Volume 188, Part B Author(s): Ismail Darawsheh, Emad Alhseinat, Mohd Faizul Mohd Sabri, Randa Abdelrehim, Nik Nazri Nik Ghazali",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126365",
-   "oa_intentos": 2,
-   "acceso": "pago"
-  },
-  {
    "id": "a0ec2eda3cf5",
    "titulo": "Enhancement in Robust Stability Delay Margins for an Interval Shipboard Microgrid With Virtual Inertia and Damping Control",
    "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70481?af=R",
@@ -4077,185 +4820,6 @@
    "acceso": "abierto",
    "oa_tipo": "preprint",
    "oa_url": "https://arxiv.org/pdf/2612.29795"
-  },
-  {
-   "id": "26585d8bbe6a",
-   "titulo": "Operational Experience with Synchrophasor-Based Oscillation Monitoring at RTE France",
-   "url": "https://arxiv.org/abs/2612.30017",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.30017v1 Announce Type: new Abstract: Oscillations in electrical quantities are inherent to power systems and arise from interactions among system components, and are defined by the system's electromechanical modes. Poorly damped oscillations can adversely affect power quality, equipment…",
-   "areas": [
-    "cal",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.30017"
-  },
-  {
-   "id": "cb08fb9ed3df",
-   "titulo": "Sparsity-Promoting Redistributive Battery Cell Balancing via Model Predictive Control",
-   "url": "https://arxiv.org/abs/2612.30072",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.30072v1 Announce Type: new Abstract: This paper develops sparsity-promoting model predictive control (MPC) for redistributive battery cell state-of-charge (SOC) balancing. Starting from a conventional minimum-time formulation, we introduce an $\\ell_1$-regularized objective to promote…",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.30072"
-  },
-  {
-   "id": "5540cb2dfcd7",
-   "titulo": "Expansion Planning for Self-Reliant Multi-Energy Distribution Networks under Uncertain AI Control Residual Risk",
-   "url": "https://arxiv.org/abs/2612.30561",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.30561v1 Announce Type: new Abstract: Growing distributed energy resource (DER) installations and AI control are reshaping future distribution network operation, increasing the need for flexible network topologies and self-reliant local resources. This paper proposes an expansion planning…",
-   "areas": [
-    "ia",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.30561"
-  },
-  {
-   "id": "6ae21f8b0269",
-   "titulo": "Per-minute Model Predictive Control for Implicit Balancing with Battery Energy Storage Systems",
-   "url": "https://arxiv.org/abs/2612.30588",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.30588v1 Announce Type: new Abstract: In bidding zones with a single imbalance price system, balance responsible parties may deviate from their nominated volumes to obtain a profitable out-of-balance position, which is commonly referred to as implicit balancing. To support such decisions…",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.30588"
-  },
-  {
-   "id": "b28a791b03f9",
-   "titulo": "On the Time and Energy Optimality Trade-offs in Zero Vibration Input Shaping Design Problems",
-   "url": "https://arxiv.org/abs/2612.30932",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.30932v1 Announce Type: new Abstract: This paper addresses the inherent trade-off between time and energy/spectral optimality in the design of zero-vibration input shapers. Building upon frequency-weighted H2 optimal shaping, we show that the shaper length can be systematically exploited…",
-   "areas": [
-    "bt",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.30932"
-  },
-  {
-   "id": "da553e8ce62b",
-   "titulo": "Extended Period Motion Concept and Single Nonlinear Mode Theory: An overview",
-   "url": "https://arxiv.org/abs/2612.31025",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.31025v1 Announce Type: new Abstract: On its 10th anniversary, we review the Extended Periodic Motion Concept (EPMC), which defines amplitude-dependent modal frequency, damping ratio, and periodic modal oscillation while accounting for secondary harmonic and modal contributions. To…",
-   "areas": [
-    "cal",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.31025"
-  },
-  {
-   "id": "3b2c81222d92",
-   "titulo": "A Residential Heat-Pump Virtual Power Plant: Scalable Flexibility Aggregation and Dispatch for Wholesale Markets",
-   "url": "https://arxiv.org/abs/2612.31039",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.31039v1 Announce Type: new Abstract: Power systems with a growing share of intermittent renewable generation need increasing amounts of flexibility. Heat pumps create such a resource: the thermal inertia of buildings allows the heat pump's consumption to be shifted in time without…",
-   "areas": [
-    "gen",
-    "bt",
-    "prof",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.31039"
-  },
-  {
-   "id": "08af37b67052",
-   "titulo": "KPG193-cem: A Synthetic Korean Power Grid Test System for Capacity Expansion Modeling",
-   "url": "https://arxiv.org/abs/2612.31099",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.31099v1 Announce Type: new Abstract: Accommodating the rising electricity demand requires an analytical framework for evaluating various grid enhancement options. This paper presents KPG193-cem, an open-source extension of the synthetic Korean transmission system KPG193. Integrating the…",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.31099"
-  },
-  {
-   "id": "b91e43705423",
-   "titulo": "Advanced BMS with soft short-circuit detection using a sensorless multi-timescale thermal DFN model and a GRU detector",
-   "url": "https://arxiv.org/abs/2612.29564",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-21T05:00:00Z",
-   "visto": "2026-12-21T19:55:44Z",
-   "resumen": "arXiv:2612.29564v1 Announce Type: cross Abstract: Soft internal short circuits in lithium-ion cells drain charge slowly and produce little heat, and can stay undetected while the defect grows. In large packs of LiFePO4 4680 cells, a flat open-circuit voltage, nine cells in parallel and few…",
-   "areas": [
-    "prot",
-    "ctrl"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.29564"
   },
   {
    "id": "081c187cf2c6",
@@ -5043,48 +5607,6 @@
    "oa_intentos": 1
   },
   {
-   "id": "e24f1a3614fd",
-   "titulo": "Dual-branch feature fusion network with enhanced cuckoo catfish optimization for transformer fault diagnosis",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020456?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Xin Zhang, Linqi Zhang",
-   "areas": [
-    "prot",
-    "maq",
-    "pru",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114764",
-   "acceso": "pago",
-   "oa_intentos": 1
-  },
-  {
-   "id": "aa98d0dca683",
-   "titulo": "Frequency-nadir-constrained two-area regional unit commitment via interpretable GAM surrogates",
-   "url": "https://www.sciencedirect.com/science/article/pii/S037877962602016X?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Spatially uneven inertia and primary frequency response can cause regional frequency-nadir violations that system-equivalent frequency assessments may overlook. Although multi-area frequency-response models describe regional dynamics, their nonlinear nadir assessments are difficult to embed…",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114735",
-   "abstract": "Spatially uneven inertia and primary frequency response can cause regional frequency-nadir violations that system-equivalent frequency assessments may overlook. Although multi-area frequency-response models describe regional dynamics, their nonlinear nadir assessments are difficult to embed directly into unit commitment (UC). This paper proposes an interpretable generalized additive model (GAM)-based framework for regional frequency-nadir-constrained UC. A two-area semi-analytical system frequency response (SFR) model evaluates area-wise frequency trajectories for disturbances in either area and constructs a worst-response-area nadir margin reflecting local and remote support and inter-area coupling. These margins are used to label offline UC-feasible operating points and train a physics-guided GAM using aggregate-response, regional-imbalance, and tie-line-coupling features. Boundary-weighted training emphasizes samples near the security boundary, while safety calibration reduces optimistic security classifications. The calibrated GAM is reformulated as piecewise-linear constraints for mixed-integer linear UC embedding. In modified IEEE 39-bus and 118-bus systems, GAM-UC…",
-   "oa_url": "https://doi.org/10.1016/j.epsr.2026.114735",
-   "acceso": "abierto",
-   "oa_tipo": "hybrid",
-   "oa_intentos": 1
-  },
-  {
    "id": "7c05fb477ac9",
    "titulo": "Design and validation of a fast-switching variable shunt reactor for dynamic reactive power control in AC-connected offshore wind farms",
    "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007714?dgcid=rss_sd_all",
@@ -5194,105 +5716,6 @@
    "doi": ""
   },
   {
-   "id": "d664ff6308ad",
-   "titulo": "New metric assesses pole-mounted solar performance based on footprint",
-   "url": "https://www.pv-magazine.com/2026/12/19/new-metric-assesses-pole-mounted-solar-performance-based-on-footprint/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T09:28:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Researchers have developed a performance metric that evaluates pole-mounted PV systems based on energy yield per unit of horizontal footprint rather than installed capacity. Testing across five configurations revealed that vertical PV tubes performed best under the new metric, despite recording the…",
-   "areas": [
-    "gen",
-    "pru"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "e6cb503c3517",
-   "titulo": "‘I’m determined to build the balanced, inclusive team I never had the chance to work in myself’",
-   "url": "https://www.pv-magazine.com/2026/12/19/im-determined-to-build-the-balanced-inclusive-team-i-never-had-the-chance-to-work-in-myself/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T09:10:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "This week, Women in Solar+ Europe gives voice to Courtney Clark, Head of Streetwork & Project Delivery at UK's Bauer Energy. shares her journey in the male-dominated energy sector, highlighting the importance of resilience, leadership and allyship. She advocates for greater gender diversity, equal…",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "68bd432ff9f3",
-   "titulo": "6 MW rooftop PV goes live in Ireland thanks to funded PPA model",
-   "url": "https://www.pv-magazine.com/2026/12/19/6-mw-rooftop-pv-goes-live-in-ireland-thanks-to-funded-ppa-model/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T08:00:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Activ8 Solar Energies CEO and founder Ciaran Marron told pv magazine how the company's funded PPA model works and the projects it has funded since it was introduced in May 2026. The post 6 MW rooftop PV goes live in Ireland thanks to funded PPA model appeared first on pv magazine Global .",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "0af509330d03",
-   "titulo": "Active Surfaces raises $8 million to bring ultralight solar to weight-restricted roofs",
-   "url": "https://www.pv-magazine.com/2026/12/19/active-surfaces-raises-8-million-to-bring-ultralight-solar-to-weight-restricted-roofs/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T07:00:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "MIT spinout Active Surfaces has raised $8 million to scale ultralight solar modules that weigh 0.3 pounds per square foot, targeting buildings and surfaces too weight-constrained for conventional solar panels. The post Active Surfaces raises $8 million to bring ultralight solar to weight-restricted…",
-   "areas": [
-    "gen",
-    "bt"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "3225a157564c",
-   "titulo": "Celloraa Energy plans $325 million solar manufacturing investment in India",
-   "url": "https://www.pv-magazine.com/2026/12/19/celloraa-energy-commits-inr-3000-crore-to-solar-manufacturing-in-gujarat/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T06:30:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Celloraa Energy plans to invest more than $325 million in solar cell, ingot and wafer manufacturing in Gujarat. Its 1.2 GW TOPCon solar cell facility in Surat is expected to be commissioned by the end of 2027. The post Celloraa Energy plans $325 million solar manufacturing investment in India…",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "bb0ace0c1559",
-   "titulo": "Storage takes center stage in Italy",
-   "url": "https://www.pv-magazine.com/2026/12/19/storage-takes-center-stage-in-italy/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-19T05:00:00Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Italy’s day-ahead market recorded negative electricity prices in some zones for the first time on Oct. 14, 2026, marking a milestone for a country that – unlike other European markets – had not previously experienced negative prices at the national level, partly due to its slower pace of renewable…",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "462ae8494f98",
    "titulo": "Guillermo Shinno: “Garantizaremos la trazabilidad en toda la cadena de valor del mineral”",
    "url": "https://www.rumbominero.com/peru/noticias/mineria/guillermo-shinno-trazabilidad-cadena-valor-mineral/",
@@ -5390,23 +5813,6 @@
    "doi": ""
   },
   {
-   "id": "c3a4ffde533f",
-   "titulo": "France-Ireland electricity interconnector retains late 2028 delivery target, after EU grant action",
-   "url": "https://www.pv-magazine.com/2026/12/18/france-ireland-electricity-interconnector-retains-late-2028-delivery-target-after-eu-grant-action/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-18T16:40:36Z",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "The European Union has extended its grant action period supporting the Celtic Interconnector electricity cable until September 2029, French and Irish grid operators confirmed. The post France-Ireland electricity interconnector retains late 2028 delivery target, after EU grant action appeared first…",
-   "areas": [
-    "bt",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "eba36f6f14aa",
    "titulo": "Píldoras solares: Europa prevé una caída del 12% del mercado fotovoltaico en 2027, India licita 4,8 GWh de baterías y Zambia supera los 20 GW de proyectos solares",
    "url": "https://www.pv-magazine-latam.com/2026/12/18/pildoras-solares-europa-preve-una-caida-del-12-del-mercado-fotovoltaico-en-2027-india-licita-48-gwh-de-baterias-y-zambia-supera-los-20-gw-de-proyectos-solares/",
@@ -5446,25 +5852,6 @@
    "acceso": "abierto",
    "oa_tipo": "gold",
    "oa_intentos": 1
-  },
-  {
-   "id": "28906e536c7f",
-   "titulo": "Mechanism of the April 28, 2025 Iberian Overvoltage Collapse",
-   "url": "https://arxiv.org/abs/2612.27637",
-   "fuente": "arxiv-eess-sy",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-12-18T05:00:00Z",
-   "visto": "2026-12-18T16:28:57Z",
-   "resumen": "arXiv:2612.27637v1 Announce Type: new Abstract: On April 28, 2025, rising transmission voltages in Spain ended in cascading overvoltage trips and the separation of the Iberian Peninsula from Continental Europe. This paper develops a theory of banded voltage control and demonstrates a mechanism…",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "",
-   "acceso": "abierto",
-   "oa_tipo": "preprint",
-   "oa_url": "https://arxiv.org/pdf/2612.27637"
   },
   {
    "id": "0054080de628",
@@ -5551,23 +5938,6 @@
    "doi": ""
   },
   {
-   "id": "2fc5ea58d683",
-   "titulo": "German Bundesrat approves 2027 renewables law and grid package",
-   "url": "https://www.pv-magazine.com/2026/12/18/german-bundesrat-approves-2027-renewables-law-and-grid-package/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-18T15:27:16Z",
-   "visto": "2026-12-18T16:28:57Z",
-   "resumen": "Germany's Bundesrat has approved the 2027 Renewable Energy Sources Act (EEG) and a separate grid connection package without seeking further mediation, clearing the way for both laws to take effect. Key provisions of the renewables law still require state aid approval from the European Commission…",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "cb7b6ddeb429",
    "titulo": "MINEM impulsa cierre de brechas de electrificación rural con miras a alcanzar una cobertura del 99 % al 2031",
    "url": "https://energiminas.com/2026/12/18/minem-impulsa-cierre-de-brechas-de-electrificacion-rural-con-miras-a-alcanzar-una-cobertura-del-99-al-2031/?utm_source=rss&utm_medium=rss&utm_campaign=minem-impulsa-cierre-de-brechas-de-electrificacion-rural-con-miras-a-alcanzar-una-cobertura-del-99-al-2031",
@@ -5630,22 +6000,6 @@
     "prof"
    ],
    "peru": true,
-   "doi": ""
-  },
-  {
-   "id": "02674b01b722",
-   "titulo": "UK government pauses grid connection offers beyond 2030",
-   "url": "https://www.pv-magazine.com/2026/12/18/uk-government-pauses-grid-connection-offers-beyond-2030/",
-   "fuente": "pv-magazine",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-18T14:08:53Z",
-   "visto": "2026-12-18T16:28:57Z",
-   "resumen": "The UK government has intervened in Great Britain’s grid connections reform process, putting offers for projects scheduled to connect after 2030 on hold. Ministers said the volume of projects in the queue remains significantly above deployment targets, raising concerns about unnecessary network…",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
    "doi": ""
   },
   {
@@ -5935,119 +6289,6 @@
    "doi": ""
   },
   {
-   "id": "dafb0e003ccf",
-   "titulo": "A noval spatio-temporal hierarchical learning framework for probabilistic wind power prediction",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020274?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Jianming Hu, Junhao Lu, Chenguang Zhang, Ying Wang",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114746",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "9690a4dff733",
-   "titulo": "A single-ended current protection method based on symplectic geometry mode decomposition for multi-terminal flexible DC grids",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626018638?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Xiaohui Han, Ming Li, Xueting Liu, Pengfei Zhao, Guoqing An",
-   "areas": [
-    "prot",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114582",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "bf7b075b6a6b",
-   "titulo": "A fast deterministic analytical optimization algorithm for high-resolution PV-BESS sizing compared with MILP benchmarks",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020250?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Dariusz Borkowski",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114744",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "0b6156537d06",
-   "titulo": "Online black-start restoration optimization for high-renewable power systems considering dynamic reserve requirements",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020183?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Zili Yang, Yongjie Li, Junchao Ma, Yuzhong Gong, Guangchao Geng, Quanyuan Jiang",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114737",
-   "acceso": "pago",
-   "oa_intentos": 1
-  },
-  {
-   "id": "c33db962697d",
-   "titulo": "A non-iterative single-ended fault location method with distributed-parameter model for three-terminal double-circuit transmission systems",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020158?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Binglin Wang, Mengzhao Duan, Hengxuan Li, Kanjun Zhang, Wei Chen, Jie Teng",
-   "areas": [
-    "prot",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114734",
-   "acceso": "pago",
-   "oa_intentos": 1
-  },
-  {
-   "id": "7829c1fd7684",
-   "titulo": "GIS–MCDA-based power transmission line route selection under climatic hazards and engineering constraints: A case study from northwestern Türkiye",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020298?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Publication date: May 2027 Source: Electric Power Systems Research, Volume 266 Author(s): Eslem Kara, Münevver Gizem Gümüş",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114748",
-   "acceso": "pago",
-   "oa_intentos": 1
-  },
-  {
    "id": "f05f127544fa",
    "titulo": "Nonlinear robust sliding mode frequency regulation control for grid-connected hydropower units considering power system dynamic disturbances",
    "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007854?dgcid=rss_sd_all",
@@ -6295,39 +6536,6 @@
    "resumen": "Renewables, energy storage and hybrid project developer Arevon has closed financing worth US$566 million for a 1GWh California battery storage project.",
    "areas": [
     "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "bfa972eec75a",
-   "titulo": "Investigadores desarrollan módulos solares tándem de perovskita y material orgánico con una eficiencia del 12,32% y una transparencia del 29,61%",
-   "url": "https://www.pv-magazine-latam.com/2026/12/17/investigadores-desarrollan-modulos-solares-tandem-de-perovskita-y-material-organico-con-una-eficiencia-del-1232-y-una-transparencia-del-2961/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-17T12:35:00Z",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "Los investigadores utilizaron un reflector de Bragg distribuido para mejorar la absorción de luz en el infrarrojo cercano en el módulo orgánico inferior. También demostraron la viabilidad de ampliar la escala de la tecnología e integrarla en ventanas fotovoltaicas semitransparentes.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "45df08e046b9",
-   "titulo": "China Huaneng completa un proyecto de demostración de energía eólica y solar marina «resistente a los tifones»",
-   "url": "https://www.pv-magazine-latam.com/2026/12/17/china-huaneng-completa-un-proyecto-de-demostracion-de-energia-eolica-y-solar-marina-resistente-a-los-tifones/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-17T12:00:00Z",
-   "visto": "2026-12-17T16:53:51Z",
-   "resumen": "La instalación fotovoltaica marina fija de 600 kW cuenta con 960 módulos bifaciales de doble vidrio y se espera que genere 800 MWh al año. El sistema tiene una vida útil prevista de al menos 25 años y está diseñado para soportar velocidades de viento de hasta 183 km/h.",
-   "areas": [
-    "gen",
-    "bt"
    ],
    "peru": false,
    "doi": ""
@@ -6603,75 +6811,6 @@
    "resumen": "Electric vehicle charging offers utilities a unique value proposition for managing demand and costs while reinforcing grid performance, writes EVgo CEO Badar Khan.",
    "areas": [
     "prof",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "74562663d299",
-   "titulo": "Anuario solar 2026: Brasil abre el mercado de las baterías en un año de desaceleración fotovoltaica",
-   "url": "https://www.pv-magazine-latam.com/2026/12/16/anuario-solar-2026-brasil-abre-el-mercado-de-las-baterias-en-un-ano-de-desaceleracion-fotovoltaica/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-16T15:55:00Z",
-   "visto": "2026-12-16T20:01:42Z",
-   "resumen": "Las primeras subastas de almacenamiento en baterías, los recortes de generación renovable, la desaceleración del mercado fotovoltaico, los avances en la industria del hidrógeno verde y la expansión de la electromovilidad marcaron el desarrollo energético brasileño en 2026. pv magazine repasa las…",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "15e8f0b1e8d3",
-   "titulo": "Chile adjudicará este mes los primeros 20 sistemas fotovoltaicos del programa Luz de Antofagasta",
-   "url": "https://www.pv-magazine-latam.com/2026/12/16/chile-adjudicara-este-mes-los-primeros-20-sistemas-fotovoltaicos-del-programa-luz-de-antofagasta/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-16T15:30:00Z",
-   "visto": "2026-12-16T20:01:42Z",
-   "resumen": "La iniciativa, impulsada por el Ministerio de Energía y financiada por Grenergy, contempla en su fase piloto la instalación de 30 kWp de generación fotovoltaica y 144 kWh de almacenamiento en viviendas sin acceso a la red eléctrica. El plazo de presentación de ofertas finaliza este jueves.",
-   "areas": [
-    "gen",
-    "bt",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "cb30a36e2fc2",
-   "titulo": "La australiana Galan Lithium inaugura una planta de litio en Argentina con una inversión prevista de 217 millones de dólares",
-   "url": "https://www.pv-magazine-latam.com/2026/12/16/la-australiana-galan-lithium-inaugura-una-planta-de-litio-en-argentina-con-una-inversion-prevista-de-217-millones-de-dolares/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-16T14:55:00Z",
-   "visto": "2026-12-16T20:01:42Z",
-   "resumen": "La instalación, ubicada en el salar del Hombre Muerto, en la provincia de Catamarca, tiene una capacidad inicial de producción de 4.000 toneladas anuales de carbonato de litio equivalente. El proyecto contempla la construcción de un parque fotovoltaico para su abastecimiento eléctrico.",
-   "areas": [
-    "gen",
-    "bt"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "1a78c3b8309f",
-   "titulo": "Uruguay y HIF sellan un acuerdo para el complejo de combustibles sintéticos de Paysandú con 320 MW solares y 873 MW eólicos en sus primeras etapas",
-   "url": "https://www.pv-magazine-latam.com/2026/12/16/uruguay-y-hif-sellan-un-acuerdo-para-el-complejo-de-combustibles-sinteticos-de-paysandu-con-320-mw-solares-y-873-mw-eolicos-en-sus-primeras-etapas/",
-   "fuente": "pv-magazine-latam",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-16T14:20:00Z",
-   "visto": "2026-12-16T20:01:42Z",
-   "resumen": "La iniciativa, cuya inversión se había estimado en 5.385 millones de dólares, contempla un parque fotovoltaico de 1.162 MWp, otro eólico de 1.137,6 MW y 1,1 GW de capacidad de electrólisis. El nuevo acuerdo incorpora una fase inicial con 250 MW eólicos destinados al sistema eléctrico nacional…",
-   "areas": [
-    "gen",
     "fund"
    ],
    "peru": false,
@@ -7165,56 +7304,6 @@
    "doi": "10.1038/s41560-026-02176-6",
    "acceso": "pago",
    "oa_intentos": 2
-  },
-  {
-   "id": "adff547ed22a",
-   "titulo": "Energy Vault gets AEMO connection approval for 1GWh build-own-operate BESS project in NSW, Australia",
-   "url": "https://www.energy-storage.news/energy-vault-aemo-connection-approval-1gwh-stoney-creek-bess-nsw-australia/",
-   "fuente": "ess-news",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-15T04:34:57Z",
-   "visto": "2026-12-15T07:55:12Z",
-   "resumen": "Energy Vault has secured grid connection approval for its 125MW/1,000MWh Stoney Creek BESS in New South Wales (NSW), Australia.",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "a0fb78d156a2",
-   "titulo": "Australia’s NEM BESS fleet earns AU$35.38 million in November as capture climbs to 50%",
-   "url": "https://www.energy-storage.news/australia-nem-bess-revenue-november-2026-nempulse/",
-   "fuente": "ess-news",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-15T04:27:33Z",
-   "visto": "2026-12-15T07:55:12Z",
-   "resumen": "Australia's grid-scale BESS fleet earned an estimated AU$35.38 million (US$23.05 million) in the NEM in November 2026.",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "294987b86ca9",
-   "titulo": "Australia trims Cheaper Home Batteries Program subsidies for residential energy storage by AU$3.2 billion",
-   "url": "https://www.energy-storage.news/australia-trims-cheaper-home-batteries-program-by-au3-2-billion-in-myefo/",
-   "fuente": "ess-news",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-15T04:23:58Z",
-   "visto": "2026-12-15T07:55:12Z",
-   "resumen": "The Australian government will cut AU$3.2 billion (US$2.08 billion) from its Cheaper Home Batteries Program, capping eligible system sizes and closing the scheme a year early.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
   },
   {
    "id": "f40bc6ea861e",
@@ -13351,29 +13440,6 @@
    "oa_intentos": 1
   },
   {
-   "id": "08870bef6813",
-   "titulo": "Improved Model Predictive Control of Grid‐Connected Inverters Based on Online Inductance Identification for Power Quality Improvement",
-   "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70490?af=R",
-   "fuente": "iet-gtd",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-11-02T08:00:00Z",
-   "visto": "2026-12-11T08:34:47Z",
-   "resumen": "IET Generation, Transmission &Distribution, Volume 20, Issue 1, January/December 2026.",
-   "areas": [
-    "gen",
-    "cal",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1049/gtd2.70490",
-   "abstract": "The growing penetration of renewable energy sources into the power grid has raised concerns about power quality, as fluctuating filter parameters often lead to control instability and harmonic distortion in grid‐connected inverters. To reduce the influence of inductance‐identification errors caused by grid‐frequency deviations, an MPC strategy based on improved online inductance identification is developed. First, an improved grid‐voltage estimation method combining a sliding‐mode observer and two cascaded quasi‐resonant filters is developed. In the model reference adaptive system structure, the measured grid voltage is used as the reference model, while the grid voltage estimated from the measured current is used as the adjustable model. The quasi‐resonant filters remove the DC component in the estimated voltage caused by the current‐sampling offset and suppress the high‐frequency chattering of the observer. Since the resonant frequency is fixed at the nominal grid frequency, a compensation stage is further introduced to compensate for the dominant amplitude and phase errors introduced by the quasi‐resonant filters caused by grid‐frequency deviations. The identified inductance is…",
-   "oa_url": "https://doi.org/10.1049/gtd2.70490",
-   "acceso": "abierto",
-   "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
    "id": "1b70df6f4e73",
    "titulo": "Virtual power plants may finally take off under new permitting law",
    "url": "https://www.canarymedia.com/articles/virtual-power-plants/vpps-new-permitting-law",
@@ -13540,29 +13606,6 @@
    "doi": "10.1016/j.ijepes.2026.112327",
    "abstract": "Fuel cell hybrid unmanned aerial vehicles (FCH-UAVs) suffer from low energy utilization efficiency, short endurance and poor environmental adaptability. To tackle these issues, this paper proposes an energy management strategy integrated with deep reinforcement learning (DRL) and model predictive control (MPC) based on multi-step power demand prediction. Firstly, the equivalent circuit models and degradation models of the fuel cell and lithium battery are established. Secondly, a Transformer power predictor with multi-head self-attention mechanism is designed to provide high-precision preview power information for subsequent optimization and control. Afterwards, an MPC framework is developed for the energy management of FCH-UAV, and the Transformer power predictor is embedded to construct the output power prediction model of FCH-UAV, which is further combined with the DRL algorithm. Finally, the proposed control strategy is verified via simulation experiments. The results show that compared with A3C, DDPG and TD3 strategies, the proposed MPC-TD3 energy management strategy integrated with the Transformer power predictor improves the final SOC retention rate by 1.04 %, 0.5 % and 0.7…",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112327",
-   "acceso": "abierto",
-   "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
-   "id": "885786116756",
-   "titulo": "Dominant-dynamics multi-timescale analysis of grid-following and grid-forming converters based on frequency-coupled unified impedance modeling",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007659?dgcid=rss_sd_all",
-   "fuente": "ijepes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-10T23:59:16Z",
-   "resumen": "The terminal dynamics of grid-following (GFL) and grid-forming (GFM) converters are jointly shaped by synchronization, power regulation, inner-loop control, inductor-capacitor filters, implementation delays, and grid impedance. Identifying the dynamics that dominate different frequency ranges on a…",
-   "areas": [
-    "gen",
-    "prof",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.ijepes.2026.112323",
-   "abstract": "The terminal dynamics of grid-following (GFL) and grid-forming (GFM) converters are jointly shaped by synchronization, power regulation, inner-loop control, inductor-capacitor filters, implementation delays, and grid impedance. Identifying the dynamics that dominate different frequency ranges on a common impedance basis is important for interpreting fast-to-slow converter-grid interactions. This paper proposes a dominant-dynamics multi-timescale analysis method based on a frequency-coupled unified impedance model. A segmented model that retains the perturbation- and mirror-frequency branches is established, and the resulting two-dimensional coupled sequence impedance is reduced to an equivalent sequence impedance. Parameter-induced positive-sequence impedance envelopes are then used to extract significant influence bands and map them to equivalent observation windows. StarSim-based hardware-in-the-loop (HIL) tests validate the model. The grid-following converter exhibits a combined electrical–fast-control response region shaped by the filter and current loop, followed by a synchronization-and-power response region dominated by the power loop. The grid-forming converter exhibits a…",
-   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112323",
    "acceso": "abierto",
    "oa_tipo": "gold",
    "oa_intentos": 1
@@ -14252,41 +14295,6 @@
    "resumen": "The year 1984 started with a bang if you were into technology. Apple debuted the Macintosh. AT&T was broken up. Domain Name System (DNS) servers began to proliferate, scaling the infrastructure for the internet, just as William Gibson’s novel Neuromancer gave us language like “cyberspace” and…",
    "areas": [
     "ctrl"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "8a613b7e52eb",
-   "titulo": "Big-building decarbonization laws are producing results",
-   "url": "https://www.canarymedia.com/articles/carbon-free-buildings/big-building-decarbonization-laws-results",
-   "fuente": "canary",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-12-01T08:30:00Z",
-   "visto": "2026-12-10T23:59:16Z",
-   "resumen": "In recent years, more than a dozen U.S. cities and states have set pioneering policies that force existing buildings to ratchet down their energy use or planet-warming pollution. Now, the first enforcement periods for a handful of these building performance standards are kicking in — and the data…",
-   "areas": [
-    "bt",
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "473a562cdff0",
-   "titulo": "Data Centers Must Disclose Erratic Power Use, Regulators Say",
-   "url": "https://spectrum.ieee.org/nercs-data-center-power-rules",
-   "fuente": "ieee-spectrum",
-   "tipo": "noticia",
-   "idioma": "en",
-   "fecha": "2026-11-24T13:00:02Z",
-   "visto": "2026-12-10T23:59:16Z",
-   "resumen": "As the data centers powering the AI boom grow larger and more numerous, they pose increasing challenges to the grid. Single facilities can draw as much power as a large city and their demand can lurch by hundreds of megawatts in seconds, straining the power grid . To rein in these wild electricity…",
-   "areas": [
-    "ia",
-    "prof",
-    "fund"
    ],
    "peru": false,
    "doi": ""
