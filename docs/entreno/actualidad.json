@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-25T17:22:33Z",
+ "generado": "2026-12-26T16:37:49Z",
  "dias": 30,
  "fuentes": [
   {
@@ -12,7 +12,7 @@
    "n": 45,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-tpwrd",
@@ -24,7 +24,7 @@
    "n": 46,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-tsg",
@@ -36,7 +36,7 @@
    "n": 46,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-tia",
@@ -48,7 +48,7 @@
    "n": 45,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-tec",
@@ -60,7 +60,7 @@
    "n": 47,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-pem",
@@ -72,7 +72,7 @@
    "n": 23,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ieee-elec",
@@ -84,7 +84,7 @@
    "n": 21,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "epsr",
@@ -96,7 +96,7 @@
    "n": 100,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ijepes",
@@ -105,10 +105,10 @@
    "idioma": "en",
    "sitio": "https://www.sciencedirect.com/journal/international-journal-of-electrical-power-and-energy-systems",
    "ok": true,
-   "n": 77,
+   "n": 79,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "jes",
@@ -120,7 +120,7 @@
    "n": 100,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "iet-gtd",
@@ -132,7 +132,7 @@
    "n": 302,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "arxiv-eess-sy",
@@ -140,9 +140,9 @@
    "tipo": "investigacion",
    "idioma": "en",
    "sitio": "https://arxiv.org/list/eess.SY/recent",
-   "ok": true,
-   "n": 3,
-   "error": "",
+   "ok": false,
+   "n": 0,
+   "error": "ValueError: el canal no trae artículos",
    "canal": "",
    "ultimo_ok": "2026-12-25T17:22:33Z"
   },
@@ -168,7 +168,7 @@
    "n": 26,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "utility-dive",
@@ -180,7 +180,7 @@
    "n": 9,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "ess-news",
@@ -192,7 +192,7 @@
    "n": 293,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "pv-magazine",
@@ -204,7 +204,7 @@
    "n": 9,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "canary",
@@ -216,7 +216,7 @@
    "n": 69,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "pv-magazine-latam",
@@ -228,7 +228,7 @@
    "n": 9,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "periodico-energia",
@@ -237,10 +237,10 @@
    "idioma": "es",
    "sitio": "https://elperiodicodelaenergia.com/",
    "ok": true,
-   "n": 23,
+   "n": 28,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "energiminas",
@@ -252,7 +252,7 @@
    "n": 2,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   },
   {
    "id": "rumbo-minero",
@@ -264,10 +264,373 @@
    "n": 1,
    "error": "",
    "canal": "",
-   "ultimo_ok": "2026-12-25T17:22:33Z"
+   "ultimo_ok": "2026-12-26T16:37:49Z"
   }
  ],
  "items": [
+  {
+   "id": "71fc7b8b3a19",
+   "titulo": "Probabilistic wind power forecasting under data scarcity: A hybrid framework integrating TimeGAN data augmentation and time-slicing kernel density estimation",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020614?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Xiangqian Wang, Zherui Ma, Zhenwang Lin, Jiandong Jia, Hantao Liu, Lizhong Yang, Qijie Ma",
+   "areas": [
+    "gen",
+    "ia",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "4e92c7ca0a67",
+   "titulo": "Multi-objective tuning of hybrid active power filters for electric arc furnaces: a multi scenario-based NSGA-II and TOPSIS framework for power quality compliance",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020870?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Alvaro Marca, Gastón Suvire, John Morales",
+   "areas": [
+    "cal",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "c04f49bccbb7",
+   "titulo": "Grid-forming control for non-isolated multiport converters under distribution grid disturbances",
+   "url": "https://www.sciencedirect.com/science/article/pii/S037877962602078X?dgcid=rss_sd_all",
+   "fuente": "epsr",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Martí Domínguez-Hernàndez, Marc Cheah-Mañé, Robert Griñó, Oriol Gomis-Bellmunt",
+   "areas": [
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "ed4440caa915",
+   "titulo": "Single-ended protection for hybrid multi-terminal HVDC based on the boundary transient-voltage integral ratio",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007817?dgcid=rss_sd_all",
+   "fuente": "ijepes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Hybrid high-voltage direct current systems combining line-commutated and modular multilevel converters require fast and selective line protection. However, converter-station boundaries and multi-terminal configurations complicate the initial fault transients. This paper proposes a single-ended…",
+   "areas": [
+    "prot",
+    "gen",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.ijepes.2026.112339",
+   "oa_intentos": 1,
+   "abstract": "Hybrid high-voltage direct current systems combining line-commutated and modular multilevel converters require fast and selective line protection. However, converter-station boundaries and multi-terminal configurations complicate the initial fault transients. This paper proposes a single-ended protection scheme based on the boundary transient-voltage integral ratio. Voltage deviations measured on the bus and line sides of the local smoothing reactor are integrated separately. The ratio of the resulting integrals reflects the relative transient responses across the reactor boundary and provides a common basis for protection startup, fault-zone discrimination, and faulted-pole selection. The scheme uses only local voltage measurements and requires no interterminal communication. Its performance is evaluated using a ± 800 kV three-terminal model in PSCAD/EMTDC. With a sampling frequency of 10 kHz and a 1 ms discrimination window, the scheme correctly distinguishes internal from external faults across the tested fault locations, resistances, and noise levels. Correct discrimination is maintained for a remote internal fault with a resistance of 600 Ω at a signal-to-noise ratio of 10…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112339",
+   "oa_tipo": "gold"
+  },
+  {
+   "id": "4fd73057da0c",
+   "titulo": "Deception attack resilience in DC microgrids: A quasi H ∞ control solution",
+   "url": "https://www.sciencedirect.com/science/article/pii/S014206152600788X?dgcid=rss_sd_all",
+   "fuente": "ijepes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "The increasing reliance of DC microgrids (DC MGs) on communication networks makes distributed control more prone to deliberate cyberattacks, which can severely compromise consensus performance. This work addresses the consensus problem in DC MGs under deception attacks modeled using the Internal…",
+   "areas": [
+    "gen",
+    "ctrl",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.ijepes.2026.112346",
+   "oa_intentos": 1,
+   "abstract": "The increasing reliance of DC microgrids (DC MGs) on communication networks makes distributed control more prone to deliberate cyberattacks, which can severely compromise consensus performance. This work addresses the consensus problem in DC MGs under deception attacks modeled using the Internal Model Principle (IMP), considering both IMP and non IMP-based attacks at either root or non-root nodes. To mitigate these attacks, this paper proposes quasi H ∞ control solution designed in the frequency domain (FD) using an internal model control (IMC) framework for the outer voltage and inner current loops of the DC MG primary control. An H ∞ performance criteria is formulated for attack mitigation, while a novel tuning method is employed to improve consensus performance and resilience against attacks and communication delays. The robustness of the controller is verified through small-signal stability analysis under variations in control and converter parameters. The proposed controller offers several benefits, including (1) attack mitigation without removing compromised nodes, (2) improved system resilience, and (3) lower computational cost. Finally, simulation case studies and…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112346",
+   "oa_tipo": "gold"
+  },
+  {
+   "id": "01cac87e87d1",
+   "titulo": "State of charge estimation of Li-ion batteries: A Transformer-based dual time-scale collaborative approach",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061116?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Kun Liang, Jun Chu, Chuanlin Zhang, Mengshen Chen",
+   "areas": [
+    "gen",
+    "maq"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "92381309e282",
+   "titulo": "Cascaded proportional resonant tilt integral controller for multilevel inverter switched capacitor transformerless integrated EV charging station with grid-connected PV applications",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059840?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Manish Kumar, Samrat Saha, Rajib Kumar Mandal",
+   "areas": [
+    "gen",
+    "maq",
+    "fund"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "74247d9bf729",
+   "titulo": "Water hyacinth environmental menace - ‘Waste to utilization’: Approach to derive graphitic carbon towards prototype solid-state supercapacitor",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061992?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Nikita Lote, Mayur Thosare, Abhay Deshmukh, Babasaheb R. Sankapal, Dilip Peshwe",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "17a077cfcbdb",
+   "titulo": "Microwave controlled partial oxidation of MXene regulates SEI formation and sodium storage kinetics",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059724?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Kaifee Sayeed, Ankita Kumari, Aditya Sadhanala, Dibyajyoti Ghosh, Kavita Pandey",
+   "areas": [
+    "gen",
+    "prof"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126308",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "26b67b14fd23",
+   "titulo": "Unlocking the potential of multi-walled carbon nanotube integrated ZnFe 2 O 4 /Fe 2 O 3 nanostructured electrode for high-performance asymmetric energy storage devices",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2605927X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Luxmi Rani, Seung June Lee, Taehyeon Kim, Seong Chan Jun",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "",
+   "oa_intentos": 1
+  },
+  {
+   "id": "dcc0c22c774b",
+   "titulo": "Experimental investigation of vanadium extraction tailings based form stable composite phase change materials for compressed air packed bed thermal energy storage",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606010X?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Cancan Zhang, Jialong Liu, Lidong Hao, Haiyu Zheng, Yuting Wu, Shaolin Liu",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126346",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "efeb704fb7f1",
+   "titulo": "Phase-resolved current partitioning in composite Si/C anodes: A reduced-order electrochemical model",
+   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060627?dgcid=rss_sd_all",
+   "fuente": "jes",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Ipshita Banerjee, M.K.S. Verma",
+   "areas": [
+    "gen"
+   ],
+   "peru": false,
+   "doi": "10.1016/j.est.2026.126398",
+   "oa_intentos": 1,
+   "acceso": "pago"
+  },
+  {
+   "id": "a21d396e6090",
+   "titulo": "Dynamic Analysis Framework for Smart Inverter Controls in Power‐Flow Solutions Using Signal‐flow‐path Search",
+   "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70483?af=R",
+   "fuente": "iet-gtd",
+   "tipo": "investigacion",
+   "idioma": "en",
+   "fecha": "2026-11-02T08:00:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "IET Generation, Transmission &Distribution, Volume 20, Issue 1, January/December 2026.",
+   "areas": [
+    "prot",
+    "gen",
+    "cal",
+    "prof"
+   ],
+   "peru": false,
+   "doi": "10.1049/gtd2.70483",
+   "oa_intentos": 1,
+   "abstract": "A dynamic analysis framework is proposed for smart‐inverter controls using a series of power‐flow solutions. The conventional steady‐state power‐flow calculation is extended by coupling successive network solutions with controller transfer relations derived through a signal‐flow‐path search and Mason's gain formula. The controller states, inverter active‐ and reactive‐power injections, and local point‐of‐connection voltage feedback are updated at each accepted coupling point. A configurable event‐coupling step is used to increase the temporal resolution during a command transition. The proposed framework enables planning‐oriented controller‐response analysis without a detailed electromagnetic‐transient simulation or globally coordinated inverter control. The numerical agreement is assessed using an 11‐bus single‐inverter benchmark with DIgSILENT PowerFactory as the reference, and the application is demonstrated on a Taipower 38‐bus feeder under the Chinese National Standard 15382 control rules. Across three point‐of‐connection locations, the selected 0.005 s event‐step cases resulted in an active‐power mean absolute percentage error (MAPE) of 0.86%–1.06%, reactive‐power MAPE of…",
+   "acceso": "abierto",
+   "oa_url": "https://doi.org/10.1049/gtd2.70483",
+   "oa_tipo": "gold"
+  },
+  {
+   "id": "0a673d0ce301",
+   "titulo": "¿Qué políticas energéticas impulsan los liderazgos emergentes en el Partido Demócrata de EEUU?",
+   "url": "https://elperiodicodelaenergia.com/que-politicas-energeticas-impulsan-los-liderazgos-emergentes-en-el-partido-democrata-de-eeuu/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-26T08:45:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Tras recuperar poder parlamentario y estatal, los demócratas reorientan su estrategia energética: aparcan el discurso puramente climático para priorizar el bolsillo, regular los centros de datos y debatir el papel del gas.",
+   "areas": [
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "71f3985cd797",
+   "titulo": "EEUU podrá vetar equipos eléctricos de países adversarios en su red por motivos de seguridad nacional",
+   "url": "https://elperiodicodelaenergia.com/eeuu-podra-vetar-equipos-electricos-de-paises-adversarios-en-su-red-por-motivos-de-seguridad-nacional/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:30:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "La propuesta desarrolla la orden ejecutiva con la que Donald Trump declaró en agosto la emergencia nacional sobre el suministro de equipos para la red eléctrica.",
+   "areas": [
+    "fund"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "b550ab924c58",
+   "titulo": "Un satélite de la NASA detecta que la central de gas del mayor centro de datos de IA de EEUU emite 19 veces más NOx de lo permitido",
+   "url": "https://elperiodicodelaenergia.com/un-satelite-de-la-nasa-detecta-que-la-central-de-gas-del-mayor-centro-de-datos-de-ia-de-eeuu-emite-19-veces-mas-nox-de-lo-permitido/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:30:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "El estudio, publicado en PNAS, estima unas emisiones medias de 870 kilos de óxidos de nitrógeno por hora frente a los 47 que contempla el permiso de la planta.",
+   "areas": [
+    "ia"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "a0fe65589d55",
+   "titulo": "La red eléctrica de EEUU funciona a la mitad de su capacidad: el reto de aprovecharla antes de construir más",
+   "url": "https://elperiodicodelaenergia.com/la-red-electrica-de-eeuu-funciona-a-la-mitad-de-su-capacidad-el-reto-de-aprovecharla-antes-de-construir-mas/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:30:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "La red se dimensiona para entre 50 y 200 horas de picos al año, y el resto del tiempo buena parte de su capacidad queda sin usar.",
+   "areas": [
+    "fund"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "9a1c27f82344",
+   "titulo": "Primera prueba del BYD Shark: porque eran pocos...",
+   "url": "https://elperiodicodelaenergia.com/prueba-byd-shark-pick-up-hibrido-enchufable/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:05:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Si precio arranca en los 53.240 euros para los particulares con las campañas de la marca y sin financiar la compra",
+   "areas": [
+    "pru"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "bc211465bbfd",
+   "titulo": "Las ONG ecologistas alertan del agravamiento de la crisis climática en España en 2026 y temen retrocesos ambientales",
+   "url": "https://elperiodicodelaenergia.com/las-ong-ecologistas-alertan-del-agravamiento-de-la-crisis-climatica-en-espana-en-2026-y-temen-retrocesos-ambientales/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:01:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "Greenpeace, WWF, Amigas de la Tierra y SEO/BirdLife cierran 2026 con un balance sombrío. Señalan los incendios (22 muertos y más de 300.000 hectáreas quemadas), la escasa ambición climática internacional y los asuntos que el Estado dejó sin resolver.",
+   "areas": [
+    "tierra"
+   ],
+   "peru": false,
+   "doi": ""
+  },
+  {
+   "id": "d220d7066a33",
+   "titulo": "El petróleo de Texas cerró con bajada del 0,66 % mientras continúa optimismo en el mercado",
+   "url": "https://elperiodicodelaenergia.com/el-petroleo-de-texas-cerro-con-bajada-del-0-66-mientras-continua-optimismo-en-el-mercado/",
+   "fuente": "periodico-energia",
+   "tipo": "noticia",
+   "idioma": "es",
+   "fecha": "2026-12-25T23:01:00Z",
+   "visto": "2026-12-26T16:37:49Z",
+   "resumen": "El WTI cerró en 80,63 dólares el barril. Los analistas advierten de que persisten los riesgos por los ataques hutíes a Arabia Saudí y a los buques en torno a Ormuz.",
+   "areas": [
+    "prof"
+   ],
+   "peru": false,
+   "doi": ""
+  },
   {
    "id": "9ffe8817254c",
    "titulo": "Decentralized Inertia Emulation Method in Hybrid AC/DC Microgrid With Small AC Signal Perturbation",
@@ -285,9 +648,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3741940",
-   "oa_intentos": 1,
    "abstract": "Modern power grids suffer from reduced system inertia due to the high amounts of renewable penetration and extensive use of power electronic converters. Amongst the current inertia emulation methods in hybrid AC/DC microgrids, inertia provided by utilizing the DC-link capacitor suffers from insufficient capacity and deviation of DC-link voltage from nominal values. On the other hand, invoking distributed generation units (DGUs) for inertia emulation requires communication between the grid-tied inverter and DGUs, which is prone to noise and signal delays. To solve these problems, a decentralized inertia emulation method is proposed. In this method, the grid frequency information is first captured in an AC signal perturbation and projected onto the DC-link capacitor voltage. Then, a Second-Order Generalized Integrator Phase-locked Loop is used to obtain frequency and rate of change of frequency (RoCoF) information on the DC side. Subsequently, the power reference for the DGU is adjusted accordingly for inertial reinforcement. With the proposed strategy, the DC-link capacitor is excluded from inertial efforts and acts only as an information transmission medium. The inertia emulation…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "d7b62230bd9f",
@@ -306,9 +669,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3747011",
-   "oa_intentos": 1,
    "abstract": "Extreme weather and natural disasters are increasingly causing large-scale power outages, highlighting the limitations of traditional black-start procedures that rely on conventional power plants and centralized control systems. These methods are inherently slow, fragile, and poorly suited for post-disaster recovery. In contrast, modern power systems are evolving toward distributed energy resources (DERs), many of which are inverter-based resources (IBRs) located near critical loads. Advances in grid-forming (GFM) inverter technologies now allow IBRs to autonomously and independently form voltage, synchronize, and share power, enabling them to play an active role in black start. However, current black-start and emergency recovery strategies are not optimized for IBR-rich systems. This paper proposes a black-start optimization framework that balances key trade-offs, including critical load recovery, GFM asset utilization, and system resilience. The problem is formulated as a mixed-integer nonlinear optimization, known to be NP-hard. To address its complexity, we introduce a scalable search algorithm based on an enhanced greedy heuristic. This approach achieves linear time…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "5a8078061dce",
@@ -323,14 +686,14 @@
    "areas": [
     "prot",
     "gen",
-    "cal",
-    "maq"
+    "maq",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3749584",
-   "oa_intentos": 1,
    "abstract": "Many studies on microgrids focus on seamless mode transitions under the implicit assumption that the grid-forming (GFM) unit has sufficient capacity margin. However, in practical microgrids with limited GFM resources, unintentional islanding may impose loads that exceed the GFM unit’s physical rating, leading to overcurrent saturation and system blackout. This paper proposes an autonomous supervisory control strategy for inverter-based dual-mode microgrids based on a Finite-State Machine (FSM) framework. Instead of relying on complex multi-GFM droop coordination, the proposed architecture assigns a single GFM unit during islanded operation, while the remaining resources operate in grid-following (GFL) mode. The proposed Load-Tracking Support (LTS) mechanism proactively shifts transient power burden to fast-response GFL units, thereby relieving the GFM unit during critical mode transitions. The supervisory controller coordinates multi-rate functions on a site-level industrial PC, and a 9-hour continuous field test validates the complete operational cycle, including grid-connected dispatch, unintentional islanding, and autonomous resynchronization. The proposed strategy is validated…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "41bdbecb29e3",
@@ -350,9 +713,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3743138",
-   "oa_intentos": 1,
    "abstract": "This paper proposes a data-driven decision-dependent Wasserstein distributionally robust optimization (DDU-WDRO) framework for incentive-based coordination between active distribution networks (ADNs) and microgrids (MGs). MG delivery risk is represented through empirical short-fall rates, so the physical shortfall varies continuously with the endogenous export commitment. Net forecast errors and all MG shortfall rates are retained as joint historical samples, preserving their empirical dependence without commitment discretization or Cartesian combination of marginal supports. The resulting bilevel dispatch problem is reformulated as a tractable mixed-integer quadratic program (MIQP) using Karush–Kuhn–Tucker (KKT) conditions, finite-support Wasserstein duality, and exact constraint generation. Feeder-specific voltage models provide a separate feasibility layer and are independently checked by nonlinear power flow. Under severe distribution shifts, DDU-WDRO reduces the mean ADN-operator cost relative to stochastic optimization by 7.36% and 1.89% on the modified IEEE 33-bus and IEEE 123-bus systems, respectively, with corresponding 95% conditional value-at-risk (CVaR0.95) reductions…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a9d52cf791cf",
@@ -372,9 +735,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3749670",
-   "oa_intentos": 1,
    "abstract": "Active distribution networks increasingly host privately owned microgrids and low-voltage distribution transformer areas whose internal models are invisible to the distribution system operator, while the operator retains an accurate physical model of its own feeder. The coordination must accommodate this asymmetric information structure while retaining the available feeder model. This paper proposes a convex value-function learning approach that coordinates the two levels in a hierarchical learn-then-coordinate manner, matching each level to its information. The distribution level is model-based: a branch-flow second-order cone program over the true feeder model with hard voltage limits. Each microgrid level is model-free: without exposing any internal model, the microgrid is summarized by its optimal-value function, learned from private optimal-dispatch labels with an input convex neural network (ICNN). The value function of a convex microgrid dispatch is provably convex in the boundary exchange, so the ICNN preserves the target convexity, subject to approximation error, and its epigraph reformulation turns each microgrid response into a small convex program. The two levels are…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "d0ce63b60169",
@@ -393,9 +756,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745745",
-   "oa_intentos": 1,
    "abstract": "As electric power networks (EPNs) and district heating networks (DHNs) become increasingly interconnected, coordinated state estimation (CSE) plays a key role in integrated electricity and heating systems (IEHSs). In DHNs, the operating conditions involve both hydraulic processes and thermal processes, where not only temperatures but also mass flow may vary. To address the resulting variable mass flow (VM) thermal dynamics, a CSE method for IEHSs based on an improved thermal circuit method (TCM-VM) is proposed in this paper. The TCM-VM is developed through coordinate transformation and heat-loss correction, which allows pipeline thermal dynamics under variable mass flow conditions to be modeled in the frequency domain within a transformed coordinate system. Moreover, the EPN states, DHN hydraulics, and network topology constraints are established in the time domain. The CSE problem is addressed using the minimum information loss (MIL) framework to combine electrical and thermal measurements with different sampling intervals. The proposed method is validated under both constant and variable mass flow conditions, and the effects of the measurement configurations, window lengths, and…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "bc25e89321e5",
@@ -414,9 +777,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3741935",
-   "oa_intentos": 1,
    "abstract": "Building energy systems operate under time-varying constraints rooted in thermal physics. Standard online convex optimization (OCO) treats these constraints as adversarial, yielding violation bounds that scale with worst-case constraint variation. We propose PO-PD (Physics-informed Online Primal-Dual), which uses a thermal resistance-capacitance (RC) model as a one-step prediction oracle for the next constraint: the predicted constraint gradient steers the primal update, and a prediction-aware dual step size adapts to forecast confidence. Under a one-step counterfactual regret benchmark conditioned on realized exogenous states, we prove an O(√T + Tεpred/ξ) regret bound and characterize the induced dual growth; the guarantee covers the fixed-step algorithm we analyze, while the deployed variant substitutes the realized prediction error and carries no certificate. On four synthetic thermal streams and three real-exogenous-signal datasets, PO-PD reduces cumulative comfort violation by 26–56% relative to structure-agnostic OCO baselines, and a coupled multi-zone study attributes a further 7% to the predicted gradient. We then delimit when the method is worth using, benchmarking it…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "53a0c3c8a96d",
@@ -434,9 +797,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3744756",
-   "oa_intentos": 1,
    "abstract": "In addition to structured information, accurate load forecasting also requires capturing unstructured information (e.g., policies, events, and news) that can influence electricity consumption. A privacy-preserving federated fine-tuning framework is developed to leverage the long-text understanding and processing capabilities of large language models (LLMs) for unstructured information-aware load forecasting for regional grids. The proposed sparse low-rank adaptation (SLoRA) serves as a parameter-efficient fine-tuning (PEFT) method in this framework, leveraging downstream task information to identify and update only the most task-sensitive LoRA parameters. This approach improves model stability and generalization while substantially reducing communication and computational overhead. A theoretical analysis establishes the optimality of the proposed parameter selection strategy and demonstrates that increased sparsity leads to fine-tuned models with improved performance. Case studies on Australian regional load datasets demonstrate the superiority of SLoRA in terms of fine-tuning cost and forecasting performance. Incorporating unstructured information further enhances predictive…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "80386f1a6dc2",
@@ -456,11 +819,11 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3744944",
-   "oa_intentos": 1,
    "abstract": "Thermostatically controlled loads and electric vehicles offer flexibility to reduce power peaks in low-voltage distribution networks. This flexibility can be maximized if the devices are coordinated centrally, given some level of information about the controlled devices. In this paper, we propose novel optimization-based control schemes with prediction capabilities that utilize limited information from heat pumps, electric water heaters, and electric vehicles. The objective is to flatten the total load curve seen by the distribution transformer by restricting the times at which the available flexible loads are allowed to operate, subject to the flexibility constraints of the loads to preserve customers’ comfort. The original scheme was tested in a real-world setup, considering both summer and winter days. The pilot results confirmed the technical feasibility but also informed the design of an improved version of the controller. Computer simulations using the adjusted controller show that, compared to the original formulation, the improved scheme achieves greater peak reductions in summer. Additionally, comparisons were made with an ideal controller, which assumes perfect knowledge…",
-   "acceso": "abierto",
    "oa_url": "https://arxiv.org/pdf/2602.08598",
-   "oa_tipo": "green"
+   "acceso": "abierto",
+   "oa_tipo": "green",
+   "oa_intentos": 1
   },
   {
    "id": "ed8c47a36385",
@@ -478,9 +841,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3748167",
-   "oa_intentos": 1,
    "abstract": "The proliferation of renewable generation intensifies operational uncertainty, making flexibility resources increasingly critical for power systems. Steel industry loads can deliver substantial flexibility to the power grid through demand-side management (DSM). However, existing studies fail to capture electric arc furnace (EAF) heat loss during melting, which leads to energy efficiency inaccuracies and undermines the economic viability of DSM strategies. This paper proposes a novel variable-heat resource-task-network model considering EAF heat loss to accurately characterize short-process steelmaking. The model not only reformulates steelmaking scheduling from cost minimization to profit maximization but also explicitly models the energy conversion and loss mechanism during melting. Then, a plant-level quantification framework is developed to systematically uncover the potential flexibility of steelmaking, including power boundaries, flexibility duration, and ramping capability. Finally, a combined steel-power dispatch (CSPD) model is introduced to integrate steelmaking scheduling into power system dispatch for enhancing wind power accommodation. This dispatch paradigm provides a…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "cb442e6695b7",
@@ -493,16 +856,15 @@
    "visto": "2026-12-25T17:22:33Z",
    "resumen": "Demand response aggregators require consumers’ private flexibility information to dispatch loads efficiently. Yet self-interested consumers have incentives to misreport it. This paper investigates how much information heterogeneous consumers can credibly convey through nonbinding, unverifiable…",
    "areas": [
-    "prot",
     "prof"
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3748649",
-   "oa_intentos": 1,
    "abstract": "Demand response aggregators require consumers’ private flexibility information to dispatch loads efficiently. Yet self-interested consumers have incentives to misreport it. This paper investigates how much information heterogeneous consumers can credibly convey through nonbinding, unverifiable reports, and how a pre-announced retail tariff can improve this revelation. We model this interaction as a multi-sender strategic communication game with state-dependent bias, using the cheap-talk framework. The aggregator maximizes social welfare, and consumers have private valuations and quadratic payoffs. Closed-form conditions identify when the set of dispatched consumers is invariant to the reports. Under these conditions, reporting incentives decouple into independent single-sender subgames. We derive a closed-form uniform tariff that simultaneously minimizes the mean-squared strategic bias of all dispatched consumers. In this regime, the welfare loss relative to full communication is expressed as a weighted sum of residual posterior variances, showing that every equilibrium weakly improves expected social welfare over no communication. Numerical studies support the theoretical results…",
-   "acceso": "abierto",
    "oa_url": "https://arxiv.org/pdf/2603.03560",
-   "oa_tipo": "green"
+   "acceso": "abierto",
+   "oa_tipo": "green",
+   "oa_intentos": 1
   },
   {
    "id": "5faea00cc593",
@@ -520,9 +882,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3750936",
-   "oa_intentos": 1,
    "abstract": "Amid escalating energy demands from data centers (DCs), waste heat recovery (WHR) emerges as a critical approach for enhancing energy sustainability and reducing carbon emissions. Existing WHR solutions for DCs remain limited in practice, constrained by limited heat-delivery distance and highly seasonal heat demand. To overcome these limitations, this paper develops an optimal planning framework for a hybrid cooling system, in which the adsorption chiller (ADS) operates in coordination with workload scheduling to enable on-site electricity-heat-cooling conversion. Firstly, an on-site electricity-heat-cooling operation model is developed to describe the coupling among server heat generation, waste heat recovery, and heat-driven refrigeration. Subsequently, a planning strategy for hybrid cooling systems is proposed to minimize the total annualized cost, including annualized investment cost and operation cost, via a discrete-difference-based Benders decomposition algorithm. Furthermore, a tailored reformulation method is designed to improve the tractability of the on-site electricity-heat-cooling operation model. Temperature-dependent ADS characteristics and related nonlinearities…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1b805bdf1011",
@@ -541,9 +903,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3742828",
-   "oa_intentos": 1,
    "abstract": "Aggregating massive DERs as a VPP has been encouraged for their participation in transmission-level operations. This necessitates characterizing the feasible set of VPP power transfers. The major studies focus on better geometrical approximations of the feasible set. However, a better geometric accuracy may not indicate a smaller dispatch deviation. Consequently, this paper innovatively develops a dispatch deviation reduction-oriented VPP aggregation method which contains two interactive evaluation and update modules. The evaluation module formulates a mixed-integer linear programming problem upon the centralized transmission-distribution coordination problem to quantify the worst-case dispatch deviation due to VPP aggregation. Furthermore, the update module employs Danskin’s theorem and perturbation-based sensitivity analysis to compute the gradient which updates the approximate set parameters towards a reduced deviation. To ensure our computational efficiency in daily operations under different load scenarios, a deep neural network-based strategy is incorporated into the two modules so that the module computations can be displaced with the end-to-end mapping from load scenarios…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "8e68a83beb18",
@@ -562,9 +924,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3743186",
-   "oa_intentos": 1,
    "abstract": "Buildings integrate multi-energy resources, and their management can provide flexible services to power grids. Through solving a finite-horizon optimization problem with forecasts, model predictive control (MPC) has been widely utilized to address exogenous uncertainties in building energy management (BEM). However, when handling unavoidable forecasting errors, traditional MPC either solves robust optimization against worst-case scenarios or makes real-time adjustments based on the feedback of actual states. These solutions could make overly conservative decisions or incur extra penalty costs, both resulting in high economic costs in BEM. To that end, we propose a novel Uncertainty Allocation-based Tube MPC (UA-TMPC) strategy to enable proactive awareness of cost deviations caused by forecasting errors when making decisions. Specifically, we propose an uncertainty allocation mechanism to dynamically allocate forecasting errors toward the decision of the most cost-effective flexible resources. While this mechanism causes decision-dependent uncertainty sets mathematically, we derive the corresponding soft-constrained ambiguity tubes on system states by integrating stage-wise…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "67421e71593b",
@@ -583,9 +945,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3743214",
-   "oa_intentos": 1,
    "abstract": "This paper investigates the energy management of microgrid. Although several advanced methods have been reported, most energy management strategies still rely on point forecasts and rarely incorporate the distribution of prediction errors, which may result in suboptimal scheduling performance. To overcome this problem, a novel multi-timescale energy management strategy considering bidirectional prediction bias risks is proposed to dispatch the distributed energy resources. The proposed energy management strategy contains three layers, photovoltaic power interval forecast layer, day-ahead energy management layer and intraday energy management layer. In PV power interval forecast layer, a novel hybrid PV power interval forecast model is proposed. Compared with traditional point forecast method, the proposed interval forecast method could provide the predictive interval information and the distribution of forecast value. In the day-ahead energy management layer and intraday energy management layer, the proposed energy management strategy innovatively embeds bi-directional prediction bias risk into the decision-making process, which promotes the transition of the scheduling paradigm…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "8fe939c61199",
@@ -598,16 +960,15 @@
    "visto": "2026-12-25T17:22:33Z",
    "resumen": "This paper presents a unified control strategy for grid-forming (GFM) voltage source converters (VSCs) based on the integration of dispatchable virtual oscillator control (dVOC), finite-set model predictive control (FS-MPC), and virtual impedance control. In the proposed framework, dVOC is employed…",
    "areas": [
-    "prot",
     "gen",
-    "cal",
-    "prof"
+    "prof",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3743444",
-   "oa_intentos": 1,
    "abstract": "This paper presents a unified control strategy for grid-forming (GFM) voltage source converters (VSCs) based on the integration of dispatchable virtual oscillator control (dVOC), finite-set model predictive control (FS-MPC), and virtual impedance control. In the proposed framework, dVOC is employed as the primary controller to independently establish voltage and frequency. To further enhance the performance of dVOC-controlled converters at the system level during normal and disturbed operating conditions, a unified FS-MPC framework is proposed that simultaneously achieves multiple control objectives, including accurate voltage regulation at the point of common coupling, frequency response enhancement, and predictive overcurrent limiting within a single cost function. Unlike conventional GFM implementations with cascaded linear inner control loops, the proposed approach eliminates intermediate voltage and current regulators, reducing tuning complexity, avoiding integrator windup, and improving transient response. Furthermore, virtual impedance control is used to mitigate power-sharing inaccuracies caused by unequal feeder impedances. Simulation and experimental results for both…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "c9c356bdd917",
@@ -625,9 +986,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3744799",
-   "oa_intentos": 1,
    "abstract": "The uncertainty and spatial interdependence of photovoltaic (PV) generation across multiple stations pose significant challenges for power system planning and operation. Accurately capturing inter-station correlations and preserving low-probability but critical scenarios are essential for ensuring grid reliability and improving the efficiency of downstream optimization tasks. To address these challenges, this paper develops an anchor-guided, entropy-regularized graph clustering model for multi-station PV scenario extraction. An alternating optimization algorithm that integrates the Lagrange multiplier method with eigenvalue decomposition is developed to accelerate convergence. The highlight of this work lies in the dual validation of the proposed method through rigorous theoretical analysis and extensive simulations. Theoretical results establish that the model possesses strong structural interpretability, preserves low-probability critical scenarios, and guarantees algorithmic convergence. Using real-world PV output data from Australia, numerical experiments demonstrate that the method effectively extracts representative PV generation scenarios while capturing essential spatial…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "fc1d61ef5ef9",
@@ -645,9 +1006,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3746277",
-   "oa_intentos": 1,
    "abstract": "To enhance the frequency stability of renewable energy power systems, it is essential to provide inertia support through battery energy storage systems (BESSs). However, the inertial response characteristics of synchronous generators (SGs), grid-following (GFL) BESS, and grid-forming (GFM) BESS vary significantly, which could lead to complex system frequency characteristics and thereby challenging the spatial distribution of inertia. Given this background, this paper establishes a frequency spatial distribution model (FSDM) that explicitly formulates the distinct control mechanisms within an analytical spatial framework. We develop a virtual inertia spatial optimization model (VISOM) and introduce a mixed- integer tree search algorithm (MITSA) to solve the optimization model. The proposed solution provides an economically optimal distribution of GFL and GFM BESSs. The case studies which are conducted on a modified IEEE 118-bus system validate the correctness and effectiveness of the proposed method for devising spatial virtual inertia for renewable energy power systems.",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a01332521623",
@@ -667,9 +1028,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3746322",
-   "oa_intentos": 1,
    "abstract": "This paper studies a space-ground computing-electricity microgrid for low-carbon artificial-intelligence data center (AIDC) operation and space-borne sensing tasks, where ground-source flexible workloads can be offloaded to satellites and satellite-originated (sky-source) tasks can be processed cooperatively in space and on the ground. A bi-level optimization model is developed by explicitly modeling the availability of multi-orbit satellite computing resources. The model characterizes the heterogeneous illumination, visibility, thermal, and latency features of normal low-Earth-orbit (N-LEO), dawn-dusk low-Earth-orbit (DD-LEO), geostationary-Earth-orbit (GEO), and polar-orbit low-Earth-orbit (P-LEO) satellites, and links them with ground-source workload classes, sky-source task modes, ground cooling demand, and renewable-energy capacity planning. The upper level optimizes wind and PV capacities with economic and carbon-emission objectives, while the lower level coordinates grid purchase, energy storage, ground-source offloading, and sky-source mode allocation. Simulation results show that multi-orbit coordination shifts and extends the Pareto front, thereby broadening the feasible…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "bf8fc6914606",
@@ -688,9 +1049,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3746998",
-   "oa_intentos": 1,
    "abstract": "The rapid growth of distributed energy resources is making real-time secure operation of distribution networks increasingly difficult, especially when flexible resources respond autonomously within a supervisory interval. This paper proposes a real-time computation framework for the operating flexibility margin, defined as the remaining feeder-safe adjustment available from the current operating point. The method combines local sensitivity screening, linear-programming-based allocation, alternating-current-validated re-linearization, and final validation within a 15-minute supervisory architecture. On the 33-bus feeder benchmark, a forecast-error-derived energy-storage-system request-supervision study using public solar forecast and actual data shows that the proposed supervisory bound reduces the interval violation rate of autonomous corrective actions from 6.7 percent to 0.0 percent while increasing the mean minimum alternating-current slack. On Jeju feeders with real topologies and virtual distributed-energy-resource overlays, 80 valid feeders completed the large-scale study, with an average computation time of 3.72 seconds and a 95th-percentile runtime of 13.34 seconds…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1e51d7e4cce5",
@@ -709,9 +1070,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3750027",
-   "oa_intentos": 1,
    "abstract": "Battery energy storage systems (BESSs) have been widely deployed in modern power grids. Given their fast response capabilities, BESSs can provide multiple services to the power grid through wholesale electricity market participation, namely stacked services. However, how to allocate limited power and energy capacity among different services with diverse time scales and profit-making opportunities is highly challenging. Drawing inspiration from classical inventory theory, this paper proposes a novel approach to optimize BESS service stacking for power grids. First, key concepts from inventory management are mapped to BESS operations, establishing an analogy between inventory flow and power dispatch. Then, a multi-item inventory-theory-based optimization model is formulated to maximize the profit while accounting for multiple cost components, including holding costs, opportunity costs, deterioration costs, and shortage costs. This model allows grid services with different time scales and revenue streams to be managed strategically, balancing market conditions and operational needs. Finally, the whole problem is converted to a stochastic programming model, and a solution approach…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "65dff3ac990d",
@@ -730,9 +1091,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3750331",
-   "oa_intentos": 1,
    "abstract": "Communication delays of 10 ms to 2.5 s in load frequency control loops can destabilize hybrid microgrids with high renewable and electric-vehicle penetration. Conventional active disturbance rejection control (ADRC) with a single extended state observer cannot estimate multi-band disturbances (0.01–10 Hz) while remaining stable under large delays. This paper proposes a delay-resilient hierarchical ADRC framework with an adaptive multi-stage observer and enhanced Smith predictor for active delay compensation. The observer decomposes disturbances through cascaded residual estimation and adapts its bandwidth to the delay magnitude. Three theoretical results are provided: (i) a minimum hierarchy-level criterion linking observer stages to disturbance bandwidth ratio; (ii) closed-loop stability guarantees via the small-gain theorem; and (iii) robustness to time-varying delays via Lyapunov–Krasovskii analysis. Simulations on a hybrid off-grid benchmark show improved settling time relative to H∞ control, generalized ADRC, fractional-order internal model control, and deep-reinforcement-learning-based PID. Under nominal delay, the proposed method improves settling time by 31% and reduces…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "e9d2e1e20efa",
@@ -751,9 +1112,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3750915",
-   "oa_intentos": 1,
    "abstract": "This paper proposes a risk-aware Tube-Cooperative Distributed Economic Model Predictive Control (TC-DEMPC) framework for the energy management of interconnected microgrids with high penetration of photovoltaic generation, energy storage systems, dispatchable generators, and electric vehicles (EVs). The proposed hierarchical architecture integrates tube-based robust MPC, Conditional Value-at-Risk (CVaR), and Compound Alternating Direction Method of Multipliers (C-ADMM) to simultaneously address renewable intermittency, load uncertainty, EV mobility variability, and distributed coordination requirements. A supervisory energy management layer performs day-ahead risk-aware scheduling, while local MPC controllers coordinate distributed energy resources, EV charging/discharging, and inter-microgrid power exchanges through receding-horizon optimization. Tube-based constraint tightening guarantees recursive feasibility and robust constraint satisfaction under bounded disturbances, whereas the CVaR formulation mitigates high-impact uncertainty events. Simulation results under sunny, cloudy, and sudden load-change scenarios demonstrate the economic efficiency, operational resilience, and…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "28efd23a312d",
@@ -771,9 +1132,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3738092",
-   "oa_intentos": 1,
    "abstract": "Accurate topology identification and line parameter estimation are essential for monitoring and control of Low-Voltage Distribution Grids (LVDGs), yet practical deployments are severely challenged by low observability and dense measurement noise. In this paper, we propose a three-stage Prior Knowledge-Integrated Adaptive Search (PKIAS) framework for joint topology and parameter identification. The first stage formulates the objective that integrates power-flow physical constraints with available prior knowledge, reducing reliance on high-quality data while balancing data-model consistency and physical plausibility. The second stage introduces a Balanced Adaptive Search method to optimize the objective formulated in Stage one. By adaptively combining the Stochastic Fractal Search algorithm with chaos, refinement mechanism, and regression algorithm, this stage enhances both the reliability and robustness of the search process. With the best-found solution obtained in Stage two, Stage three employs the Complex Hierarchical Clustering model to recover the complete topology and branch parameters. The PKIAS framework thus addresses large-scale LVDGs under low observability and dense…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "fd39076eff84",
@@ -790,9 +1151,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745893",
-   "oa_intentos": 1,
    "abstract": "The large-scale deployment of smart meters in power grids necessitates accurate prediction of failure rates to enable preventive maintenance. However, existing prediction models are often limited by insufficient multi-factor modeling and weak interpretability. To address these limitations, we propose a Bayesian network (BN)-enhanced Cox proportional hazards model (CPHM) for failure prediction of grouped smart meters. Multiple source covariates, including operational lifetimes, verification records, production batches, deployment areas, and component parameters, are jointly incorporated. Smart meters are first grouped by production batch and deployment area to capture intra-group homogeneity and inter-group heterogeneity in failure behavior. A global BN is then trained on the entire dataset to model probabilistic dependencies among covariates and quantify their risk contributions, thereby enhancing interpretability. Specifically, the conventional Cox linear predictor is replaced by a BN-enhanced risk function that incorporates conditional dependencies among covariates. Based on the learned BN, group-specific CPHMs with nonparametric baseline hazard functions are constructed to…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "9112012aa090",
@@ -809,9 +1170,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3746899",
-   "oa_intentos": 1,
    "abstract": "Accurate distribution network models are crucial for advanced distribution management system applications, such as state estimation, power-flow analysis, and volt-VAR optimization. However, branch parameters, including impedances, are often outdated or unavailable, resulting in biased estimates and suboptimal control. Unlike transmission systems with abundant phasor measurement unit data, distribution grids suffer from sparse, unsynchronized measurements from smart meters and field devices monitored through supervisory control and data acquisition systems, complicating parameter estimation amid low observability and unbalanced networks. This work proposes a two-stage LinDistFlow-based joint state and parameter estimation method that uses only realistic utility measurements without voltage angles or widespread phasor measurement units: first, excluding suspect branches in a convex quadratic state estimation, then recovering their full impedance matrices via convex quadratic parameter estimation with physically motivated constraints on X/R ratios. Numerical validation on the IEEE 13-Bus and 123-Bus feeders across diverse loading profiles, noise levels, and perturbation scenarios…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1087e52d5a27",
@@ -830,9 +1191,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3749725",
-   "oa_intentos": 1,
    "abstract": "Non-intrusive load monitoring (NILM) aims to recover appliance-level events and power regression from aggregate smart meter measurements. However, its deployment in realworld smart grids is hindered by scarce labeled data and by the fact that neither the number nor the types of appliances in target homes are known a priori. A natural idea is to pretrain separators on large blind source separation corpora from speech, music, electrocardiogram, or seismic data, but our diagnostic experiments show that the mismatch in generative mechanisms and statistical structures leads to limited or even negative transfer to NILM. To address this issue, we propose Power Mixture Invariant Training (PowerMixIT), a self-supervised framework for NILM that relies solely on aggregate power signals. In the pretraining stage, PowerMixIT constructs synthetic mixtures by summing aggregate windows sampled from different times and learns to demix them via latent assignment while enforcing physics-guided priors. In the downstream stage, we design a two-step classify-then-regress pipeline with soft-label distillation to handle an unknown active appliance subset within a predefined candidate appliance pool and…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "076c7351b404",
@@ -851,9 +1212,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3742633",
-   "oa_intentos": 1,
    "abstract": "In future aviation electrification, electric aircraft are expected to utilize battery swapping stations (BSSs) at airports to enable fast flight turnaround time and meet high-capacity aircraft energy requirements. However, the resulting high-power charging demand poses operational security risks to the power grid. In this paper, a novel modelling and optimization framework that integrates aviation electrification into grid security operation is proposed. Particularly, a coordinated optimal charging strategy is developed to ensure economic scheduling of multi-airport BSSs under grid security constraints. The key novelty of this paper is to establish, for the first time, a hierarchical three-level coupled aviation-grid model across the aircraft, airport, and grid levels. At the aircraft level, electric aircraft energy requirements are derived from flight schedules using a high-fidelity block fuel-burn database and a polynomial surrogate mission energy model. At the airport level, multi-airport BSS charging schedules are formulated through a BSS operation model coupling charging bay states with battery inventory dynamics. At the grid level, airport charging demand is integrated into…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "d298dab71ea7",
@@ -871,9 +1232,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3746603",
-   "oa_intentos": 1,
    "abstract": "Large-scale electric vehicle (EV) integration challenges distribution-grid operation when coordinated charging depends on reliable wireless control, because downlink failures prevent timely charging commands, trigger fallback behavior, and erode peak-load suppression. This paper proposes a communication-aware smart charging framework based on user-centric cell-free massive MIMO that links spectral efficiency, control feasibility, and charging execution. A two-stage convex optimization shapes the total feeder load, so that the non-EV base load enters both the objective and the capacity limit, and nodal voltages are imposed through linearized DistFlow constraints, with the resulting schedule certified by AC power flow. A fairness–throughput downlink power allocation is solved by a time-budgeted metaheuristic to improve worst-user reliability. On real charging-session records, 2 h of flexibility reduces the charging peak-to-average ratio (PAR) from 2.53 to 1.39 while nearly all sessions complete. On an IEEE 33-bus feeder, the total-load PAR falls from 1.670 to 1.201 and the feeder peak by 28.7%, and every undervoltage interval is removed, whereas flattening the charging profile alone…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "f7d26ab74e51",
@@ -887,14 +1248,13 @@
    "resumen": "The energy crises and growing environmental concerns in modern society have prompted the development of interconnected microgrids (IMGs) that collaboratively control local generation, energy storage, and energy trading to ensure a reliable supply to critical loads. The primary purpose of this paper…",
    "areas": [
     "gen",
-    "prof",
     "fund"
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745580",
-   "oa_intentos": 1,
    "abstract": "The energy crises and growing environmental concerns in modern society have prompted the development of interconnected microgrids (IMGs) that collaboratively control local generation, energy storage, and energy trading to ensure a reliable supply to critical loads. The primary purpose of this paper is to present a real-time energy trading scheme for IMGs that employs Lyapunov Optimization (LO) and accounts for two aspects: resilience to extreme events and awareness of battery degradation. In this study, IMGs incorporate wind and solar energy sources, which are equipped with a battery energy storage system. One important feature of the system is its ability to operate in island mode while enabling inter-microgrid power exchange. This paper proposes the LO framework for identifying the optimal energy trading plan and maximizing individual MG profits. Recognizing the stochastic nature of MG operations over a 24-hour horizon, we employ an LO method to decompose the problem into feasible single-step subproblems, thereby enabling real-time decision-making under uncertainty. The practicality of the proposed framework is demonstrated through six case studies: a base case scenario…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "6116d67c23ff",
@@ -912,11 +1272,11 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3738400",
-   "oa_intentos": 1,
    "abstract": "Identifying the power-grid components whose loss can cause the greatest disruption poses a significant challenge as simultaneous outages can interact in ways that node-by-node, topology-only analyses cannot represent. Nevertheless, vulnerability studies commonly rely on classical single-node centralities, all-pairs shortest paths, and purely structural graph models. We address these limitations within a unified centrality framework that combines electrical information, group-level evaluation, and operationally relevant source–target restrictions. Specifically, we compare classical and electrical centralities, extend reactance- and current-flow-based measures to groups of nodes, and formulate source–target variants that restrict betweenness computations to generator–load interactions. We evaluate the resulting methods on benchmark grids of varying sizes under generator and node attacks using complementary operational and structural impact measures. Group centralities turn out to be most beneficial when removals alter network topology, whereas source–target restrictions improve attack quality in most settings and substantially reduce the computational cost of group betweenness on…",
-   "acceso": "abierto",
    "oa_url": "https://ieeexplore.ieee.org/ielx8/5165411/5446437/11726365.pdf?arnumber=11726365",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "7ce48861b2e0",
@@ -934,9 +1294,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3741905",
-   "oa_intentos": 1,
    "abstract": "Password-authenticated key exchange (PAKE) has emerged as a lightweight cryptographic primitive for securing resource-constrained environments. Specifically, in smart grid environments, PAKE facilitates secure mutual authentication and session key establishment between smart meters and the Head-End System (HES) by leveraging low-entropy passwords without exposing them, and its applicability to smart grids has been increasingly recognized in the literature. Protoss, recently proposed by Di Giandomenico et al., is a notable PAKE protocol, offering tight security and optimal efficiency, but it is designed for peer-to-peer setups, leaving it vulnerable to server compromise attacks and thus less applicable in client-server smart grid architectures. To address this gap, this paper introduces AProtoss, an augmented variant of the Protoss protocol tailored for client-server models, providing strong security against server compromise attacks besides the offline dictionary attacks. Crucially, it achieves this enhanced security profile while preserving the core efficiency advantages of its predecessor: it maintains a tight security proof, optimal communication efficiency, and imposes only a…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "2217c77f8764",
@@ -956,9 +1316,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3743229",
-   "oa_intentos": 1,
    "abstract": "As the deployment of smart measurement devices continues to grow across modern power grids, the risk of cyberattacks on measurement data increases accordingly. Such attacks can compromise measurement integrity, mislead control actions, and ultimately jeopardize system stability. This paper proposes a novel correlation-assisted, data-driven method for anomaly detection and localization (D&L) in real-time sensor measurements from Distributed Energy Resources (DERs). Implemented in a lightweight neural network (NN) architecture, the method jointly processes time-series measurements and their corresponding Pearson correlation matrices to efficiently capture both temporal behaviors and inter-signal dependencies. This design enables reliable real-time anomaly detection in time-series measurements and localization of the attacked channel(s) not only under steady-state conditions but also during post-contingency transients. To enhance D&L performance, the network is trained on labeled datasets generated by injecting synthetic perturbations into normal measurement data, allowing it to learn distinctive correlation patterns associated with false data on individual channels. Building on the…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "164ccaa5517d",
@@ -976,9 +1336,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745120",
-   "oa_intentos": 1,
    "abstract": "With the increasing integration of communication networks in modern smart grids, load frequency control (LFC) faces new challenges from imperfect communication, including time-varying delays and various cyber-attacks. This paper proposes a resilient control framework for interconnected power systems under such adverse conditions. The framework employs a stochastic modeling approach using Bernoulli-distributed variables to capture the occurrence probabilities of denial-of-service (DoS) and false data injection attacks (FDIAs), combined with nonlinear functions to represent communication delays and malicious injection signals. A delay-dependent reduced-order observer (ROO) is designed to reconstruct true system outputs and compensate for corrupted measurements. Theoretical analysis based on Lyapunov stability theory provides sufficient conditions for exponential mean-square stability, along with systematic linear matrix inequality-based controller design procedures. Numerical simulations on a two-area system and the IEEE 39-bus New England test system demonstrate effective reductions in steady-state frequency deviations compared to existing methods. These results confirm the…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "25e73671ce7a",
@@ -998,9 +1358,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745141",
-   "oa_intentos": 1,
    "abstract": "Extreme sequential hazards trigger severe spatiotemporal (ST) cascading failures across interdependent Cyber-Physical-Transportation (CPT) networks. Overcoming the limitations of isolated power grid analyses, this paper proposes a hybrid Deep Reinforcement Learning (DRL) and Second-Order Cone Programming (SOCP) two-stage proactive-reactive co-optimization framework, in which the reactive stage adopts a per-step bi-level structure that couples a DRL routing policy (upper level) with an SOCP physical-feasibility engine (lower level). First, a physics-informed diffusion model generates ST cascading hazards, guiding proactive tri-network hardening and Grid-Forming Energy Storage System (GFM-ESS) siting. Second, a physics-constrained proximal policy optimization with heterogeneous action subspaces (PC-PPO-HAS) agent dynamically routes excavators, Unmanned Aerial Vehicles (UAVs), and repair crews to resolve cross-layer bottlenecks like road blockages and communication blind spots. These high-dimensional routing actions are strictly constrained by a lower-level SOCP engine that embeds a provably tight second-order cone AC branch-flow model and the GFM droop response to guarantee…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "c1da8c4edb9c",
@@ -1020,9 +1380,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745161",
-   "oa_intentos": 1,
    "abstract": "The effects of false data injection attacks (FDIAs) share many similarities with cascading events that can trigger blackouts in power systems. However, existing studies on FDIAs often ignore frequency dynamics, struggle with changing topologies, and show a weak balance between effectiveness and stealthiness, which greatly reduces the possibility of triggering a blackout. To address these limitations, this paper proposes a partially observable offline reinforcement learning with Graphormer (POORL-G) framework combined with a Graphormer-based conditional generative adversarial networks (GBCGAN) to design a multi-round FDIAs strategy for blackouts, with frequency incorporated as a state indicator for attack strategy design. Specifically, two differently fine-tuned Graphormer models are employed: one as a state predictor in POORL-G to mitigate distribution shift problem in offline reinforcement learning. The other fine-tuned Graphormer is the generator of GBCGAN to stably generate effective and stealthy attack vectors in changing topologies. Case studies on a modified IEEE 39-bus and 118- bus system in Power Factory show that POORL-G, when incorporating frequency into the state and…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "2499d0dedf9a",
@@ -1040,9 +1400,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745620",
-   "oa_intentos": 1,
    "abstract": "This article mainly focuses on the issue of event-triggered secure load frequency control (LFC) for multi-area power systems under denial-of-service (DoS) attacks based on input-output data. In contrast to prior results, the issues of controller design and security analysis are solved by considering the characteristics of the DoS attacks, instead of employing average dwell time approach. By analyzing the interaction between attack patterns and event-triggered mechanisms, the valid and invalid durations within attack periods that actually impact the system are defined. Based on which, an attack compensation recovery strategy is proposed within DoS attack intervals under the model-free adaptive control framework. Then, the data-driven controller and parameter estimation are reconstructed using the last successfully triggered signal before an attack occurs, effectively mitigating the impact of communication blockages. Furthermore, a sufficient condition for ensuring the boundedness of tracking errors is derived through recursive analysis, which directly constrain the ratio of valid to invalid time during attack periods. Finally, simulations are provided to validate the effectiveness…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "87e5f3739d0f",
@@ -1060,9 +1420,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3745774",
-   "oa_intentos": 1,
    "abstract": "This paper proposes a secure distributed control framework for wind turbine systems under intermittent denial-of-service attacks. First, a Taylor-compensated soft-switching composite extended state observer is developed to reconstruct unmeasurable states and structurally isolate the estimation dynamics from abrupt measurement injections upon measurement-channel recovery. By algebraically resolving mode-dependent gains via a scalar-parameterized polytopic formulation, this architecture accommodates affine drivetrain uncertainties. Consequently, it bridges measurement losses without high-frequency noise amplification and attenuates transition-induced estimation transients upon measurement-channel recovery, mitigating transient torsional shocks on the mechanical drivetrain. Furthermore, a dynamically expandable prescribed performance control strategy is established to ensure resilient tracking fidelity. By actively accommodating attack-induced error inflations via a repulsive fractional barrier within a finite admissible relaxation budget, this dynamic mechanism preserves prescribed-performance feasibility while keeping the adaptive performance envelope bounded. Theoretical analyses…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "af2ef1a59b82",
@@ -1082,9 +1442,9 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3747784",
-   "oa_intentos": 1,
    "abstract": "Unmanned aerial vehicles (UAVs) can support full-coverage routine inspection and rapid post-disaster state acquisition in distribution networks. Routine operation requires balanced regional coverage, while emergency response requires rapid access to critical observations and reliable data return under degraded terrestrial communication. To coordinate these requirements, this paper proposes a bargaining-based dual-mode nest siting (B2NS) strategy with direct-to-satellite communication. First, an expected energy not supplied (EENS)-based formulation is developed to unify routine preventive value and emergency state-acquisition value. A stochastic LEO communication model is further incorporated to account for intermittent link availability and effective-rate fluctuation. Second, the inner layer combines adaptive topology-constrained simulated annealing (ATCSA) and 2-opt to obtain topology-consistent service partitions and executable routes for routine and emergency operations. Third, the outer layer employs an enhanced NSGA-II to construct the routine-emergency Pareto front and uses normalized Nash bargaining to select a coordinated deployment. Case studies on a real SMART-DS network…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1415d34ae240",
@@ -1103,11 +1463,11 @@
    ],
    "peru": false,
    "doi": "10.1109/tsg.2026.3750261",
-   "oa_intentos": 1,
    "abstract": "Under the pathway towards net-zero, the smart grid is undergoing rapid digitalisation to improve the reliability and cost-efficiency of managing highly penetrated Distributed Generators (DGs). Nevertheless, the digital transformation is also escalating the cyber security posture of smart grid due to the broad connectivity of power converter devices to cloud systems and emerging cyber vulnerabilities such as supply chain issues and insider threats. To enhance the cyber resilience of networked microgrids (NMGs), this paper proposes a novel proactive defence strategy by deploying virtual DGs as decoys in real NMGs to distract the adversaries and gather useful threat intelligence. The developed cyber-physical deception system aims to fill the research gap of mimicking real-time control interactions among DGs in the context of deception technologies, facilitating their applications to future power-electronic-dominated smart grids. Specifically, in the cyber layer, the software-defined networking (SDN) technology is applied to strategically adjust the IP headers of packet flows between real DGs, hiding them from adversaries. Moreover, a virtual communication topology that links virtual…",
-   "acceso": "abierto",
    "oa_url": "https://vbn.aau.dk/ws/files/866418536/Accepted_Author_Manuscript.pdf",
-   "oa_tipo": "green"
+   "acceso": "abierto",
+   "oa_tipo": "green",
+   "oa_intentos": 1
   },
   {
    "id": "2eaec7bf81bb",
@@ -1122,8 +1482,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1109/mele.2026.3754290",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "17ed1c2c8842",
@@ -1138,8 +1498,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1021/es00038a700",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a6effe8f2ea1",
@@ -1154,8 +1514,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1021/ar950256n",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "7d56fa9e5536",
@@ -1175,9 +1535,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3725195",
-   "oa_intentos": 1,
    "abstract": "Maritime shipping produces close to 3% of global greenhouse gas (GHG) emissions. The International Maritime Organization’s (IMO’s) 2023 strategy commits the sector to net-zero emissions by around 2050, a target that depends on new propulsion hardware and on the software needed to run it intelligently. This article presents a perspective and technology roadmap, positioning agentic artificial intelligence (AI) and multiagent systems (MASs) as promising enabling technologies for achieving net-zero maritime electrification. It examines the technical and institutional requirements necessary to realize this vision. Unlike conventional machine learning models that predict or classify, AI agents perceive their environment, form multistep plans, use tools, and take autonomous sequences of actions toward explicit goals. Applied to electrically propelled ships, a hierarchy of specialized agents, including perception agents, planning agents, execution agents, digital twin agents, and fleet coordination agents, could jointly manage energy dispatch, battery health, predictive maintenance, autonomous navigation, and port–grid integration in a coherent, continuously adapting system. We describe…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "931dbb1ae8cb",
@@ -1195,9 +1555,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3714750",
-   "oa_intentos": 1,
    "abstract": "The rapid electrification of ferries and short-sea vessels is reshaping maritime transportation, driven by stringent emission regulations and the need for sustainable port operations. While conductive shore-to-ship charging has enabled early deployments, its scalability is constrained by mechanical complexity, harsh marine environments, and operational inflexibility. Wireless power transfer (WPT) has emerged as a promising alternative, offering enhanced safety and automation for charging applications. However, extending WPT to the multi-megawatt power levels required for maritime use remains a significant challenge. This article examines the role of high-power WPT architectures in addressing these limitations and enabling scalable shore-to-ship charging. By distributing power across multiple phases, such systems offer advantages in current handling capability, magnetic field utilization, and overall efficiency, making them well suited for high-power marine applications. The discussion integrates key aspects of power conversion, magnetic coupling, compensation circuits and control with practical constraints imposed by port infrastructure and vessel operation. In addition…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "29cf9dfd7235",
@@ -1211,15 +1571,15 @@
    "resumen": "Hydrogen fuel cells are emerging as a promising electrification pathway for maritime decarbonization, converting stored hydrogen into electrical power for shipboard propulsion and essential services. Unlike conventional generators, fuel cells introduce a fundamentally different vessel architecture…",
    "areas": [
     "seg",
-    "prot",
     "gen",
-    "prof"
+    "prof",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3743041",
-   "oa_intentos": 1,
    "abstract": "Hydrogen fuel cells are emerging as a promising electrification pathway for maritime decarbonization, converting stored hydrogen into electrical power for shipboard propulsion and essential services. Unlike conventional generators, fuel cells introduce a fundamentally different vessel architecture; hydrogen storage, handling, and electrical systems must be designed as a single integrated power system rather than treated as a substitute generator within a conventional hull. This shift brings distinct safety challenges as hydrogen’s wide flammability range, low ignition energy, and near-invisible flame characteristics are not adequately addressed by existing marine fuel safety frameworks. With hydrogen not yet covered by the IGF Code, current regulatory approval relies on demonstrating equivalent safety through International Maritime Organization (IMO) interim guidelines and classification society rules. This article translates these regulatory principles into practical design considerations for hydrogen-electric vessels, covering system architecture and redundancy, equipment location, compartment arrangement, ventilation and gas management, electrical safety, and fire and explosion…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "e85b65c2fe2c",
@@ -1238,9 +1598,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3712695",
-   "oa_intentos": 1,
    "abstract": "In isolated riverine communities across the globe, the waterway that defines daily life is rarely seen as an energy asset; it is seen as a barrier. Dependence on fossil-fueled vessels for essential mobility functions, from student transport to market access, perpetuates cycles of energy poverty and environmental degradation in territories already marked by geographic isolation. This article argues that electric river mobility, powered by distributed renewable energy resources including both photovoltaic and hydrokinetic generation, represents a systemic pathway to improve the quality of life in these communities, transforming the river from a constraint into a cornerstone of local energy resilience. By integrating real-world navigation data, site-specific energy-consumption modelling, and PV-hydrokinetic-storage system microgrid design, the article demonstrates how vessel electrification and decentralized renewable generation can be planned as an interdependent system rather than isolated technical challenges. The Tulato program, implemented on Colombia's Mira River in the municipality of Tumaco, serves as the validating case study: results show operating cost reductions exceeding…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "2168650eb19c",
@@ -1260,9 +1620,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3746916",
-   "oa_intentos": 1,
    "abstract": "Decarbonizing global maritime transport is accelerating rapidly under stringent international mandates, such as the International Maritime Organization (IMO) greenhouse gas (GHG) reduction strategy and regional directives like FuelEU Maritime. While high-voltage onshore power supply (OPS), governed by IEC/IEEE 80005 standards, effectively eliminates auxiliary engine emissions at berth, conventional installations treat berthed vessels merely as static unidirectional electrical loads. This operational mode exposes coastal utility substations to severe transient demand spikes, harmonic distortion, and transformer thermal stress during megawatt-scale vessel connections. To address these infrastructural bottlenecks, this article presents an integrated architectural framework for vessel-to-port-to-grid (V2P2G) microgrids, conceptualizing berthed electric and hybrid vessels as active and flexible mobile energy storage systems (ESSs). By synthesizing localized renewable generation [photovoltaic (PV) and wind], stationary battery ESSs (BESSs), and green hydrogen fuel cells under a multicarrier hierarchical energy management architecture, the V2P2G paradigm mitigates peak demand while…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "b07d6b916229",
@@ -1277,14 +1637,13 @@
    "areas": [
     "gen",
     "ctrl",
-    "bt",
     "pru"
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3734859",
-   "oa_intentos": 1,
    "abstract": "The revised 2023 Greenhouse Gas Strategy of the International Maritime Organization (IMO) is accelerating the integration of battery energy storage, fuel cells, and alternative fuels into commercial vessels, significantly increasing the complexity of onboard control and energy management systems and their verification requirements. As vessel automation evolves into multidomain, multivendor engineer-to-order (ETO) configurations, integrated system verification increasingly requires approaches capable of composing heterogeneous models, reproducing multiphysics interactions, and supporting verification scenarios tailored to each vessel’s operational profile. Digital twin (DT)-based virtual verification and commissioning have emerged as complementary methodologies for addressing these challenges at the system-of-systems level. This article investigates DT applications in maritime energy and automation systems, analyzes the DT certification frameworks established by Det Norske Veritas (DNV) and Lloyd’s Register (LR), and illustrates, through representative case studies covering the complete classification approval process, how virtual verification and commissioning can support ship…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "0859857456d6",
@@ -1302,9 +1661,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3747240",
-   "oa_intentos": 1,
    "abstract": "Transitioning the maritime industry toward sustainability is driven by significant environmental, economic, and societal urgency. Environmentally, the sector must drastically curb greenhouse gases (GHGs) to counteract global warming and climate change. Economically, stakeholders require resilience against volatile energy markets through substantial fuel savings. Societally, port and coastal communities demand cleaner air to protect public health. Commercial vessels operate for decades, so waiting for natural fleet turnover is too slow. Retrofitting thus becomes a critical mid-lifecycle strategy, allowing existing ships to be updated to meet strict climate standards and improve their fuel efficiency. Within this landscape, electrification stands out as a key pathway. This article establishes a comprehensive ranking of the most promising electrical retrofitting technologies currently available for ships. Based on this evaluation, two solutions are selected and explored in detail. The article thoroughly analyzes both approaches, highlighting their distinct operational advantages, pressing technical challenges, and the future development trajectories required to successfully steer…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "ed60e67a7bdc",
@@ -1323,9 +1682,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3748759",
-   "oa_intentos": 1,
    "abstract": "Existing vessels will increasingly need to accommodate batteries, fuel cells, and shore power to meet emission-reduction targets. However, integrating these technologies into an existing vessel can be considerably more challenging than a conventional component replacement. This article presents a battery-retrofit feasibility study for a coastal research vessel intended for fully electric operation, requiring approximately 1 MWh of energy storage and 1.2 MW of power-conversion capacity. Five electric power-conversion architectures and three candidate battery locations were assessed. None yielded a feasible solution when electrical-system configuration, available space, vessel stability, structural integration, and regulatory requirements related to fire safety, ventilation, access, and emergency escape were evaluated jointly. Consequently, the retrofit was discontinued, and the vessel continues to operate with its original diesel-electric propulsion. The significance of the case lies not only in the infeasible outcome but also in the design sequence that led to it: the battery capacity and operational objective were defined before the vessel’s physical, regulatory, and stability…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "c0bd4ec34f5e",
@@ -1340,14 +1699,14 @@
    "areas": [
     "prot",
     "gen",
-    "ia",
-    "prof"
+    "prof",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3740384",
-   "oa_intentos": 1,
    "abstract": "Large-scale cold-ironing deployment faces challenges, including high infrastructure costs, limited grid capacity, regulatory barriers, uncertain ship arrivals and energy demand, and electricity pricing conflicts. This article explores how transactive energy systems (TESs) can support smart and sustainable cold ironing through decentralized peer-to-peer (P2P) energy trading. We first examine the technical, operational, and economic challenges associated with shore-side power deployment from both port and ship perspectives. We then present a TES-enabled cold-ironing framework that enables ports to coordinate electricity procurement from renewable energy producers, prosumers, aggregators, battery energy storage systems (BESSs), and the utility grid through a decentralized energy marketplace. As a case study, we introduce the Port of Limassol, Cyprus, where a P2P energy management platform is currently under development as part of the P2PIroning project. While the complete TES marketplace is not experimentally validated in this article, the case study evaluates two key enabling components of the proposed framework. The case study focuses on estimating onshore power supply (OPS) demand…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "dd9acddc8932",
@@ -1360,16 +1719,16 @@
    "visto": "2026-12-25T17:22:33Z",
    "resumen": "The accelerating electrification of transportation is redefining how distribution systems are monitored, planned, and operated. Electric vehicles (EVs) introduce large-scale, flexible, and behavior-driven loads into distribution networks, whose timing and magnitude differ fundamentally from…",
    "areas": [
-    "prot",
     "gen",
     "maq",
-    "ia"
+    "ia",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3715437",
-   "oa_intentos": 1,
    "abstract": "The accelerating electrification of transportation is redefining how distribution systems are monitored, planned, and operated. Electric vehicles (EVs) introduce large-scale, flexible, and behavior-driven loads into distribution networks, whose timing and magnitude differ fundamentally from traditional demand. Further, emerging vehicle-to-grid (V2G) technologies make bidirectional power flow possible, which blurs the boundary between energy consumption and generation. These developments offer new opportunities for flexibility, renewable integration, and customer participation, but they also obviously impact the operation of distribution networks, intensifying existing challenges related to peak load, transformer overloading, voltage security, and operational uncertainty. At the same time, the widespread deployment of smart meters (SMs) and charging infrastructure provides unprecedented visibility into behind-the-meter charging behaviors, with abundant details of charging events and asset-level loading patterns. However, the richness and variability of these real-world data exceed conventional assumptions that rely on static load shapes and coarse diversity factors, underscoring…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "99a91962935e",
@@ -1387,9 +1746,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3747242",
-   "oa_intentos": 1,
    "abstract": "Electric vehicle (EV) adoption in Europe is accelerating rapidly, placing increasing pressure on charging infrastructure, particularly in dense urban environments. This trend is further driven by regulatory frameworks and green transition initiatives. Current approaches are largely focused on scaling fast-charging networks; however, the underlying charging concept can have an even greater impact on overall system performance. At the same time, urban mobility patterns for private vehicles are characterized by short daily travel distances and long parking durations, suggesting that alternative charging strategies may be more suitable. This article examines the limitations of conventional charging infrastructure and explores opportunity charging as a scalable solution for urban environments. Instead of prioritizing charging speed, opportunity charging enables vehicles to be charged at low power levels during natural parking events, improving infrastructure utilization and accessibility. In addition, the integration of bidirectional functionality allows EVs to participate in energy services, such as vehicle-to-grid (V2G) and vehicle-to-vehicle (V2V) services. The proposed approach…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "83c1db2cffa5",
@@ -1408,9 +1767,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3740051",
-   "oa_intentos": 1,
    "abstract": "The rapid electrification of transportation is generating an unprecedented volume of retired lithium-ion battery (LIB) packs. At the primary automotive end of life (EOL), these packs typically retain 70%–80% of their original capacity. They are too degraded for vehicle duty yet too valuable to discard. This article provides a system-level guide, covering the complete LIB lifecycle from chemistry selection and degradation through classification, EOL pathway selection, reconditioning, and cell balancing. We characterize the four primary degradation modes, including loss of active material (LAM), loss of lithium inventory (LLI), stoichiometric drift, and impedance rise, and their chemistry-dependent manifestations. We compare three EOL strategies (direct reuse, remanufacturing, and reconditioning) and evaluate five cell balancing topologies (capacitive, inductive, transformer based, DC–DC, and hybrid active) for their suitability in heterogeneous second-life packs. Of the active balancing solutions, a hybrid passive DC–DC transformer architecture is identified as the most practical for second-life reconditioning. Critical gaps identified include the absence of hardware-validated…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "308539ca37e7",
@@ -1424,15 +1783,14 @@
    "resumen": "Road-transportation electrification depends on a communication chain that is largely invisible to the driver. A charging session must coordinate the vehicle, electric vehicle supply equipment, charging-station management system, charge-point operator, mobility service provider, payment and roaming…",
    "areas": [
     "prot",
-    "ctrl",
-    "pru",
-    "prof"
+    "prof",
+    "fund"
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3745492",
-   "oa_intentos": 1,
    "abstract": "Road-transportation electrification depends on a communication chain that is largely invisible to the driver. A charging session must coordinate the vehicle, electric vehicle supply equipment, charging-station management system, charge-point operator, mobility service provider, payment and roaming services, and increasingly a utility, aggregator, or distributed-energy-resource platform. Standards such as IEC 61851 and IEC 62196 establish electrical and physical foundations; ISO 15118 defines high-level vehicle-to-charger communication; OCPP connects charging stations to management systems; OCPI supports roaming and commercial exchange; and grid-facing standards carry price, demand-response, and distributed-energy-resource signals. Yet standards compliance at individual interfaces does not automatically create end-to-end interoperability. Optional functions, incompatible versions, certificate-chain failures, inconsistent data semantics, weak fallback behavior, and unmanaged software updates can turn a standards-based design into an unreliable customer experience. This tutorial article presents a layered interoperability model, explains the role and limits of major protocol…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "8479cdeabfef",
@@ -1452,9 +1810,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3747239",
-   "oa_intentos": 1,
    "abstract": "The growing popularity of electric vehicles (EVs) is causing extensive development of charging infrastructure, which poses additional threats to power system operation regarding grid stability, peak loads, and power quality. Battery Energy Storage Systems (BESS) become a crucial solution for implementing charging infrastructure into existing grids owing to their ability to enable energy balancing, peak shaving, load management, and operational flexibility. On the other hand, the growing implementation of battery-based charging infrastructure causes problems with interconnection, battery management, charging scheduling, system robustness, and security issues. This paper gives an overview of the applications of BESS for grid integrated EV charging infrastructure with respect to recent advances in technology, interconnection requirements, smart load management, and battery management. In addition, current challenges and directions of future research in terms of fast charging, renewables integration, V2G operation, artificial intelligence-based energy management, and cyber resilient charging systems are provided. This work is dedicated to researchers, engineers, and industry…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "a73da8b6e9b4",
@@ -1474,9 +1832,9 @@
    ],
    "peru": false,
    "doi": "10.1109/mele.2026.3748753",
-   "oa_intentos": 1,
    "abstract": "Plug-in charging no longer entails only electricity transfer; every charging episode produces data that needs to be collected, communicated, analyzed, and stored securely. With increasing connectivity among electric vehicles (EVs), charging infrastructure, and power grids, cybersecurity and data architecture have become integral parts of the resilient electrification of transport. In this article, potential vulnerabilities in the EV charging ecosystem are considered, and the contribution of standard protocols like ISO 15118 and the Open Charge Point Protocol (OCPP) to authentication and secure communication is highlighted. This article presents an integrative architectural perspective for edge devices, charging stations, cloud servers, and grid systems, and it examines hierarchical coordination using Raft/Practical Byzantine Fault Tolerance (PBFT), reputation-weighted verifiable random functions (VRFs), Boneh-Lynn-Shacham (BLS) signature aggregation, and erasure-coded data storage as architectural extensions for anomaly detection and resilient control, rather than as field-validated implementations. Analytical comparisons explore communication complexity, storage tradeoffs, and…",
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "e43a0b7df637",
@@ -1491,8 +1849,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1109/mele.2026.3753552",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "c335c41fc3bc",
@@ -1507,8 +1865,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1109/mele.2014.2312472",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1b2106fe4625",
@@ -1523,8 +1881,8 @@
    "areas": [],
    "peru": false,
    "doi": "10.1109/mele.2026.3761572",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "183637e7e75b",
@@ -1542,8 +1900,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114755",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "34c40f9323ea",
@@ -1563,8 +1921,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114728",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "2b6814481389",
@@ -1583,8 +1941,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114785",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "d69e7e74cdb5",
@@ -1602,8 +1960,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.epsr.2026.114801",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "288124ba2350",
@@ -1623,11 +1981,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.ijepes.2026.112334",
-   "oa_intentos": 1,
    "abstract": "The widespread integration of intermittent renewable energy sources, together with the inherent variability of load demands, has significantly increased the uncertainty in nodal active and reactive loads in power system operation, increasing the risk of voltage violations. Traditional AC power flow constrained unit commitment (AC-SCUC) methods driven by physical models face severe challenges in solution efficiency. To address this, this paper develops an AC-SCUC model that simultaneously accounts for uncertainties in nodal active and reactive loads, and proposes a two-stage solution method driven jointly by physical models and historical data. First, a multi-scenario DC power flow constrained unit commitment (DC-SCUC) is formulated as the master problem to obtain an initial unit commitment scheme under active net-load scenarios. Second, a neural-network-based multi-scenario Power Flow Restoration (PFR) model is employed to rapidly estimate voltage-violation information and provide feedback for correcting the unit commitment scheme. Then, the constraints of the master problem are dynamically updated according to the violation information. Finally, through iterative optimization and…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112334",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "885786116756",
@@ -1646,11 +2004,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.ijepes.2026.112323",
-   "oa_intentos": 1,
    "abstract": "The terminal dynamics of grid-following (GFL) and grid-forming (GFM) converters are jointly shaped by synchronization, power regulation, inner-loop control, inductor-capacitor filters, implementation delays, and grid impedance. Identifying the dynamics that dominate different frequency ranges on a common impedance basis is important for interpreting fast-to-slow converter-grid interactions. This paper proposes a dominant-dynamics multi-timescale analysis method based on a frequency-coupled unified impedance model. A segmented model that retains the perturbation- and mirror-frequency branches is established, and the resulting two-dimensional coupled sequence impedance is reduced to an equivalent sequence impedance. Parameter-induced positive-sequence impedance envelopes are then used to extract significant influence bands and map them to equivalent observation windows. StarSim-based hardware-in-the-loop (HIL) tests validate the model. The grid-following converter exhibits a combined electrical–fast-control response region shaped by the filter and current loop, followed by a synchronization-and-power response region dominated by the power loop. The grid-forming converter exhibits a…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112323",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "19322952787d",
@@ -1667,8 +2025,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126413",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "cdf63e470e15",
@@ -1687,10 +2045,10 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126394",
-   "oa_intentos": 1,
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126394",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "05fc7b774185",
@@ -1707,7 +2065,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 1
+   "oa_intentos": 2
   },
   {
    "id": "0e738a5230f7",
@@ -1724,8 +2082,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126329",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "770375552b42",
@@ -1742,8 +2100,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126472",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "1090dbe28ee3",
@@ -1762,11 +2120,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126363",
-   "oa_intentos": 1,
    "abstract": "High-temperature borehole thermal energy storage (HT-BTES) enables the seasonal storage of solar energy for district heating, yet the experimental base documenting real-world system performance remains limited. This paper reports on four years of operation of a HT-BTES commissioned in France, located in Cadaujac near Bordeaux and integrated into a solar district heating network supplying a residential eco-district of 67 homes. The system consists of 60 borehole heat exchangers of 32 m depth organized into 20 branches, and is instrumented at two complementary scales: a thermal energy meter at the system level, and branch-level thermocouples installed in the distribution manhole. The experimental data reveal two asymmetric operating regimes: an intensive charging phase driven by solar availability, with inlet temperatures reaching up to 80 °C, and a more gradual discharging phase, with fluid temperatures remaining in the 20 − 40 ° C range. Annual energy injection into the BTES ranges from 303 to 356 M W h across the monitored years, while annual extraction varies between 98.7 and 171 M W h . The recovery efficiency ranges from 0.32 to 0.57, with consistent behaviour in the last two…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126363",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "949538c4a8f4",
@@ -1783,8 +2141,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126446",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "381b9c3ddf0c",
@@ -1801,8 +2159,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126462",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "ce77203510be",
@@ -1819,8 +2177,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126352",
-   "oa_intentos": 1,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 1
   },
   {
    "id": "89d8065948c1",
@@ -1839,11 +2197,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126534",
-   "oa_intentos": 1,
    "abstract": "Battery storage is a key component for reducing grid reliance in photovoltaic (PV)-powered residential and electric vehicle (EV) charging systems, especially when electricity demand varies with household use and stochastic EV arrivals. This study evaluates the operational role of battery storage and the grid-cost savings enabled by storage control in a simulated community energy system in Texas, USA. The system includes ten residential homes supplied by rooftop PV generation and a shared 200 kWh lithium-ion battery, together with a modeled public EV charging station equipped with a 270 kW PV system and a 507 kWh lithium-ion battery. A dynamic model was developed in TRNSYS and linked with Python to compare three storage operation strategies: independent operation, rule-based surplus sharing, and real-time intelligent energy management using a deep reinforcement learning (DRL) controller. The controller selects a storage-support action based on PV generation, battery state of charge (SoC), residential demand, and EV charging-station demand; this action affects the remaining electricity imported from the grid. This operation strategy improved the use of local PV generation and…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126534",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 1
   },
   {
    "id": "08870bef6813",
@@ -1862,11 +2220,11 @@
    ],
    "peru": false,
    "doi": "10.1049/gtd2.70490",
-   "oa_intentos": 1,
    "abstract": "The growing penetration of renewable energy sources into the power grid has raised concerns about power quality, as fluctuating filter parameters often lead to control instability and harmonic distortion in grid‐connected inverters. To reduce the influence of inductance‐identification errors caused by grid‐frequency deviations, an MPC strategy based on improved online inductance identification is developed. First, an improved grid‐voltage estimation method combining a sliding‐mode observer and two cascaded quasi‐resonant filters is developed. In the model reference adaptive system structure, the measured grid voltage is used as the reference model, while the grid voltage estimated from the measured current is used as the adjustable model. The quasi‐resonant filters remove the DC component in the estimated voltage caused by the current‐sampling offset and suppress the high‐frequency chattering of the observer. Since the resonant frequency is fixed at the nominal grid frequency, a compensation stage is further introduced to compensate for the dominant amplitude and phase errors introduced by the quasi‐resonant filters caused by grid‐frequency deviations. The identified inductance is…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1049/gtd2.70490",
-   "oa_tipo": "gold"
+   "acceso": "abierto",
+   "oa_tipo": "gold",
+   "oa_intentos": 1
   },
   {
    "id": "2f35baa2f7ca",
@@ -2130,8 +2488,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126399",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "00a4c73f2179",
@@ -2188,8 +2546,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126491",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "550f278577f4",
@@ -2206,8 +2564,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126476",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "21f4c8f472e3",
@@ -2224,8 +2582,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126466",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "2c4cdaa8a150",
@@ -2242,8 +2600,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126536",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "cd8b3aeb95d1",
@@ -2263,11 +2621,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126525",
-   "oa_intentos": 2,
    "abstract": "Anomaly detection is essential for reliable operation of power and energy systems, helping prevent supply interruptions, equipment failures, and associated financial losses. As energy storage deployments increase, such as Vanadium Redox Flow Batteries (VRFB) and lithium-based systems, early detection of abnormal behavior becomes increasingly important to avoid operational disruptions. In practice, labelled anomaly datasets are costly or infeasible to obtain, limiting supervised approaches. In addition, unsupervised methods often rely on manually chosen thresholds, introducing subjectivity affecting true positive and false positive rates. This work proposes a semi-supervised anomaly detection method with adaptive thresholding to reduce subjectivity in anomaly classification. The approach combines a Gaussian Mixture Model (GMM), which estimates the log-likelihood of each observation, with the One-Class Support Vector Machine (OC-SVM), which learns a decision boundary to classify new observations as normal or abnormal. Performance is compared against a set of benchmark algorithms such as DBSCAN, Isolation-Forest and GMM-only detector. Evaluated on a VRFB post-fault dataset, the…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126525",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 2
   },
   {
    "id": "3edd78daa4d6",
@@ -2284,8 +2642,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126401",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "00ed399d90c9",
@@ -2304,8 +2662,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126274",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "06cea448c03f",
@@ -2322,8 +2680,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126470",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "a22bc61c2a7d",
@@ -2340,8 +2698,8 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126566",
-   "oa_intentos": 2,
-   "acceso": "pago"
+   "acceso": "pago",
+   "oa_intentos": 2
   },
   {
    "id": "37022e032c57",
@@ -2358,7 +2716,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 2
+   "oa_intentos": 3
   },
   {
    "id": "ec03c04069e4",
@@ -2375,11 +2733,11 @@
    ],
    "peru": false,
    "doi": "10.1016/j.est.2026.126503",
-   "oa_intentos": 2,
    "abstract": "Sodium borohydride (NaBH 4 ) is an outstanding hydrogen carrier as it provides more than 200 g H 2 /kg NaBH 4 , is safe for storage, transportation and use, and offers controllable rates of hydrogen supply. However, practical utilisation of NaBH 4 -based systems requires the use of efficient and inexpensive catalysts capable of providing rapid hydrogen release under strongly alkaline solutions needed to stabilise NaBH 4 . In this work, skeletal Ni–Co–Fe-based catalysts with controlled compositions (Ni, Co, Fe, Ni Co, Ni Fe, Co Fe, and Ni–Co–Fe) were synthesized by selective leaching of aluminium from corresponding Al– M precursor alloys. The obtained materials consisted of agglomerated transition-metal particles with sizes of ca. 0.5–20 μm, crystallite sizes of 4–8 nm, and high specific surface areas of 50–75 m 2 /g. We evaluated their catalytic performance in the process of water splitting utilising alkaline NaBH 4 solutions. Among the investigated compositions, the ternary Ni–Co–Fe catalyst demonstrated the highest hydrogen generation rate, reaching 340 ± 20 mL min −1 g(cat) –1 for 0.2 M NaBH 4 . Increasing the NaBH 4 concentration to 1.0 M resulted in an increase in the…",
-   "acceso": "abierto",
    "oa_url": "https://doi.org/10.1016/j.est.2026.126503",
-   "oa_tipo": "hybrid"
+   "acceso": "abierto",
+   "oa_tipo": "hybrid",
+   "oa_intentos": 2
   },
   {
    "id": "16ef0aeafffc",
@@ -2450,7 +2808,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 2
+   "oa_intentos": 3
   },
   {
    "id": "903e80c987ae",
@@ -2485,7 +2843,7 @@
    ],
    "peru": false,
    "doi": "",
-   "oa_intentos": 2
+   "oa_intentos": 3
   },
   {
    "id": "8ebd46dcb2ed",
@@ -3715,136 +4073,6 @@
    "oa_intentos": 2
   },
   {
-   "id": "d45fe14e409b",
-   "titulo": "Titanium-based redox flow batteries: Chemistries, shared bottlenecks, and potential application niches",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061669?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Chen Wang, Caiwei Wang, Yu Han",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126502",
-   "acceso": "pago",
-   "oa_intentos": 1
-  },
-  {
-   "id": "2aea02005d0b",
-   "titulo": "A bi-level optimization model for pumped storage plants in electricity market considering capacity reservation",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060743?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Yan Zhang, Xin Qi, Liwei Ju, Outing Zhang, Peihua Li, Hui Yang, Qinliang Tan",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126410",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "91f7444a45d7",
-   "titulo": "Benchmarking battery electrochemical impedance spectroscopy reconstruction from reduced measurements: Accuracy, physical validity, and task preservation",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26059335?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Raman Barnwal, Yared Brhane Tadese, Roshan Barnwal, Jatendar Kumar, Bibek Dhakal, Manohar Chamana, Suhas Pol, Olatunji Adeyanju, Stephen Bayne",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126269",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "9cdb58afbe9f",
-   "titulo": "Joint modeling of intra-cycle dynamics and inter-cycle degradation for lithium-ion battery state-of-health prediction",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060974?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Chaoyang Wu, Xiaoting Gao, Xinrui Qin, Weiwei Feng, Enchang Cui, Songtong Wu",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126433",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "5983282ef1da",
-   "titulo": "Engineering NiCo metal-organic framework and V 2 CT x MXene interfaces for hybrid supercapacitors",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X2606113X?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Cheriyan John, Kalathiparambil Rajendra Pai Sunajadevi",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "",
-   "oa_intentos": 3
-  },
-  {
-   "id": "2546949935a7",
-   "titulo": "A thermodynamic and techno-economic comparison of aquifer-based and vapor-liquid compressed carbon dioxide energy storage under assumed solar-aligned daily operating windows in South Africa",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26060317?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "This study proposes and evaluates a conceptual hybrid energy system integrating solar photovoltaic (PV) generation with compressed carbon dioxide energy storage (CCES). Two distinct 100 MW × 4-h CCES configurations were assessed. This includes an above-ground vapor-liquid system (VL-CCES) and an…",
-   "areas": [
-    "gen",
-    "tierra",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.est.2026.126367",
-   "abstract": "This study proposes and evaluates a conceptual hybrid energy system integrating solar photovoltaic (PV) generation with compressed carbon dioxide energy storage (CCES). Two distinct 100 MW × 4-h CCES configurations were assessed. This includes an above-ground vapor-liquid system (VL-CCES) and an underground aquifer-based system (CCES-A). Daily charge–discharge windows (08:00–16:00 charging; 22:00–02:00 discharging) are prescribed to represent typical South African solar-surplus and evening-peak conditions, informed by published irradiance statistics and load-shedding/demand patterns, but without an explicit PV plant or grid-dispatch optimisation model. Schedule-discretized design point quasi-dynamic thermodynamic models are developed in Python integrated with the CoolProp thermophysical property database which implements the high-accuracy Span-Wagner equation of state for CO 2 using a base time step of Δt = 0.5 h. At a thermal storage temperature (TES) of 140 °C, the VL-CCES system achieves a round-trip efficiency (RTE) of 68.90%, with a low-pressure energy storage density (LESD) of 0.11 kWh/m 3 and a high-pressure energy storage density (HESD) of 39.61 kWh·m −3 . The CCES-A…",
-   "oa_url": "https://doi.org/10.1016/j.est.2026.126367",
-   "acceso": "abierto",
-   "oa_tipo": "hybrid",
-   "oa_intentos": 2
-  },
-  {
-   "id": "c35bba51bf93",
-   "titulo": "Breaking the MgH 2 kinetic barrier through low-loading TiMn 2 -Ti 3 C 2 interfacial engineering",
-   "url": "https://www.sciencedirect.com/science/article/pii/S2352152X26061748?dgcid=rss_sd_all",
-   "fuente": "jes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Publication date: 16 March 2027 Source: Journal of Energy Storage, Volume 189, Part A Author(s): Deepti Chauhan, N. Murugesan, Rajesh Ganesan, Sushant Kumar",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": "",
-   "oa_intentos": 3
-  },
-  {
    "id": "24581b5ef4ec",
    "titulo": "Configuration Selection of Non‐Gap Metal‐Oxide Line Arresters for Switching Overvoltage Suppression in HVAC Power Systems",
    "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70479?af=R",
@@ -4660,38 +4888,6 @@
    "doi": ""
   },
   {
-   "id": "1eb89738b3eb",
-   "titulo": "El BEI presta hasta 310 millones a Iberdrola para acelerar la electrificación en España, Italia y Portugal",
-   "url": "https://elperiodicodelaenergia.com/el-bei-presta-hasta-310-millones-a-iberdrola-para-acelerar-la-electrificacion-en-espana-italia-y-portugal/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T10:52:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "El BEI aprueba una línea verde de hasta 310 millones a Iberdrola para autoconsumo, recarga eléctrica, puertos y electrificación industrial.",
-   "areas": [
-    "pru"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "deef497a9a4e",
-   "titulo": "Las acciones de la matriz de SolarProfit vuelven a cotizar en el BME Growth en plena reestructuración",
-   "url": "https://elperiodicodelaenergia.com/las-acciones-de-la-matriz-de-solarprofit-vuelven-a-cotizar-en-el-bme-growth-en-plena-reestructuracion/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T10:51:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "BME Growth levanta la suspensión de Profithol, matriz de SolarProfit, tras publicar unos resultados semestrales con pérdidas de 2,31 millones.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "c0fc50dc2d11",
    "titulo": "Hail damages up to 70% of panels at 305 MW Argentine solar park",
    "url": "https://www.pv-magazine.com/2026/12/23/hail-damages-up-to-70-of-panels-at-305-mw-argentine-solar-park/",
@@ -4765,23 +4961,6 @@
    "fecha": "2026-12-23T09:27:41Z",
    "visto": "2026-12-23T17:31:25Z",
    "resumen": "Price competition across many gigawatts of tenders has put many projects in India’s required and rapid buildout of battery storage resources at risk of becoming unviable.",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "c577913867ad",
-   "titulo": "El mercado de capacidad avanza en España para remunerar la disponibilidad y garantizar la seguridad de suministro",
-   "url": "https://elperiodicodelaenergia.com/el-mercado-de-capacidad-avanza-en-espana-para-remunerar-la-disponibilidad-y-garantizar-la-seguridad-de-suministro/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T09:04:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "La metodología de cálculo de la potencia firme y las obligaciones de disponibilidad influirán en el dimensionamiento, la operación y la financiación de las baterías.",
    "areas": [
     "gen",
     "prof"
@@ -4874,38 +5053,6 @@
    "doi": ""
   },
   {
-   "id": "ad07fe3f51f6",
-   "titulo": "Qué determina el valor de un proyecto renovable más allá del CAPEX",
-   "url": "https://elperiodicodelaenergia.com/que-determina-el-valor-de-un-proyecto-renovable-mas-alla-del-capex/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T07:35:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "La rentabilidad de una planta renovable ya no depende solo de la inversión inicial: rendimiento, fiabilidad, almacenamiento y bancabilidad marcan su valor durante décadas.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "1232d82b149c",
-   "titulo": "EDF prevé que su producción nuclear se estanque hasta 2029, lejos de los 400 TWh que persigue",
-   "url": "https://elperiodicodelaenergia.com/edf-preve-que-su-produccion-nuclear-se-estanque-hasta-2029-lejos-de-los-400-twh-que-persigue/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T07:33:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "EDF mantiene sus previsiones de producción nuclear en Francia entre 345 y 375 TWh hasta 2029, condicionadas por un intenso calendario de revisiones de sus reactores.",
-   "areas": [
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
    "id": "ad6701d7c9e6",
    "titulo": "Silfab Solar seeks buyer under creditor protection",
    "url": "https://www.pv-magazine.com/2026/12/23/silfab-solar-seeks-buyer-under-creditor-protection/",
@@ -4917,38 +5064,6 @@
    "resumen": "Silfab Solar and some of its US subsidiaries have entered court-supervised restructuring proceedings in Canada and the United States to find a buyer while keeping their factories running. The post Silfab Solar seeks buyer under creditor protection appeared first on pv magazine Global .",
    "areas": [
     "prot",
-    "gen"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "11f78617872b",
-   "titulo": "'Boom' eléctrico en Oriente Medio y el norte de África: adjudican más de 315.000 millones de dólares en proyectos en una década",
-   "url": "https://elperiodicodelaenergia.com/oriente-medio-y-el-norte-de-africa-adjudican-mas-de-315-000-millones-de-dolares-en-proyectos-electricos-en-una-decada/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T07:08:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "La generación se llevó 215.200 millones de dólares en contratos y la transmisión, 100.500 millones, entre 2016 y abril de 2026.",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": ""
-  },
-  {
-   "id": "2e84adce8cdf",
-   "titulo": "Hidrógeno rosa en Francia: convertir su ventaja nuclear en una oportunidad industrial",
-   "url": "https://elperiodicodelaenergia.com/hidrogeno-rosa-en-francia-convertir-su-ventaja-nuclear-en-una-oportunidad-industrial/",
-   "fuente": "periodico-energia",
-   "tipo": "noticia",
-   "idioma": "es",
-   "fecha": "2026-12-23T07:02:00Z",
-   "visto": "2026-12-23T17:31:25Z",
-   "resumen": "Francia ha rebajado su objetivo de electrólisis para 2030 de 6,5 a 4,5 GW y el gran reto sigue siendo encontrar clientes dispuestos a pagar por el hidrógeno descarbonizado.",
-   "areas": [
     "gen"
    ],
    "peru": false,
@@ -6955,61 +7070,6 @@
    "oa_url": "https://doi.org/10.1049/gtd2.70485",
    "acceso": "abierto",
    "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
-   "id": "95b9ed106e18",
-   "titulo": "Inertia aggregation control strategy for virtual power plants considering dead-band effects under the hybrid frequency regulation architecture",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626020407?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Xuhao Zhang, Te Zhou",
-   "areas": [
-    "prof",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114759",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "6629fce4bd07",
-   "titulo": "Multi-stage adaptive weighted diffusion-inspired reconstruction for DGA-based anomaly detection in on-load tap changers",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0378779626019887?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Zhihong Wang, Xin Zeng, Mingzhu Tang, Juan Zhu, Jianyi Wang, Wenzhi Li, Hongqiu Zhu, Junfeng Ma",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114707",
-   "acceso": "pago",
-   "oa_intentos": 2
-  },
-  {
-   "id": "f3b9ba48d36d",
-   "titulo": "Electrothermal assessment of circulating-current suppression in a SiC modular multilevel converter",
-   "url": "https://www.sciencedirect.com/science/article/pii/S037877962602033X?dgcid=rss_sd_all",
-   "fuente": "epsr",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-19T15:35:27Z",
-   "resumen": "Publication date: June 2027 Source: Electric Power Systems Research, Volume 267 Author(s): Lv Gaotai, Tian Jiachen",
-   "areas": [
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.epsr.2026.114752",
-   "acceso": "pago",
    "oa_intentos": 1
   },
   {
@@ -13935,28 +13995,6 @@
    "oa_intentos": 1
   },
   {
-   "id": "888e0aa8b61d",
-   "titulo": "Optimal Placement of Distributed Generation in a Dedicated Industrial Network Subject to Process Constraints Addressing Normal and Emergency Conditions",
-   "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/gtd2.70487?af=R",
-   "fuente": "iet-gtd",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "2026-11-02T08:00:00Z",
-   "visto": "2026-12-11T08:34:47Z",
-   "resumen": "IET Generation, Transmission &Distribution, Volume 20, Issue 1, January/December 2026.",
-   "areas": [
-    "gen",
-    "prof"
-   ],
-   "peru": false,
-   "doi": "10.1049/gtd2.70487",
-   "abstract": "This paper aims to determine the optimal location and capacity of distributed generation (DG) resources, as well as the optimal share of electricity purchase through the bilateral contract for a dedicated industrial network associated with oil and gas. The objective is to minimise electricity supply costs in the network conditions, maximise resilience against loss of the upstream network, and simultaneously minimise investment costs. The weighted sum of disconnected loads is minimised as the resilience index, which is influenced by both the importance degree of loads and the interdependence of loads with each other, which is related to the operational constraints and the sequence of industrial processes for oil and gas production. Regarding engineering considerations, a backup capacity is allocated for each industrial complex where DG units are installed. The presented model is solved using the Non‐Dominated Sorting Genetic Algorithm II (NSGA‐II). To select the preferred solution among the non‐dominated solutions, a selection index is defined, which is influenced by the cost‐benefit ratio and the resilience index. The proposed model is implemented on a real network under different…",
-   "oa_url": "https://doi.org/10.1049/gtd2.70487",
-   "acceso": "abierto",
-   "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
    "id": "1b70df6f4e73",
    "titulo": "Virtual power plants may finally take off under new permitting law",
    "url": "https://www.canarymedia.com/articles/virtual-power-plants/vpps-new-permitting-law",
@@ -14032,50 +14070,6 @@
    "doi": "10.1016/j.ijepes.2026.112284",
    "abstract": "The displacement of synchronous generators by inverter-based resources ( IBR s) reduces rotational inertia and short-circuit power and weakens frequency and voltage stability. The synchronous condenser (SynCon), a synchronous machine operated without a prime mover, has re-emerged as a means of restoring both. The evidence on its cost, competing technologies, planning and performance has been reviewed separately. This systematic review connects these four strands by synthesizing 258 peer-reviewed studies published between 2015 and September 2026 under the Preferred Reporting Items for Systematic Reviews and Meta-Analyses ( PRISMA ) 2020 protocol. The SynCon inherently supplies inertia, sub-transient fault current and voltage stiffness, whereas grid-forming battery storage and static compensators reproduce this combination only in part. Its fault current reaches 3 to 5.5 times its rating, against 1.1 to 1.5 for grid-forming converters. Converting a retiring thermal or hydro generator is estimated to cost one fifth to two thirds as much as a new unit, depending on its condition and location. Existing SynCons were financed as network assets or under multi-year contracts and not…",
    "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112284",
-   "acceso": "abierto",
-   "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
-   "id": "f9b82026c97e",
-   "titulo": "Grid-forming control of renewable-based converter clusters: modeling challenges, interaction mechanisms, and storage-oriented solutions",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0142061526006538?dgcid=rss_sd_all",
-   "fuente": "ijepes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-10T23:59:16Z",
-   "resumen": "With the rapid evolution of next-generation power systems—characterized by a high penetration of renewable energy sources and a high proportion of power electronic equipment—grid-connected converter systems are transitioning from conventional grid-following modes to grid-forming operation. As…",
-   "areas": [
-    "gen",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.ijepes.2026.112211",
-   "abstract": "With the rapid evolution of next-generation power systems—characterized by a high penetration of renewable energy sources and a high proportion of power electronic equipment—grid-connected converter systems are transitioning from conventional grid-following modes to grid-forming operation. As renewable energy units are increasingly deployed in large-scale clusters, the complexity and variability of grid-connection scenarios continue to intensify. Enhancing the grid-forming capabilities of power electronic converters has thus emerged as a critical research frontier and a pivotal enabler in the ongoing low-carbon energy transition. This paper revisits and redefines the grid-forming support mechanisms of power converters from a holistic systems-level perspective, addressing both internal control dynamics and external network interactions while highlighting the limitations of conventional performance evaluation approaches. First, a concise review of virtual synchronous generator (VSG) technologies and their underlying grid-forming principles is presented. Then, three core technical challenges associated with clustered integration of renewable energy systems are systematically…",
-   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112211",
-   "acceso": "abierto",
-   "oa_tipo": "gold",
-   "oa_intentos": 1
-  },
-  {
-   "id": "ce0eb03d7efb",
-   "titulo": "Data-driven bilevel mixed-integer optimization for spatiotemporal scheduling of mobile energy storage systems in distribution networks",
-   "url": "https://www.sciencedirect.com/science/article/pii/S0142061526007441?dgcid=rss_sd_all",
-   "fuente": "ijepes",
-   "tipo": "investigacion",
-   "idioma": "en",
-   "fecha": "",
-   "visto": "2026-12-10T23:59:16Z",
-   "resumen": "Publication date: October 2026 Source: International Journal of Electrical Power & Energy Systems, Volume 183 Author(s): Yingcong Guan, Min Xie, Mingbo Liu",
-   "areas": [
-    "gen",
-    "ia",
-    "fund"
-   ],
-   "peru": false,
-   "doi": "10.1016/j.ijepes.2026.112302",
-   "oa_url": "https://doi.org/10.1016/j.ijepes.2026.112302",
    "acceso": "abierto",
    "oa_tipo": "gold",
    "oa_intentos": 1
