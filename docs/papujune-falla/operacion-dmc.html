@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papujune: operación y arranque manual con el DMC 8000</title>
+<meta name="claude:search" content="Guía de operación y arranque manual de una planta de seis grupos electrógenos en paralelo con controlador maestro DMC 8000 y controles PCC3300: quién comanda cada interruptor, estado de espera, modos Off/Auto/Manual, primer arranque y sincronismo, arranque desde el controlador maestro o desde cada grupo, parada, vuelta a la red, códigos de falla y lista de entrega.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--pn:light-dark(#eef1f3,#1f2428);--ink:light-dark(#0d0f11,#eef1f3);--mu:light-dark(#46505a,#a6afb8);--ln:light-dark(#a9b2ba,#3a4148);--red:#e8251a;--grn:light-dark(#178a4a,#3cc27a);--dead:light-dark(#9aa4ad,#4c545c);--wh:light-dark(#fff,#0f1215)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--pn)}
+.dark{background:#0d0f11;color:#eef1f3}
+.dark .mu{color:#a6afb8}
+.mu{color:var(--mu)}
+.note{font-size:14px;color:var(--mu);border:1px solid var(--ln);padding:8px 12px;border-radius:6px;display:inline-block;margin-bottom:18px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:#0d0f11;position:relative}
+nav.scroll a{flex:none;color:#eef1f3;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid #3a4148}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#eef1f3;color:#0d0f11}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin:14px 0 18px}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.todo div{background:var(--wh);border:1px solid var(--ln);border-radius:8px;padding:14px 16px}
+.todo b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"b s" "t s";grid-template-rows:auto 1fr;gap:16px;margin-top:22px}
+.board{grid-area:b}.side{grid-area:s}.sim ol.steps{grid-area:t;align-self:start;margin:0}
+@media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "s" "t";grid-template-rows:auto}}
+.board{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.board .scroll svg{display:block;min-width:740px;width:100%;height:auto}
+svg text{font-family:Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+.now{font-family:"Inter Tight",Inter,sans-serif;font-size:21px;line-height:1.15;margin:4px 0 6px}
+.who{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--ink)}
+.who.SCADA{background:var(--ink);color:var(--wh)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--wh);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--wh)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.diag{border:2px solid var(--red);border-radius:10px;padding:14px 16px;background:var(--wh)}
+.diag h3{margin-top:0;color:var(--red)}
+.diag dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.diag dt{font-weight:600}.diag dd{margin:0}
+.ok{border:2px solid var(--grn)}
+.faults{display:grid;gap:4px}
+.faults label{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:6px 0;cursor:pointer}
+.faults input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--red)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pre button{min-height:38px;font-size:14px;padding:0 12px}
+.sig{list-style:none;margin:0;padding:0;font-size:14px}
+.sig li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.sig i{width:12px;height:12px;border-radius:50%;border:2px solid var(--dead);flex:none}
+.sig li.on i{background:var(--red);border-color:var(--red)}
+.sig small{color:var(--mu);margin-left:auto;white-space:nowrap}
+ol.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}
+ol.steps li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;background:var(--wh);border:1px solid var(--ln);font-size:14px;line-height:1.35}
+ol.steps li b{font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+ol.steps li.done{border-color:var(--ink)}
+ol.steps li.done b::after{content:" ✓"}
+ol.steps li.cur{outline:2px solid var(--ink)}
+ol.steps li.blk{border:2px solid var(--red)}
+ol.steps small{color:var(--mu);display:block}
+/* anexo */
+.esc{margin-top:28px}.esc>.par:first-child h3{margin-top:0}
+.par{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.par>.hd,.par>.full{grid-column:1/-1}.par>.full{max-width:760px}.par>.board{grid-area:auto}.par .board svg{display:block;width:100%;height:auto}.par>.diag,.par>.box{align-self:start}
+@media(min-width:981px){.par .board .scroll svg{min-width:0}}
+@media(max-width:980px){.par{grid-template-columns:minmax(0,1fr)}}
+ol.steps.plain{grid-template-columns:minmax(0,1fr);margin-top:12px}ol.steps.plain li{font-size:15px}ol.steps.plain strong{font-family:"Inter Tight",Inter,sans-serif;display:block;font-size:16px}
+/* tablas */
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--wh)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ln)}
+th{font-family:"Inter Tight",Inter,sans-serif;font-size:15px;background:var(--ink);color:var(--wh)}
+td b{font-weight:600}
+.tw{border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.qa details{background:var(--wh);border:1px solid var(--ln);border-radius:8px;padding:0}
+.qa summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:16px;min-height:44px}
+.qa details>div{padding:0 16px 14px}
+.qa details[open] summary{border-bottom:1px solid var(--ln);margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:6px 0;border-bottom:1px solid var(--ln)}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--red)}
+.big{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:10px 0 20px}
+.kpis div{border-top:3px solid currentColor;padding-top:8px}
+.kpis span{display:block;font-size:14px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #3a4148}
+.tl li span:first-child{font-weight:600}
+.tl li.q span:last-child{color:#ffb4ae}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.4em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;font-weight:600;color:var(--mu)}.stack td:empty{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.diag dl{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:13mm 12mm 14mm}
+@media print{
+:root{color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;font-size:10pt;line-height:1.45}
+h1{font-size:24pt}h2{font-size:16pt;margin-bottom:8px;break-after:avoid}h3{font-size:12pt;break-after:avoid}
+p{max-width:none}
+nav,.side,.btns,#bFix,.pre{display:none!important}
+.band{padding:5mm 0}.alt,.dark{background:#fff;color:#0d0f11}.dark .mu{color:#46505a}
+section.band{border-top:2px solid #0d0f11}
+.sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "t";margin-top:10px}
+.board{break-inside:avoid}.board .scroll svg{min-width:0}
+ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{font-size:8.5pt;break-inside:avoid}
+.todo div,.qa details,.box,.diag,tr,.tl li,ul.chk li,.kpis div{break-inside:avoid}
+.qa{grid-template-columns:minmax(0,1fr)}.qa summary{min-height:0;padding:8px 12px}.qa details>div{padding:0 12px 8px}
+table{font-size:9pt}th,td{padding:6px 8px}
+.tl li{border-color:#a9b2ba}.tl li.q span:last-child{color:#b3170f}
+.lead{font-size:12pt}.big{font-size:28pt}
+.anx{break-before:page}.esc{margin-top:6mm}.par{display:block;break-inside:avoid;margin-bottom:4mm}.par .diag,.par>.box{margin-top:6px}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
+.esc .board{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" id="inicio">
+<div class="in">
+<span class="note">Guía de operación · Fuentes: procedimiento 5110-ER-003 Rev. 3, manual de servicio del PCC3300 (0900-0670, ed. 23, 712 pág.) y folleto del DMC 8000 (5544333). Lo marcado (S) es supuesto a confirmar en el HMI del sitio.</span>
+<h1>Operación y arranque manual con el DMC 8000</h1>
+<p class="lead">El DMC 8000 decide <b>cuándo</b> arrancan los grupos y <b>en qué orden</b> se energizan los Gen Bus. Cada PCC3300 decide <b>cómo</b> arranca su motor y <b>cuándo</b> cierra su interruptor. Si el arranque se hace desde el DMC, esa coordinación se mantiene. Si se hace desde el panel de cada PCC3300 en Manual, el operador pasa a ser quien coordina, y el manual lo dice sin rodeos: en Manual el PCC <b>no entra al arbitraje de primer arranque</b> y <b>no obedece la inhibición de cierre del DMC</b>.</p>
+<div class="todo">
+<div><b>Ruta preferida: desde el DMC</b>El DMC mantiene las prioridades de los Gen Bus, la inhibición de cierre y el cierre de los enlaces 52-03-SG01x. Exige que el SCADA ya haya abierto las celdas de 22,9 kV.</div>
+<div><b>Ruta de contingencia: PCC3300 en Manual</b>Un solo grupo por Gen Bus cierra a barra muerta; el otro cierra solo con «Sync Check OK». Se coordina por radio con el CCE y se hace paso a paso.</div>
+<div><b>Al terminar, de vuelta a automático</b>PCC3300 en Auto, DMC en su modo de espera y selectores de las celdas en REMOTO. Si algo queda en Manual, el próximo apagón no arranca solo.</div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+<a href="#quien">Quién manda</a><a href="#espera">Estado de espera</a><a href="#dmc">El DMC 8000</a><a href="#pcc">Modos del PCC3300</a><a href="#paralelo">Cierre a barra</a><a href="#rutaA">Arranque desde el DMC</a><a href="#rutaB">Arranque desde el PCC3300</a><a href="#parada">Parada y retorno</a><a href="#codigos">Códigos de falla</a><a href="#entrega">Entrega a automático</a><a href="#manuales">Manuales</a>
+</nav>
+
+<section class="band" id="quien">
+<div class="in">
+<h2>Quién manda cada interruptor</h2>
+<p>Lo dice la tabla de interruptores del procedimiento (pág. 4–5) y la secuencia 4.1. Es lo primero que hay que tener claro para arrancar a mano: cada interruptor tiene un dueño, y cuando ese dueño no actúa alguien tiene que hacerlo en su lugar.</p>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Equipo</th><th>Lo comanda</th><th>Qué decide</th><th>Si no actúa</th></tr></thead>
+<tbody>
+<tr><td><b>Celdas de 22,9 kV</b> (J05–J40)</td><td>Operador SCADA (CCE)</td><td>Abrir alimentadores e incomings; cerrar J08, J12, J28, J24, J40; cargas críticas</td><td>Maniobra local en la celda por el personal de campo, por orden del CCE (sección 5)</td></tr>
+<tr><td><b>Señales SCADA → DMC</b></td><td>Operador SCADA</td><td>«Loss of utility sources confirmed», «Transformer Nº 2/3 is Energized»</td><td>El DMC espera: no arranca grupos ni cierra enlaces</td></tr>
+<tr><td><b>Arranque de los 6 grupos</b></td><td>DMC 8000</td><td>Retardo de falla de red, señal de arranque a todos</td><td>Arranque desde el HMI del DMC o desde cada PCC3300</td></tr>
+<tr><td><b>Interruptores de paralelismo</b> 52-01/02-Gx</td><td>DMC/PCC</td><td>El DMC inhibe o permite; el PCC3300 cierra (primer arranque o sincronismo)</td><td>Botón CB Close del panel PCC3300 en Manual</td></tr>
+<tr><td><b>Enlaces</b> 52-03-SG011/012/013</td><td>DMC</td><td>Cierra cuando el Gen Bus está listo (SG011) o cuando el transformador ya está energizado (SG012, SG013)</td><td>Cierre local o desde el HMI del DMC (S)</td></tr>
+</tbody></table></div>
+<h3>Por qué importa el orden</h3>
+<p>Los Gen Bus 2 y 3 no se arman desde los grupos: se energizan <b>desde la media tensión</b>. El Gen Bus 1 sube la barra de 22,9 kV a través del TF-011. Con J24 y J40 cerrados, el TF-012 y el TF-013 quedan energizados desde arriba. Recién entonces el DMC cierra SG012 y SG013, y los GE3–GE6 <b>sincronizan</b> a un bus vivo (pasos 14–22). Si en manual se arranca por el par equivocado, un segundo Gen Bus puede cerrar a barra muerta y luego quedar fuera de fase con el primero al cerrar los acopladores.</p>
+</div>
+</section>
+
+<section class="band alt" id="espera">
+<div class="in">
+<h2>Estado normal de espera</h2>
+<p>Sección 3 del procedimiento. Así debe quedar todo para que la planta responda sola al próximo apagón. Es también la lista contra la que se revisa la entrega al terminar.</p>
+<div class="two">
+<ul class="chk" id="chkE"></ul>
+<div>
+<h3 style="margin-top:0">Ojo con la palabra «OFF»</h3>
+<p>En el procedimiento, el sistema DMC «en modo OFF» es el modo de <b>espera</b> para operar automáticamente ante una falla de red. En el PCC3300, en cambio, <b>Off</b> significa que el grupo <b>no puede arrancar</b> (manual 0900-0670, §6.1.1). Son dos cosas distintas con el mismo nombre: en el PCC el modo de espera es <b>Auto</b>.</p>
+<p class="mu">Confirmar en el HMI del DMC el nombre exacto de cada modo y cuál es el de espera (S).</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="dmc">
+<div class="in">
+<h2>El DMC 8000 por dentro</h2>
+<p>El folleto del fabricante (5544333) y el procedimiento dan esto. El manual de operación del DMC no es público: se entrega con el dossier de puesta en servicio, y es el que trae las pantallas exactas de esta planta.</p>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Lo que tiene</h3>
+<ul class="chk" id="chkD"></ul>
+</div>
+<div>
+<h3 style="margin-top:0">Niveles de acceso</h3>
+<div class="tw"><table>
+<thead><tr><th>Nivel</th><th>Para qué sirve (S)</th></tr></thead>
+<tbody>
+<tr><td><b>Guest</b></td><td>Ver estados y alarmas</td></tr>
+<tr><td><b>Operator</b></td><td>Cambiar modos, arrancar y parar el sistema, reconocer alarmas</td></tr>
+<tr><td><b>Technician</b></td><td>Ajustes de secuencia, prioridades, temporizadores</td></tr>
+<tr><td><b>Manager</b></td><td>Usuarios, configuración y respaldo</td></tr>
+</tbody></table></div>
+<p class="mu" style="margin-top:8px">El folleto solo nombra los cuatro niveles; lo que permite cada uno se configura en sitio.</p>
+</div>
+</div>
+<h3>Pantallas y ajustes que nombra el procedimiento</h3>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Dónde</th><th>Qué es</th><th>Página</th></tr></thead>
+<tbody>
+<tr><td><b>System Control</b> → selección de control</td><td>Selecciona quién manda el sistema. Con «Operador (Todas las pruebas)» se puede pedir la prueba sin carga desde el DMC.</td><td>17 (paso 13)</td></tr>
+<tr><td><b>Priority GenBus 1 / 2 / 3</b></td><td>Orden en que el DMC quita la inhibición a cada par: 1, 2 y 3.</td><td>7 (paso 8)</td></tr>
+<tr><td><b>Gen Bus 1/2/3 Ready</b></td><td>Avisos del DMC al SCADA de que cada Gen Bus está listo.</td><td>8–11</td></tr>
+<tr><td><b>System Available kW Capacity</b></td><td>Capacidad disponible que el DMC informa al SCADA antes de tomar carga.</td><td>11 (paso 23)</td></tr>
+<tr><td><b>Request No Load Test Mode</b> / <b>Permission Granted</b></td><td>Permiso SCADA ↔ DMC para la prueba sin carga.</td><td>17 (pasos 15–16)</td></tr>
+<tr><td><b>Retardo de falla de red</b></td><td>Tiempo que el DMC espera tras recibir la pérdida de red antes de dar arranque.</td><td>6 (paso 5)</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="pcc">
+<div class="in">
+<h2>Los tres modos del PCC3300</h2>
+<p>Manual 0900-0670, §6.1. El modo lo fijan dos señales: Manual y Auto. En esta planta, con el panel de operador.</p>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Modo</th><th>Qué hace</th><th>Cómo se entra</th><th>Cuidado</th></tr></thead>
+<tbody>
+<tr><td><b>Off</b></td><td>El grupo no puede arrancar.</td><td>Botón Stop (una vez si está parado; dos veces si está en marcha en Manual)</td><td>Si el grupo está en marcha, se apaga <b>sin enfriamiento</b>. Con 10 % de carga o más da la advertencia 611.</td></tr>
+<tr><td><b>Auto</b></td><td>Arranca y para con la señal remota (la del DMC) o con el ejercitador.</td><td>Botón Auto</td><td><b>Puede arrancar en cualquier momento.</b> Nunca intervenir el grupo en Auto.</td></tr>
+<tr><td><b>Manual</b></td><td>Arranca y para solo con los botones del panel. <b>Ignora la señal remota.</b></td><td>Botón Manual y luego Start antes de 10 s</td><td>Si no se pulsa Start en 10 s, vuelve al modo anterior. Si el grupo ya estaba en marcha y no se pulsa Start a la vez, se apaga sin enfriamiento.</td></tr>
+</tbody></table></div>
+<h3>Arrancar y parar en Manual (§6.1.3, §6.4.3)</h3>
+<ol class="steps plain" id="stM"></ol>
+<p class="mu">El panel puede pedir una contraseña para cambiar de modo, si está habilitada (§8.4). Tenerla a mano antes de una emergencia.</p>
+</div>
+</section>
+
+<section class="band" id="paralelo">
+<div class="in">
+<h2>Cómo cierra cada grupo a su Gen Bus</h2>
+<p>Manual 0900-0670, §7.2. Esta es la parte que más cambia entre Auto y Manual.</p>
+<div class="two">
+<div class="box">
+<h3 style="margin-top:0">Barra muerta: primer arranque</h3>
+<p>Si el Gen Bus está a menos del 20 % de la tensión nominal, los grupos <b>arbitran</b> por el cable de primer arranque (TB3-11/TB3-12): durante 800 ms cada uno emite pulsos al azar; el que no oye a otro gana y cierra. Los demás esperan a que el bus tenga tensión y sincronizan.</p>
+<p>Si el arbitraje falla, cada PCC se da permiso solo al cumplirse su <b>First Start Backup Time</b>. Por eso ese tiempo debe ser distinto en cada grupo: si son iguales, dos grupos pueden cerrar a la vez sobre la barra muerta.</p>
+</div>
+<div class="box">
+<h3 style="margin-top:0">Barra viva: sincronismo</h3>
+<p>Con el bus entre 60 y 110 % de tensión, el PCC iguala frecuencia, tensión y ángulo. Cuando las diferencias quedan dentro de la ventana durante el tiempo fijado, activa <b>Permissive Close Allowed</b> (evento 1916, «Sync Check OK») y cierra.</p>
+<p>Esta verificación <b>sigue activa en Manual</b>: el botón CB Close sobre una barra viva solo cierra si el sincronismo está bien.</p>
+</div>
+</div>
+<h3>Auto contra Manual, según el manual</h3>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Función</th><th>En Auto</th><th>En Manual</th><th>Sección</th></tr></thead>
+<tbody>
+<tr><td><b>Arbitraje de primer arranque</b></td><td>Participa</td><td><b>No participa</b>: «The PCC is not in Manual mode» es condición para entrar</td><td>7.2.1</td></tr>
+<tr><td><b>Cierre a barra muerta</b></td><td>Solo el ganador del arbitraje</td><td>Con el botón CB Close, <b>sin arbitraje</b></td><td>7.2.1, tabla 99</td></tr>
+<tr><td><b>Cierre a barra viva</b></td><td>Automático con Sync Check OK</td><td>Botón CB Close, y solo con Sync Check OK</td><td>7.2.2</td></tr>
+<tr><td><b>Inhibición de cierre del DMC</b></td><td>Abre o impide el cierre</td><td><b>No genera orden de apertura</b>: «if the PCC is not in Manual mode»</td><td>7.5</td></tr>
+<tr><td><b>Señal de arranque remota</b></td><td>Arranca el grupo</td><td>Sin efecto</td><td>6.1.3</td></tr>
+</tbody></table></div>
+<div class="diag" style="margin-top:16px">
+<h3>La regla que no se negocia en Manual</h3>
+<p style="margin:0">Sobre un Gen Bus muerto, <b>un solo grupo</b> pulsa CB Close, y solo después de confirmar por radio que su enlace 52-03-SG01x está abierto y que ningún otro grupo del mismo Gen Bus está cerrando. El segundo grupo cierra después, con «Sync Check OK». En Manual el PCC no impide que dos operadores cierren a la vez sobre la barra muerta: eso deja dos máquinas en paralelo sin sincronizar.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rutaA">
+<div class="in">
+<h2>Ruta A: arranque manual desde el DMC 8000</h2>
+<p>Es la ruta recomendada cuando el SCADA no pudo completar la secuencia pero el DMC está sano. Los PCC3300 se quedan en <b>Auto</b>; el DMC sigue dando arranque, inhibición, prioridades y cierre de enlaces. Los nombres de pantalla son del procedimiento; los pasos de HMI marcados (S) deben confirmarse con el manual de operación del sitio.</p>
+<ol class="steps plain" id="stA"></ol>
+</div>
+</section>
+
+<section class="band" id="rutaB">
+<div class="in">
+<h2>Ruta B: arranque desde cada PCC3300, con el DMC fuera</h2>
+<p>Solo si el DMC no puede dar arranque (sin comunicación, falla del DMC o del PLC) y el CCE lo ordena. Hace falta: un operador por grupo con radio, uno en la sala 5110-ER-003 para los enlaces, y el CCE dirigiendo. Sigue el mismo orden que la secuencia 4.1, para que los Gen Bus 2 y 3 sincronicen a un bus vivo.</p>
+<ol class="steps plain" id="stB"></ol>
+<div class="diag" style="margin-top:16px">
+<h3>Detener la maniobra si…</h3>
+<ul style="margin:0;padding-left:20px">
+<li>no se puede confirmar que J10, J19 y J30 están abiertos (riesgo de energizar la red externa);</li>
+<li>un grupo da 1452 (no cierra) o 1453 (no abre) su interruptor;</li>
+<li>la frecuencia cae al tomar carga, o un grupo dispara por sobrecarga;</li>
+<li>alguien no confirma por radio su paso antes del siguiente.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="parada">
+<div class="in">
+<h2>Parada y vuelta a la red</h2>
+<p>La vuelta a la red es una <b>transición abierta</b> (4.2, pág. 14–16): se corta la isla y luego se cierra la red. Nunca en paralelo con la red externa.</p>
+<ol class="steps plain" id="stP"></ol>
+<p class="mu">En Manual, Stop hace una parada manual y deja el PCC en Off (§6.1.3). Off con el grupo en marcha lo apaga sin enfriamiento (§6.1.1). Por eso primero se quita la carga y se abre el interruptor, y después se para.</p>
+</div>
+</section>
+
+<section class="band" id="codigos">
+<div class="in">
+<h2>Códigos del PCC3300 que hay que reconocer</h2>
+<p>Manual 0900-0670, §10.8. Con el Reset del panel se borran de la pantalla las advertencias activas; las fallas de parada siguen a la vista hasta resolver su causa.</p>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Código</th><th>Qué significa</th><th>Causa probable y qué revisar</th></tr></thead>
+<tbody>
+<tr><td><b>1452</b></td><td>El interruptor del grupo no cerró</td><td>Orden de cierre (TB5-1/TB5-2), contactos de posición, interruptor dañado o sin resorte cargado</td></tr>
+<tr><td><b>1453</b></td><td>El interruptor del grupo no abrió</td><td>Orden de apertura (TB5-4/TB5-5), contactos de posición, interruptor</td></tr>
+<tr><td><b>1475</b></td><td>No recibió permiso de primer arranque a tiempo</td><td>Cableado de primer arranque TB3-11/TB3-12 entre los grupos interconectados</td></tr>
+<tr><td><b>1916</b> (evento)</td><td>Sync Check OK: puede cerrar a barra viva</td><td>Si no aparece: diferencia de frecuencia, tensión o ángulo fuera de la ventana</td></tr>
+<tr><td><b>611</b></td><td>Parada en caliente sin enfriamiento</td><td>Parada de emergencia, falla crítica o paso a Off con carga</td></tr>
+<tr><td><b>2942</b></td><td>Falla del modo Battle Short</td><td>Se activó el interruptor de Battle Short sin estar habilitado. Ese modo ignora fallas no críticas: solo con supervisión.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band dark" id="entrega">
+<div class="in">
+<h2>Lista de entrega a automático</h2>
+<p class="mu">Al terminar cualquier arranque manual o prueba. Si un punto queda mal, el siguiente apagón falla igual que el anterior.</p>
+<ul class="chk" id="chkF"></ul>
+</div>
+</section>
+
+<section class="band" id="manuales">
+<div class="in">
+<h2>Manuales: qué se consiguió y qué falta</h2>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>Documento</th><th>Estado</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td><b>Manual de servicio PCC3300</b>, 0900-0670 ed. 23 (3-2020)</td><td>Leído (712 pág.)</td><td>Modos, arranque y parada manual, primer arranque, sincronismo, códigos de falla</td></tr>
+<tr><td><b>Folleto DMC 8000</b>, 5544333 Rev. 12/24</td><td>Leído</td><td>Funciones, acceso, registros, comunicaciones</td></tr>
+<tr><td><b>Procedimiento 5110-ER-003</b> Rev. 3</td><td>Leído</td><td>Secuencias 4.1, 4.2 y 4.3 de esta planta</td></tr>
+<tr><td><b>Manual de operación del DMC 8000</b></td><td>No público</td><td>Pantallas exactas del HMI y arranque manual desde el DMC. Pedirlo al proveedor o buscarlo en el dossier de puesta en servicio.</td></tr>
+<tr><td><b>Manual de aplicación T-037</b> (paralelismo)</td><td>Ubicado; el sitio del fabricante no respondió desde aquí</td><td>Teoría de primer arranque, barra aislada y control maestro</td></tr>
+<tr><td><b>Ficha del DMC 8000</b> (5300203) y copia en un sitio de documentos compartidos</td><td>Ubicados, sin acceso</td><td>Arquitectura del sistema</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="in">
+<p><b>Fuentes.</b> Procedimiento de operación de grupos electrógenos Papujune 5110-ER-003, Rev. 3. Manual de servicio del controlador PowerCommand 3.3 (PCC3300), 0900-0670, edición 23, marzo 2020: §6.1 modos, §6.4.3 arranque manual, §7.2 estados de paralelismo, §8.4 contraseña de modo, §10.3 Reset, §10.8 códigos. Folleto DMC 8000, boletín 5544333.</p>
+<p class="mu">Guía de preparación. No sustituye el manual de operación del DMC 8000 del sitio, el procedimiento aprobado ni la autorización del CCE. Los pasos de HMI del DMC son supuestos (S) hasta verificarlos en la pantalla. Requiere revisión de un ingeniero colegiado responsable de la instalación.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const CK={
+chkE:['Red disponible; interruptores de los grupos abiertos y grupos parados','Los 6 PCC3300 en **Auto**','Sistema DMC en su modo de espera («OFF» en el procedimiento)','Tipo de transición configurado en automática cerrada (pág. 4)','Selectores Auto/Manual del switchgear de 22,9 kV en automático: contacto **IN AUTO** de J10, J19 y J30','Enlaces 52-03-SG011, SG012 y SG013 abiertos','Sin alarmas activas en el DMC ni en los PCC3300 (recomendado)'],
+chkD:['Pantalla táctil de 15" (opción de 19"), con pantallas de ayuda','Historial de alarmas con fecha y hora, hasta **365 días**','Registro de datos de **90 días** y tendencias de hasta 8 lecturas','Exporta alarmas, tendencias e informes por correo, USB o impresión','Fuente de alimentación con UPS: sigue encendido durante el apagón','PLC simple o redundante en caliente; red Ethernet en anillo de 100 Mbps','Enlace con el SCADA por Modbus TCP/IP, Modbus serie o BACnet','Acceso remoto por navegador seguro y avisos por correo o texto','Puerta de servicio con puertos de programación externos y luz indicadora'],
+chkF:['Los 6 PCC3300 de vuelta en **Auto**, sin fallas activas','DMC en su modo de espera; selección de control como estaba antes del evento','Selectores de las celdas en **REMOTO** y contacto IN AUTO de J10, J19 y J30','Interruptores de paralelismo y enlaces 52-03-SG01x abiertos','Bloqueos 86 repuestos, interruptores insertados y resortes cargados','Tensión de mando DC normal y cargador sin alarma','Alarmas del DMC y fallas de los PCC3300 exportadas por USB o correo antes de borrarlas','Registro del evento: qué se hizo, desde dónde, a qué hora y quién']
+};
+Object.entries(CK).forEach(([id,a])=>$(id).innerHTML=a.map((t,i)=>`<li><label><input type="checkbox" id="${id}-${i}"><span>${md(t)}</span></label></li>`).join(''));
+const ST={
+stM:[['Revisar fallas','Con una falla de parada activa el grupo no arranca (§6.4.3). Revisarla y resolverla antes.','Panel PCC3300'],
+ ['Pulsar Manual','Si pide contraseña de cambio de modo, ingresarla. Desde aquí hay 10 s para pulsar Start.','§6.1.3'],
+ ['Pulsar Start','Arranque manual: prelubricación si está habilitada, arranque, calentamiento en ralentí si corresponde, y subida a valores nominales.','§6.4.3'],
+ ['Esperar valores nominales','Tensión y frecuencia nominales y estables antes de cualquier cierre de interruptor.','§6.4.3'],
+ ['Para parar: carga, interruptor, Stop','Primero quitar carga y abrir el interruptor del grupo; luego Stop. El PCC hace la parada manual y queda en Off.','§6.1.3'],
+ ['Volver a Auto','Al terminar, botón Auto. En Off el grupo no arranca en el próximo apagón.','§6.1.2']],
+stA:[['CCE autoriza; revisar alarmas','Confirmar el apagón. En el HMI, ver las alarmas activas del DMC y de los 6 PCC3300 y anotar la hora.','Sección 5 · (S)'],
+ ['Abrir celdas de 22,9 kV','SCADA abre alimentadores J05, J06, J07, J21, J39 e incomings J10, J19, J30 (y J11, J20, J31). La celda que no obedezca se abre en local, por orden del CCE.','Pasos 1–2'],
+ ['Confirmar en el DMC','El DMC ve el estado de los incomings por cableado físico: deben figurar abiertos.','Paso 13'],
+ ['Dar arranque','Lo normal es que el SCADA active «Loss of utility sources confirmed». Si no llega, en System Control pasar la selección de control a Operador e iniciar desde el HMI.','Pasos 3–7 · (S)'],
+ ['Primer Gen Bus','El DMC inhibe cierres, arranca los 6 grupos y quita la inhibición al par de Priority GenBus 1. GE1 o GE2 gana el primer arranque y cierra; el otro sincroniza.','Pasos 6–10'],
+ ['Enlace SG011','El DMC cierra 52-03-SG011 y avisa «Gen Bus 1 Ready».','Pasos 11–12'],
+ ['Subir la media tensión','SCADA, o el campo en local, cierra J08, J12, J28, J24 y J40, y activa «Transformer Nº 2 is Energized».','Pasos 14–15'],
+ ['Gen Bus 2 y 3','El DMC cierra SG012 y sincronizan GE3 y GE4. Con «Transformer Nº 3 is Energized», cierra SG013 y sincronizan GE5 y GE6.','Pasos 16–22'],
+ ['Tomar carga','Leer «System Available kW Capacity» y cerrar cargas críticas por la tabla 08, sin pasar del 80 % de 5 MW.','Pasos 23–25'],
+ ['Devolver el modo','Dejar la selección de control como estaba antes del evento.','(S)']],
+stB:[['CCE autoriza la Ruta B','Asigna una persona a cada par de grupos y una a la sala 5110-ER-003. Todos en el mismo canal de radio; cada paso se confirma antes del siguiente.','Sección 5'],
+ ['Red aislada','Verificar y confirmar por radio J10, J19, J30 y J11, J20, J31 abiertos, y alimentadores abiertos. Sin esto no se sigue.','Pasos 1–2'],
+ ['Todo abierto en 480 V','Verificar abiertos los 6 interruptores de paralelismo y los enlaces 52-03-SG011, SG012 y SG013.','Tabla de interruptores'],
+ ['Arrancar GE1 y GE2','En cada panel: Manual y Start. Esperar valores nominales.','§6.1.3'],
+ ['Solo GE1 cierra a barra muerta','El grupo designado por el CCE pulsa CB Close con el Gen Bus 1 muerto. Confirmar «Gen Bus 1 con tensión».','§7.2.1'],
+ ['GE2 sincroniza','Esperar «Sync Check OK» en el panel de GE2 y pulsar CB Close.','§7.2.2'],
+ ['Cerrar SG011','En la sala 5110-ER-003: cerrar 52-03-SG011 (en local, o desde el HMI del DMC si responde). El TF-011 queda energizado.','(S)'],
+ ['Subir la media tensión','Cerrar J08 y luego J12, J28, J24 y J40. La barra de 22,9 kV y los TF-012 y TF-013 quedan energizados.','Paso 14'],
+ ['Cerrar SG012','Con GE3 y GE4 abiertos, cerrar 52-03-SG012: el Gen Bus 2 recibe tensión desde el TF-012.','Paso 16'],
+ ['GE3 y GE4 sincronizan','Manual y Start; esperar valores nominales; CB Close solo con «Sync Check OK» (es barra viva, no se arbitra).','§7.2.2'],
+ ['Gen Bus 3','Igual: cerrar 52-03-SG013 con GE5 y GE6 abiertos; luego arrancan y sincronizan.','Pasos 20–22'],
+ ['Tomar carga por pasos','Cargas críticas por tabla 08, una a una, vigilando frecuencia y kW de cada grupo. No pasar del 80 % de 5 MW.','Pasos 24–25']],
+stP:[['Confirmar la red','El CCE confirma con el proveedor de la red externa que puede alimentar la sala 5110-ER-002.','4.2 · paso 1'],
+ ['Quitar carga','SCADA abre gradualmente las cargas tomadas durante el apagón.','Paso 2'],
+ ['Abrir mains de generación','SCADA abre J08 (52-16), J24 (52-26) y J40 (52-38).','Paso 3'],
+ ['Avisar al DMC','SCADA activa «Return of the utility sources Confirmed».','Paso 4'],
+ ['Abrir 480 V','El DMC abre los enlaces 52-03-SG011/012/013 e inhibe cierres; cada PCC3300 abre su interruptor de paralelismo. El SCADA espera «Gensets Off line after Open Transition».','Pasos 6–9'],
+ ['Cerrar la red','SCADA cierra J10, repone cargas, cierra J19, abre J12, cierra J30 y abre J28 (orden de referencia).','Paso 10'],
+ ['Parar los grupos','Al cerrarse un incoming, el DMC quita la señal de arranque y los grupos enfrían y paran. En la Ruta B: Stop en cada panel, ya sin carga.','Pasos 11–12'],
+ ['Entregar a automático','Revisar la lista de entrega de abajo.','Sección 3']]
+};
+Object.entries(ST).forEach(([id,a])=>$(id).innerHTML=a.map(([t,d,r],i)=>`<li><b>${i+1}</b><span><strong>${md(t)}</strong> ${md(d)}<small>${md(r)}</small></span></li>`).join(''));
+const snap=()=>({ck:[...document.querySelectorAll('.chk input')].filter(i=>i.checked).map(i=>i.id)});
+window.claude?.hot?.snapshot(snap);
+const start=d=>(d?.ck||[]).forEach(i=>{const e=$(i);if(e)e.checked=true});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body>
+</html>
