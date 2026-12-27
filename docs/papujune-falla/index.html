@@ -74,6 +74,12 @@ ol.steps li.done b::after{content:" ✓"}
 ol.steps li.cur{outline:2px solid var(--ink)}
 ol.steps li.blk{border:2px solid var(--red)}
 ol.steps small{color:var(--mu);display:block}
+/* anexo */
+.esc{margin-top:28px}.esc>.par:first-child h3{margin-top:0}
+.par{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.par>.hd,.par>.full{grid-column:1/-1}.par>.full{max-width:760px}.par>.board{grid-area:auto}.par .board svg{display:block;width:100%;height:auto}.par>.diag,.par>.box{align-self:start}
+@media(min-width:981px){.par .board .scroll svg{min-width:0}}
+@media(max-width:980px){.par{grid-template-columns:minmax(0,1fr)}}
 /* tablas */
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--wh)}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ln)}
@@ -119,7 +125,7 @@ ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{font-size:8.5
 table{font-size:9pt}th,td{padding:6px 8px}
 .tl li{border-color:#a9b2ba}.tl li.q span:last-child{color:#b3170f}
 .lead{font-size:12pt}.big{font-size:28pt}
-.anx{break-before:page}.esc{margin-top:6mm}.esc>h3{margin-top:0}.par{break-inside:avoid;margin-bottom:4mm}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
+.anx{break-before:page}.esc{margin-top:6mm}.par{display:block;break-inside:avoid;margin-bottom:4mm}.par .diag,.par>.box{margin-top:6px}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
 .esc .board{margin:6px 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -136,7 +142,7 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <div class="todo">
 <div><b>1. Pide los registros, con hora</b>Alarmas del DMC 8000, fallas de cada PCC3300, eventos del SCADA y de los relés de las celdas. Sin esto, la causa no se puede demostrar.</div>
 <div><b>2. Pregunta al técnico de campo</b>Qué celdas fallaron, en qué paso, qué mostraba el SCADA y desde dónde arrancó (HMI del DMC, panel PCC3300 o local).</div>
-<div><b>3. Antes del próximo apagón</b>Selectores de las celdas en REMOTO, DC de mando verificada y una rama de contingencia local escrita en el procedimiento.</div>
+<div><b>3. Antes del próximo apagón</b>Selectores de las celdas en REMOTO, tensión de mando DC verificada (la corriente continua del cargador y el banco de baterías que alimenta relés, bobinas de apertura y cierre y motores de resorte de las celdas) y una rama de contingencia local escrita en el procedimiento.</div>
 </div>
 
 <div class="sim" id="simulador">
@@ -172,7 +178,7 @@ table{font-size:9pt}th,td{padding:6px 8px}
 </header>
 
 <nav class="scroll" aria-label="Secciones">
-<a href="#suceso">El suceso</a><a href="#roles">Quién hace qué</a><a href="#causas">Causas probables</a><a href="#manual">Arranque manual</a><a href="#preguntas">Preguntas</a><a href="#eventos">Eventos posibles</a><a href="#procedimiento">Observaciones al procedimiento</a><a href="#prevencion">Prevención</a><a href="#datos">Datos a recoger</a>
+<a href="#suceso">El suceso</a><a href="#roles">Quién hace qué</a><a href="#causas">Causas probables</a><a href="#manual">Arranque manual</a><a href="#preguntas">Preguntas</a><a href="#eventos">Eventos posibles</a><a href="#procedimiento">Observaciones al procedimiento</a><a href="#prevencion">Prevención</a><a href="#datos">Datos a recoger</a><a href="#anexo">Simulación de escenarios</a>
 </nav>
 
 <section class="band dark" id="suceso">
@@ -306,6 +312,15 @@ table{font-size:9pt}th,td{padding:6px 8px}
 </div>
 </section>
 
+<section class="band alt anx" id="anexo">
+<div class="in">
+<h2>Anexo: simulación de los seis escenarios</h2>
+<p>El simulador de arriba corre aquí solo, paso a paso, cada escenario de la secuencia 4.1 (pág. 5–7). Cuando la secuencia se detiene se muestra el unifilar en ese punto y el diagnóstico, y se continúa como si el personal de campo atendiera la falla por orden del CCE (sección 5). Convención: rojo = cerrado, verde = abierto; línea gruesa = con tensión.</p>
+<div class="tw scroll"><table class="stack"><thead><tr><th>Escenario</th><th>Fallas simuladas</th><th>Dónde se detiene</th><th>Resultado final</th></tr></thead><tbody id="anxT"></tbody></table></div>
+<div id="anxE"></div>
+</div>
+</section>
+
 <footer class="band">
 <div class="in">
 <p><b>Fuentes.</b> Procedimiento de operación de grupos electrógenos Papujune 5110-ER-003, Rev. 3, 18 páginas (las páginas citadas son de ese documento). Folleto del DMC 8000 PowerCommand (5544333). Chat del día del evento.</p>
@@ -347,7 +362,7 @@ const FL={
   k:'Ver el selector en la celda y la señal «remoto» en el SCADA.',
   a:'Por orden del CCE, el técnico abre J19 en local o pasa el selector a REMOTO (sección 5).',
   p:'Revisar selectores al cerrar cada trabajo; alarma «celda en local» en el SCADA.',fx:'Abrir J19 en local'},
- dc:{n:'Sin DC de mando en las celdas de 22,9 kV',
+ dc:{n:'Sin tensión de mando DC (baterías) en las celdas de 22,9 kV',
   s:'Ninguna celda responde: el SCADA marca «Failure» o se agota el tiempo; resortes descargados.',
   c:'Cargador o banco de baterías de la sala 5110-ER-002 agotado, o interruptor de mando abierto (S).',
   k:'Medir la tensión DC en la barra de mando; alarma del cargador; lámparas de las celdas.',
@@ -577,6 +592,32 @@ const CK={
  chk4:['¿Qué celdas no respondieron y en qué paso?','¿Qué indicó el SCADA: Failure, Extracted o nada?','¿Selector en LOCAL o REMOTO? ¿Resorte cargado? ¿86 activo?','¿Llegó «Loss of utility» al DMC? ¿Qué modos mostraba su HMI?','¿Desde dónde arrancaste: HMI del DMC, PCC3300 o local?','¿Los grupos cerraron solos a su bus? ¿Quién cerró los enlaces?','¿Cuántos grupos y cuánta carga se tomaron? ¿Hubo disparos?','¿Cómo se volvió a la red y en qué estado quedaron los modos?']
 };
 Object.entries(CK).forEach(([id,arr])=>$(id).innerHTML=arr.map((t,i)=>`<li><label><input type="checkbox" id="${id}-${i}"><span>${esc(t)}</span></label></li>`).join(''));
+
+/* ---------- anexo: corre los escenarios ---------- */
+function annex(){
+ const fig=cap=>`<div class="board"><div class="scroll"><svg viewBox="0 0 1000 470" role="img" aria-label="${esc(cap)}">${$('uni').innerHTML}</svg></div><p class="mu" style="font-size:14px;margin:6px 4px 0">${esc(cap)} · ${esc($('cnt').textContent)}</p></div>`;
+ const diag=()=>{const d=$('diag').cloneNode(true);d.querySelectorAll('.btns').forEach(b=>b.remove());return d.innerHTML};
+ const rows=[],cards=[];
+ PRESETS.forEach(([name,fs],i)=>{
+  F=new Set(fs);FX=new Set();st=fresh();k=1;blk=null;msg='';
+  const parts=[],stops=[];
+  for(let g=0;g<60&&k<STEPS.length;g++){
+   const r=STEPS[k].f();
+   if(r.b){blk=r.b;render();stops.push(STEPS[k].t);parts.push(fig(`Detención ${stops.length}: ${STEPS[k].t}`)+diag());
+    blk.forEach(f=>FX.add(f));blk=null;msg='Atendido en campo por orden del CCE (sección 5). La secuencia continúa.';continue}
+   if(r.m)msg=r.m;k++;
+  }
+  render();const cnt=$('cnt').textContent,full=/6 de 6/.test(cnt);
+  parts.push(stops.length&&full?`<div class="full">${diag()}<p class="mu" style="font-size:14px;margin:4px">Estado final · ${esc(cnt)} (unifilar igual al escenario 1).</p></div>`:fig('Estado final')+diag());
+  const fn=fs.map(f=>FL[f].n);
+  rows.push(`<tr><td><b>${esc(name)}</b></td><td>${esc(fn.join('; ')||'Ninguna')}</td><td>${stops.length?stops.map(esc).join('<br>'):'No se detiene'}</td><td>${esc(cnt)}</td></tr>`);
+  const hd=`<div class="hd"><h3>${i+1}. ${esc(name)}</h3><p class="mu" style="margin:0">Fallas: ${esc(fn.join('; ')||'ninguna')}.</p></div>`;
+  cards.push(`<div class="esc">`+parts.map((x,j)=>`<div class="par">${j?'':hd}${x}</div>`).join('')+`</div>`);
+ });
+ $('anxT').innerHTML=rows.join('');$('anxE').innerHTML=cards.join('');
+ F=new Set();
+}
+annex();
 
 /* ---------- arranque y recarga ---------- */
 const snap=()=>({F:[...F],FX:[...FX],k,st,blk,msg,ck:[...document.querySelectorAll('.chk input')].filter(i=>i.checked).map(i=>i.id)});
