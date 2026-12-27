@@ -14,6 +14,8 @@ arrancaron porque el SCADA no pudo maniobrar algunas celdas de 22,9 kV.
   no conformidades y lo que falta confirmar en la planta.
 - `manual-pcc3300.html`: el manual de servicio del PCC3300 explicado en español, capítulo por
   capítulo, con la ruta de alarmas y un glosario. No es la traducción literal.
+- `manual-dmc8000.html`: el DMC 8000 explicado en español desde el folleto, el procedimiento y sus
+  capturas, con comprobador del estado de espera. El manual oficial no está disponible.
 
 Fuente: procedimiento de operación 5110-ER-003 Rev. 3 y folleto del DMC 8000.
 Lo marcado (S) es supuesto y las causas son hipótesis. Queda sujeto a revisión de
