@@ -101,6 +101,27 @@ ul.chk input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--
 code{font-size:14px;overflow-wrap:anywhere}
 footer{font-size:14px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.4em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;font-weight:600;color:var(--mu)}.stack td:empty{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.diag dl{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:13mm 12mm 14mm}
+@media print{
+:root{color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;font-size:10pt;line-height:1.45}
+h1{font-size:24pt}h2{font-size:16pt;margin-bottom:8px;break-after:avoid}h3{font-size:12pt;break-after:avoid}
+p{max-width:none}
+nav,.side,.btns,#bFix,.pre{display:none!important}
+.band{padding:5mm 0}.alt,.dark{background:#fff;color:#0d0f11}.dark .mu{color:#46505a}
+section.band{border-top:2px solid #0d0f11}
+.sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "t";margin-top:10px}
+.board{break-inside:avoid}.board .scroll svg{min-width:0}
+ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{font-size:8.5pt;break-inside:avoid}
+.todo div,.qa details,.box,.diag,tr,.tl li,ul.chk li,.kpis div{break-inside:avoid}
+.qa{grid-template-columns:minmax(0,1fr)}.qa summary{min-height:0;padding:8px 12px}.qa details>div{padding:0 12px 8px}
+table{font-size:9pt}th,td{padding:6px 8px}
+.tl li{border-color:#a9b2ba}.tl li.q span:last-child{color:#b3170f}
+.lead{font-size:12pt}.big{font-size:28pt}
+.anx{break-before:page}.esc{margin-top:6mm}.esc>h3{margin-top:0}.par{break-inside:avoid;margin-bottom:4mm}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
+.esc .board{margin:6px 0}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
