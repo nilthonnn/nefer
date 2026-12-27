@@ -69,17 +69,51 @@ svg.tr{width:100%;height:auto}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}.plainlist{margin:0;padding-left:20px}.plainlist li{margin-bottom:8px}
 footer p{font-size:14px}
 button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.score{margin-top:10px;font-size:13px}.score ul{margin:4px 0 0;padding-left:18px}.score small{color:var(--mu);margin-right:4px}
+.big{font-size:22px}
+.pccbox small{display:block;margin-bottom:8px}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.ptabs button{flex:1;padding:6px 0;border:1px solid var(--ln);background:var(--wh);color:var(--ink);border-radius:6px;cursor:pointer;font:600 13px Inter,sans-serif}.ptabs button.on{background:var(--ink);color:var(--wh)}.ptabs button.flt{box-shadow:inset 0 -3px #f2b705}
+.pdisp{background:#0d1012;color:#d6dadd;border:4px solid #2a2f33;border-radius:8px;padding:10px 12px;font-size:13px}
+.pdisp .pm{font:700 20px "Inter Tight",Inter,sans-serif;color:#fff}.pdisp .pm small{font:500 12px Inter,sans-serif;color:#f2b705}
+.pdisp dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0}.pdisp dt{color:#8b949c}.pdisp dd{margin:0}.pdisp .ok{color:#5fd185}.pdisp .bad{color:#ffd166}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#36b25a;margin-right:6px}.dot.c{background:#e8251a}
+.pmsg{margin:8px 0 0;color:#ffd166;font-size:12.5px}
+.pkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pkeys button{padding:9px 4px;border-radius:6px;border:1px solid #1d2124;background:#3a4046;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+.pkeys button:hover{background:#4a5157}#pk-trip{grid-column:span 3;background:#5a2a26}
+#instr summary{cursor:pointer}#instr fieldset{border:1px solid var(--ln);border-radius:8px;margin:10px 0 0;padding:6px 10px}#instr legend{font-weight:600;font-size:13px}
+.fr{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:13px;padding:3px 0}.fr select{font:13px Inter,sans-serif;padding:3px;border-radius:4px;border:1px solid var(--ln);background:var(--wh);color:var(--ink)}
+#instr.locked #ifx,#instr.locked .btns{opacity:.4;pointer-events:none}.small{font-size:13px}
+svg.ol .tg{font:700 10px Inter,sans-serif;fill:#111}svg.ol .md{font:700 10px Inter,sans-serif;fill:#9fc6ff}
+.gc .cd{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:#111;background:#f2b705;border-radius:4px;padding:1px 6px}.gc .cd.sh{background:#e8251a;color:#fff}
+.scroll{overflow-x:auto}.ft{width:100%;border-collapse:collapse;font-size:14px;background:var(--wh);min-width:760px}.ft th,.ft td{border:1px solid var(--ln);padding:7px 9px;text-align:left;vertical-align:top}.ft th{background:var(--pn)}.ft tr.grp td{background:var(--ink);color:var(--wh);font-weight:600}
+
+.left{display:grid;gap:10px;align-content:start}
+@media(min-width:1021px){.left{position:sticky;top:8px}}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap}.vtabs button{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--wh);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}.vtabs button[aria-pressed=true]{background:var(--ink);color:var(--wh)}
+[hidden]{display:none!important}
+.hdead{position:absolute;inset:0;background:#050607;color:#7d868d;display:grid;place-content:center;text-align:center;z-index:5;padding:20px}.hdead p{font-size:20px;margin:0 0 6px}
+.vw{background:var(--wh);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.vscroll{overflow-x:auto}.vscroll svg{display:block;width:100%;height:auto}
+@media(max-width:700px){.vscroll svg{width:860px;max-width:none}}
+.vinfo{border-top:1px solid var(--ln);margin-top:10px;padding-top:10px}.vinfo h3{margin:0;font:700 19px "Inter Tight",Inter,sans-serif}.vinfo small{color:var(--mu)}.vinfo p{margin:6px 0;font-size:15px}
+svg.tb text{font-family:Inter,sans-serif;pointer-events:none}svg.tb .ct{font-size:13px;font-weight:600;fill:#14181b}svg.tb .cm{font-size:10px;font-weight:600;fill:#14181b}svg.tb .cm.lt{fill:#eef1f3}svg.tb .cn{font-size:14px;fill:#2b3237}
+.cp{cursor:pointer;outline:none}.cp .hit{stroke:#5d666d;stroke-width:1.5}.cp:hover .hit,.cp:focus-visible .hit{stroke:#0b6bcb;stroke-width:4}.cp.on .hit{stroke:#0b6bcb;stroke-width:5}
+g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;stroke-width:6!important;animation:hls 1.1s ease-in-out infinite}@keyframes hls{50%{stroke-opacity:.25}}
+@media(prefers-reduced-motion:reduce){g.hl .hit{animation:none}}
 </style></head><body>
+
 <header class="band" id="inicio">
 <div class="in">
 <span class="note">Simulador de entrenamiento · La pantalla Oneline, la barra de íconos y el encabezado siguen la foto del HMI del folleto del DMC 8000 (5544333). Las otras pantallas y los comandos de operador marcados (S) son una reconstrucción a partir del procedimiento 5110-ER-003 Rev. 3: confírmalos en el HMI real.</span>
 <h1>El DMC 8000 de Papujune, paso a paso</h1>
-<p class="lead">A la izquierda, el HMI del DMC 8000 con el unifilar de la planta. A la derecha, la lección y la <b>consola SCADA</b>, que está fuera del DMC: así se ve qué hace el operador SCADA, qué hace el campo y qué hace el DMC solo. Elige una lección y sigue los pasos; el elemento que toca pulsar parpadea.</p>
+<p class="lead">A la izquierda, el HMI del DMC 8000 con el unifilar de la planta. A la derecha, la lección y la <b>consola SCADA</b>, que está fuera del DMC: así se ve qué hace el operador SCADA, qué hace el campo y qué hace el DMC solo. Elige una lección y sigue los pasos; el elemento que toca pulsar parpadea. Cada grupo tiene su <b>panel local PCC3300</b>, el <b>instructor</b> puede inyectar fallas del DMC y de sincronismo, y el <b>examen</b> esconde dos fallas al azar y pone nota.</p>
 </div>
 </header>
 
 <section class="band stage-band">
 <div class="stage">
+<div class="left">
+<div class="vtabs" id="vtabs"><button id="vw-hmi" data-v="hmi">HMI del DMC</button><button id="vw-tab" data-v="tab">Tablero por dentro</button></div>
 <div class="hmi" id="hmi">
 <div class="hbar">
 <div class="brand"><b>DMC 8000</b><small>Papujune · 5110-ER-003</small></div>
@@ -95,6 +129,9 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offs
 <div class="hcontent" id="hc"></div>
 <nav class="hnav" id="hnav" aria-label="Pantallas del DMC"></nav>
 <div class="modal" id="modal" hidden></div>
+<div class="hdead" id="hdead" hidden><p>Pantalla apagada</p><small>El PC del HMI no tiene alimentación. Busca la causa en «Tablero por dentro».</small></div>
+</div>
+<div class="vw" id="vwT" hidden><div id="tabv"></div><div class="vinfo" id="tabi" aria-live="polite"></div></div>
 </div>
 
 <div class="side">
@@ -103,7 +140,10 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offs
 <select id="lsel"></select>
 <div class="lstep"><span class="who" id="lN"></span><p id="lT"></p></div>
 <div class="btns"><button class="pri" id="lNext">Siguiente</button><button id="lReset">Reiniciar lección</button></div>
+<div class="score" id="score" aria-live="polite"></div>
 </div>
+<div class="box pccbox"><b>Panel local PCC3300</b><small class="mu">En el grupo, no en el DMC. Off · Auto · Manual según el manual 0900-0670.</small>
+<div class="ptabs" id="ptabs"></div><div class="pdisp" id="pdisp"></div><div class="pkeys" id="pkeys"></div></div>
 <div class="box scada">
 <b>Consola SCADA · operador del CCE</b><small class="mu">Fuera del DMC. Mueve celdas de 22,9 kV y envía señales.</small>
 <div class="grid2" id="sc"></div>
@@ -111,6 +151,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offs
 <div class="grid2" id="fc"></div>
 <ol class="log" id="scLog" aria-live="polite"></ol>
 </div>
+<details class="box" id="instr"><summary><b>Instructor: inyectar fallas</b></summary><p class="mu small">Provoca la falla y deja que el alumno la encuentre. En el examen se bloquea.</p><div class="btns"><button id="iBlack">Apagón ahora</button><button id="iGrid">Vuelve la red</button><button id="iClear">Quitar fallas</button></div><p id="ilock" class="mu small" hidden>Examen en curso: las fallas están ocultas hasta que termine.</p><div id="ifx"></div></details>
 </div>
 </div>
 </section>
@@ -129,15 +170,62 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offs
 <li>Para dar comandos hace falta entrar como <b>Operator</b> (ícono de usuario). Cambiar prioridades pide <b>Technician</b>.</li>
 <li>Los comandos de operador del DMC (arrancar, confirmar transformador energizado, confirmar retorno) están marcados <b>(S)</b>: el procedimiento solo nombra la selección de control «Operador (Todas las pruebas)» en la pantalla System Control.</li>
 <li>Las cargas críticas de cada celda (en kW) son supuestos didácticos que suman 4 MW, el 80 % de 5 MW del procedimiento.</li>
-<li>Los tiempos están acortados para practicar: retardo de falla de red 5 s, arranque 3 s, sincronismo 2 s.</li>
+<li>Los tiempos están acortados para practicar: retardo de falla de red 5 s, arranque 3 s, sincronismo 2 s, espera antes de dar por fallido un par 15 s (S).</li>
 </ul>
 </div>
 </div>
 </section>
 
+<section class="band" id="fallas">
+<div class="in">
+<h2>Fallas que puedes practicar</h2>
+<p>Los códigos y sus causas son los del manual de servicio del PCC3300 (0900-0670, sección 10.8). Las fallas del DMC no tienen código en los documentos que tengo: van marcadas (S).</p>
+<div class="scroll"><table class="ft"><thead><tr><th>Falla</th><th>Qué ves en el simulador</th><th>Causas probables</th><th>Qué hacer</th></tr></thead><tbody>
+<tr class="grp"><td colspan="4">DMC 8000 y comunicaciones</td></tr>
+<tr><td>PLC del DMC en falla (S)</td><td>El encabezado dice «DMC en falla»; ningún grupo arranca en Auto; los comandos del HMI no se ejecutan.</td><td>PLC, fuente o UPS del DMC.</td><td>Arranque manual desde cada PCC3300 y enlaces en local (lección 3).</td></tr>
+<tr><td>Comunicación SCADA ↔ DMC caída (S)</td><td>Las señales del SCADA no encienden las lámparas de Control del sistema.</td><td>Red Modbus TCP, switch o anillo Ethernet.</td><td>Comandos de operador desde el HMI del DMC (lección 2).</td></tr>
+<tr><td>Enlace 52-03-SG012 no cierra (S)</td><td>Alarma del DMC de falla de cierre; GE3 y GE4 siguen inhibidos.</td><td>Bobina de cierre, resorte sin cargar, DC de mando, contacto de posición.</td><td>Cerrar el enlace en local con el Gen Bus 2 sin tensión; el DMC libera el par.</td></tr>
+<tr><td>Sin señal de arranque a GE5 y GE6 (S)</td><td>En Grupos, «Señal de arranque: No» solo en GE5 y GE6.</td><td>Cableado o salida del DMC hacia ese par.</td><td>Si ninguno cierra en 15 s, el DMC abre 52-03-SG013 (paso 21): cerrarlo en local, arrancar GE5 y GE6 en Manual y sincronizar (en Manual la inhibición no actúa).</td></tr>
+<tr><td>Sin DC de mando en celdas</td><td>Las órdenes del SCADA a las celdas no se ejecutan.</td><td>Cargador o banco de baterías, interruptor de mando.</td><td>Maniobra en local, mecánica. El DMC sigue vivo por su UPS.</td></tr>
+<tr><td>Falla un par completo</td><td>GE1 y GE2 no cierran: el DMC los inhibe de nuevo y libera GE3 y GE4 (paso 10). Si falla el par 2 o el 3, además abre su enlace (pasos 17 y 21).</td><td>Dos fallas a la vez en el mismo par.</td><td>Seguir con los otros dos pares y no pasar de 3 333 kW (lección 10).</td></tr>
+<tr class="grp"><td colspan="4">Tablero del DMC (según las fotos)</td></tr>
+<tr><td>Gateway apagado</td><td>El SCADA envía y el DMC no recibe; en el tablero, GATEWAY sin luces.</td><td>ITM GAT abierto o falla del equipo.</td><td>Buscar por qué abrió, cerrar ITM GAT y repetir la señal (lección 8).</td></tr>
+<tr><td>Fibra sin luz</td><td>El gateway está encendido, pero el enlace de fibra no.</td><td>Conector suelto, fibra dañada, el equipo del otro extremo apagado.</td><td>Revisar los dos extremos; mientras tanto, mando desde el HMI (lección 2).</td></tr>
+<tr><td>Pantalla del HMI negra</td><td>El HMI no muestra nada, pero los grupos responden.</td><td>Q516 (S), PC A516 o monitor.</td><td>Mirar el PLC antes de dar el DMC por muerto.</td></tr>
+<tr><td>Batería G512 agotada</td><td>Con red no se nota; en el apagón se apaga todo el tablero.</td><td>Batería vieja o sin prueba periódica.</td><td>Arranque manual (lección 3). Preventivo: probar la UPS con la red cortada.</td></tr>
+<tr class="grp"><td colspan="4">Primer arranque y sincronismo (PCC3300)</td></tr>
+<tr><td><b>1475</b> First Start Backup</td><td>GE1 y GE2 en nominal sin cerrar; cada uno cierra al vencer su backup time.</td><td>Cableado del arbitraje TB3-11 / TB3-12 entre grupos.</td><td>Revisar TB3-11/12. El First Start Backup Time debe ser distinto en cada grupo para que no cierren a la vez.</td></tr>
+<tr><td><b>1457</b> Fail To Synchronize</td><td>«Δf · ΔV» en el panel; no llega «Sync Check OK»; aviso al vencer el Fail To Synchronize Time.</td><td>Ajuste de tensión o frecuencia del grupo o de la barra, PT dañado, ventana de permiso muy estrecha.</td><td>Seguir con los demás grupos; calibrar tensión y frecuencia; revisar PT.</td></tr>
+<tr><td><b>1456</b> Bus Out Of Sync Range</td><td>El sincronizador no se habilita aunque la barra tenga tensión.</td><td>Cables de medición de barra abiertos o mal conectados, PT dañado, fusible quemado.</td><td>Revisar la medición de barra en TB7 y los fusibles.</td></tr>
+<tr><td><b>1458</b> Sync Phase Rotation Mismatch</td><td>No cierra; secuencia de fases distinta.</td><td>Cables de grupo o barra mal conectados en el interruptor o en la placa base.</td><td>Medir secuencia de fases con el grupo en Manual sin cerrar.</td></tr>
+<tr><td><b>3457</b> Loss of Bus Voltage Sensing</td><td>El PCC ve la barra muerta aunque tiene tensión y bloquea el cierre.</td><td>TB7 suelto, fusibles de barra abiertos, PT de media tensión desconectado.</td><td>No forzar el cierre: sería un cierre fuera de fase. Revisar Q902A, Q920A o el equivalente de Gen Bus 3 en el tablero (lección 9), TB7 y PT.</td></tr>
+<tr class="grp"><td colspan="4">Interruptor y paralelo</td></tr>
+<tr><td><b>1452</b> Fail To Close</td><td>Grupo en nominal que no cierra; el otro del par toma el primer arranque.</td><td>Bobina o circuito de cierre (TB5-1/2), resorte, contacto de posición.</td><td>Seguir con los demás grupos; revisar el circuito de cierre.</td></tr>
+<tr><td><b>1453</b> Fail To Open</td><td>En el retorno no llega «Gensets Off line».</td><td>Bobina o circuito de apertura (TB5-4/5), contacto de posición.</td><td>No cerrar la red; disparo mecánico del interruptor (lección 7).</td></tr>
+<tr><td><b>1459</b> Reverse Power</td><td>El grupo cierra y a los segundos dispara.</td><td>CT al revés, umbral de potencia inversa bajo, problema de carga o de gobernador.</td><td>Reset; revisar CT y gobernador antes de volver a ponerlo.</td></tr>
+<tr><td><b>1461</b> Loss of Field</td><td>Cierra y dispara por kVAR inversos.</td><td>Calibración de tensión del grupo baja, líneas de reparto de carga mal conectadas.</td><td>Ajustar la tensión del grupo +0 a +3 V sobre la barra; revisar reparto.</td></tr>
+<tr><td>Reparto de carga desigual · <b>1444</b></td><td>En Grupos, un grupo con ▲ y más kW que los demás; aviso 1444.</td><td>Líneas de reparto de carga, ajuste de gobernador.</td><td>Bajar carga y revisar reparto.</td></tr>
+<tr><td>Sobrecarga · <b>1444</b> / <b>1448</b></td><td>Frecuencia baja; si dura, un grupo dispara por baja frecuencia y empeora.</td><td>Cargas por encima de la capacidad en línea.</td><td>Abrir la última carga (deslastre) y no pasar del 80 % de 5 MW.</td></tr>
+<tr><td>Cierre fuera de fase · <b>1328</b></td><td>Dos grupos en Manual cierran casi a la vez a la barra muerta: disparan ambos.</td><td>En Manual no hay arbitraje de primer arranque.</td><td>En Manual, solo un grupo cierra a barra muerta; el resto espera Sync Check OK.</td></tr>
+<tr><td><b>611</b></td><td>Off, o Manual sin Start, con el grupo cargado: parada sin enfriamiento.</td><td>Maniobra del selector con carga.</td><td>No tocar el selector de un grupo en línea.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+<section class="band alt" id="tags">
+<div class="in">
+<h2>Un mismo interruptor, dos nombres</h2>
+<p>El SCADA y las celdas usan J; los esquemas de bloqueo usan 52. Esta es la equivalencia de la Tabla 01 del procedimiento.</p>
+<div class="scroll"><table class="ft"><thead><tr><th>Función</th><th>Barra A</th><th>Barra B</th><th>Barra C</th></tr></thead><tbody>
+<tr><td>Llegadas de red</td><td>52-01 = J10 · 52-02 = J11</td><td>52-03 = J19 · 52-04 = J20</td><td>52-05 = J30 · 52-06 = J31</td></tr>
+<tr><td>Entrada de generación</td><td>52-16 = J08</td><td>52-26 = J24</td><td>52-38 = J40</td></tr>
+<tr><td>Acoplador</td><td>52-07 (A-B)</td><td>52-08 = J28 (B-C)</td><td>—</td></tr>
+</tbody></table></div>
+<p><b>Por confirmar:</b> la Tabla 01 llama J07 al acoplador 52-07, pero J07 es también la celda del espesador, y la secuencia lo llama J12. El simulador usa J12. No confundas <b>52-01</b> (llegada de red a 22,9 kV) con <b>52-01-G1</b> (interruptor de GE1 a 480 V).</p>
+</div>
+</section>
 <footer class="band">
 <div class="in">
-<p><b>Fuentes.</b> Folleto DMC 8000, boletín 5544333 (foto del HMI, pantalla Oneline, barra de íconos, cuatro niveles de acceso, alarmas con fecha y hora, exportación por USB). Procedimiento 5110-ER-003 Rev. 3: secuencias 4.1, 4.2 y 4.3, señales SCADA ↔ DMC, prioridades de Gen Bus y pantalla System Control. Manual de servicio del PCC3300, 0900-0670: primer arranque y sincronismo.</p>
+<p><b>Fuentes.</b> Folleto DMC 8000, boletín 5544333 (foto del HMI, pantalla Oneline, barra de íconos, cuatro niveles de acceso, alarmas con fecha y hora, exportación por USB). Procedimiento 5110-ER-003 Rev. 3: secuencias 4.1, 4.2 y 4.3, señales SCADA ↔ DMC, prioridades de Gen Bus y pantalla System Control. Manual de servicio del PCC3300, 0900-0670: primer arranque y sincronismo. Fotos del tablero del DMC.</p>
 <p class="mu">Simulador de entrenamiento, no una réplica del software del fabricante. No sustituye el manual de operación del DMC 8000 del sitio ni la autorización del CCE.</p>
 </div>
 </footer>
@@ -145,31 +233,42 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offs
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setHTML=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 
 /* ================= modelo de planta ================= */
 const LOADS=[['J05','Remolienda',800],['J06','Flotación',1200],['J07','Espesador',800],['J21','Filtros/Moly',700],['J39','SSAA',500]];
+const N=6,GI=[0,1,2,3,4,5];
+const KWG=5000/6; // kW por grupo (S): 5 MW / 6
 const FEED=['J05','J06','J07','J21','J39'],INC=['J10','J11','J19','J20','J30','J31'],MV=['J08','J12','J28','J24','J40'];
-const LV=['VIEW'];
-let S,sim=0,lastLous=false;
+const CODE={1328:'Genset Breaker Tripped',1444:'kW Overload',1448:'Underfrequency',1452:'Genset Breaker Fail To Close',1453:'Genset Breaker Fail To Open',1456:'Bus Out Of Synchronizer Range',1457:'Fail To Synchronize',1458:'Sync Phase Rotation Mismatch',1459:'Reverse Power',1461:'Loss Of Field (Reverse kVAR)',1475:'First Start Backup',3457:'Loss of Bus Voltage Sensing',611:'Parada sin enfriamiento con carga'};
+const SHUT=new Set([1448,1459,1461]);
+const FS_BACKUP=[4,6]; // First Start Backup Time (s, acortado) distinto en cada grupo del par
+const FAIL_SYNC=8;     // Fail To Synchronize Time (s, acortado)
+const PAIR_FAIL=15;    // espera del DMC antes de dar por fallido un par (S)
+let S,sim=0;
+const fxNone=()=>({dmc:false,comm:false,dc:false,j19:false,gat:false,hmi:false,bat:false,sg2:false,sig3:false,tb3:-1,fts:-1,off:-1,share:-1,f1452:-1,f1453:-1,f1456:-1,f1457:-1,f1458:-1,f3457:-1,f1459:-1,f1461:-1});
 function fresh(){return{
  grid:true,br:Object.fromEntries([...FEED,...INC].map(k=>[k,true]).concat([...MV,'SG1','SG2','SG3','G1','G2','G3','G4','G5','G6'].map(k=>[k,false]))),
- g:[0,1,2,3,4,5].map(()=>({st:'off',t:0,sync:0,fs:0,kw:0})),inh:[true,true,true],
- dmc:{phase:'standby',timer:0,start:false,lous:false,t2:false,t3:false,rlu:false,nltReq:false,nltGrant:false,sgT:[0,0,0],blockLog:[false,false,false]},
- sig:{r1:false,r2:false,r3:false,off:false},
- ctrl:'SCADA',user:0,f:{j19:false,comm:false},alarms:[],trend:[],scLog:[],flags:{},hz:0}}
+ g:[0,1,2,3,4,5].map(()=>({mode:'auto',st:'off',t:0,sync:0,syncT:0,fs:0,kw:0,lock:false,code:null,man:0,manRun:0,prev:'auto',deadAt:-9,closedT:0,ovT:0,said:{}})),
+ inh:[true,true,true],
+ dmc:{phase:'standby',timer:0,start:false,lous:false,t2:false,t3:false,rlu:false,nltReq:false,nltGrant:false,sgT:[0,0,0],blockLog:[false,false,false],fail:[false,false,false],pT:[0,0,0]},
+ sig:{r1:false,r2:false,r3:false,off:false},fx:fxNone(),
+ ctrl:'SCADA',user:0,sel:0,alarms:[],trend:[],scLog:[],flags:{},hz:0,ovT:0,err:[],pt:[0,0,0,0,0,0],t0:0,exam:null}}
 const LEV=['Guest','Operator','Technician','Manager'];
-const now=()=>{const d=new Date();return d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
-function alarm(txt,sev='info'){S.alarms.unshift({t:now(),txt,sev,ack:sev==='info'});S.alarms=S.alarms.slice(0,60)}
-function scl(txt,cls=''){S.scLog.unshift({t:now(),txt,cls});S.scLog=S.scLog.slice(0,8)}
+const now=()=>new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function alarm(txt,sev='info'){S.alarms.unshift({t:now(),txt,sev,ack:sev==='info'});S.alarms=S.alarms.slice(0,80)}
+function scl(txt,cls=''){S.scLog.unshift({t:now(),txt,cls});S.scLog=S.scLog.slice(0,10)}
+function pen(txt,pts){S.err.push({t:now(),txt,pts});alarm('Error de maniobra: '+txt,'alarm')}
+function code(i,c,sev){const x=S.g[i];if(x.said[c])return;x.said[c]=1;x.code=c;S.flags['c'+c]=1;alarm(`GE${i+1}: código ${c} ${CODE[c]}`,sev||(SHUT.has(c)?'alarm':'warn'))}
 
 /* energización por búsqueda en grafo */
-function energy(){
+function energy(gensOnly){
  const b=S.br,E=[],src=new Set();
  const ed=(a,c,k)=>{if(b[k])E.push([a,c])};
  [['r1','A','J10'],['r1','A','J11'],['r2','B','J19'],['r2','B','J20'],['r3','C','J30'],['r3','C','J31'],['A','B','J12'],['B','C','J28'],['A','t1','J08'],['B','t2','J24'],['C','t3','J40'],['t1','gb1','SG1'],['t2','gb2','SG2'],['t3','gb3','SG3']].forEach(x=>ed(...x));
  for(let i=0;i<6;i++){if(b['G'+(i+1)])E.push(['g'+(i+1),'gb'+(Math.floor(i/2)+1)]);if(S.g[i].st==='rated')src.add('g'+(i+1))}
- if(S.grid){src.add('r1');src.add('r2');src.add('r3')}
+ if(S.grid&&!gensOnly){src.add('r1');src.add('r2');src.add('r3')}
  LOADS.forEach(([k])=>{const bus=k==='J21'?'B':k==='J39'?'C':'A';ed(bus,'l'+k,k)});
  const L=new Set(src),q=[...src];while(q.length){const n=q.shift();E.forEach(([a,c])=>{const o=a===n?c:c===n?a:null;if(o&&!L.has(o)){L.add(o);q.push(o)}})}
  return L;
@@ -177,84 +276,199 @@ function energy(){
 let LIVE=new Set();
 const live=n=>LIVE.has(n);
 const incOpen=()=>INC.every(k=>!S.br[k]);
-const online=()=>S.g.filter((g,i)=>g.st==='rated'&&S.br['G'+(i+1)]).length;
-const loadKW=()=>LOADS.reduce((s,[k,,kw])=>s+(S.br[k]&&live('l'+k)&&online()?kw:0),0);
-const capKW=()=>Math.round(online()*5000/6);
+const onl=i=>S.g[i].st==='rated'&&S.br['G'+(i+1)];
+const online=()=>[0,1,2,3,4,5].filter(onl).length;
+const loadKW=()=>{const L=energy(true);return LOADS.reduce((s,[k,,kw])=>s+(S.br[k]&&L.has('l'+k)?kw:0),0)};
+const capKW=()=>Math.round(online()*KWG);
+const busOf=i=>'gb'+(Math.floor(i/2)+1);
+const mateOf=i=>i%2?i-1:i+1;
+
+/* ---------- interruptor de grupo: cerrar / abrir respetando fallas ---------- */
+function tryClose(i,why){const x=S.g[i],k='G'+(i+1);
+ if(S.fx.f1452===i){code(i,1452);return false}
+ const deadBus=!live(busOf(i));
+ S.br[k]=true;x.closedT=0;if(deadBus)x.deadAt=sim;x.sync=0;x.syncT=0;return true}
+function tryOpen(i,why){const k='G'+(i+1);if(!S.br[k])return true;
+ if(S.fx.f1453===i&&why!=='trip'){code(i,1453);return false}
+ S.br[k]=false;return true}
+function shutdown(i,c,cool){const x=S.g[i];
+ if(S.br['G'+(i+1)])S.br['G'+(i+1)]=false;
+ if(cool){x.st='cool';x.t=4}else{x.st='off';x.t=0}
+ if(c){x.lock=SHUT.has(c);code(i,c)}}
 
 /* ================= lógica del DMC y de los PCC ================= */
 function tick(dt){
- sim+=dt;const d=S.dmc,g=S.g;
+ sim+=dt;const d=S.dmc,g=S.g,fx=S.fx;
  LIVE=energy();
+ if(batOut()){if(!S.flags.batAl){S.flags.batAl=1;S.dmc.phase='standby'}}else if(S.flags.batAl){S.flags.batAl=0;standby('El tablero del DMC vuelve a tener 24 VDC: el PLC reinicia en espera')}
+ const down=dmcDown();
+ if(!down){
  // DMC: fases
  if(d.phase==='standby'&&d.lous){d.phase='delay';d.timer=5;alarm('Pérdida de red confirmada: corre el retardo de falla de red','warn')}
  if(d.phase==='delay'){d.timer-=dt;if(d.timer<=0){d.phase='run';d.start=true;S.inh=[true,true,true];alarm('Inhibición de cierre a todos los grupos y señal de arranque a los 6','warn')}}
  if(d.phase==='run'){
-  // par 1 por prioridad
-  if(S.inh[0]&&(g[0].st==='rated'||g[1].st==='rated')){S.inh[0]=false;alarm('Priority GenBus 1: se retira la inhibición de GE1 y GE2')}
-  sg(0,live('gb1')&&!S.br.SG1,()=>{S.sig.r1=true;alarm('Gen Bus 1 Ready → SCADA','warn')});
-  sg(1,d.t2&&live('t2')&&!S.br.SG2&&S.br.SG1,()=>{S.inh[1]=false;alarm('Transformer Nº 2 energizado: cierra 52-03-SG012 y libera GE3, GE4')});
-  sg(2,d.t3&&live('t3')&&!S.br.SG3&&S.br.SG2,()=>{S.inh[2]=false;alarm('Transformer Nº 3 energizado: cierra 52-03-SG013 y libera GE5, GE6')});
+  if(S.inh[0]&&!d.fail[0]&&(g[0].st==='rated'||g[1].st==='rated')){S.inh[0]=false;alarm('Priority GenBus 1: se retira la inhibición de GE1 y GE2')}
+  [0,1,2].forEach(b=>pairWatch(b,!d.fail[b]&&(b===0||(!S.inh[b]&&(S.br['SG'+(b+1)]||[0,1,2].slice(0,b).every(j=>d.fail[j])))),dt));
+  sg(0,live('gb1')&&!live('t1')&&!S.br.SG1,()=>{});
+  if(!S.sig.r1&&S.br.SG1&&(S.br.G1||S.br.G2)){S.sig.r1=true;alarm('Gen Bus 1 Ready → SCADA','warn')}
+  [1,2].forEach(b=>{const k='SG'+(b+1),t='t'+(b+1),gb='gb'+(b+1),lead=[0,1,2].slice(0,b).every(j=>d.fail[j]);
+   if(d[t]&&live(t)&&live(gb)&&!S.br[k]&&!S.flags['two'+b]){S.flags['two'+b]=1;alarm(`52-03-SG01${b+1} con tensión a ambos lados y sin sincronizador: el DMC no lo cierra`,'alarm')}
+   sg(b,!S.br[k]&&!d.fail[b]&&((d[t]&&live(t)&&!live(gb))||(lead&&live(gb)&&!live(t))),()=>{})});
+  if(d.fail[0]&&S.br.SG1&&S.inh[0]){S.inh[0]=false;alarm('Enlace 52-03-SG011 cerrado en local: se libera GE1 y GE2')}
+  // con el enlace cerrado (por el DMC o en local) se libera el par
+  if(d.t2&&S.br.SG2&&S.inh[1]){S.inh[1]=false;alarm('Enlace 52-03-SG012 cerrado: se libera GE3 y GE4')}
+  if(d.t3&&S.br.SG3&&S.inh[2]){S.inh[2]=false;alarm('Enlace 52-03-SG013 cerrado: se libera GE5 y GE6')}
   if(!S.sig.r2&&S.br.SG2&&(S.br.G3||S.br.G4)){S.sig.r2=true;alarm('Gen Bus 2 Ready → SCADA','warn')}
   if(!S.sig.r3&&S.br.SG3&&(S.br.G5||S.br.G6)){S.sig.r3=true;alarm('Gen Bus 3 Ready → SCADA','warn')}
+  [0,1,2].forEach(b=>{const r='r'+(b+1);if(S.sig[r]&&!(S.br['SG'+(b+1)]&&(S.br['G'+(b*2+1)]||S.br['G'+(b*2+2)]))){S.sig[r]=false;alarm(`Gen Bus ${b+1} Ready se apaga: la barra se quedó sin grupos`,'alarm')}});
   if(d.rlu){d.phase='ret';['SG1','SG2','SG3'].forEach(k=>S.br[k]=false);S.inh=[true,true,true];alarm('Return of the utility sources: abre 52-03-SG011/012/013 e inhibe cierres','warn')}
  }
  if(d.phase==='ret'){
   if(!S.sig.off&&[1,2,3,4,5,6].every(i=>!S.br['G'+i])){S.sig.off=true;alarm('Gensets Off line after Open Transition → SCADA','warn')}
   if(S.sig.off&&d.start&&['J10','J19','J30'].some(k=>S.br[k])&&S.grid){d.start=false;alarm('Incoming de red cerrado: se retira la señal de arranque; enfriamiento')}
-  if(!d.start&&g.every(x=>x.st==='off'))standby('Grupos detenidos. Sistema en espera.')}
- if(d.phase==='nlt'){if(d.start)S.inh=[false,false,false];else if(g.every(x=>x.st==='off'))standby('Prueba sin carga terminada. Sistema en espera.')}
+  if(!d.start&&g.every(x=>x.st==='off'||x.mode!=='auto'))standby('Grupos en Auto detenidos. Sistema en espera.')}
+ if(d.phase==='nlt'){if(d.start)S.inh=[false,false,false];else if(g.every(x=>x.st==='off'||x.mode!=='auto'))standby('Prueba sin carga terminada. Sistema en espera.')}
  if(d.phase==='standby'&&d.nltReq&&d.nltGrant){d.phase='nlt';d.start=true;alarm('Permiso de prueba otorgado: arranque de los 6 grupos; enlaces abiertos','warn')}
+ }else{if(!S.flags.dmcAl){S.flags.dmcAl=1;alarm('DMC 8000: falla del PLC, sin control automático. Señal de arranque e inhibición caídas (S)','alarm')}d.start=false;S.inh=[false,false,false]}
  // PCC3300 de cada grupo
  g.forEach((x,i)=>{
-  const k='G'+(i+1),b=Math.floor(i/2),bus='gb'+(b+1),inh=S.inh[b];
-  if(d.start&&x.st==='off'){x.st='crank';x.t=3;alarm(`GE${i+1}: arranque (Auto, señal del DMC)`)}
-  if(x.st==='crank'){x.t-=dt;if(x.t<=0){x.st='rated';alarm(`GE${i+1}: tensión y frecuencia nominales`)}}
-  if(!d.start&&(x.st==='rated'||x.st==='crank')){if(S.br[k]){S.br[k]=false}x.st='cool';x.t=4;alarm(`GE${i+1}: sin señal de arranque, enfriamiento`)}
-  if(x.st==='cool'){x.t-=dt;if(x.t<=0){x.st='off';alarm(`GE${i+1}: detenido`)}}
-  if(inh&&S.br[k]){S.br[k]=false;alarm(`GE${i+1}: abre su interruptor (inhibición del DMC)`)}
-  if(x.st==='rated'&&!S.br[k]&&!inh){
-   const L=energy();
-   if(!L.has(bus)){const mate=g[b*2+(i%2?0:1)];if(!(mate.fs>0)){x.fs=(x.fs||0)+dt;if(x.fs>=0.8){S.br[k]=true;x.fs=0;alarm(`GE${i+1}: gana el primer arranque y cierra a la barra muerta (§7.2.1)`)}}}
-   else{x.fs=0;x.sync+=dt;if(x.sync>=2){S.br[k]=true;x.sync=0;alarm(`GE${i+1}: Sync Check OK, cierra a la barra viva (§7.2.2)`)}}
-  }else{x.sync=0;if(!(x.st==='rated'&&!S.br[k]))x.fs=0}
+  const k='G'+(i+1),b=Math.floor(i/2),bus=busOf(i),auto=x.mode==='auto',man=x.mode==='manual';
+  const startSig=d.start&&!(fx.sig3&&b===2);
+  // temporizadores de modo Manual (§6.1)
+  if(man&&x.man>0){x.man-=dt;if(x.man<=0){x.mode=x.prev;alarm(`GE${i+1}: no se pulsó Start en 10 s, vuelve a ${x.prev==='auto'?'Auto':'Off'} (§6.1)`,'warn')}}
+  if(man&&x.manRun>0){x.manRun-=dt;if(x.manRun<=0){const kw=x.kw;shutdown(i,null,false);alarm(`GE${i+1}: Manual sin Start en 250 ms con el grupo en marcha → parada sin enfriamiento (§6.1)`,'alarm');if(kw>=0.1*KWG){code(i,611,'alarm');pen(`Pasar GE${i+1} a Manual con carga sin pulsar Start lo apagó de golpe`,10)}}}
+  // arranque
+  const want=(auto&&startSig)||(man&&x.mstart);
+  if(want&&x.st==='off'&&!x.lock){if(fx.fts===i){if(!x.said.fts){x.said.fts=1;x.st='crank';x.t=3;x.failing=1;alarm(`GE${i+1}: arranque…`)}}else{x.st='crank';x.t=3;alarm(`GE${i+1}: arranque (${auto?'Auto, señal del DMC':'Manual'})`)}}
+  if(x.st==='crank'){x.t-=dt;if(x.t<=0){if(x.failing){x.st='off';x.lock=true;x.failing=0;alarm(`GE${i+1}: no arrancó (falla de arranque, S): queda bloqueado hasta Reset`,'alarm')}else{x.st='rated';alarm(`GE${i+1}: tensión y frecuencia nominales`)}}}
+  if(x.mode==='off'&&(x.st==='rated'||x.st==='crank'||x.st==='cool')){const kw=x.kw;S.br[k]=false;x.st='off';alarm(`GE${i+1}: Off con el grupo en marcha → parada sin enfriamiento (§6.1)`,'warn');if(kw>=0.1*KWG){code(i,611,'alarm');pen(`Poner GE${i+1} en Off con carga (código 611)`,10)}}
+  if(auto&&!startSig&&(x.st==='rated'||x.st==='crank')){if(tryOpen(i,'cool')){x.st='cool';x.t=4;alarm(`GE${i+1}: sin señal de arranque, enfriamiento`)}}
+  if(x.st==='cool'){x.t-=dt;if(x.t<=0){x.st='off';if(x.mstop){x.mode='off';x.mstop=0;x.mstart=false}alarm(`GE${i+1}: detenido`)}}
+  if(auto&&S.inh[b]&&S.br[k]&&!down){if(tryOpen(i,'inh'))alarm(`GE${i+1}: abre su interruptor (inhibición del DMC)`)}
+  // sincronismo / primer arranque
+  const busLive=live(bus);
+  x.syncOK=false;x.sensing='';
+  if(x.st==='rated'&&!S.br[k]){
+   if(busLive){
+    x.fs=0;
+    if(sensLost(i)){x.sensing='ve la barra muerta';code(i,3457)}
+    else if(fx.f1456===i){x.sensing='barra fuera de rango';code(i,1456)}
+    else if(fx.f1458===i){x.sensing='secuencia de fases distinta';code(i,1458)}
+    else if(fx.f1457===i){x.syncT+=dt;x.sensing='Δf 0,6 Hz · ΔV 7 %';if(x.syncT>=FAIL_SYNC)code(i,1457)}
+    else{x.sync+=dt;x.syncT+=dt;x.sensing=x.sync>=2?'en ventana':'ajustando';if(x.sync>=2){x.syncOK=true;S.flags.e1916=1}}
+    if(auto&&x.syncOK&&!(S.inh[b]&&!down)){if(tryClose(i,'auto-sync'))alarm(`GE${i+1}: Sync Check OK (evento 1916), cierra a la barra viva (§7.2.2)`)}
+   }else{
+    x.sync=0;x.syncT=0;x.sensing='barra muerta';
+    if(auto&&!(S.inh[b]&&!down)){
+     if(fx.tb3===b){x.fs+=dt;if(x.fs>=FS_BACKUP[i%2]){code(i,1475);if(tryClose(i,'backup'))alarm(`GE${i+1}: sin permiso de primer arranque por TB3-11/12; vence su First Start Backup Time y cierra a la barra muerta`,'warn');x.fs=0}}
+     else{const mi=mateOf(i),m=S.g[mi];const mWait=m.mode==='auto'&&m.st==='rated'&&!S.br['G'+(mi+1)]&&!m.said[1452];
+      if(!(mWait&&(m.fs>x.fs||(m.fs===x.fs&&mi<i)))){x.fs+=dt;if(x.fs>=0.8){if(tryClose(i,'first'))alarm(`GE${i+1}: gana el primer arranque y cierra a la barra muerta (§7.2.1)`);x.fs=0.01}}}
+    }
+   }
+  }else{x.sync=0;x.syncT=0;if(!(x.st==='rated'&&!S.br[k]))x.fs=0}
+  // ya en línea: fallas que aparecen con carga
+  if(onl(i)){x.closedT+=dt;
+   if(fx.f1459===i&&x.closedT>2){shutdown(i,1459,false);alarm(`GE${i+1}: absorbe potencia de la barra (motoriza) → disparo por potencia inversa`,'alarm')}
+   if(fx.f1461===i&&x.closedT>3){shutdown(i,1461,false);alarm(`GE${i+1}: excitación baja, absorbe kVAR → disparo por pérdida de campo`,'alarm')}
+  }
  });
  LIVE=energy();
- // carga
+ // reparto de carga y sobrecarga
  const on=online(),lk=loadKW(),cap=capKW();
- S.hz=on?(lk>cap?57.8:60.0-0.002*lk/Math.max(on,1)):0;
- if(on&&lk>cap&&!S.flags.ov){S.flags.ov=1;alarm('Sobrecarga: la carga supera la capacidad en línea; cae la frecuencia','alarm')}
- if(lk<=cap)S.flags.ov=0;
- S.g.forEach((x,i)=>{x.kw=(x.st==='rated'&&S.br['G'+(i+1)])?Math.round(lk/Math.max(on,1)):0});
+ const w=[0,1,2,3,4,5].map(i=>onl(i)?(S.fx.share===i?1.8:1):0),ws=w.reduce((a,c)=>a+c,0)||1;
+ S.g.forEach((x,i)=>{x.kw=Math.round(lk*w[i]/ws);
+  if(x.kw>KWG*1.05){x.ovT+=dt;if(x.ovT>3)code(i,1444)}else{x.ovT=0;x.said[1444]=0}});
+ S.hz=on?(lk>cap?57.6:60.0-0.0001*lk):0;
+ if(on&&lk>cap){S.ovT+=dt;if(!S.flags.ov){S.flags.ov=1;alarm('Sobrecarga: la carga supera la capacidad en línea; cae la frecuencia','alarm');pen(`Carga ${lk} kW por encima de la capacidad ${cap} kW`,15)}
+  if(S.ovT>8){const v=[5,4,3,2,1,0].find(onl);S.ovT=0;S.g[v].said[1448]=0;shutdown(v,1448,false);alarm(`GE${v+1}: disparo por baja frecuencia: la sobrecarga empeora`,'alarm')}}
+ else{S.ovT=0;S.flags.ov=0}
  if(Math.floor(sim)!==Math.floor(sim-dt))S.trend.push({kw:lk,hz:S.hz,on}),S.trend=S.trend.slice(-120);
 }
 function sg(i,cond,after){const d=S.dmc,k='SG'+(i+1);
  if(!cond){d.sgT[i]=0;return}
  if(!incOpen()){if(!d.blockLog[i]){d.blockLog[i]=true;alarm(`Incoming de red cerrado: el DMC no cierra 52-03-SG01${i+1}`,'alarm')}return}
- d.blockLog[i]=false;d.sgT[i]+=0.25;if(d.sgT[i]>=1.5){S.br[k]=true;d.sgT[i]=0;alarm(`DMC cierra 52-03-SG01${i+1}`);after()}}
-function standby(m){const d=S.dmc;Object.assign(d,{phase:'standby',start:false,lous:false,t2:false,t3:false,rlu:false,nltReq:false,nltGrant:false});S.inh=[true,true,true];S.sig={r1:false,r2:false,r3:false,off:false};alarm(m)}
+ d.blockLog[i]=false;d.sgT[i]+=0.25;
+ if(d.sgT[i]>=1.5){d.sgT[i]=0;
+  if(i===1&&S.fx.sg2){if(!S.flags.sg2Al){S.flags.sg2Al=1;alarm('DMC: orden de cierre a 52-03-SG012 sin confirmación de posición: falla de cierre del enlace (S)','alarm')}return}
+  S.br[k]=true;alarm(`DMC cierra 52-03-SG01${i+1}`);after()}}
+// paso 10 y paso 17: si fallan los dos interruptores del par, el DMC vuelve a inhibirlo
+function pairWatch(b,watch,dt){const d=S.dmc,a=b*2;
+ if(!watch||S.br['G'+(a+1)]||S.br['G'+(a+2)]){d.pT[b]=0;return}
+ d.pT[b]+=dt;if(d.pT[b]<PAIR_FAIL)return;
+ d.pT[b]=0;d.fail[b]=true;S.inh[b]=true;S.flags['pf'+b]=1;
+ const lead=[0,1,2].slice(0,b).every(j=>d.fail[j]);
+ if(lead){const n=b+1;S.br['SG'+(b+1)]=false;alarm(`GE${a+1} y GE${a+2} no cerraron: el DMC los inhibe de nuevo${n<3?` y libera GE${n*2+1} y GE${n*2+2} (paso 10)`:'. No queda otro par'}`,'alarm');if(n<3&&!d.fail[n])S.inh[n]=false}
+ else{S.br['SG'+(b+1)]=false;alarm(`GE${a+1} y GE${a+2} no cerraron: el DMC los inhibe de nuevo y abre 52-03-SG01${b+1} (paso ${b===1?17:21})`,'alarm')}}
+// ¿cerrar k uniría dos islas vivas sin sincronizar?
+const ENDS={J08:['A','t1'],J12:['A','B'],J28:['B','C'],J24:['B','t2'],J40:['C','t3']};
+function twoIslands(k){const [a,c]=ENDS[k],L=energy();if(S.br[k]||!L.has(a)||!L.has(c))return false;
+ const keep=S.g.map(x=>x.st),gr=S.grid;S.grid=false;let r=false;
+ // unidos si todos los grupos que alimentan un lado alimentan también el otro
+ const feeds=n=>GI.filter(i=>{S.g.forEach((x,j)=>x.st=j===i?keep[i]:'off');return energy(true).has(n)}).join();
+ r=feeds(a)!==feeds(c);S.g.forEach((x,j)=>x.st=keep[j]);S.grid=gr;return r}
+function closeMV(txt){for(const k of MV){if(twoIslands(k)){pen(`Cerrar ${k} con tensión de dos islas distintas a cada lado`,20);scl(`Rechazado: ${k} uniría dos islas sin sincronizar`,'bad');return}S.br[k]=true}scl(txt)}
+function standby(m){const d=S.dmc;Object.assign(d,{phase:'standby',start:false,lous:false,t2:false,t3:false,rlu:false,nltReq:false,nltGrant:false,fail:[false,false,false],pT:[0,0,0]});S.inh=[true,true,true];S.sig={r1:false,r2:false,r3:false,off:false};alarm(m)}
 
 /* ================= consola SCADA y campo ================= */
+const noDC=()=>{if(S.fx.dc){scl('La celda no opera: sin DC de mando. Maniobra en local (mecánica).','bad');return true}return false};
 const SC=[
-['sc-feed','Abrir alimentadores',()=>{FEED.forEach(k=>S.br[k]=false);scl('Alimentadores J05, J06, J07, J21, J39 abiertos (paso 1)')}],
-['sc-inc','Abrir incomings',()=>{S.flags.triedInc=1;INC.forEach(k=>{if(k==='J19'&&S.f.j19){scl('J19 no responde: selector en LOCAL','bad');return}S.br[k]=false});scl('Orden de abrir J10, J11, J19, J20, J30, J31 (paso 2)')}],
-['sc-lous','Enviar «Loss of utility sources confirmed»',()=>sig('lous','Loss of utility sources confirmed')],
-['sc-mv','Cerrar J08, J12, J28, J24, J40',()=>{MV.forEach(k=>S.br[k]=true);scl('J08, J12, J28, J24 y J40 cerrados (paso 14)')}],
-['sc-t2','Enviar «Transformer Nº 2 is Energized»',()=>sig('t2','Transformer Nº 2 is Energized')],
-['sc-t3','Enviar «Transformer Nº 3 is Energized»',()=>sig('t3','Transformer Nº 3 is Energized')],
-['sc-load','Cerrar la siguiente carga crítica',()=>{const n=LOADS.find(([k])=>!S.br[k]);if(!n){scl('Todas las cargas críticas ya están cerradas');return}
- if(!online()||!live('A')){scl(`No hay tensión en la barra: ${n[0]} no se cierra todavía`,'bad');return}S.br[n[0]]=true;scl(`${n[0]} ${n[1]} cerrada (${n[2]} kW, supuesto)`)}],
-['sc-loadoff','Abrir cargas (gradual)',()=>{FEED.forEach(k=>S.br[k]=false);scl('Cargas abiertas (4.2 paso 2)')}],
-['sc-mvoff','Abrir J08, J24, J40',()=>{['J08','J24','J40'].forEach(k=>S.br[k]=false);scl('Mains de generación J08, J24, J40 abiertos (4.2 paso 3)')}],
-['sc-rlu','Enviar «Return of the utility sources Confirmed»',()=>sig('rlu','Return of the utility sources Confirmed')],
-['sc-incclose','Cerrar red y reponer cargas',()=>{if(online()){scl('Los grupos siguen en línea: cerrar la red ahora la pondría en paralelo con la isla. Espera «Gensets Off line».','bad');return}
+['sc-feed','Abrir alimentadores',()=>{if(noDC())return;FEED.forEach(k=>S.br[k]=false);scl('Alimentadores J05, J06, J07, J21, J39 abiertos (paso 1)')}],
+['sc-inc','Abrir incomings',()=>{S.flags.triedInc=1;if(noDC())return;INC.forEach(k=>{if(k==='J19'&&S.fx.j19){scl('J19 no responde: selector en LOCAL','bad');return}S.br[k]=false});scl('Orden de abrir J10, J11, J19, J20, J30, J31 (paso 2)')}],
+['sc-lous','Enviar «Loss of utility sources confirmed»',()=>{if(!incOpen()&&!commDown()){scl('Primero abre todos los incomings: el DMC rechazaría arrancar con la red conectada','bad');pen('Enviar «Loss of utility» con incomings cerrados',5);return}sig('lous','Loss of utility sources confirmed')}],
+['sc-mv','Cerrar J08, J12, J28, J24, J40',()=>{if(noDC())return;if(!incOpen()&&online()){pen('Cerrar la media tensión de la isla con incomings de red cerrados',20);scl('Rechazado: un incoming sigue cerrado','bad');return}closeMV('J08, J12, J28, J24 y J40 cerrados (paso 14)')}],
+['sc-t2','Enviar «Transformer Nº 2 is Energized»',()=>{if(!live('t2')&&!commDown()){pen('Confirmar Transformer Nº 2 energizado sin tensión en TF-012',5)}sig('t2','Transformer Nº 2 is Energized')}],
+['sc-t3','Enviar «Transformer Nº 3 is Energized»',()=>{if(!live('t3')&&!commDown()){pen('Confirmar Transformer Nº 3 energizado sin tensión en TF-013',5)}sig('t3','Transformer Nº 3 is Energized')}],
+['sc-load','Cerrar la siguiente carga crítica',()=>{if(noDC())return;closeLoad('SCADA')}],
+['sc-shed','Abrir la última carga cerrada',()=>{if(noDC())return;const n=[...LOADS].reverse().find(([k])=>S.br[k]);if(!n){scl('No hay cargas cerradas');return}S.br[n[0]]=false;scl(`${n[0]} ${n[1]} abierta (deslastre manual)`)}],
+['sc-loadoff','Abrir cargas (gradual)',()=>{if(noDC())return;FEED.forEach(k=>S.br[k]=false);scl('Cargas abiertas (4.2 paso 2)')}],
+['sc-mvoff','Abrir J08, J24, J40',()=>{if(noDC())return;['J08','J24','J40'].forEach(k=>S.br[k]=false);scl('Mains de generación J08, J24, J40 abiertos (4.2 paso 3)')}],
+['sc-rlu','Enviar «Return of the utility sources Confirmed»',()=>{if(!S.grid){scl('La red externa no ha vuelto','bad');return}sig('rlu','Return of the utility sources Confirmed')}],
+['sc-incclose','Cerrar red y reponer cargas',()=>{if(noDC())return;if(online()){scl('Los grupos siguen en línea: cerrar la red ahora la pondría en paralelo con la isla. Espera «Gensets Off line».','bad');pen('Intentar cerrar la red con grupos en línea',20);return}
  if(!S.grid){scl('La red externa no está disponible','bad');return}['J10','J11','J19','J20','J30','J31'].forEach(k=>S.br[k]=true);['J12','J28'].forEach(k=>S.br[k]=false);FEED.forEach(k=>S.br[k]=true);scl('J10, J19, J30 cerrados; J12 y J28 abiertos; cargas repuestas desde la red (4.2 paso 10)')}],
 ['sc-nltgrant','Otorgar «No Load Test Permission Granted»',()=>{if(!S.dmc.nltReq){scl('El DMC no ha solicitado la prueba («Request No Load Test Mode» apagado)','bad');return}sig('nltGrant','No Load Test Mode Permission Granted')}]];
+function closeLoad(who){const n=LOADS.find(([k])=>!S.br[k]);if(!n){scl('Todas las cargas críticas ya están cerradas');return}
+ if(!online()||!live(n[0]==='J21'?'B':n[0]==='J39'?'C':'A')){scl(`No hay tensión de los grupos en la barra: ${n[0]} no se cierra todavía`,'bad');return}
+ if(online()<2){scl(`Solo hay ${online()} grupo en línea: el paso 24 pide al menos 2 antes de tomar carga`,'bad');pen('Tomar carga con menos de 2 grupos en línea (paso 24)',5);return}
+ S.br[n[0]]=true;scl(`${who==='campo'?'Campo: ':''}${n[0]} ${n[1]} cerrada (${n[2]} kW, supuesto)`)}
 const FC=[
-['fc-j19','Abrir J19 en local',()=>{S.br.J19=false;S.f.j19=false;scl('Campo: J19 abierta en local por orden del CCE (sección 5)')}],
-['fc-mv','Cerrar J08, J12, J28, J24, J40 en local',()=>{MV.forEach(k=>S.br[k]=true);scl('Campo: celdas de 22,9 kV cerradas en local')}]];
-function sig(k,name){if(S.f.comm){scl(`Enviado «${name}»: el DMC no responde`,'bad');if(!S.flags.commAl){S.flags.commAl=1;alarm('Comunicación con el SCADA perdida (Modbus TCP)','alarm')}S.flags['try_'+k]=1;return}
- S.dmc[k]=true;scl(`Señal «${name}» enviada al DMC`)}
+['fc-j19','Abrir J19 en local',()=>{S.br.J19=false;S.fx.j19=false;scl('Campo: J19 abierta en local por orden del CCE (sección 5)')}],
+['fc-inc','Abrir alimentadores e incomings en local',()=>{[...FEED,...INC].forEach(k=>S.br[k]=false);S.fx.j19=false;S.flags.triedInc=1;scl('Campo: alimentadores e incomings abiertos en local (mecánico)')}],
+['fc-mv','Cerrar J08, J12, J28, J24, J40 en local',()=>{if(!incOpen()&&online()){pen('Cerrar la media tensión de la isla con incomings de red cerrados',20);scl('Rechazado: un incoming sigue cerrado','bad');return}closeMV('Campo: celdas de 22,9 kV cerradas en local')}],
+['fc-sg','Cerrar el siguiente enlace 52-03-SG01x en local',()=>{const i=[0,1,2].find(j=>!S.br['SG'+(j+1)]);if(i==null){scl('Los tres enlaces ya están cerrados');return}
+ const a=live('gb'+(i+1)),b=live('t'+(i+1));
+ if(a&&b){pen(`Cerrar 52-03-SG01${i+1} en local con tensión a ambos lados: no hay sincronizador en el enlace`,15);scl(`Rechazado: 52-03-SG01${i+1} tiene tensión del Gen Bus y del transformador. Cierra con el Gen Bus ${i+1} sin tensión.`,'bad');return}
+ if(!incOpen()){pen('Cerrar un enlace con incomings de red cerrados',20);scl('Rechazado: un incoming sigue cerrado','bad');return}
+ S.br['SG'+(i+1)]=true;scl(`Campo: 52-03-SG01${i+1} cerrado en local (${a?'Gen Bus con tensión, transformador sin tensión':b?'transformador con tensión, Gen Bus sin tensión':'ambos lados sin tensión'})`)}],
+['fc-load','Cerrar la siguiente carga en local',()=>closeLoad('campo')]];
+function sig(k,name){if(commDown()){scl(`Enviado «${name}»: el DMC no responde`,'bad');if(!S.flags.commAl){S.flags.commAl=1;alarm('Comunicación con el SCADA perdida (Modbus TCP)','alarm')}S.flags['try_'+k]=1;return}
+ if(dmcDown()){scl(`Enviado «${name}»: el DMC no responde (PLC en falla)`,'bad');S.flags['try_'+k]=1;return}
+ S.dmc[k]=true;if(k==='t2')S.dmc.fail[1]=false;if(k==='t3')S.dmc.fail[2]=false;scl(`Señal «${name}» enviada al DMC`)}
 
+/* ================= panel local PCC3300 ================= */
+function pcc(key){const i=S.sel,x=S.g[i],k='G'+(i+1),msg=t=>{S.pmsg=t};S.pmsg='';
+ if(key==='off'){x.mode='off';x.man=0;x.manRun=0;x.mstart=false;if(x.st==='off')alarm(`GE${i+1}: modo Off`)}
+ if(key==='auto'){x.mode='auto';x.man=0;x.manRun=0;x.mstart=false;alarm(`GE${i+1}: modo Auto`)}
+ if(key==='man'){if(x.mode==='manual')return;x.prev=x.mode;x.mode='manual';x.mstart=false;
+  if(x.st==='rated'||x.st==='crank'){x.manRun=0.25;msg('Manual con el grupo en marcha: hay que pulsar Start en 250 ms o se apaga sin enfriamiento (§6.1).')}
+  else{x.man=10;msg('Manual: tienes 10 s para pulsar Start.')}alarm(`GE${i+1}: modo Manual`)}
+ if(key==='start'){if(x.mode!=='manual'){msg('Start solo funciona en Manual (en Auto arranca con la señal del DMC).');return}
+  x.mstart=true;x.man=0;x.manRun=0;if(x.lock)msg('Bloqueado por una falla: pulsa Reset.');}
+ if(key==='stop'){if(x.mode!=='manual'){msg('Stop es la parada en Manual. En Auto el grupo para cuando el DMC retira la señal; para sacarlo, Off.');return}
+  if(!tryOpen(i,'stop')){msg('El interruptor no abre (1453): el grupo sigue en marcha. Usa el disparo mecánico.');return}
+  x.mstart=false;if(x.st==='rated'||x.st==='crank'){x.st='cool';x.t=4;x.mstop=1}}
+ if(key==='cbc'){if(x.mode!=='manual'){msg('CB Close solo en Manual: en Auto el PCC cierra solo.');return}
+  if(S.br[k])return;if(x.st!=='rated'){msg('El grupo no está en tensión y frecuencia nominales.');return}
+  {const mi=mateOf(i),m=S.g[mi];if(S.br['G'+(mi+1)]&&sim-m.deadAt<1){if(S.fx.f1452===i){code(i,1452);return}S.br['G'+(mi+1)]=false;m.said[1328]=0;x.said[1328]=0;code(i,1328,'alarm');code(mi,1328,'alarm');
+   pen(`GE${i+1} y GE${mi+1} cerraron casi a la vez a la barra muerta en Manual: cierre fuera de fase, disparan ambos (1328)`,25);msg('Cierre fuera de fase: el otro grupo acababa de cerrar y la barra todavía se medía muerta. Disparan ambos interruptores.');return}}
+  LIVE=energy();
+  if(!live(busOf(i))){if(sensLost(i)){code(i,3457);msg('3457: el PCC no confía en su medición de barra y no cierra.');return}
+   if(tryClose(i,'manual-dead'))alarm(`GE${i+1}: CB Close en Manual a barra muerta (sin arbitraje, §7.2.1)`);return}
+  if(!x.syncOK){msg('El PCC no cierra: falta «Sync Check OK» (Permissive Close Allowed, §7.2.2).');pen(`CB Close en GE${i+1} sin Sync Check OK`,3);return}
+  if(tryClose(i,'manual-sync'))alarm(`GE${i+1}: CB Close en Manual con Sync Check OK`)}
+ if(key==='cbo'){if(x.mode!=='manual'){msg('CB Open solo en Manual.');return}if(!tryOpen(i,'man'))msg('1453: el interruptor no abre.')}
+ if(key==='trip'){if(S.br[k]){S.br[k]=false;alarm(`GE${i+1}: disparo mecánico del interruptor en local`,'warn');x.said[1453]=0;if(x.code===1453)x.code=null}else msg('El interruptor ya está abierto.')}
+ if(key==='reset'){if(x.st!=='off'&&x.lock){msg('Reset con el grupo parado.');return}x.lock=false;x.code=null;x.said={};x.failing=0;alarm(`GE${i+1}: Reset de fallas (§10.3)`)}
+}
 /* ================= pantallas del HMI ================= */
 let screen='oneline',modal=null;
 const NAV=[['oneline','Oneline','<path d="M4 6h16M8 6v12M16 6v12M4 18h16" stroke="currentColor" stroke-width="2" fill="none"/>'],
@@ -287,8 +501,10 @@ function oneline(){
   <g transform="translate(${x-26},24)"><rect x="0" y="6" width="46" height="22" rx="3" fill="${body}" opacity=".9"/><rect x="46" y="10" width="7" height="14" fill="${body}"/><rect x="8" y="0" width="16" height="7" fill="${body}"/><rect x="4" y="10" width="20" height="3" fill="#0006"/><rect x="4" y="16" width="20" height="3" fill="#0006"/></g>`+
   ln(x,54,x,78,run?n:'x')+cb(x,94,k,`52-0${i%2?2:1}-G${i+1}`)+ln(x,110,x,132,S.br[k]?'gb'+(Math.floor(i/2)+1):(run?n:'x'))+
   `<text x="${x-6}" y="126" class="kv" text-anchor="end">${S.g[i].kw} kW</text>`;
-  if(!S.inh[Math.floor(i/2)]||st==='off');else s+=`<text x="${x}" y="70" class="inh" text-anchor="middle">INH</text>`});
- [[90,250,'gb1','Gen Bus 1'],[410,570,'gb2','Gen Bus 2'],[730,890,'gb3','Gen Bus 3']].forEach(([a,b,n,l])=>{s+=`<line x1="${a}" y1="132" x2="${b}" y2="132" stroke="${C(n)}" stroke-width="5"/><text x="${a}" y="148" class="lb">${l} · 480 V</text>`});
+  const tag=S.g[i].code?String(S.g[i].code):S.g[i].lock?'BLOQ':(S.inh[Math.floor(i/2)]&&st!=='off'&&S.g[i].mode==='auto'&&!dmcDown())?'INH':'';
+  if(tag)s+=`<rect x="${x-20}" y="60" width="40" height="14" rx="3" fill="${S.g[i].code&&SHUT.has(S.g[i].code)||S.g[i].lock?'#e8251a':'#f2b705'}"/><text x="${x}" y="71" class="tg" text-anchor="middle">${tag}</text>`;
+  if(S.g[i].mode!=='auto')s+=`<text x="${x+30}" y="34" class="md">${S.g[i].mode==='manual'?'MAN':'OFF'}</text>`});
+ [[90,250,'gb1','Gen Bus 1'],[410,570,'gb2','Gen Bus 2'],[730,890,'gb3','Gen Bus 3']].forEach(([a,b,n,l])=>{s+=`<line x1="${a}" y1="132" x2="${b}" y2="132" stroke="${C(n)}" stroke-width="5"/><text x="${a}" y="148" class="lb">${l}</text><text x="${b}" y="148" class="lb" text-anchor="end">480 V</text>`});
  SX.forEach((x,i)=>{const gb='gb'+(i+1),t='t'+(i+1);
   s+=ln(x,132,x,160,gb)+cb(x,176,'SG'+(i+1),`52-03-SG01${i+1}`)+ln(x,192,x,206,live(gb)&&S.br['SG'+(i+1)]?gb:t)+
   `<circle cx="${x}" cy="218" r="12" fill="none" stroke="${C(S.br['SG'+(i+1)]&&live(gb)?gb:t)}" stroke-width="2.5"/><circle cx="${x}" cy="236" r="12" fill="none" stroke="${C(t)}" stroke-width="2.5"/><text x="${x+18}" y="231" class="lb">TF-01${i+1}</text>`+
@@ -305,9 +521,9 @@ function oneline(){
  <text x="12" y="44" class="lb">Carga en isla</text><text x="288" y="44" class="kv2" text-anchor="end">${lk} kW</text><text x="12" y="66" class="lb">System Available kW Capacity</text><text x="288" y="66" class="kv2" text-anchor="end">${Math.max(0,cap-lk)} kW</text></g>`;
  return `<svg viewBox="0 0 1000 570" class="ol" role="img" aria-label="Unifilar Oneline del DMC 8000">${s}</svg>`;
 }
-function gruposS(){return `<div class="cards">${S.g.map((x,i)=>{const k='G'+(i+1),st={off:'Parado',crank:'Arrancando',rated:'En nominal',cool:'Enfriando'}[x.st];
- return `<div class="gc ${x.st==='rated'?'on':''}"><b>Genset ${i+1}</b><dl><dt>Modo PCC3300</dt><dd>Auto</dd><dt>Estado</dt><dd>${st}</dd><dt>Tensión</dt><dd>${x.st==='rated'?'480 V':'0 V'}</dd><dt>Frecuencia</dt><dd>${x.st==='rated'?S.hz.toFixed(1)||'60,0':0} Hz</dd><dt>Potencia</dt><dd>${x.kw} kW</dd><dt>52-0${i%2?2:1}-G${i+1}</dt><dd class="${S.br[k]?'r':'g'}">${S.br[k]?'Cerrado':'Abierto'}</dd><dt>Inhibición DMC</dt><dd>${S.inh[Math.floor(i/2)]?'Sí':'No'}</dd><dt>Gen Bus</dt><dd>${Math.floor(i/2)+1} (prioridad ${Math.floor(i/2)+1})</dd></dl></div>`}).join('')}</div>`}
-function medS(){const row=(n,l,v)=>`<tr><td>${l}</td><td class="${live(n)?'r':'g'}">${live(n)?v:'0 V'}</td><td>${live(n)?(S.grid&&'ABC'.includes(n)&&!online()?'60,0':S.hz.toFixed(1)):'0'} Hz</td></tr>`;
+function gruposS(){return `<div class="cards">${S.g.map((x,i)=>{const k='G'+(i+1),st={off:x.lock?'Bloqueado':'Parado',crank:'Arrancando',rated:'En nominal',cool:'Enfriando'}[x.st];
+ return `<div class="gc ${x.st==='rated'?'on':''}"><b>Genset ${i+1}</b>${x.code?`<span class="cd ${SHUT.has(x.code)?'sh':''}">${x.code} ${CODE[x.code]}</span>`:''}<dl><dt>Modo PCC3300</dt><dd>${{auto:'Auto',manual:'Manual',off:'Off'}[x.mode]}</dd><dt>Estado</dt><dd>${st}</dd><dt>Tensión</dt><dd>${x.st==='rated'?'480 V':'0 V'}</dd><dt>Frecuencia</dt><dd>${x.st==='rated'?(onl(i)?S.hz:60).toFixed(1).replace(".",","):'0'} Hz</dd><dt>Potencia</dt><dd>${x.kw} kW${x.kw>KWG*1.05?' ▲':''}</dd><dt>52-0${i%2?2:1}-G${i+1}</dt><dd class="${S.br[k]?'r':'g'}">${S.br[k]?'Cerrado':'Abierto'}</dd><dt>Sincronismo</dt><dd>${x.st==='rated'&&!S.br[k]?(x.syncOK?'Sync Check OK':x.sensing||'—'):'—'}</dd><dt>Señal de arranque</dt><dd>${S.dmc.start&&!(S.fx.sig3&&i>3)&&!dmcDown()?'Sí':'No'}</dd><dt>Inhibición DMC</dt><dd>${S.inh[Math.floor(i/2)]&&!dmcDown()?'Sí':'No'}</dd></dl></div>`}).join('')}</div>`}
+function medS(){const row=(n,l,v)=>`<tr><td>${l}</td><td class="${live(n)?'r':'g'}">${live(n)?v:'0 V'}</td><td>${live(n)?(S.grid&&'ABC'.includes(n)&&!online()?'60,0':S.hz.toFixed(1).replace(".",",")):'0'} Hz</td></tr>`;
  return `<table class="ht"><thead><tr><th>Barra</th><th>Tensión</th><th>Frecuencia</th></tr></thead><tbody>${row('gb1','Gen Bus 1','480 V')}${row('gb2','Gen Bus 2','480 V')}${row('gb3','Gen Bus 3','480 V')}${row('A','Barra A','22,9 kV')}${row('B','Barra B','22,9 kV')}${row('C','Barra C','22,9 kV')}</tbody></table>
  <div class="kp"><div><span>Carga en isla</span><b>${loadKW()} kW</b></div><div><span>Capacidad en línea</span><b>${capKW()} kW</b></div><div><span>Meta del procedimiento</span><b>4 000 kW</b></div></div>`}
 function trendS(){const T=S.trend,w=900,h=300;if(T.length<2)return '<p class="hp">Sin datos todavía: las tendencias se registran cada segundo.</p>';
@@ -337,11 +553,11 @@ function alarmS(){return `<div class="abar"><button id="al-ack">Reconocer todas<
 function ayudaS(){return `<div class="hp help"><p><b>Oneline</b>: el unifilar. Rojo = con tensión o cerrado; verde = sin tensión o abierto; amarillo = grupo arrancando o enfriando. «INH» = el DMC inhibe el cierre de ese grupo.</p>
  <p><b>Grupos</b>: estado de cada PCC3300 visto por el DMC. <b>Medidores</b>: tensión y frecuencia de cada barra. <b>Tendencias</b>: carga y frecuencia de los últimos 2 minutos (el equipo real guarda 90 días).</p>
  <p><b>Control del sistema</b>: selección de control SCADA u Operador, comandos de operador y las señales con el SCADA. <b>Demanda de carga</b>: capacidad disponible y cargas críticas. <b>Alarmas</b>: historial con fecha y hora (el real guarda 365 días) y exportación por USB.</p>
- <p><b>Usuario</b> (ícono de persona): Guest, Operator, Technician y Manager. Sin Operator no se aceptan comandos.</p></div>`}
-const phaseTxt=()=>({standby:S.grid?'Auto · espera (red normal)':'Auto · espera (sin red)',delay:'Retardo de falla de red',run:S.sig.r3?'En isla':'En isla · arrancando',ret:'Retorno a red · transición abierta',nlt:'Prueba sin carga'})[S.dmc.phase];
+ <p><b>Etiquetas en el Oneline</b>: un número amarillo es el código de aviso activo del PCC3300 (por ejemplo 1457); en rojo, un código de parada o «BLOQ» (bloqueado hasta Reset). MAN u OFF indica que ese PCC no está en Auto.</p><p><b>Usuario</b> (ícono de persona): Guest, Operator, Technician y Manager. Sin Operator no se aceptan comandos.</p></div>`}
+const phaseTxt=()=>dmcDown()?'DMC en falla · sin control automático':({standby:S.grid?'Auto · espera (red normal)':'Auto · espera (sin red)',delay:'Retardo de falla de red',run:S.sig.r3||(S.dmc.fail.some(Boolean)&&loadKW()>0)?'En isla':'En isla · arrancando',ret:'Retorno a red · transición abierta',nlt:'Prueba sin carga'})[S.dmc.phase];
 function render(){
  const c=$('hc');
- c.innerHTML={oneline,grupos:gruposS,medidores:medS,tendencias:trendS,control:ctrlS,carga:cargaS,alarmas:alarmS,ayuda:ayudaS}[screen]();
+ setHTML(c,{oneline,grupos:gruposS,medidores:medS,tendencias:trendS,control:ctrlS,carga:cargaS,alarmas:alarmS,ayuda:ayudaS}[screen]());
  $('hTitle').textContent=TITLE[screen];
  $('hMode').textContent=phaseTxt()+' · Control: '+S.ctrl;
  $('hUser').textContent='Usuario: '+LEV[S.user];
@@ -349,33 +565,144 @@ function render(){
  $('ic-alarm').classList.toggle('blink',S.alarms.some(a=>!a.ack));
  // modal
  const m=$('modal');m.hidden=!modal;
- if(modal==='login')m.innerHTML=`<div class="mbox"><h4>Iniciar sesión</h4><p class="hp">Nivel de acceso (folleto: Guest, Operator, Technician, Manager).</p><div class="cmds">${LEV.map((l,i)=>`<button data-lv="${i}" id="lv-${i}">${l}</button>`).join('')}</div><button id="mClose" class="mc">Cerrar</button></div>`;
- if(modal==='tools')m.innerHTML=`<div class="mbox"><h4>Ajustes</h4><p class="hp">${S.user>=2?'Prioridades de Gen Bus, retardos y secuencias de demanda de carga se ajustan aquí (no se cambian en este simulador).':'Requiere nivel Technician.'}</p><button id="mClose" class="mc">Cerrar</button></div>`;
+ if(modal==='login')setHTML(m,`<div class="mbox"><h4>Iniciar sesión</h4><p class="hp">Nivel de acceso (folleto: Guest, Operator, Technician, Manager).</p><div class="cmds">${LEV.map((l,i)=>`<button data-lv="${i}" id="lv-${i}">${l}</button>`).join('')}</div><button id="mClose" class="mc">Cerrar</button></div>`);
+ if(modal==='tools')setHTML(m,`<div class="mbox"><h4>Ajustes</h4><p class="hp">${S.user>=2?'Prioridades de Gen Bus, retardos y secuencias de demanda de carga se ajustan aquí (no se cambian en este simulador).':'Requiere nivel Technician.'}</p><button id="mClose" class="mc">Cerrar</button></div>`);
  if(modal){m.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.user=+b.dataset.lv;modal=null;alarm(`Inicio de sesión: ${LEV[S.user]}`);render()});$('mClose').onclick=()=>{modal=null;render()}}
  // control
- const need=(f)=>()=>{if(S.user<1){$('ctlMsg').textContent='Requiere nivel Operator: entra con el ícono de usuario.';return}if(S.ctrl!=='Operador'){$('ctlMsg').textContent='Pasa la selección de control a «Operador» primero.';return}f();render()};
+ const need=(f)=>()=>{if(dmcDown()){$('ctlMsg').textContent='El PLC del DMC no responde: el comando no se ejecuta.';return}if(S.user<1){$('ctlMsg').textContent='Requiere nivel Operator: entra con el ícono de usuario.';return}if(S.ctrl!=='Operador'){$('ctlMsg').textContent='Pasa la selección de control a «Operador» primero.';return}$('ctlMsg').textContent='';f();render()};
  if(screen==='control'){
   $('ctl-op').onclick=()=>{if(S.user<1){$('ctlMsg').textContent='Requiere nivel Operator: entra con el ícono de usuario.';return}S.ctrl='Operador';alarm('Selección de control: Operador');render()};
   $('ctl-scada').onclick=()=>{if(S.user<1){$('ctlMsg').textContent='Requiere nivel Operator.';return}S.ctrl='SCADA';alarm('Selección de control: SCADA');render()};
   $('ctl-start').onclick=need(()=>{if(!incOpen()){alarm('Arranque rechazado: hay incomings de red cerrados','alarm');return}S.dmc.lous=true;alarm('Operador: pérdida de red confirmada desde el HMI (S)','warn')});
-  $('ctl-t2').onclick=need(()=>{if(!live('t2')){alarm('TF-012 sin tensión: no se puede confirmar','alarm');return}S.dmc.t2=true;alarm('Operador: Transformer Nº 2 energizado (S)')});
-  $('ctl-t3').onclick=need(()=>{if(!live('t3')){alarm('TF-013 sin tensión: no se puede confirmar','alarm');return}S.dmc.t3=true;alarm('Operador: Transformer Nº 3 energizado (S)')});
+  $('ctl-t2').onclick=need(()=>{if(!live('t2')){alarm('TF-012 sin tensión: no se puede confirmar','alarm');return}S.dmc.t2=true;S.dmc.fail[1]=false;alarm('Operador: Transformer Nº 2 energizado (S)')});
+  $('ctl-t3').onclick=need(()=>{if(!live('t3')){alarm('TF-013 sin tensión: no se puede confirmar','alarm');return}S.dmc.t3=true;S.dmc.fail[2]=false;alarm('Operador: Transformer Nº 3 energizado (S)')});
   $('ctl-rlu').onclick=need(()=>{S.dmc.rlu=true;alarm('Operador: retorno de red confirmado (S)')});
   $('ctl-nlt').onclick=need(()=>{if(S.dmc.phase!=='standby'){alarm('La prueba sin carga solo se pide desde espera','alarm');return}S.dmc.nltReq=true;alarm('Request No Load Test Mode → SCADA','warn')});
   $('ctl-nltstop').onclick=need(()=>{if(S.dmc.phase==='nlt'){S.dmc.start=false;[1,2,3,4,5,6].forEach(i=>S.br['G'+i]=false);alarm('Prueba sin carga detenida: abren interruptores y enfrían')}});
  }
  if(screen==='alarmas'){$('al-ack').onclick=()=>{S.alarms.forEach(a=>a.ack=true);render()};$('al-usb').onclick=()=>{S.flags.usb=1;alarm('Historial de alarmas exportado a USB');render()}}
  // SCADA
- $('scLog').innerHTML=S.scLog.map(l=>`<li class="${l.cls}"><small>${l.t}</small>${esc(l.txt)}</li>`).join('');
- lessonUI();
+ setHTML($('scLog'),S.scLog.map(l=>`<li class="${l.cls}"><small>${l.t}</small>${esc(l.txt)}</li>`).join(''));
+ viewUI();pccUI();instrUI();lessonUI();
 }
 $('sc').innerHTML=SC.map(([id,t])=>`<button id="${id}">${t}</button>`).join('');
 $('fc').innerHTML=FC.map(([id,t])=>`<button id="${id}">${t}</button>`).join('');
 [...SC,...FC].forEach(([id,,f])=>$(id).onclick=()=>{f();LIVE=energy();render()});
 setInterval(()=>{$('hClock').textContent=new Date().toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
 
+/* ================= vistas: HMI y tablero ================= */
+let view='hmi',pick='plc';
+const commDown=()=>S.fx.comm||S.fx.gat;
+const batOut=()=>S.fx.bat&&!live('C');
+const dmcDown=()=>S.fx.dmc||batOut();
+const sensLost=i=>S.fx.f3457===i||S.pt[i];
+
+const PTQ=[['Q902A',0],['Q920A',2],['Q1002A',4]];
+const TAB={
+plc:{t:'PLC del DMC · rack R0',tag:'R0/PS, R0/S0 a S5',q:'El cerebro del DMC: un M340 con fuente (PS), CPU (S0), red (S1), entradas DDI1602 (S2), salidas de relé DRA1605 (S3) y otros dos módulos de red (S4 y el siguiente). En las fotos solo se ve **una CPU**: no se aprecia un PLC redundante.',
+ n:()=>S.fx.dmc?'CPU en falla: no ejecuta la secuencia.':batOut()?'Apagado: sin 24 VDC.':'En marcha.',f:'No hay señal de arranque ni cierre de enlaces. Los PCC3300 siguen vivos: arranque manual desde cada grupo (lección 3).'},
+hmi:{t:'PC del HMI · A516',tag:'UNO-2473G, detrás de la puerta',q:'Computadora sin ventilador que dibuja las pantallas. Cables W430 y W432 (USB) y W424 (red). **No es el PLC**: solo muestra y manda órdenes.',
+ n:()=>S.fx.hmi?'Apagada: Q516 abierto.':batOut()?'Apagada: sin 24 VDC.':'Encendida.',f:'La pantalla queda negra, pero **el DMC sigue controlando** y las señales del SCADA siguen entrando.'},
+gat:{t:'Gateway hacia el SCADA',tag:'rótulo GATEWAY',q:'Traduce y pasa los datos entre el DMC y el SCADA. En la foto: RUN/5V y los enlaces E0 y E1 encendidos; los puertos serie 1 a 5 sin actividad.',
+ n:()=>S.fx.gat?'Apagado: ITM GAT abierto.':S.fx.comm?'Encendido, pero sin datos del otro lado.':batOut()?'Apagado.':'Encendido, E0 y E1 con enlace.',f:'El SCADA envía «Loss of utility…» y el DMC nunca la recibe: **los grupos no arrancan** aunque estén sanos.'},
+sw:{t:'Switch con fibra óptica',tag:'junto al gateway',q:'Pasa la red a fibra: dos fibras rotuladas (A) y (B). En la foto solo está encendido **PWR1**; PWR2 está apagado, así que trabaja con una sola alimentación.',
+ n:()=>S.fx.comm?'Enlace de fibra **sin luz**.':batOut()?'Apagado.':'Enlace de fibra con luz.',f:'Se pierde la comunicación con el SCADA aunque el gateway esté bien.',b:()=>S.fx.comm?[['fix-fib','Reconectar la fibra']]:[]},
+snet:{t:'Switch interno SNET',tag:'SNET',q:'Une la red interna del tablero: PLC, HMI e islas de entradas y salidas (cables verdes).',n:()=>batOut()?'Apagado.':'Con enlaces activos.',f:'El HMI y las islas de E/S dejan de hablar con el PLC (S).'},
+stb:{t:'Isla de entradas y salidas · N1D4',tag:'Modbus TCP, DDI3725 y DDO3705',q:'Lleva al PLC contactos de campo (16 entradas) y saca órdenes (16 salidas) por red.',n:()=>batOut()?'Apagada.':'RDY encendido, con entradas activas.',f:'El DMC deja de ver o mandar los interruptores cableados a esta isla (S: falta el plano para saber cuáles).'},
+ups:{t:'UPS de 24 VDC · G507 con batería G512',tag:'G507 / G512',q:'Mantiene vivo el control durante el apagón. La barra verde de G507 muestra la carga de la batería.',
+ n:()=>S.fx.bat?(batOut()?'**Batería agotada y sin red**: todo el tablero apagado.':'Batería agotada: con red no se nota.'):S.grid?'Batería cargada, alimentación normal.':'En batería, sosteniendo el control.',f:'Con red no se nota nada. **En el apagón se apaga el DMC justo cuando hace falta.** Por eso la prueba de batería es preventiva.',b:()=>S.fx.bat?[['fix-bat','Cambiar la batería G512']]:[]},
+dcq:{t:'Interruptores de 24 VDC',tag:'Q507 a Q619',q:'Q507 10 A, Q507A 10 A, Q511 10 A, Q513 3 A, Q516 4 A, Q522 1 A, Q528 10 A, Q602, Q605 y Q609 1 A, Q619 10 A. Q516 comparte número con A516, el PC del HMI (S: confirmar en el plano).',
+ n:()=>S.fx.hmi?'**Q516 abierto**.':'Todos cerrados.',f:'Cada uno apaga un equipo distinto. Un tablero «medio muerto» suele ser uno de estos abierto.',b:()=>[['tg-hmi',S.fx.hmi?'Cerrar Q516':'Abrir Q516']]},
+itm:{t:'ITM GAT, ITM BOX e IG',tag:'añadidos, etiqueta amarilla',q:'IG es C6; ITM BOX e ITM GAT son C4. ITM GAT alimenta el gateway por su rótulo.',n:()=>S.fx.gat?'**ITM GAT abierto**.':'Cerrados.',f:'Abrir ITM GAT deja al SCADA sin DMC.',b:()=>[['tg-gat',S.fx.gat?'Cerrar ITM GAT':'Abrir ITM GAT']]},
+ptq:{t:'PT de los Gen Bus',tag:'Q902–Q904, Q920–Q922, Q1002–Q1004',q:'Nueve interruptores de 2 A, tres por barra. La cinta escrita a mano dice GEN BUS 1, 2 y 3.',n:()=>'Cerrados.',f:'Se pierde la medición de tensión de toda la barra (S).'}};
+PTQ.forEach(([q,g])=>TAB[q]={t:`Medición de barra hacia los PCC · ${q}`,tag:`GE${g+1} y GE${g+2}`,q:`Reparte la tensión de Gen Bus ${g/2+1} a los controles. ${g===0?'La cinta dice BUS PT G1, G2 y los cables llevan 5110GE001 y 5110GE002.':'Número y reparto **supuestos** por analogía con Q902A (S): léelos en la etiqueta.'} Con esta señal cada PCC sabe si la barra está viva y si puede sincronizar.`,
+ n:()=>[g,g+1].map(i=>`GE${i+1}: ${sensLost(i)?'**abierto**':'cerrado'}`).join(' · '),f:'El PCC ve muerta una barra viva: **3457 Loss of Bus Voltage Sensing**, y bloquea el cierre.',b:()=>[g,g+1].map(i=>['tp-'+i,(sensLost(i)?'Cerrar':'Abrir')+' polos de GE'+(i+1)])});
+
+function tabSVG(){
+ const off=batOut(),L=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${off||!c?'#3a4046':c}"/>`,gr='#4be07f',rd='#ff4a3d',am='#ffb52e';
+ const box=(id,x,y,w,h,fill,label,inner)=>`<g class="cp ${pick===id?'on':''}" id="cb-${id}" data-c="${id}" tabindex="0" role="button" aria-label="${esc(TAB[id].t)}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}"/>${inner}<text x="${x+w/2}" y="${y+h+15}" text-anchor="middle" class="ct">${label}</text></g>`;
+ const mcb=(x,y,t,open,bot)=>`<rect x="${x}" y="${y}" width="26" height="62" rx="2" fill="#f2f3f3" stroke="#8d969d"/><rect x="${x+7}" y="${open?y+36:y+22}" width="12" height="14" fill="${open?'#e8251a':'#1d2124'}"/><text x="${x+13}" y="${y+13}" text-anchor="middle" class="cm">${t}</text>${bot?`<text x="${x+13}" y="${y+58}" text-anchor="middle" class="cm">${bot}</text>`:''}`;
+ const slot=(x,t,leds)=>`<rect x="${x}" y="62" width="50" height="92" fill="#ece7d8" stroke="#a9a592"/><rect x="${x+4}" y="66" width="42" height="16" fill="#23282b"/>${leds}<text x="${x+25}" y="146" text-anchor="middle" class="cm">${t}</text>`;
+ let s=`<rect x="6" y="6" width="988" height="668" rx="8" fill="#c9ced2"/>`;
+ [[20,30,560,160],[600,30,380,160],[20,220,560,130],[600,220,380,130],[20,380,960,130],[20,540,960,120]].forEach(([x,y,w,h])=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dfe3e6" stroke="#8d969d" stroke-width="5"/>`});
+ const bad=S.fx.dmc;
+ s+=box('plc',36,56,400,104,'#d8d2bf','PLC · rack R0',slot(42,'PS',L(76,74,gr))+slot(98,'S0 CPU',L(108,74,bad?0:gr)+L(124,74,bad?rd:0))+slot(154,'S1 red',L(164,74,gr)+L(180,74,bad?0:am))+slot(210,'S2 DDI',L(220,74,gr))+slot(266,'S3 DRA',L(276,74,gr))+slot(322,'S4 red',L(332,74,gr)+L(346,74,gr))+slot(378,'red',L(390,74,bad?rd:0)));
+ s+=box('snet',620,48,74,112,'#3b4044','SNET',[0,1,2,3].map(i=>`<rect x="630" y="${60+i*22}" width="16" height="14" fill="#111"/>${L(664,67+i*22,gr)}`).join(''));
+ const scrOff=off||S.fx.hmi;
+ s+=box('hmi',760,48,200,112,'#8b8878','PC del HMI A516 (puerta)',Array.from({length:17},(_,i)=>`<path d="M${776+i*10} 54v78" stroke="#625f52" stroke-width="4"/>`).join('')+`<rect x="766" y="136" width="60" height="16" fill="#eef1f3"/>${L(818,144,S.fx.hmi?0:gr)}<text x="790" y="148" text-anchor="middle" class="cm">monitor</text><text x="900" y="149" text-anchor="middle" class="cm lt">UNO-2473G</text>`);
+ s+=box('dcq',40,240,346,84,'#eef1f3','24 VDC · Q507 a Q619',['507','507A','511','513','516','522','528','602','605','609','619'].map((q,i)=>mcb(48+i*30,250,q,q==='516'&&S.fx.hmi,['10','10','10','3','4','1','10','1','1','1','10'][i]+' A')).join(''));
+ s+=box('itm',420,240,140,84,'#eef1f3','IG · ITM BOX · ITM GAT',mcb(432,250,'IG',0,'C6')+mcb(476,250,'BOX',0,'C4')+mcb(520,250,'GAT',S.fx.gat,'C4'));
+ s+=box('sw',640,234,90,96,'#17191b','Switch y fibra',L(654,246,gr)+L(668,246,0)+L(682,246,gr)+`<rect x="654" y="258" width="26" height="18" fill="#c9a94a"/><path d="M664 300q-8 30 4 30M690 300q8 30 -4 30" stroke="#bcc3c8" stroke-width="3" fill="none"/>${L(664,300,S.fx.comm?0:am)}${L(690,300,S.fx.comm?0:am)}<text x="708" y="250" class="cm lt" text-anchor="middle">PWR1</text>`);
+ const g=!S.fx.gat;
+ s+=box('gat',800,234,130,96,'#17191b','GATEWAY','<rect x="820" y="240" width="90" height="14" fill="#ffd21f"/><text x="865" y="251" class="cm" text-anchor="middle">GATEWAY</text>'+[['RUN/5V',g],['E1',g],['E0',g&&!S.fx.comm]].map(([t,o],i)=>L(822,270+i*18,o?gr:0)+`<text x="834" y="${274+i*18}" class="cm lt">${t}</text>`).join('')+'<rect x="884" y="290" width="16" height="12" fill="#e8251a"/><rect x="904" y="290" width="16" height="12" fill="#ffd21f"/>');
+ s+=box('stb',40,396,180,84,'#ece7d8','Isla E/S N1D4',`<rect x="48" y="402" width="164" height="38" fill="#23282b"/>`+L(58,412,gr)+L(58,426,gr)+[0,1,2,3,4,5,6,7].map(i=>L(92+i*14,412,[2,4,5].includes(i)?gr:0)).join('')+L(92,428,gr));
+ s+=box('ptq',250,396,266,84,'#eef1f3','PT GEN BUS 1 · 2 · 3',['902','903','904','920','921','922','1002','1003','1004'].map((q,i)=>mcb(256+i*28+(Math.floor(i/3)*4),406,q,0,'2 A')).join(''));
+ PTQ.forEach(([q,a],n)=>{s+=box(q,540+n*146,396,130,84,'#eef1f3',q+(a===4?' (S)':'')+' · GE'+(a+1)+(a===4?'-':' y GE')+(a+2),[0,1].map(j=>mcb(556+n*146+j*56,406,'GE'+(a+j+1),sensLost(a+j),'')).join(''))});
+ const lv=S.fx.bat?0:5;
+ s+=box('ups',40,552,300,82,'#b9bfc3','UPS G507 + batería G512',`<rect x="48" y="558" width="130" height="70" fill="#a3a9ae" stroke="#7f868c"/><text x="113" y="598" text-anchor="middle" class="cm">G512 batería</text><rect x="190" y="558" width="140" height="70" fill="#d5dadd" stroke="#7f868c"/>${[0,1,2,3,4].map(i=>`<rect x="202" y="${614-i*11}" width="16" height="8" fill="${!off&&i<lv?gr:'#3a4046'}"/>`).join('')}<text x="272" y="598" text-anchor="middle" class="cm">G507</text>`);
+ s+=`<text x="380" y="584" class="cn">Punto verde: encendido. Rojo: falla.</text><text x="380" y="606" class="cn">Palanca roja: interruptor abierto.</text><text x="380" y="628" class="cn">Ubicación aproximada, según las fotos del tablero.</text>`;
+ return `<svg viewBox="0 0 1000 680" class="tb">${s}</svg>`}
+function tabUI(){const c=TAB[pick];
+ setHTML($('tabv'),`<div class="vscroll">${tabSVG()}</div>`);
+ setHTML($('tabi'),`<h3>${esc(c.t)}</h3><small>${esc(c.tag)}</small><p>${md(c.q)}</p><p><b>Ahora:</b> ${md(c.n())}</p><p><b>Si falla:</b> ${md(c.f)}</p><div class="btns">${(c.b?c.b():[]).map(([id,t])=>`<button id="${id}">${t}</button>`).join('')}</div>`)}
+$('vwT').addEventListener('click',e=>{const g=e.target.closest('[data-c]');if(g){pick=g.dataset.c;render();return}
+ const b=e.target.closest('button');if(!b)return;const id=b.id;
+ if(id==='tg-hmi'){S.fx.hmi=!S.fx.hmi;scl(`Tablero: Q516 ${S.fx.hmi?'abierto, pantalla apagada':'cerrado, pantalla encendida'}`)}
+ if(id==='tg-gat'){S.fx.gat=!S.fx.gat;S.flags.commAl=0;scl(`Tablero: ITM GAT ${S.fx.gat?'abierto, gateway apagado':'cerrado, gateway en marcha'}`);if(!S.fx.gat&&!S.fx.comm)alarm('Comunicación con el SCADA restablecida','warn')}
+ if(id==='fix-fib'){S.fx.comm=false;S.flags.commAl=0;scl('Tablero: fibra reconectada, enlace con luz');if(!S.fx.gat)alarm('Comunicación con el SCADA restablecida','warn')}
+ if(id==='fix-bat'){S.fx.bat=false;scl('Tablero: batería G512 cambiada')}
+ if(id.startsWith('tp-')){const i=+id.slice(3),o=sensLost(i);if(S.fx.f3457===i)S.fx.f3457=-1;S.pt[i]=!o;scl(`Tablero: medición de barra de GE${i+1} ${o?'cerrada':'abierta'}`)}
+ LIVE=energy();render()});
+$('vwT').addEventListener('keydown',e=>{const g=e.target.closest('[data-c]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick=g.dataset.c;render();const n=$('cb-'+pick);n&&n.focus()}});
+
+$('vtabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
+function viewUI(){['hmi','tab'].forEach(v=>{$('vw-'+v).setAttribute('aria-pressed',v===view)});$('hmi').hidden=view!=='hmi';$('vwT').hidden=view!=='tab';
+ const dark=S.fx.hmi||batOut();$('hmi').classList.toggle('dead',dark);$('hdead').hidden=!dark;
+ if(view==='tab')tabUI();}
+
+/* ================= panel local PCC3300 (UI) ================= */
+const PK=[['pk-off','Off','off'],['pk-auto','Auto','auto'],['pk-man','Manual','man'],['pk-start','Start','start'],['pk-stop','Stop','stop'],['pk-reset','Reset','reset'],['pk-cbc','CB Close','cbc'],['pk-cbo','CB Open','cbo'],['pk-trip','Disparo mecánico 52','trip']];
+$('ptabs').innerHTML=[0,1,2,3,4,5].map(i=>`<button id="pt-${i}" data-i="${i}">GE${i+1}</button>`).join('');
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=+b.dataset.i;S.pmsg='';render()}};
+$('pkeys').innerHTML=PK.map(([id,t])=>`<button id="${id}">${t}</button>`).join('');
+PK.forEach(([id,,k])=>$(id).onclick=()=>{pcc(k);LIVE=energy();render()});
+function pccUI(){const i=S.sel,x=S.g[i],k='G'+(i+1);
+ document.querySelectorAll('#ptabs button').forEach(b=>{const j=+b.dataset.i;b.classList.toggle('on',j===i);b.classList.toggle('flt',!!(S.g[j].code||S.g[j].lock))});
+ const st={off:x.lock?'Bloqueado (falla)':'Parado',crank:'Arrancando',rated:'Nominal',cool:'Enfriando'}[x.st];
+ setHTML($('pdisp'),`<div class="pm">${{auto:'AUTO',manual:'MANUAL',off:'OFF'}[x.mode]}${x.man>0?` <small>Start en ${Math.ceil(x.man)} s</small>`:''}</div>
+ <dl><dt>Motor</dt><dd>${st}</dd><dt>Salida</dt><dd>${x.st==='rated'?'480 V · '+(onl(i)?S.hz:60).toFixed(1).replace(".",",")+' Hz':'0 V · 0 Hz'}</dd><dt>52-0${i%2?2:1}-G${i+1}</dt><dd><i class="dot ${S.br[k]?'c':''}"></i>${S.br[k]?'Cerrado':'Abierto'}</dd>
+ <dt>Barra</dt><dd>${live(busOf(i))?'Con tensión':'Sin tensión'}</dd><dt>Sincronismo</dt><dd>${x.st==='rated'&&!S.br[k]?(x.syncOK?'<b class="ok">Sync Check OK</b>':esc(x.sensing||'—')):'—'}</dd><dt>Potencia</dt><dd>${x.kw} kW</dd>
+ <dt>Código</dt><dd class="${x.code?'bad':''}">${x.code?x.code+' '+CODE[x.code]:'—'}</dd></dl>${S.pmsg?`<p class="pmsg">${esc(S.pmsg)}</p>`:''}`);
+}
+
+/* ================= instructor: fallas ================= */
+const GSEL=(id)=>`<select id="${id}"><option value="-1">—</option>${[0,1,2,3,4,5].map(i=>`<option value="${i}">GE${i+1}</option>`).join('')}</select>`;
+const PSEL=(id)=>`<select id="${id}"><option value="-1">—</option><option value="0">Par GE1-GE2</option><option value="1">Par GE3-GE4</option><option value="2">Par GE5-GE6</option></select>`;
+const FX=[
+ ['DMC y comunicaciones',[['dmc','b','PLC del DMC en falla: sin arranque, sin enlaces'],['comm','b','Comunicación SCADA ↔ DMC caída (Modbus TCP)'],['sg2','b','Enlace 52-03-SG012 no cierra por orden del DMC'],['sig3','b','La señal de arranque del DMC no llega a GE5 y GE6'],['dc','b','Sin DC de mando en las celdas de 22,9 kV'],['j19','b','Incoming J19 con selector en LOCAL']]],
+ ['Tablero del DMC',[['gat','b','ITM GAT abierto: gateway apagado'],['hmi','b','Q516 abierto: pantalla del HMI apagada'],['bat','b','Batería G512 de la UPS agotada']]],
+ ['Grupos: arranque y modo',[['fts','g','No arranca (falla de arranque)'],['off','g','Selector del PCC3300 en Off']]],
+ ['Grupos: primer arranque y sincronismo',[['tb3','p','1475 · cable de primer arranque TB3-11/12 abierto'],['f1457','g','1457 · no sincroniza (tensión o frecuencia mal ajustada)'],['f1456','g','1456 · barra fuera de rango (fusible de PT de barra)'],['f1458','g','1458 · secuencia de fases distinta'],['f3457','g','3457 · pérdida de la medición de barra']]],
+ ['Grupos: interruptor y paralelo',[['f1452','g','1452 · el interruptor no cierra'],['f1453','g','1453 · el interruptor no abre'],['f1459','g','1459 · potencia inversa al tomar carga'],['f1461','g','1461 · pérdida de campo (kVAR inversos)'],['share','g','Reparto de carga desigual (toma de más)']]]];
+$('ifx').innerHTML=FX.map(([t,rows])=>`<fieldset><legend>${t}</legend>${rows.map(([k,ty,l])=>`<label class="fr">${ty==='b'?`<input type="checkbox" id="fx-${k}">`:ty==='g'?GSEL('fx-'+k):PSEL('fx-'+k)}<span>${l}</span></label>`).join('')}</fieldset>`).join('');
+FX.forEach(([,rows])=>rows.forEach(([k,ty])=>{const e=$('fx-'+k);e.onchange=()=>{
+ const v=ty==='b'?e.checked:+e.value;S.fx[k]=v;
+ if(k==='off'){S.g.forEach(x=>{if(x.offFx){x.mode='auto';x.offFx=0}});if(v>=0){S.g[v].mode='off';S.g[v].offFx=1}}
+ if(k==='dmc'&&!v){S.flags.dmcAl=0;alarm('DMC 8000: PLC recuperado','warn')}
+ alarm(`Instructor: ${ty==='b'?(v?'activa':'quita'):(v>=0?'activa':'quita')} falla «${rows.find(r=>r[0]===k)[2]}»${ty==='g'&&v>=0?' en GE'+(v+1):ty==='p'&&v>=0?' en par '+(v+1):''}`,'info');render()}}));
+$('iBlack').onclick=()=>{S.grid=false;[...INC].forEach(k=>{});alarm('Instructor: pérdida de la red externa','alarm');render()};
+$('iGrid').onclick=()=>{S.grid=true;alarm('Instructor: la red externa vuelve','warn');render()};
+$('iClear').onclick=()=>{S.fx=fxNone();S.pt=[0,0,0,0,0,0];S.g.forEach(x=>{if(x.offFx){x.mode='auto';x.offFx=0}});S.flags.dmcAl=0;alarm('Instructor: fallas quitadas (los códigos siguen hasta Reset)');render()};
+function instrUI(){const hide=!!S.exam&&!S.exam.done;$('ifx').hidden=hide;$('ilock').hidden=!hide;if(hide)return;FX.forEach(([,rows])=>rows.forEach(([k,ty])=>{const e=$('fx-'+k);if(document.activeElement===e)return;if(ty==='b')e.checked=!!S.fx[k];else e.value=String(S.fx[k])}));
+ $('instr').classList.toggle('locked',!!S.exam&&!S.exam.done)}
+
+/* ================= marcador ================= */
+function scoreUI(){const n=S.err.length,p=S.err.reduce((a,e)=>a+e.pts,0);
+ setHTML($('score'),n?`<b>Errores: ${n} · −${p} puntos</b><ul>${S.err.slice(-4).reverse().map(e=>`<li><small>${e.t}</small>${esc(e.txt)} (−${e.pts})</li>`).join('')}</ul>`:'<span class="mu">Sin errores de maniobra.</span>')}
+
 /* ================= lecciones ================= */
 const ALLON=()=>[1,2,3,4,5,6].every(i=>S.br['G'+i]);
+const manStep=(i)=>()=>{const x=S.g[i];if(S.sel!==i)return 'pt-'+i;if(x.mode!=='manual')return 'pk-man';if(!x.mstart)return 'pk-start';if(x.st==='rated'&&!S.br['G'+(i+1)]&&(x.syncOK||!live(busOf(i))))return 'pk-cbc';return null};
 const L=[
 {n:'1. Apagón: secuencia automática (4.1)',setup(){S.grid=false;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
  ['Se cayó la red externa. En el Oneline las barras de 22,9 kV pasaron a **verde** (sin tensión) y el DMC está en espera: no arranca nada hasta que el SCADA lo confirme.',null,()=>true],
@@ -390,7 +717,7 @@ const L=[
  ['Abre **Demanda de carga**: el DMC informa «System Available kW Capacity» (paso 23).','nv-carga',()=>screen==='carga'],
  ['Consola SCADA: **cierra las cargas críticas** una a una (pasos 24–25). Mira cómo baja la capacidad disponible.','sc-load',()=>LOADS.every(([k])=>S.br[k])],
  ['Planta en isla con 6 grupos. Abre **Alarmas**: todo quedó registrado con hora. Así se reconstruye un suceso.','nv-alarmas',()=>screen==='alarmas']]},
-{n:'2. El suceso: el SCADA no pudo, arranque desde el DMC',setup(){S.grid=false;S.f.j19=true;S.f.comm=true;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+{n:'2. El suceso: el SCADA no pudo, arranque desde el DMC',setup(){S.grid=false;S.fx.j19=true;S.fx.comm=true;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
  ['Se cayó la red, y esta vez hay dos problemas escondidos. Empieza como siempre por el SCADA.',null,()=>true],
  ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
  ['Consola SCADA: **abre los incomings**. Mira el registro: **J19 no obedece** (selector en LOCAL). Es «el SCADA no pudo meter la secuencia en algunas celdas».','sc-inc',()=>S.flags.triedInc],
@@ -400,12 +727,39 @@ const L=[
  ['Abre **Control del sistema** y pasa la selección de control a **«Operador (Todas las pruebas)»**.',['nv-control','ctl-op'],()=>S.ctrl==='Operador'],
  ['Pulsa **«Confirmar pérdida de red y arrancar»** (S). El DMC comprueba que los incomings estén abiertos y sigue su secuencia normal: los PCC siguen en Auto.','ctl-start',()=>S.dmc.lous],
  ['Ve al **Oneline** y espera «Gen Bus 1 Ready»: primer arranque, sincronismo y SG011, como en la lección 1.','nv-oneline',()=>S.sig.r1],
- ['El SCADA no se comunica con el DMC pero sí mueve celdas. Si tampoco, lo hace el campo: **cierra J08, J12, J28, J24 y J40**.',['sc-mv','fc-mv'],()=>MV.every(k=>S.br[k])],
+ ['El SCADA no se comunica con el DMC pero sí mueve celdas: **cierra J08, J12, J28, J24 y J40**.',['sc-mv','fc-mv'],()=>MV.every(k=>S.br[k])],
  ['En **Control del sistema**, confirma **Transformer Nº 2** y luego **Nº 3** energizados (S).',['nv-control','ctl-t2','ctl-t3'],()=>S.sig.r3],
  ['Consola SCADA: **cierra las cargas críticas** una a una.','sc-load',()=>LOADS.every(([k])=>S.br[k])],
  ['Abre **Alarmas** y **exporta a USB**: ese archivo con hora es la prueba de lo que pasó.',['nv-alarmas','al-usb'],()=>S.flags.usb],
  ['Al terminar, devuelve la selección de control a **«SCADA (remoto)»** para el próximo apagón.',['nv-control','ctl-scada'],()=>S.ctrl==='SCADA']]},
-{n:'3. Prueba sin carga (4.3)',setup(){},steps:[
+{n:'3. Arranque manual desde los PCC3300 (DMC en falla)',setup(){S.grid=false;S.fx.dmc=true;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+ ['Apagón, y el **PLC del DMC está en falla**: no habrá señal de arranque ni cierre de enlaces. Se arranca desde el **panel local de cada PCC3300** y los enlaces se cierran en local. Una persona por par de grupos, todos en el mismo canal de radio.',null,()=>true],
+ ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
+ ['Consola SCADA: **abre los incomings**. Sin esto no se energiza nada desde la isla.','sc-inc',()=>incOpen()],
+ ['Panel local **GE1**: pulsa **Manual** y luego **Start** antes de 10 s (§6.1). Si tardas, el PCC vuelve a Auto.',manStep(0),()=>S.g[0].mode==='manual'&&S.g[0].mstart],
+ ['Cuando GE1 esté en nominal, pulsa **CB Close**. La barra está muerta y en Manual **no hay arbitraje**: cierra en el acto (§7.2.1). Por eso solo GE1 cierra a barra muerta.',manStep(0),()=>S.br.G1],
+ ['Panel local **GE2**: **Manual**, **Start** y espera **«Sync Check OK»** en el display. Recién entonces **CB Close** (§7.2.2).',manStep(1),()=>S.br.G2],
+ ['Campo: **cierra 52-03-SG011 en local**. El transformador TF-011 está sin tensión, así que no hace falta sincronizar.','fc-sg',()=>S.br.SG1],
+ ['Consola SCADA: **cierra J08, J12, J28, J24 y J40**. Los TF-012 y TF-013 quedan con tensión desde la barra de 22,9 kV.','sc-mv',()=>MV.every(k=>S.br[k])],
+ ['Campo: **cierra 52-03-SG012 y 52-03-SG013 en local** mientras los Gen Bus 2 y 3 están **sin tensión**. El enlace no tiene sincronizador: si los grupos ya estuvieran en la barra, no se puede.','fc-sg',()=>S.br.SG2&&S.br.SG3],
+ ['GE3, GE4, GE5 y GE6: en cada panel **Manual**, **Start**, espera **Sync Check OK** y **CB Close**. La barra ya tiene tensión: todos sincronizan.',()=>{const i=[2,3,4,5].find(j=>!S.br['G'+(j+1)]);return i==null?null:manStep(i)()},()=>[3,4,5,6].every(i=>S.br['G'+i])],
+ ['Consola SCADA: **cierra las cargas críticas** una a una sin pasar de la capacidad.','sc-load',()=>LOADS.every(([k])=>S.br[k])],
+ ['Planta en isla en Manual. Ojo: en Manual **la inhibición del DMC no actúa** y nadie abre los grupos en el retorno. Cuando el DMC vuelva, pasa cada PCC a **Auto** con el visto bueno del CCE. Revisa **Alarmas**.','nv-alarmas',()=>screen==='alarmas']]},
+{n:'4. Fallas de sincronismo (guiada)',setup(){S.grid=false;S.fx.tb3=0;S.fx.f1457=3;S.fx.f3457=5;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+ ['Hoy hay **tres fallas escondidas de sincronismo**. Haz la secuencia normal y aprende a leerlas en el HMI y en los paneles locales.',null,()=>true],
+ ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
+ ['Consola SCADA: **abre los incomings**.','sc-inc',()=>incOpen()],
+ ['Consola SCADA: envía **«Loss of utility sources confirmed»**.','sc-lous',()=>S.dmc.lous],
+ ['Abre **Grupos**. GE1 y GE2 llegan a nominal pero **ninguno cierra**: el cable de primer arranque **TB3-11/12** está abierto y no reciben permiso. Cada uno espera su **First Start Backup Time** (por eso debe ser distinto en cada grupo) y da **1475**.','nv-grupos',()=>S.flags.c1475&&(S.br.G1||S.br.G2)],
+ ['Vuelve al **Oneline**: el otro grupo sincroniza normal y el DMC cierra SG011. Espera «Gen Bus 1 Ready».','nv-oneline',()=>S.sig.r1],
+ ['Consola SCADA: **cierra J08, J12, J28, J24 y J40**.','sc-mv',()=>MV.every(k=>S.br[k])],
+ ['Consola SCADA: envía **«Transformer Nº 2 is Energized»**. GE3 cierra; **GE4 se queda ajustando**: Δf y ΔV fuera de la ventana de sincronismo.','sc-t2',()=>S.br.SG2],
+ ['Espera: al vencer el **Fail To Synchronize Time** GE4 da **1457**. Causas del manual: ajuste de tensión o frecuencia del grupo o de la barra, PT dañado o ventana de permiso muy estrecha. Abre **Alarmas** y búscalo.','nv-alarmas',()=>S.flags.c1457&&screen==='alarmas'],
+ ['Consola SCADA: envía **«Transformer Nº 3 is Energized»**.','sc-t3',()=>S.br.SG3],
+ ['Abre el panel local de **GE6**: **3457 Loss of Bus Voltage Sensing**. El PCC ve la barra muerta aunque tiene tensión, y bloquea el cierre para no cerrar fuera de fase. Revisar TB7, fusibles de barra y PT.','pt-5',()=>S.sel===5&&S.flags.c3457],
+ ['Quedan **4 grupos** (3 333 kW) y las cargas suman 4 000 kW. Cierra solo **J05, J06 y J07** (2 800 kW) y deja J21 y J39 fuera hasta reparar.','sc-load',()=>S.br.J05&&S.br.J06&&S.br.J07],
+ ['Abre **Demanda de carga**: carga por debajo de la capacidad. Avisa al CCE: GE4 con 1457 y GE6 con 3457 fuera de servicio, TB3-11/12 del par 1 por revisar.','nv-carga',()=>screen==='carga']]},
+{n:'5. Prueba sin carga (4.3)',setup(){},steps:[
  ['Red normal, sistema en espera. La prueba sin carga arranca los 6 grupos y los cierra a sus Gen Bus, **sin cerrar los enlaces**: no se toca la media tensión.',null,()=>true],
  ['Entra como **Operator**.','ic-user',()=>S.user>=1],
  ['En **Control del sistema**, selección de control **«Operador (Todas las pruebas)»** (pág. 17, paso 13).',['nv-control','ctl-op'],()=>S.ctrl==='Operador'],
@@ -414,35 +768,95 @@ const L=[
  ['Mira el **Oneline**: en cada Gen Bus un grupo cierra por primer arranque y el otro sincroniza; SG011, SG012 y SG013 quedan abiertos (pasos 17–21).','nv-oneline',()=>ALLON()],
  ['Pulsa **«Detener prueba sin carga»**: abren los interruptores y los grupos enfrían.',['nv-control','ctl-nltstop'],()=>S.dmc.phase==='standby'],
  ['Devuelve la selección de control a **«SCADA (remoto)»**.','ctl-scada',()=>S.ctrl==='SCADA']]},
-{n:'4. Retorno a la red (4.2)',setup(){isla()},steps:[
+{n:'6. Retorno a la red (4.2)',setup(){isla()},steps:[
  ['La planta está en isla y **volvió la red externa**. El retorno es una transición abierta: primero se corta la isla y luego se cierra la red.',null,()=>true],
  ['Consola SCADA: **abre las cargas** de forma gradual (paso 2).','sc-loadoff',()=>LOADS.every(([k])=>!S.br[k])],
  ['Consola SCADA: **abre J08, J24 y J40** (paso 3).','sc-mvoff',()=>['J08','J24','J40'].every(k=>!S.br[k])],
  ['Consola SCADA: envía **«Return of the utility sources Confirmed»** (paso 4).','sc-rlu',()=>S.dmc.rlu],
  ['El DMC abre SG011, SG012 y SG013 e inhibe; cada PCC abre su interruptor. Espera **«Gensets Off line after Open Transition»** (pasos 6–9). Puedes verlo en Control del sistema.','nv-control',()=>S.sig.off],
- ['Consola SCADA: **cierra la red y repone cargas** (paso 10). Pruébalo antes de tiempo y verás que se rechaza.','sc-incclose',()=>S.br.J10],
+ ['Consola SCADA: **cierra la red y repone cargas** (paso 10).','sc-incclose',()=>S.br.J10],
  ['El DMC ve un incoming cerrado y retira la señal de arranque: los grupos enfrían y paran (pasos 11–12). Espera a que el sistema vuelva a espera.','nv-oneline',()=>S.dmc.phase==='standby'&&S.g.every(x=>x.st==='off')]]},
-{n:'Modo libre',setup(){},steps:[['Modo libre: la planta está en espera con red. Usa la consola SCADA y el HMI como quieras. Para simular un apagón, elige la lección 1.',null,()=>false]]}];
+{n:'7. Retorno con un interruptor que no abre (1453)',setup(){isla();S.fx.f1453=2},steps:[
+ ['Volvió la red. Haz el retorno normal: hay una falla escondida en un interruptor de grupo.',null,()=>true],
+ ['Consola SCADA: **abre las cargas**.','sc-loadoff',()=>LOADS.every(([k])=>!S.br[k])],
+ ['Consola SCADA: **abre J08, J24 y J40**.','sc-mvoff',()=>['J08','J24','J40'].every(k=>!S.br[k])],
+ ['Consola SCADA: envía **«Return of the utility sources Confirmed»**.','sc-rlu',()=>S.dmc.rlu],
+ ['**«Gensets Off line» no llega**: GE3 da **1453 Fail To Open**. Abre **Grupos** y compruébalo. No cierres la red: quedaría en paralelo con GE3.','nv-grupos',()=>S.flags.c1453&&screen==='grupos'],
+ ['Panel local **GE3**: usa el **disparo mecánico del 52** en el propio interruptor.',()=>S.sel!==2?'pt-2':'pk-trip',()=>!S.br.G3],
+ ['Ahora sí llega «Gensets Off line». Consola SCADA: **cierra la red y repone cargas**.','sc-incclose',()=>S.br.J10],
+ ['Espera que los grupos paren. GE3 queda para revisar contactos de posición y bobina de apertura (TB5-4/5).','nv-oneline',()=>S.dmc.phase==='standby']]},
+{n:'8. Dentro del tablero: el SCADA no llega y la pantalla está negra',setup(){S.grid=false;S.fx.gat=true;S.fx.hmi=true;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+ ['Apagón. La pantalla del DMC está **negra**. ¿Está muerto el DMC? Todavía no lo sabes: la pantalla es solo un PC. Esta vez vas a abrir el tablero.',null,()=>true],
+ ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
+ ['Consola SCADA: **abre los incomings**.','sc-inc',()=>incOpen()],
+ ['Consola SCADA: envía **«Loss of utility sources confirmed»**. Mira el registro: el DMC no responde.','sc-lous',()=>S.flags.try_lous],
+ ['Abre la vista **Tablero por dentro** y toca el **PLC**. Tiene la CPU en verde: el cerebro está vivo.','vw-tab',()=>view==='tab'],
+ ['La señal del SCADA entra por el **gateway**. Tócalo: está sin luces.','cb-gat',()=>pick==='gat'],
+ ['Sin luces significa sin alimentación. Toca los interruptores de etiqueta amarilla y **cierra ITM GAT**.',['cb-itm','tg-gat'],()=>!S.fx.gat],
+ ['Consola SCADA: **repite «Loss of utility sources confirmed»**.','sc-lous',()=>S.dmc.lous],
+ ['Mira el panel local de los grupos: **arrancan con la pantalla negra**. El PLC manda; el HMI solo muestra. Espera a que un grupo cierre.',null,()=>S.br.G1||S.br.G2],
+ ['Ahora la pantalla. Toca los interruptores de 24 VDC y **cierra Q516**, el del PC A516.',['cb-dcq','tg-hmi'],()=>!S.fx.hmi],
+ ['Vuelve al **HMI** y espera «Gen Bus 1 Ready». Lo que falló fue la alimentación de dos equipos, no el DMC.','vw-hmi',()=>view==='hmi'&&S.sig.r1]]},
+{n:'9. Dentro del tablero: el 3457 tiene un interruptor',setup(){S.grid=false;S.pt[1]=1;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+ ['Apagón. Un grupo no va a entrar en paralelo. Vas a encontrar la causa en el tablero y a **repararla en plena maniobra**.',null,()=>true],
+ ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
+ ['Consola SCADA: **abre los incomings**.','sc-inc',()=>incOpen()],
+ ['Consola SCADA: envía **«Loss of utility sources confirmed»**.','sc-lous',()=>S.dmc.lous],
+ ['GE1 cierra a la barra muerta. GE2 queda en nominal y no cierra. Abre su panel local y espera el código.','pt-1',()=>S.sel===1&&S.flags.c3457],
+ ['**3457**: GE2 no ve la tensión de la barra. Si cerrara creyéndola muerta, cerraría fuera de fase. Abre el **tablero**.','vw-tab',()=>view==='tab'],
+ ['La medición de Gen Bus 1 hacia GE1 y GE2 pasa por **Q902A**. Tócalo.','cb-Q902A',()=>pick==='Q902A'],
+ ['Los polos de GE2 están abiertos. En el equipo real primero se averigua **por qué** se abrieron. Aquí: **ciérralos**.','tp-1',()=>!S.pt[1]],
+ ['GE2 ya ve la barra y sincroniza solo, porque sigue en Auto. Espera el cierre.',null,()=>S.br.G2],
+ ['Pulsa **Reset** en el panel de GE2 para limpiar el código.','pk-reset',()=>!S.g[1].code]]},
+{n:'10. Falla el par completo: GE1 y GE2 no cierran',setup(){S.grid=false;S.fx.f1452=0;S.fx.fts=1;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm')},steps:[
+ ['El peor inicio: no va a cerrar **ninguno de los dos grupos de la prioridad 1**. El procedimiento lo prevé en el paso 10. Mira qué hace el DMC solo.',null,()=>true],
+ ['Consola SCADA: **abre los alimentadores**.','sc-feed',()=>FEED.every(k=>!S.br[k])],
+ ['Consola SCADA: **abre los incomings**.','sc-inc',()=>incOpen()],
+ ['Consola SCADA: envía **«Loss of utility sources confirmed»**.','sc-lous',()=>S.dmc.lous],
+ ['Abre **Alarmas**. GE1 da **1452** (no cierra) y GE2 no arranca. El DMC espera, vuelve a inhibir el par 1 y **libera GE3 y GE4**.','nv-alarmas',()=>S.flags.pf0&&screen==='alarmas'],
+ ['Vuelve al **Oneline**: GE3 y GE4 toman el Gen Bus 2 y el DMC cierra SG012. Esta vez llega **«Gen Bus 2 Ready»**, no el 1.','nv-oneline',()=>S.sig.r2&&S.br.G3&&S.br.G4],
+ ['Consola SCADA: **cierra J08, J12, J28, J24 y J40**. La barra se alimenta ahora por J24.','sc-mv',()=>MV.every(k=>S.br[k])],
+ ['Consola SCADA: envía **«Transformer Nº 3 is Energized»**. El DMC cierra SG013 y suma GE5 y GE6.','sc-t3',()=>S.sig.r3&&S.br.G5&&S.br.G6],
+ ['Hay 4 grupos: 3 333 kW. **Cierra J05, J06 y J07** (2 800 kW) y no más: con J21 pasarías a 3 500 kW.','sc-load',()=>S.br.J05&&S.br.J06&&S.br.J07],
+ ['Abre **Demanda de carga** y comprueba el margen. Avisa al CCE: GE1 con 1452 y GE2 con falla de arranque.','nv-carga',()=>screen==='carga']]},
+{n:'Examen: apagón con fallas al azar',setup(){exam()},steps:[
+ ['**Examen sin pistas.** Se cayó la red y hay **dos fallas escondidas**. Meta: dejar la planta en isla con **al menos 2 800 kW** de cargas críticas, sin sobrecarga, durante 5 s. Usa el HMI, la consola y los paneles locales. Se descuentan los errores de maniobra.',null,()=>true],
+ ['Restablece la planta. Cuando cumplas la meta, el examen termina solo.',null,()=>examOK()]]},
+{n:'Modo libre (con instructor)',setup(){},steps:[['Modo libre: la planta está en espera con red. Abre **Instructor** para provocar un apagón e inyectar fallas, y maniobra con el HMI, la consola y los paneles locales.',null,()=>false]]}];
 function isla(){S.grid=true;INC.forEach(k=>S.br[k]=false);MV.forEach(k=>S.br[k]=true);['SG1','SG2','SG3','G1','G2','G3','G4','G5','G6'].forEach(k=>S.br[k]=true);FEED.forEach(k=>S.br[k]=true);
  S.g.forEach(x=>{x.st='rated'});S.inh=[false,false,false];Object.assign(S.dmc,{phase:'run',start:true,lous:true,t2:true,t3:true});S.sig={r1:true,r2:true,r3:true,off:false};alarm('Planta en isla con 6 grupos y cargas críticas');alarm('Red externa disponible de nuevo','warn')}
+const POOL=[['j19',()=>true,'J19 con selector en LOCAL'],['gat',()=>true,'ITM GAT abierto, gateway apagado'],['hmi',()=>true,'Q516 abierto, pantalla del HMI apagada'],['comm',()=>true,'Comunicación SCADA ↔ DMC caída'],['sg2',()=>true,'52-03-SG012 no cierra por orden del DMC'],['sig3',()=>true,'Sin señal de arranque a GE5 y GE6'],
+ ['fts','g','no arranca'],['off','g','selector en Off'],['tb3','p','1475 cable TB3-11/12 abierto'],['f1457','g','1457 no sincroniza'],['f3457','g','3457 sin medición de barra'],['f1456','g','1456 barra fuera de rango'],['f1452','g','1452 interruptor no cierra'],['f1459','g','1459 potencia inversa'],['share','g','reparto de carga desigual']];
+function exam(){S.grid=false;alarm('Barras de 22,9 kV sin tensión: pérdida de red','alarm');
+ const pick=[...POOL].sort(()=>Math.random()-.5).slice(0,2),hid=[];
+ pick.forEach(([k,ty,l])=>{if(ty==='g'){const i=Math.floor(Math.random()*6);S.fx[k]=i;if(k==='off'){S.g[i].mode='off';S.g[i].offFx=1}hid.push(`GE${i+1}: ${l}`)}else if(ty==='p'){const b=Math.floor(Math.random()*3);S.fx[k]=b;hid.push(`Par GE${b*2+1}-GE${b*2+2}: ${l}`)}else{S.fx[k]=true;hid.push(l)}});
+ S.exam={hid,t0:sim,ok:0,done:false}}
+function examOK(){const e=S.exam;if(!e||e.done)return !!e&&e.done;
+ if(loadKW()>=2800&&loadKW()<=capKW()){if(e.since==null)e.since=sim}else e.since=null;
+ if(e.since!=null&&sim-e.since>=5){e.done=true;const t=Math.round(sim-e.t0),p=S.err.reduce((a,x)=>a+x.pts,0),tp=Math.max(0,Math.round((t-240)/10));e.nota=Math.max(0,100-p-tp);e.t=t;e.tp=tp;return true}return false}
 let li=0,si=0;
 $('lsel').innerHTML=L.map((l,i)=>`<option value="${i}">${esc(l.n)}</option>`).join('');
-function startLesson(i){li=i;si=0;S=fresh();screen='oneline';modal=null;L[i].setup();LIVE=energy();render()}
+function startLesson(i){li=i;si=0;S=fresh();screen='oneline';modal=null;view='hmi';pick='plc';L[i].setup();LIVE=energy();render()}
 $('lsel').onchange=e=>startLesson(+e.target.value);
 $('lReset').onclick=()=>startLesson(li);
 $('lNext').onclick=()=>{const st=L[li].steps[si];if(st&&st[2]()&&si<L[li].steps.length){si++;render()}};
 function lessonUI(){
+ scoreUI();
  const steps=L[li].steps,st=steps[si];
- document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
- if(!st){$('lN').textContent='Completa';$('lT').innerHTML='Lección terminada. Elige otra en la lista o reinicia esta.';$('lNext').disabled=true;return}
- $('lN').textContent=`Paso ${si+1} de ${steps.length}`;$('lT').innerHTML=md(st[0]);
+ const mark=n=>document.querySelectorAll('.hl').forEach(e=>{if(e!==n)e.classList.remove('hl')});
+ if(!st){mark(null);$('lN').textContent='Completa';
+  if(S.exam&&S.exam.done){const e=S.exam;setHTML($('lT'),`<b class="big">Nota: ${e.nota} / 100</b><br>Tiempo ${Math.floor(e.t/60)} min ${e.t%60} s${e.tp?` (−${e.tp} por pasar de 4 min)`:''} · errores −${S.err.reduce((a,x)=>a+x.pts,0)}.<br><b>Fallas escondidas:</b> ${e.hid.map(esc).join('; ')}.`)}
+  else setHTML($('lT'),'Lección terminada. Elige otra en la lista o reinicia esta.');
+  $('lNext').disabled=true;return}
+ $('lN').textContent=`Paso ${si+1} de ${steps.length}`;setHTML($('lT'),md(st[0]));
  const ok=st[2]();$('lNext').disabled=!ok;$('lNext').textContent=ok?'Siguiente':'Haz el paso…';
- const done=id=>id.startsWith('nv-')?screen===id.slice(3):id==='ctl-t2'?S.dmc.t2:id==='ctl-op'?S.ctrl==='Operador':id==='ctl-scada'?S.ctrl==='SCADA':false;
- const nx=[].concat(st[1]||[]).find(id=>!done(id)&&$(id));if(nx)$(nx).classList.add('hl');
+ const done=id=>id.startsWith('vw-')?view===id.slice(3):id.startsWith('cb-')?pick===id.slice(3):id.startsWith('nv-')?screen===id.slice(3):id==='ctl-t2'?S.dmc.t2:id==='ctl-op'?S.ctrl==='Operador':id==='ctl-scada'?S.ctrl==='SCADA':false;
+ const ids=typeof st[1]==='function'?[].concat(st[1]()||[]):[].concat(st[1]||[]);
+ let nx=ids.find(id=>!done(id)&&$(id));if(nx&&/^(nv|ctl|ic|al)-/.test(nx)&&view!=='hmi')nx='vw-hmi';const ne=nx?$(nx):null;mark(ne);if(ne)ne.classList.add('hl');
 }
-// avance automático cuando el paso se cumple (excepto el primero de cada lección, que es lectura)
 setInterval(()=>{tick(0.25);const st=L[li].steps[si];if(st&&si>0&&st[2]()){si++}render()},250);
 startLesson(0);
+if(location.hash==='#prueba')window.__sim={S:()=>S,tick,L:()=>[li,si],start:startLesson,pcc,examOK,live,view:v=>{view=v;render()},energy:()=>{LIVE=energy()}};
 }
 </script>
 </body></html>
