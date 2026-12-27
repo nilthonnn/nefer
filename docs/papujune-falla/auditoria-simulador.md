@@ -18,6 +18,10 @@ PCC3300 (0900-0670) y las fotos del tablero. (S) = supuesto.
 | 9 | Alcance pedido | Incluía el bloqueo G1-G2 | Retirado |
 | 10 | Manual del PCC3300, §7.2.2: ángulo, tensión, frecuencia y secuencia dentro de ventana durante 0,5 s | El sincronismo era solo un temporizador, y el 1457 daba por fuera de ventana 0,6 Hz cuando el límite de fábrica es 1 Hz | Se calcula con las reglas y ajustes de fábrica del manual; vista Sincronismo y lección 11 |
 | 11 | La lección 4 no debe provocar errores | Pedía tomar carga antes de que GE5 cerrara: sobrecarga | Espera a que GE5 cierre |
+| 12 | 4.1, pasos 8 y 10: la prioridad de Gen Bus se preestablece en el HMI | El orden 1-2-3 estaba fijo en la lógica y no se podía cambiar | Orden configurable desde el HMI y el SCADA, prioridad 0, vista Prioridades y lección 12 |
+| 13 | Capturas del SCADA: existe la señal «Transformer Nº 1 is Energized» | Solo estaban la Nº 2 y la Nº 3: el par 1 no podía volver si otro par arrancaba primero | Señal agregada en SCADA y HMI |
+| 14 | Manual del PCC3300, §7.6 y Apéndice B: prioridad de grupos por demanda de carga | No estaba | Laboratorio aparte y lección 13; los umbrales coinciden con la figura 138 |
+| 15 | No presentar supuestos como datos | El nivel Technician para cambiar prioridades salía como dato, y la prioridad se citaba en la pág. 7 | Marcado (S); el texto está en la pág. 6 y la pantalla en la 7 |
 
 ## Por confirmar en sitio
 
@@ -27,4 +31,8 @@ PCC3300 (0900-0670) y las fotos del tablero. (S) = supuesto.
 - Potencia de cada grupo: 833 kW (S), 5 MW entre 6. Leer la placa.
 - Carga en kW de J05, J06, J07, J21 y J39 (S).
 - Cuánto espera el DMC antes de dar por fallido un par: 15 s (S).
+- Cómo se cambia la prioridad de Gen Bus (HMI o solo SCADA), con qué nivel, y si vale con la secuencia en marcha (S).
+- Orden de las otras dos barras cuando el SCADA elige una con «Priority Genbus Selection Command»: conservan su orden (S).
+- Prioridad 0: en la captura sale con «Genbus 2 not available» y el enlace SG012 sin estado. Puede ponerla el operador o el propio DMC.
+- Si los PCC3300 tienen la opción MLD (pantallas Paralleling/Basic Setup 7/9 a 9/9).
 - Q516 como alimentación del PC A516, y número del interruptor de medición de GE5 y GE6 (S).
