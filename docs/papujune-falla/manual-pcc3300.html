@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papujune: el manual del PCC3300, explicado en español</title>
+<meta name="claude:search" content="Explicación en español del manual de servicio del control PCC3300, capítulo por capítulo: seguridad, conexiones, modos, arranque, parada, protecciones, paralelo, demanda de carga, panel y ruta de alarmas, códigos de falla y glosario inglés-español, con número de página.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--pn:light-dark(#eef1f3,#1f2428);--ink:light-dark(#0d0f11,#eef1f3);--mu:light-dark(#46505a,#a6afb8);--ln:light-dark(#a9b2ba,#3a4148);--red:#e8251a;--grn:light-dark(#178a4a,#3cc27a);--dead:light-dark(#9aa4ad,#4c545c);--wh:light-dark(#fff,#0f1215)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--pn)}
+.dark{background:#0d0f11;color:#eef1f3}
+.dark .mu{color:#a6afb8}
+.mu{color:var(--mu)}
+.note{font-size:14px;color:var(--mu);border:1px solid var(--ln);padding:8px 12px;border-radius:6px;display:inline-block;margin-bottom:18px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:#0d0f11;position:relative}
+nav.scroll a{flex:none;color:#eef1f3;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid #3a4148}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#eef1f3;color:#0d0f11}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin:14px 0 18px}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.todo div{background:var(--wh);border:1px solid var(--ln);border-radius:8px;padding:14px 16px}
+.todo b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"b s" "t s";grid-template-rows:auto 1fr;gap:16px;margin-top:22px}
+.board{grid-area:b}.side{grid-area:s}.sim ol.steps{grid-area:t;align-self:start;margin:0}
+@media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "s" "t";grid-template-rows:auto}}
+.board{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.board .scroll svg{display:block;min-width:740px;width:100%;height:auto}
+svg text{font-family:Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+.now{font-family:"Inter Tight",Inter,sans-serif;font-size:21px;line-height:1.15;margin:4px 0 6px}
+.who{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--ink)}
+.who.SCADA{background:var(--ink);color:var(--wh)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--wh);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--wh)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.diag{border:2px solid var(--red);border-radius:10px;padding:14px 16px;background:var(--wh)}
+.diag h3{margin-top:0;color:var(--red)}
+.diag dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.diag dt{font-weight:600}.diag dd{margin:0}
+.ok{border:2px solid var(--grn)}
+.faults{display:grid;gap:4px}
+.faults label{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:6px 0;cursor:pointer}
+.faults input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--red)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pre button{min-height:38px;font-size:14px;padding:0 12px}
+.sig{list-style:none;margin:0;padding:0;font-size:14px}
+.sig li{display:flex;gap:8px;align-items:center;padding:3px 0}
+.sig i{width:12px;height:12px;border-radius:50%;border:2px solid var(--dead);flex:none}
+.sig li.on i{background:var(--red);border-color:var(--red)}
+.sig small{color:var(--mu);margin-left:auto;white-space:nowrap}
+ol.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}
+ol.steps li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;background:var(--wh);border:1px solid var(--ln);font-size:14px;line-height:1.35}
+ol.steps li b{font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+ol.steps li.done{border-color:var(--ink)}
+ol.steps li.done b::after{content:" ✓"}
+ol.steps li.cur{outline:2px solid var(--ink)}
+ol.steps li.blk{border:2px solid var(--red)}
+ol.steps small{color:var(--mu);display:block}
+/* anexo */
+.esc{margin-top:28px}.esc>.par:first-child h3{margin-top:0}
+.par{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.par>.hd,.par>.full{grid-column:1/-1}.par>.full{max-width:760px}.par>.board{grid-area:auto}.par .board svg{display:block;width:100%;height:auto}.par>.diag,.par>.box{align-self:start}
+@media(min-width:981px){.par .board .scroll svg{min-width:0}}
+@media(max-width:980px){.par{grid-template-columns:minmax(0,1fr)}}
+ol.steps.plain{grid-template-columns:minmax(0,1fr);margin-top:12px}ol.steps.plain li{font-size:15px}ol.steps.plain strong{font-family:"Inter Tight",Inter,sans-serif;display:block;font-size:16px}
+/* didáctico */
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.ideas div{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px 14px 64px;position:relative}
+.ideas span{position:absolute;left:16px;top:12px;font:700 34px/1 "Inter Tight",Inter,sans-serif;color:var(--red)}
+.ideas b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+.glos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.glos div{background:var(--wh);border:1px solid var(--ln);border-left:4px solid var(--ink);border-radius:8px;padding:10px 12px;font-size:15px}
+.glos b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+#capas .board .scroll svg{display:block;width:100%;height:auto;min-width:720px}
+.retos{display:grid;gap:4px;background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+.retos div{display:flex;gap:10px;align-items:flex-start}
+.retos i{width:18px;height:18px;border:2px solid var(--ln);border-radius:4px;flex:none;margin-top:2px}
+.retos .ok i{background:var(--grn);border-color:var(--grn)}.retos .ok{color:var(--mu);text-decoration:line-through}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.pcc{background:#2a3136;border-radius:12px;padding:12px;color:#eef1f3}
+.scr{background:#0d0f11;border:2px solid #4c545c;border-radius:6px;padding:10px 12px;font-size:14px}
+.scr .hd{color:#a6afb8}.scr .md{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:4px 0 8px}.scr .md span{color:#ffb4ae;font-size:16px}
+.scr dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:3px 8px;margin:0}.scr dt{color:#a6afb8}.scr dd{margin:0}.scr .g{color:#3cc27a}
+.cbd{display:inline-block;width:11px;height:11px;border-radius:2px;background:#3cc27a;margin-right:6px}.cbd.c{background:var(--red)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.keys button{min-height:44px;padding:0 6px;font-size:14px;background:#d5dbe0;color:#0d0f11;border-color:#0d0f11}.keys button.on{background:#e8251a;color:#fff;border-color:#e8251a}
+.busbox{display:flex;flex-direction:column;gap:10px}
+.bus{border:3px dashed var(--dead);border-radius:10px;padding:14px;text-align:center;background:var(--wh)}
+.bus.live{border:5px solid var(--ink)}.bus button{margin-top:8px;width:100%}
+.warnb{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.sys{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:12px;display:grid;gap:6px;font-size:15px}
+.sys label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.sys input{width:20px;height:20px;accent-color:var(--red)}
+ol.log{list-style:none;margin:6px 0 0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+ol.log li{padding:5px 0;border-bottom:1px solid var(--ln)}ol.log small{color:var(--mu);margin-right:8px}
+ol.log li.warn{color:light-dark(#8a5300,#ffcf73)}ol.log li.bad{color:var(--red)}ol.log li.good{color:var(--grn)}
+.tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.tr{grid-template-columns:minmax(0,1fr)}}
+.tr .board,.tr .side{grid-area:auto}.tr .board .scroll svg{display:block;width:100%;height:auto;min-width:640px}
+.opts{display:grid;gap:8px;margin-top:10px}.opts button{text-align:left;font-weight:500;line-height:1.35;padding:10px 14px;height:auto}
+.opts button.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}.opts button.good{border:2px solid var(--grn);color:var(--grn);font-weight:600}
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px}
+.q{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+ol.steps.print-only{display:none}
+
+/* tablas */
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--wh)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ln)}
+th{font-family:"Inter Tight",Inter,sans-serif;font-size:15px;background:var(--ink);color:var(--wh)}
+td b{font-weight:600}
+.tw{border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.qa details{background:var(--wh);border:1px solid var(--ln);border-radius:8px;padding:0}
+.qa summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:16px;min-height:44px}
+.qa details>div{padding:0 16px 14px}
+.qa details[open] summary{border-bottom:1px solid var(--ln);margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:6px 0;border-bottom:1px solid var(--ln)}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--red)}
+.big{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:10px 0 20px}
+.kpis div{border-top:3px solid currentColor;padding-top:8px}
+.kpis span{display:block;font-size:14px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #3a4148}
+.tl li span:first-child{font-weight:600}
+.tl li.q span:last-child{color:#ffb4ae}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.4em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;font-weight:600;color:var(--mu)}.stack td:empty{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.diag dl{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:13mm 12mm 14mm}
+@media print{
+:root{color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;font-size:10pt;line-height:1.45}
+h1{font-size:24pt}h2{font-size:16pt;margin-bottom:8px;break-after:avoid}h3{font-size:12pt;break-after:avoid}
+p{max-width:none}
+nav,.side,.btns,#bFix,.pre{display:none!important}
+.band{padding:5mm 0}.alt,.dark{background:#fff;color:#0d0f11}.dark .mu{color:#46505a}
+section.band{border-top:2px solid #0d0f11}
+.sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "t";margin-top:10px}
+.board{break-inside:avoid}.board .scroll svg{min-width:0}
+ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{font-size:8.5pt;break-inside:avoid}
+.todo div,.qa details,.box,.diag,tr,.tl li,ul.chk li,.kpis div{break-inside:avoid}
+.qa{grid-template-columns:minmax(0,1fr)}.qa summary{min-height:0;padding:8px 12px}.qa details>div{padding:0 12px 8px}
+table{font-size:9pt}th,td{padding:6px 8px}
+.tl li{border-color:#a9b2ba}.tl li.q span:last-child{color:#b3170f}
+.lead{font-size:12pt}.big{font-size:28pt}
+#lab,#quiz,.opts,#tR,.retos{display:none!important}ol.steps.print-only{display:grid!important}.tr{grid-template-columns:minmax(0,1fr)}.tr .board .scroll svg{min-width:0}.anx{break-before:page}.esc{margin-top:6mm}.par{display:block;break-inside:avoid;margin-bottom:4mm}.par .diag,.par>.box{margin-top:6px}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
+.esc .board{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.cap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px 36px;align-items:start}.cap .hd{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}.cap h2{margin:0}
+.num{font:700 clamp(46px,6vw,72px)/.85 "Inter Tight",Inter,sans-serif;color:var(--red);min-width:1.1em}.frase{font-size:clamp(17px,1.6vw,20px);margin:8px 0 0}
+.cap ul,.cap ol{padding-left:20px;margin:0 0 14px;max-width:70ch}.cap li{margin-bottom:6px}.pg,.lec{font-size:14px;color:var(--mu);margin:14px 0 0}.cap aside h3{margin-top:0}.cap aside{border-top:4px solid var(--ink)}.cap .scroll{margin-bottom:14px}td{line-height:1.4}
+a{color:inherit}.fig{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:10px}.fig svg{display:block;width:100%;min-width:600px;height:auto}
+.bx rect{fill:var(--pn);stroke:var(--ink);stroke-width:1.5}.bx .c{fill:var(--ink)}.ln path{stroke:var(--ink);stroke-width:2.5;fill:none}.t text{text-anchor:middle;font-size:13.5px}.t .h{font:700 17px "Inter Tight",Inter,sans-serif}.t .w{fill:var(--wh)}.t.s text{font-size:14px}
+.ax{stroke:var(--ink);stroke-width:2;fill:none}.gd{stroke:var(--ln);stroke-dasharray:5 5}.cv{stroke:var(--red);stroke-width:4;fill:none;stroke-linejoin:round}.mk path{stroke:var(--ln)}.fig svg>text{font-size:14px}
+.lab{display:block;background:var(--wh);border:2px solid var(--ink);border-radius:10px;padding:14px 16px;margin:0 0 16px}.lab h3{margin-top:0}.lab input{width:100%;height:36px;accent-color:var(--red)}.lab .mu{font-size:13.5px;margin:0}.res{font-size:18px;font-weight:600;min-height:3.1em;margin:8px 0}
+.zon{display:flex;gap:2px;font-size:12.5px;text-align:center}.zon i{font-style:normal;background:var(--ink);color:var(--wh);padding:5px 2px;overflow:hidden}.zon .n{background:var(--dead);color:#0d0f11}.zon .v{background:var(--red);color:#fff}
+.ruta{border:2px solid var(--red);border-radius:10px;padding:14px 16px;background:var(--wh);margin-bottom:16px}.ruta h3{margin-top:0}.rt{font-size:18px}.rt i{font-style:normal;color:var(--red);margin:0 8px;font-weight:700}.ruta ul{margin-bottom:0}
+.esc5{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.esc5 li{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font-size:14.5px}.esc5 span{color:var(--red);font:700 20px "Inter Tight",Inter,sans-serif}.esc5 b{display:block;font-size:17px}
+#gq{width:100%;max-width:420px;height:46px;font:16px Inter,sans-serif;padding:0 12px;border:1px solid var(--ink);border-radius:8px;background:var(--wh);color:var(--ink);margin-bottom:12px}.gl{columns:2;column-gap:36px;margin:0}.gl div{break-inside:avoid;border-bottom:1px solid var(--ln);padding:8px 0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;font-size:15px}.gl div[hidden]{display:none}.gl dt{font-weight:600}.gl dd{margin:0}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.qs details{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:0 16px}.qs summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}.qs p{margin:0 0 14px}
+@media(max-width:860px){.cap,.qs{grid-template-columns:minmax(0,1fr)}.esc5{grid-template-columns:repeat(2,minmax(0,1fr))}.gl{columns:1}}
+@media(max-width:640px){.fig::after{content:'Desliza el dibujo hacia la izquierda';position:sticky;left:0;display:block;font-size:13px;color:var(--mu);padding-top:6px}}
+@media(max-width:480px){.cap .hd{gap:10px}.gl div{grid-template-columns:minmax(0,9.5em) minmax(0,1fr)}th,td{padding:8px}}
+</style></head><body>
+<header class="band"><div class="in"><h1>El manual del PCC3300, explicado en español</h1>
+<p class="lead">De la base al final, en el mismo orden del manual. Cada capítulo dice la idea, los datos y qué significa para tus seis grupos.</p>
+<p class="note">Es una explicación, no la traducción literal: el original tiene unas 700 páginas y derechos de autor. Fuente: manual de servicio 0900-0670, edición 23 (marzo de 2020). En el PDF, la hoja es la página impresa más 16.</p>
+<ol class="esc5"><li><span>1 a 3</span><b>La base</b>Seguridad, qué es y por dónde entran las señales</li><li><span>4 a 6</span><b>Un grupo solo</b>Modos, arranque y parada</li><li><span>7</span><b>Protecciones</b>Qué lo detiene y en cuánto tiempo</li><li><span>8 y 9</span><b>Varios grupos</b>Cerrar, repartir y parar los que sobran</li><li><span>10 a 12</span><b>Usarlo</b>Panel, alarmas, fallas y planos</li></ol></div></header>
+<nav class="scroll" aria-label="Capítulos"><a href="#c1">1. Seguridad</a><a href="#c2">2. Qué es</a><a href="#c3">3. Señales</a><a href="#c4">4. Modos</a><a href="#c5">5. Arranque</a><a href="#c6">6. Parada</a><a href="#c7">7. Protección</a><a href="#c8">8. Paralelo</a><a href="#c9">9. Demanda</a><a href="#c10">10. Panel y alarmas</a><a href="#c11">11. Fallas</a><a href="#c12">12. Apéndices</a><a href="#glosario">Glosario</a><a href="#repaso">Repaso</a></nav>
+<section class="band" id="c1"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">1</span><div><h2>Seguridad: antes de abrir nada</h2><p class="frase">El grupo puede arrancar solo. Trabaja siempre con él bloqueado.</p></div></div>
+<div class="txt"><ul><li><b>Nunca intervengas un grupo en Auto.</b> Puede arrancar en cualquier momento.</li><li>Desconecta primero el cargador de baterías de su alimentación. Después la batería, empezando por el <b>negativo</b>, con llave aislada.</li><li>Bloquea y etiqueta antes de quitar una protección.</li><li>Dentro del gabinete del PCC puede haber hasta <b>600 V</b>. Solo lo abre personal calificado.</li><li>Usa pulsera antiestática al tocar tarjetas.</li></ul><p class="pg">Manual: cap. 1, págs. 1 a 9; pág. 98; pág. 217</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Los seis grupos están normalmente en Auto. Con la red caída, el DMC puede pedir arranque sin que nadie toque un botón.</p><p>El lado de 22,9 kV queda fuera de este manual: ahí manda tu procedimiento.</p></aside></div></section><section class="band alt" id="c2"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">2</span><div><h2>Qué es el PCC3300</h2><p class="frase">Es el cerebro de un solo grupo: arranca, regula, protege y pone en paralelo.</p></div></div>
+<div class="txt"><div class="scroll fig"><svg viewBox="0 0 760 330" role="img" aria-label="El PCC3300 en el centro, conectado al panel, al motor, al alternador, al interruptor, a la barra y a los otros grupos">
+<g class="bx"><rect x="290" y="120" width="180" height="90" rx="10" class="c"/><rect x="20" y="20" width="180" height="62" rx="8"/><rect x="20" y="134" width="180" height="62" rx="8"/><rect x="20" y="248" width="180" height="62" rx="8"/><rect x="560" y="20" width="180" height="62" rx="8"/><rect x="560" y="134" width="180" height="62" rx="8"/><rect x="560" y="248" width="180" height="62" rx="8"/></g>
+<g class="ln"><path d="M200 51 290 135M200 165H290M200 279 290 195M470 135 560 51M470 165H560M470 195 560 279"/></g>
+<g class="t"><text x="380" y="160" class="h w">PCC3300</text><text x="380" y="184" class="w">decide y manda</text>
+<text x="110" y="47" class="h">Panel (HMI320)</text><text x="110" y="68">botones y pantalla · J25</text>
+<text x="110" y="161" class="h">Motor (ECM)</text><text x="110" y="182">combustible · red CAN</text>
+<text x="110" y="275" class="h">Alternador</text><text x="110" y="296">excitación · AUX103</text>
+<text x="650" y="47" class="h">Interruptor</text><text x="650" y="68">orden TB5 · posición TB10</text>
+<text x="650" y="161" class="h">Barra</text><text x="650" y="182">mide su tensión · TB7</text>
+<text x="650" y="275" class="h">Otros grupos</text><text x="650" y="296">reparto y primer cierre</text></g></svg></div><p>Reúne en una caja lo que antes eran varios equipos: control de arranque, regulador de velocidad, regulador de tensión, protecciones, sincronizador y reparto de carga.</p><p>El <b>ECM</b> maneja el combustible y protege el motor. El <b>AUX103</b> es la etapa de potencia que alimenta la excitación. El PCC manda a los dos.</p><p class="pg">Manual: cap. 4, págs. 15 a 22</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Hay un PCC por grupo: seis en total. El <b>DMC 8000</b> está encima y coordina a los seis, pero cada PCC decide si su grupo puede cerrar.</p><p>Este manual <b>no cubre el DMC</b>.</p></aside></div></section><section class="band" id="c3"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">3</span><div><h2>Por dónde entran y salen las señales</h2><p class="frase">Si sabes qué conector lleva cada señal, sabes dónde medir.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Conector</th><th>Qué lleva</th><th>Cuándo lo miras</th></tr></thead><tbody><tr><td><b>TB1</b></td><td>Arranque remoto (10 y 11), «Ready to Load» (4)</td><td>No arranca en Auto</td></tr><tr><td><b>TB5</b></td><td>Órdenes al interruptor: cerrar (1 y 2), abrir (4 y 5)</td><td>1452 o 1453</td></tr><tr><td><b>TB7</b></td><td>Tensión de la barra: L1, L2, L3 y neutro</td><td>1456 o 3457</td></tr><tr><td><b>TB10</b></td><td>Posición del interruptor: contacto «a» (7) y «b» (8)</td><td>1452, 1453 o 1454</td></tr><tr><td><b>TB3</b></td><td>Red s-CAN entre grupos (2, 3 y 4), solo con MLD</td><td>Demanda de carga</td></tr><tr><td><b>TB8</b></td><td>Tipo de arranque (6), Reset remoto (5), «Load Dump» (11)</td><td>Deslastre de carga</td></tr><tr><td><b>TB15</b></td><td>Modbus y herramienta de servicio</td><td>Comunicación con otro equipo</td></tr><tr><td><b>J12</b></td><td>Transformadores de corriente</td><td>Potencia o corriente ilógicas</td></tr><tr><td><b>J25</b></td><td>Panel del operador: Manual (10), Auto (11)</td><td>El panel no cambia de modo</td></tr></tbody></table></div><p>La luz verde <b>DS3</b> de la tarjeta parpadea cada 2 segundos si el PCC tiene alimentación y está despierto.</p><p class="pg">Manual: §5.2, págs. 24 a 53</p></div>
+<aside class="box"><h3>En tu planta</h3><p>El manual da los bornes del PCC. Los números de cable de tu tablero salen del plano de la planta, no de aquí.</p><p class="lec"><b>Practícalo:</b> lecciones 8 y 9, vista Tablero por dentro, del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band alt" id="c4"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">4</span><div><h2>Los tres modos: Off, Auto y Manual</h2><p class="frase">El modo decide a quién obedece el grupo.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Modo</th><th>Obedece a</th><th>Al entrar con el grupo en marcha</th></tr></thead><tbody><tr><td><b>Off</b></td><td>Nadie: no arranca</td><td>Para de golpe, sin enfriar. Con 10 % de carga o más, deja el aviso 611</td></tr><tr><td><b>Auto</b></td><td>Arranque remoto o ejercicio</td><td>Sigue si hay orden remota. Si no, enfría y para</td></tr><tr><td><b>Manual</b></td><td>Los botones del panel. Ignora la orden remota</td><td>Para de golpe, salvo que pulses Start a la vez</td></tr></tbody></table></div><p>Para arrancar a mano: <b>Manual</b> y, antes de 10 segundos, <b>Start</b>.</p><p>Si se pasa el tiempo, el manual da dos respuestas: la pág. 100 dice que vuelve al modo anterior; la pág. 224, que queda en <b>Off</b>. Mira siempre en qué modo quedó.</p><p class="pg">Manual: §6.1, págs. 97 a 100; tabla 133, pág. 224</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Un grupo olvidado en Off o Manual no responde al DMC. La luz roja <b>Not in Auto</b> parpadea para avisarlo.</p><p>Antes de irte, comprueba los seis en Auto.</p><p class="lec"><b>Practícalo:</b> lección 3 del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band" id="c5"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">5</span><div><h2>Cómo arranca</h2><p class="frase">Arrancador, rampa de velocidad, tensión y aviso de «listo para carga».</p></div></div>
+<div class="txt"><div class="scroll fig"><svg viewBox="0 0 760 250" role="img" aria-label="Velocidad del motor en el arranque: arrancador, desconexión, rampa, nominal, enfriamiento y parada">
+<path class="ax" d="M40 20V200H745"/><path class="gd" d="M40 60H745"/><text x="46" y="52">velocidad nominal</text>
+<path class="cv" d="M40 200H90L120 172H175L255 60H520L600 60 650 140H690L725 200"/>
+<g class="mk"><path d="M90 200V230M175 172V230M255 60V230M520 60V230M600 60V230"/></g>
+<g class="t s"><text x="64" y="222">orden</text><text x="132" y="222">arrancador</text><text x="215" y="222">rampa</text><text x="388" y="222">en carga</text><text x="560" y="222">enfría</text><text x="672" y="222">ralentí y para</text><text x="388" y="86">Ready to Load (1465)</text></g></svg></div><ul><li><b>Emergencia:</b> arranca directo a velocidad nominal. Desgasta más el motor.</li><li><b>No emergencia:</b> puede calentar antes en ralentí.</li><li><b>Arrancador:</b> de fábrica, 3 intentos de 15 s con 30 s de descanso.</li><li>Si el motor <b>no gira</b> en dos intentos: falla <b>1438</b> (Fail To Crank).</li><li>Si gira pero <b>no prende</b>: falla <b>359</b> (Fail To Start).</li><li>Al llegar a velocidad y tensión nominales se activa el evento <b>1465</b>, Ready to Load. Sin él no hay paralelo.</li></ul><p class="pg">Manual: §6.4, págs. 105 a 112</p></div>
+<aside class="box"><h3>En tu planta</h3><p>1438 y 359 llevan a sitios distintos: el primero a batería, arrancador y su circuito; el segundo a combustible y motor.</p><p>Si el arrancador lo maneja el ECM y no actúa, el PCC <b>espera sin dar código</b> (pág. 106).</p><p class="lec"><b>Practícalo:</b> lección 1 del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band alt" id="c6"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">6</span><div><h2>Cómo para</h2><p class="frase">Descarga, abre el interruptor, enfría y se detiene.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Parada</th><th>Cuándo</th><th>Enfría</th></tr></thead><tbody><tr><td><b>Con enfriamiento</b></td><td>Se retira la orden remota en Auto</td><td>Sí</td></tr><tr><td><b>Manual</b></td><td>Botón Stop en Manual</td><td>Sí</td></tr><tr><td><b>Controlada</b></td><td>Falla que da tiempo a enfriar</td><td>Sí</td></tr><tr><td><b>Inmediata</b></td><td>Falla grave, paso a Off o parada de emergencia</td><td>No</td></tr></tbody></table></div><p>El enfriamiento de fábrica es de <b>180 s</b> a velocidad nominal con menos de 10 % de carga. Si la carga no baja de 10 %, el PCC <b>espera sin límite</b>. En paralelo, además, espera a que el interruptor esté abierto.</p><p class="pg">Manual: §6.6, págs. 115 a 123</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Si un grupo no para, mira dos cosas: si aún tiene carga y si su interruptor abrió. El aviso <b>1453</b> es justo ese caso.</p><p class="lec"><b>Practícalo:</b> lecciones 6 y 7 del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band" id="c7"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">7</span><div><h2>Cómo se protege</h2><p class="frase">Cada protección tiene un límite y un tiempo.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Código</th><th>Protege de</th><th>Ajuste de fábrica</th></tr></thead><tbody><tr><td><b>1446</b></td><td>Tensión alta</td><td>110 % durante 10 s</td></tr><tr><td><b>1447</b></td><td>Tensión baja</td><td>85 % durante 10 s</td></tr><tr><td><b>1448</b></td><td>Frecuencia baja</td><td>6 Hz por debajo durante 10 s</td></tr><tr><td><b>1449</b></td><td>Frecuencia alta (aviso)</td><td>6 Hz por encima durante 20 s</td></tr><tr><td><b>1459</b></td><td>Potencia inversa: el grupo se vuelve motor</td><td>10 % durante 3 s</td></tr><tr><td><b>1461</b></td><td>Pérdida de excitación</td><td>20 % de kVAR inversos durante 10 s</td></tr><tr><td><b>1472</b></td><td>Sobrecorriente, de 110 a 175 %</td><td>Según la curva</td></tr><tr><td><b>1445</b></td><td>Cortocircuito, más de 175 %</td><td>Según la curva</td></tr></tbody></table></div><div class="lab"><h3>Cuánto aguanta una sobrecorriente</h3><label for="amp">Corriente: <b id="ampv"></b> de la nominal</label><input type="range" id="amp" min="110" max="450" step="5" value="150"><p id="ampo" class="res" role="status"></p><p class="mu">Fórmula y figura 77, pág. 128. El texto de esa página dice 6 minutos a 110 %; la fórmula y la figura dan unos 4.</p></div>
+ <p>Después de 1445 o 1472 no podrás borrar la falla durante unos minutos (hasta 5): el PCC espera a que el alternador se enfríe.</p><p class="pg">Manual: §6.8, págs. 127 a 129; §8.28, desde pág. 317; §10.8</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Tus ajustes reales pueden ser otros. Léelos en el panel y compáralos con el estudio de coordinación.</p><p>Una <b>1459</b> al tomar carga suele ser un transformador de corriente mal conectado (pág. 516).</p></aside></div></section><section class="band alt" id="c8"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">8</span><div><h2>Paralelo: cerrar contra la barra</h2><p class="frase">Antes de cerrar, el PCC mide la barra y decide si está muerta o viva.</p></div></div>
+<div class="txt"><div class="lab"><h3>Mueve la tensión de la barra</h3><label for="bus">Barra: <b id="busv"></b> de la nominal</label><input type="range" id="bus" min="0" max="125" step="1" value="0">
+ <div class="zon" aria-hidden="true"><i style="flex:20">muerta</i><i style="flex:40" class="n">nada</i><i style="flex:50" class="v">sincroniza</i><i style="flex:15" class="n">nada</i></div><p id="buso" class="res" role="status"></p></div><h3>Barra muerta: solo cierra uno</h3><p>Los grupos listos compiten por la señal <b>first start</b>. Gana uno, cierra, y los demás sincronizan con él. Si la competencia falla, cada PCC se da permiso solo al cumplir <b>First Start Backup Time</b>. De fábrica son 10 s en todos, y el manual pide un valor <b>distinto en cada grupo</b>.</p><h3>Barra viva: igualar y cerrar</h3><p>El PCC ajusta velocidad y tensión hasta entrar en la ventana. De fábrica: <b>±5 %</b> de tensión, <b>±15°</b> de fase y <b>1 Hz</b> como máximo, durante <b>0,5 s</b>. Si no lo logra en 120 s, avisa con <b>1457</b>.</p><h3>Ya en paralelo: repartir la carga</h3><ul><li><b>Load Share:</b> varios grupos en isla. Todos trabajan al mismo porcentaje.</li><li><b>Load Govern:</b> en paralelo con la red. La red fija frecuencia y tensión; el PCC regula cuántos kW entrega.</li><li><b>Droop:</b> baja un poco la velocidad y la tensión al subir la carga. Se usa cuando no hay líneas de reparto. De fábrica: 5 % en velocidad y 4 % en tensión.</li></ul><p class="pg">Manual: cap. 7, págs. 151 a 199; ajustes, págs. 288 a 303</p></div>
+<aside class="box"><h3>En tu planta</h3><p><b>Cuidado en Manual:</b> la competencia de primer cierre no actúa. Si dos personas pulsan CB Close a la vez con la barra muerta, nada las coordina. Cierra un solo grupo, comprueba tensión en la barra y sigue con el otro.</p><p>Tampoco cuenta la señal <b>Inhibit</b> del DMC cuando el PCC está en Manual (pág. 194).</p><p>Verifica que <b>First Start Backup Time</b> sea distinto en los seis.</p><p class="lec"><b>Practícalo:</b> lecciones 4 y 11 del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band" id="c9"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">9</span><div><h2>Demanda de carga: parar los que sobran</h2><p class="frase">Con poca carga, para grupos. Cuando sube, los arranca. Es opcional (MLD).</p></div></div>
+<div class="txt"><ul><li><b>Arranca otro</b> cuando la carga llega al 80 % de lo que está en línea.</li><li><b>Para uno</b> cuando la carga cabe en el 60 % de los que quedarían.</li><li><b>Fixed Seq:</b> orden fijo. La prioridad 1 es la primera en arrancar y la última en parar.</li><li><b>Run Hr Eql:</b> iguala las horas. Releva cuando la diferencia llega a 50 h.</li><li>Ante una sobrecarga, arrancan todos.</li></ul><h3>Para activarla</h3><ol><li><b>9/9:</b> un Genset ID distinto en cada panel.</li><li><b>7/9:</b> el tipo, LD Type.</li><li><b>8/9:</b> las prioridades.</li><li><b>7/9:</b> LD Sys Enable en <b>Enable</b>.</li><li><b>Sync System Settings</b> en <b>Yes</b>. Hasta que diga InSync, los demás siguen con lo anterior y sale el aviso <b>4877</b>.</li></ol><p class="pg">Manual: §7.6, págs. 200 a 216; ejemplos, págs. 663 a 670</p></div>
+<aside class="box"><h3>En tu planta</h3><p>No está confirmado que tus PCC tengan esta opción. Si no ves las pantallas 7/9 a 9/9, no la tienen.</p><p>No es la prioridad de barras del DMC. No la actives sin quien programó el DMC.</p><p class="lec"><b>Practícalo:</b> lección 13, vista Prioridades, del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band alt" id="c10"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">10</span><div><h2>El panel: moverse, ver alarmas y ajustar</h2><p class="frase">Cinco teclas bastan: Home, C, flechas y OK.</p></div></div>
+<div class="txt"><div class="ruta" id="alarmas"><h3>Ruta para ver las alarmas en el PCC3300</h3><p class="rt"><b>Home</b><i>→</i><b>Faults</b><i>→</i><b>Active Shutdowns</b> · <b>Active Warnings</b> · <b>History</b></p><ul><li><b>Active Shutdowns:</b> lo que tiene parado al grupo. Hasta 5.</li><li><b>Active Warnings:</b> avisos activos. Hasta 32.</li><li><b>History:</b> las ya borradas. Hasta 32.</li><li>Anota <b>Fault</b> (código), hora, <b>Eng Hrs</b> y <b>SA</b>. Si SA está en blanco, la detectó el PCC; si no, otro control, como el ECM.</li><li>Hazlo <b>antes de pulsar Reset</b>.</li></ul></div><div class="ruta"><h3>En el DMC 8000</h3><p class="rt"><b>Arriba a la derecha</b><i>→</i><b>triángulo amarillo ⚠</b><i>→</i><b>historial</b></p><ul><li>Guarda hasta 365 días, con fecha y hora. Se puede sacar por USB, correo o impresión.</li><li><b>Por confirmar:</b> el triángulo se ve en la foto del folleto (pág. 4), pero el folleto no nombra los íconos ni muestra el paso al historial.</li></ul></div><div class="scroll"><table class=""><thead><tr><th>Quieres ver…</th><th>Menú</th></tr></thead><tbody><tr><td>Tensión, corriente y frecuencia</td><td>Generator Set Data · Alternator Data</td></tr><tr><td>Barra, interruptor y estado de paralelo</td><td>Paralleling Status</td></tr><tr><td>Aceite, temperatura, batería</td><td>Engine Data</td></tr><tr><td>Ajustar tensión, frecuencia o retardos</td><td>Adjust</td></tr><tr><td>Configurar el paralelo</td><td>Setup › Paralleling Setup</td></tr><tr><td>Horas y número de arranques</td><td>History/About</td></tr></tbody></table></div><p><b>Home</b> vuelve al menú principal. <b>C</b> retrocede y descarta lo que no confirmaste con <b>OK</b>.</p><p>Hay tres niveles de clave: operador, servicio e ingeniería. Las dos primeras están en la tabla 134, pág. 225. Se cierran tras 5 minutos sin uso.</p><p>En pantalla, <b>NWF</b> es falla de comunicación, <b>OORL/OORH</b> es valor fuera de rango y <b>---</b> es que no aplica.</p><p class="pg">Manual: cap. 8, págs. 217 a 384</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Antes de cambiar un ajuste, anota el valor anterior y pide una copia del archivo de configuración (<b>capture file</b>, pág. 226).</p><p>Con el grupo en paralelo no se puede tocar Voltage Adjust ni Frequency Adjust (pág. 275).</p></aside></div></section><section class="band" id="c11"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">11</span><div><h2>Cuando falla: leer, corregir y borrar</h2><p class="frase">Primero la causa, después el Reset.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Tipo</th><th>Qué hace el grupo</th><th>Luz</th></tr></thead><tbody><tr><td><b>Shutdown</b></td><td>Para y no arranca hasta que la borres</td><td>Roja</td></tr><tr><td><b>Shutdown w/Cooldown</b></td><td>Enfría y para</td><td>Roja</td></tr><tr><td><b>Warning</b></td><td>Sigue trabajando</td><td>Ámbar</td></tr><tr><td><b>Derate</b></td><td>Sigue, pero pide bajar carga</td><td>Ámbar</td></tr><tr><td><b>Event</b></td><td>Solo avisa a otros equipos. No sale en el panel</td><td>—</td></tr></tbody></table></div><h3>Borrar una parada (Shutdown)</h3><ol><li>Corrige la causa.</li><li>Suelta las paradas de emergencia y pon el PCC en <b>Off</b>.</li><li>Pulsa <b>Reset</b>.</li><li>Vuelve a <b>Auto</b> y comprueba la luz.</li></ol><p>Un aviso puede desaparecer de la pantalla al pulsar Reset aunque la causa siga. Fíjate en la luz ámbar.</p><h3>Los códigos del paralelo</h3><div class="scroll"><table class=""><thead><tr><th>Código</th><th>Qué pasó</th><th>Empieza por</th><th>Pág.</th></tr></thead><tbody><tr><td><b>1452</b></td><td>Se ordenó cerrar y no cerró</td><td>Orden en TB5, posición en TB10, interruptor</td><td>509</td></tr><tr><td><b>1453</b></td><td>Se ordenó abrir y no abrió</td><td>Orden en TB5, posición en TB10, interruptor</td><td>510</td></tr><tr><td><b>1454</b></td><td>La posición no cuadra</td><td>Contactos «a» y «b», ajuste simple o doble</td><td>511</td></tr><tr><td><b>1456</b></td><td>Barra fuera de 60 a 110 %</td><td>Cables de barra, TB7, transformador de tensión</td><td>513</td></tr><tr><td><b>1457</b></td><td>No sincronizó a tiempo</td><td>Tensión del grupo frente a la barra, calibración</td><td>514</td></tr><tr><td><b>3457</b></td><td>El PCC no ve la barra en ninguna fase</td><td>Conexión de TB7, líneas de reparto cruzadas</td><td>592</td></tr></tbody></table></div><p class="pg">Manual: cap. 10, págs. 389 a 636</p></div>
+<aside class="box"><h3>En tu planta</h3><p>El detalle de cada código trae causas y pasos de prueba en el mismo orden: <b>Logic</b>, <b>Possible Causes</b>, <b>Diagnosis and Repair</b>.</p><p>No aceptes el modo <b>Battle Short</b> como solución: ignora casi todas las paradas y anula la garantía del daño que cause (págs. 393 y 394).</p><p class="lec"><b>Practícalo:</b> lecciones 4, 7, 9 y 10 del <a href="https://claude.ai/artifact/6SKJiHotG1xq59r72VDKhu">simulador</a>.</p></aside></div></section><section class="band alt" id="c12"><div class="in cap">
+<div class="hd"><span class="num" aria-hidden="true">12</span><div><h2>El final: planos y apéndices</h2><p class="frase">Lo que consultas con el multímetro en la mano.</p></div></div>
+<div class="txt"><div class="scroll"><table class=""><thead><tr><th>Apéndice</th><th>Qué trae</th><th>Pág.</th></tr></thead><tbody><tr><td><b>A</b></td><td>Planos y conexiones</td><td>639</td></tr><tr><td><b>B</b></td><td>Ejemplos de demanda de carga con números</td><td>663</td></tr><tr><td><b>C</b></td><td>Diagramas de secuencia</td><td>671</td></tr><tr><td><b>D</b></td><td>Lista de repuestos</td><td>687</td></tr><tr><td><b>E y F</b></td><td>Tablas de los sensores de temperatura</td><td>691 y 693</td></tr></tbody></table></div><p class="pg">Manual: págs. 639 a 693</p></div>
+<aside class="box"><h3>En tu planta</h3><p>Para tu planta, imprime el apéndice C y pégalo junto al procedimiento: muestra en una hoja qué espera el PCC en cada paso.</p></aside></div></section>
+<section class="band" id="glosario"><div class="in"><h2>Glosario del panel: inglés a español</h2><label for="gq">Busca lo que ves en pantalla</label><br><input id="gq" type="search" placeholder="Ej.: dead bus" autocomplete="off"><dl class="gl"><div><dt lang="en">Active Shutdowns</dt><dd>Paradas activas</dd></div><div><dt lang="en">Active Warnings</dt><dd>Avisos activos</dd></div><div><dt lang="en">AVR</dt><dd>Regulador de tensión</dd></div><div><dt lang="en">Base Load</dt><dd>Carga fija: potencia constante en paralelo con la red</dd></div><div><dt lang="en">Bus</dt><dd>Barra</dd></div><div><dt lang="en">CB (Circuit Breaker)</dt><dd>Interruptor</dd></div><div><dt lang="en">CB Inhibit</dt><dd>Bloqueo de cierre del interruptor</dd></div><div><dt lang="en">Cooldown</dt><dd>Enfriamiento antes de parar</dd></div><div><dt lang="en">Crank</dt><dd>Girar el motor con el arrancador</dd></div><div><dt lang="en">CT</dt><dd>Transformador de corriente</dd></div><div><dt lang="en">Dead Bus</dt><dd>Barra muerta, sin tensión</dd></div><div><dt lang="en">Delay</dt><dd>Retardo</dd></div><div><dt lang="en">Derate</dt><dd>Pedido de bajar carga</dd></div><div><dt lang="en">Droop</dt><dd>Caída de velocidad o tensión al subir la carga</dd></div><div><dt lang="en">ECM</dt><dd>Computadora del motor</dd></div><div><dt lang="en">Exercise</dt><dd>Arranque de prueba</dd></div><div><dt lang="en">Fail To Close / Open</dt><dd>No cerró / no abrió</dd></div><div><dt lang="en">Fail To Crank</dt><dd>El arrancador no hizo girar el motor</dd></div><div><dt lang="en">Fail To Start</dt><dd>Giró, pero no prendió</dd></div><div><dt lang="en">Fault</dt><dd>Falla</dd></div><div><dt lang="en">First Start</dt><dd>Permiso para el primer cierre a barra muerta</dd></div><div><dt lang="en">Genset (Generator Set)</dt><dd>Grupo electrógeno</dd></div><div><dt lang="en">Governor</dt><dd>Regulador de velocidad</dd></div><div><dt lang="en">Idle</dt><dd>Ralentí</dd></div><div><dt lang="en">Isolated Bus Only</dt><dd>Solo en isla, con otros grupos</dd></div><div><dt lang="en">Live Bus</dt><dd>Barra viva, con tensión</dd></div><div><dt lang="en">Load Demand</dt><dd>Demanda de carga: arranca y para grupos según los kW</dd></div><div><dt lang="en">Load Dump</dt><dd>Orden de deslastre de carga</dd></div><div><dt lang="en">Load Govern</dt><dd>Regulación de kW en paralelo con la red</dd></div><div><dt lang="en">Load Share</dt><dd>Reparto de carga entre grupos</dd></div><div><dt lang="en">Loss of Field</dt><dd>Pérdida de excitación</dd></div><div><dt lang="en">Not in Auto</dt><dd>No está en automático</dd></div><div><dt lang="en">Overcurrent</dt><dd>Sobrecorriente</dd></div><div><dt lang="en">Paralleling</dt><dd>Trabajo en paralelo</dd></div><div><dt lang="en">Peak Shave</dt><dd>Recorte de picos de la red</dd></div><div><dt lang="en">Permissive</dt><dd>Permiso de cierre</dd></div><div><dt lang="en">PMG</dt><dd>Generador de imanes permanentes, alimenta la excitación</dd></div><div><dt lang="en">Prelube</dt><dd>Prelubricación</dd></div><div><dt lang="en">PT</dt><dd>Transformador de tensión</dd></div><div><dt lang="en">Rated</dt><dd>Nominal</dd></div><div><dt lang="en">Ready to Load</dt><dd>Listo para tomar carga</dd></div><div><dt lang="en">Remote Start</dt><dd>Arranque remoto</dd></div><div><dt lang="en">Reset</dt><dd>Borrar la falla</dd></div><div><dt lang="en">Reverse Power</dt><dd>Potencia inversa</dd></div><div><dt lang="en">Setpoint</dt><dd>Valor de consigna</dd></div><div><dt lang="en">Shutdown</dt><dd>Parada por falla</dd></div><div><dt lang="en">Slip Frequency</dt><dd>Diferencia de frecuencia al sincronizar</dd></div><div><dt lang="en">Spare Capacity</dt><dd>Reserva de capacidad</dd></div><div><dt lang="en">Standby</dt><dd>En espera</dd></div><div><dt lang="en">Synchronize</dt><dd>Sincronizar</dd></div><div><dt lang="en">Threshold</dt><dd>Umbral</dd></div><div><dt lang="en">Underfrequency</dt><dd>Frecuencia baja</dd></div><div><dt lang="en">Utility</dt><dd>Red pública</dd></div><div><dt lang="en">Warmup</dt><dd>Calentamiento</dd></div><div><dt lang="en">Warning</dt><dd>Aviso</dd></div></dl><p id="gn" class="mu" role="status"></p></div></section>
+<section class="band alt" id="repaso"><div class="in"><h2>Repaso: responde antes de abrir</h2><div class="qs"><details><summary>El grupo está en Manual y el DMC pide arranque. ¿Arranca?</summary><p>No. En Manual ignora la orden remota.</p></details><details><summary>La barra está al 40 % de su tensión. ¿Cierra el PCC?</summary><p>No. Bajo 20 % la toma como muerta y desde 60 % sincroniza. En medio no hace ninguna de las dos.</p></details><details><summary>Sale 359 y no 1438. ¿Revisas la batería primero?</summary><p>No es lo primero: el motor sí giró. Empieza por combustible y motor.</p></details><details><summary>Quitas la orden remota y el grupo sigue en marcha. ¿Por qué?</summary><p>Está enfriando, aún tiene más de 10 % de carga, o su interruptor no abrió. También puede quedar otra orden de arranque activa.</p></details><details><summary>Dos grupos en Manual, barra muerta. ¿Qué cuidas?</summary><p>Cerrar uno solo. En Manual no actúa la competencia de primer cierre.</p></details><details><summary>Pulsaste Reset y el aviso desapareció, pero la luz ámbar sigue. ¿Está resuelto?</summary><p>No. La causa sigue presente. Vuelve a Faults › Active Warnings.</p></details><details><summary>Cambiaste la prioridad en un PCC y los otros no la siguen. ¿Qué falta?</summary><p>Sync System Settings en Yes. Mientras tanto verás el 4877.</p></details><details><summary>Sale 1452. ¿Qué compruebas antes de cambiar el interruptor?</summary><p>Que la orden llegue por TB5 y que la posición vuelva por TB10. Si cerró pero no avisó, el PCC cree que falló.</p></details></div></div></section>
+<footer class="band"><div class="in"><p class="mu">Los valores son los de fábrica que da el manual. Los de tu planta pueden ser distintos: léelos en cada panel. Lo de «En tu planta» parte del procedimiento de operación y queda sujeto a revisión de un ingeniero colegiado.</p></div></footer>
+<script>
+const $=i=>document.getElementById(i);
+function amp(){const p=+$('amp').value,t=43.5/((p/100-.67)**2);$('ampv').textContent=p+' %';$('ampo').textContent='Dispara en unos '+(t>=60?Math.floor(t/60)+' min '+Math.round(t%60)+' s':t.toFixed(t<10?1:0).replace('.',',')+' s')+(p>175?' · 1445, cortocircuito':' · 1472, sobrecorriente')}
+function bus(){const p=+$('bus').value;$('busv').textContent=p+' %';$('buso').textContent=p<20?'Barra muerta: compite por ser el primero y, si gana, cierra.':p<60?'Ni muerta ni sana: no cierra. Si intenta sincronizar, avisa con 1456.':p<=110?'Barra viva: sincroniza y cierra al entrar en la ventana.':'Tensión demasiado alta: no sincroniza (1456).'}
+$('amp').oninput=amp;$('bus').oninput=bus;amp();bus();
+const n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),D=[...document.querySelectorAll('.gl div')];
+$('gq').oninput=e=>{const q=n(e.target.value.trim());let c=0;D.forEach(d=>{const v=n(d.textContent).includes(q);d.hidden=!v;c+=v});$('gn').textContent=c?'':'No está en el glosario.'};
+</script></body></html>
