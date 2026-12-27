@@ -100,6 +100,21 @@ svg.tb text{font-family:Inter,sans-serif;pointer-events:none}svg.tb .ct{font-siz
 .cp{cursor:pointer;outline:none}.cp .hit{stroke:#5d666d;stroke-width:1.5}.cp:hover .hit,.cp:focus-visible .hit{stroke:#0b6bcb;stroke-width:4}.cp.on .hit{stroke:#0b6bcb;stroke-width:5}
 g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;stroke-width:6!important;animation:hls 1.1s ease-in-out infinite}@keyframes hls{50%{stroke-opacity:.25}}
 @media(prefers-reduced-motion:reduce){g.hl .hit{animation:none}}
+
+.sysrc{display:flex;flex-wrap:wrap;gap:4px}.sysrc button{flex:1 1 44px;min-height:40px;padding:6px 8px;border:1px solid var(--ln);background:var(--wh);color:var(--ink);border-radius:6px;font:600 13px Inter,sans-serif;cursor:pointer}.sysrc button.on{background:var(--ink);color:var(--wh)}.sysrc #sy-lab{flex-basis:110px}
+.syhint{margin:8px 0;font-size:14px;color:var(--mu)}
+.sygrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:620px){.sygrid{grid-template-columns:minmax(0,1fr)}.sygrid>svg{max-width:260px;margin:0 auto}}
+svg.sy{display:block;width:100%;height:auto}svg.sy text{font:600 12px Inter,sans-serif;fill:#cfd6dc}svg.sy .bigt{font-size:24px;font-weight:700;fill:#fff}
+.syleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:13px;color:var(--mu)}.syleg i{display:inline-block;width:14px;height:4px;margin-right:5px;vertical-align:middle}
+.syok{border-radius:8px;padding:10px 12px;font-size:15px;font-weight:600;border:2px solid var(--ln);min-height:72px}.syok.ok{background:#1f7a43;border-color:#1f7a43;color:#fff}.syok.no{border-color:var(--red)}
+.sycond{list-style:none;margin:12px 0;padding:0;font-size:14px}.sycond li{display:grid;grid-template-columns:14px minmax(0,1fr) 76px 92px 84px;gap:10px;align-items:center;border-top:1px solid var(--ln);padding:6px 0}.sycond li i{width:12px;height:12px;border-radius:50%;background:var(--ln)}.sycond li.y i{background:#2aa35a}.sycond li.n i{background:var(--red)}.sycond small{display:block;min-height:1.4em;color:var(--mu);font-size:12.5px}.sycond .d{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.sycond .m,.sycond .c{font-size:13px;color:var(--mu)}
+@media(max-width:620px){.sycond li{grid-template-columns:14px minmax(0,1fr) auto}.sycond .c{text-align:right}.sycond li{row-gap:0}.sycond li i{grid-area:1/1}.sycond li div{grid-area:1/2}.sycond .d{grid-area:1/3}.sycond .m{grid-area:2/2}.sycond .c{grid-area:2/3}.sysrc #sy-lab{flex-basis:100%}.vtabs{flex-wrap:nowrap}.vtabs button{font-size:13.5px;padding:8px 6px}}
+.syclose{margin-top:10px}.syclose button{min-height:44px}.symsg{margin:8px 0 0;font-size:14px;min-height:3.2em}
+.ft.sm{min-width:0}#sincronismo h3{font:700 19px "Inter Tight",Inter,sans-serif;margin:18px 0 8px}#sincronismo ol{padding-left:20px;margin:0}
+#sincronismo .ft.sm td:first-child{white-space:nowrap}#sincronismo .two+p{margin-top:20px}
+@media(max-width:420px){#sincronismo .ft.sm td:first-child{white-space:normal}}
+#sylabk,.syclose{margin-top:12px}
 </style></head><body>
 
 <header class="band" id="inicio">
@@ -113,7 +128,7 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 <section class="band stage-band">
 <div class="stage">
 <div class="left">
-<div class="vtabs" id="vtabs"><button id="vw-hmi" data-v="hmi">HMI del DMC</button><button id="vw-tab" data-v="tab">Tablero por dentro</button></div>
+<div class="vtabs" id="vtabs"><button id="vw-hmi" data-v="hmi">HMI del DMC</button><button id="vw-tab" data-v="tab">Tablero por dentro</button><button id="vw-sync" data-v="sync">Sincronismo</button></div>
 <div class="hmi" id="hmi">
 <div class="hbar">
 <div class="brand"><b>DMC 8000</b><small>Papujune · 5110-ER-003</small></div>
@@ -131,6 +146,7 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 <div class="modal" id="modal" hidden></div>
 <div class="hdead" id="hdead" hidden><p>Pantalla apagada</p><small>El PC del HMI no tiene alimentación. Busca la causa en «Tablero por dentro».</small></div>
 </div>
+<div class="vw" id="vwS" hidden></div>
 <div class="vw" id="vwT" hidden><div id="tabv"></div><div class="vinfo" id="tabi" aria-live="polite"></div></div>
 </div>
 
@@ -170,13 +186,46 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 <li>Para dar comandos hace falta entrar como <b>Operator</b> (ícono de usuario). Cambiar prioridades pide <b>Technician</b>.</li>
 <li>Los comandos de operador del DMC (arrancar, confirmar transformador energizado, confirmar retorno) están marcados <b>(S)</b>: el procedimiento solo nombra la selección de control «Operador (Todas las pruebas)» en la pantalla System Control.</li>
 <li>Las cargas críticas de cada celda (en kW) son supuestos didácticos que suman 4 MW, el 80 % de 5 MW del procedimiento.</li>
-<li>Los tiempos están acortados para practicar: retardo de falla de red 5 s, arranque 3 s, sincronismo 2 s, espera antes de dar por fallido un par 15 s (S).</li>
+<li>Los tiempos están acortados para practicar: retardo de falla de red 5 s, arranque 3 s, sincronismo 2 a 3 s, First Start Backup 4 y 6 s (10 s de fábrica), aviso 1457 a los 8 s (120 s de fábrica), espera antes de dar por fallido un par 15 s (S).</li>
 </ul>
 </div>
 </div>
 </section>
 
-<section class="band" id="fallas">
+<section class="band" id="sincronismo">
+<div class="in">
+<h2>Cómo sincronizan los grupos</h2>
+<p>Lo hace el <b>PCC3300 de cada grupo</b>; el DMC solo da el arranque y el permiso. Practícalo en la vista <b>Sincronismo</b> y en la lección 11.</p>
+<div class="two">
+<div>
+<h3>¿La barra está muerta o viva?</h3>
+<table class="ft sm"><thead><tr><th>Tensión de la barra</th><th>Qué hace el PCC3300</th></tr></thead><tbody>
+<tr><td>Menos de 20&nbsp;%</td><td>Barra muerta: no hay con qué sincronizar. Los grupos compiten y <b>solo uno</b> cierra (First Start).</td></tr>
+<tr><td>Entre 60 y 110&nbsp;%</td><td>Barra viva: el grupo <b>sincroniza</b> y luego cierra.</td></tr>
+</tbody></table>
+<h3>En automático</h3>
+<ol><li>El DMC da arranque e inhibe los cierres.</li><li>Quita la inhibición a GE1 y GE2.</li><li>Uno gana el primer arranque y cierra a la barra muerta.</li><li>El otro iguala velocidad y tensión, obtiene Sync Check OK y cierra.</li><li>GE3 a GE6 encuentran su barra viva: los cuatro sincronizan.</li></ol>
+</div>
+<div>
+<h3>Qué debe coincidir</h3>
+<table class="ft sm"><thead><tr><th>Condición</th><th>Ajuste de fábrica</th><th>Rango</th></tr></thead><tbody>
+<tr><td>Secuencia de fases</td><td>igual</td><td>—</td></tr>
+<tr><td>Tensión</td><td>±5 %</td><td>0,5 a 10 %</td></tr>
+<tr><td>Frecuencia</td><td>1 Hz</td><td>0,001 a 1 Hz</td></tr>
+<tr><td>Ángulo de fase</td><td>±15°</td><td>0,1 a 20°</td></tr>
+<tr><td>Tiempo cumpliendo todo</td><td>0,5 s</td><td>0,1 a 5 s</td></tr>
+<tr><td>Aviso 1457 si no lo logra</td><td>120 s</td><td>10 a 900 s</td></tr>
+</tbody></table>
+<p class="mu small">Manual 0900-0670, §7.2.2 y lista de ajustes. Los de la planta pueden ser otros: léelos en el PCC.</p>
+<h3>En Manual</h3>
+<ol><li><b>Manual</b> y <b>Start</b> antes de 10 s.</li><li>Con la barra muerta, <b>CB Close</b> en un solo grupo: en Manual no hay competencia por el primer cierre.</li><li>En los demás, espera <b>Sync Check OK</b> y pulsa <b>CB Close</b>.</li></ol>
+</div>
+</div>
+<p><b>Con la red no se sincroniza.</b> El retorno es en transición abierta: primero salen los grupos y después se cierra la red.</p>
+</div>
+</section>
+
+<section class="band alt" id="fallas">
 <div class="in">
 <h2>Fallas que puedes practicar</h2>
 <p>Los códigos y sus causas son los del manual de servicio del PCC3300 (0900-0670, sección 10.8). Las fallas del DMC no tienen código en los documentos que tengo: van marcadas (S).</p>
@@ -195,7 +244,7 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 <tr><td>Batería G512 agotada</td><td>Con red no se nota; en el apagón se apaga todo el tablero.</td><td>Batería vieja o sin prueba periódica.</td><td>Arranque manual (lección 3). Preventivo: probar la UPS con la red cortada.</td></tr>
 <tr class="grp"><td colspan="4">Primer arranque y sincronismo (PCC3300)</td></tr>
 <tr><td><b>1475</b> First Start Backup</td><td>GE1 y GE2 en nominal sin cerrar; cada uno cierra al vencer su backup time.</td><td>Cableado del arbitraje TB3-11 / TB3-12 entre grupos.</td><td>Revisar TB3-11/12. El First Start Backup Time debe ser distinto en cada grupo para que no cierren a la vez.</td></tr>
-<tr><td><b>1457</b> Fail To Synchronize</td><td>«Δf · ΔV» en el panel; no llega «Sync Check OK»; aviso al vencer el Fail To Synchronize Time.</td><td>Ajuste de tensión o frecuencia del grupo o de la barra, PT dañado, ventana de permiso muy estrecha.</td><td>Seguir con los demás grupos; calibrar tensión y frecuencia; revisar PT.</td></tr>
+<tr><td><b>1457</b> Fail To Synchronize</td><td>El panel dice «tensión 7 % baja»; no llega «Sync Check OK»; aviso al vencer el Fail To Synchronize Time.</td><td>Ajuste de tensión o frecuencia del grupo o de la barra, PT dañado, ventana de permiso muy estrecha.</td><td>Seguir con los demás grupos; calibrar tensión y frecuencia; revisar PT.</td></tr>
 <tr><td><b>1456</b> Bus Out Of Sync Range</td><td>El sincronizador no se habilita aunque la barra tenga tensión.</td><td>Cables de medición de barra abiertos o mal conectados, PT dañado, fusible quemado.</td><td>Revisar la medición de barra en TB7 y los fusibles.</td></tr>
 <tr><td><b>1458</b> Sync Phase Rotation Mismatch</td><td>No cierra; secuencia de fases distinta.</td><td>Cables de grupo o barra mal conectados en el interruptor o en la placa base.</td><td>Medir secuencia de fases con el grupo en Manual sin cerrar.</td></tr>
 <tr><td><b>3457</b> Loss of Bus Voltage Sensing</td><td>El PCC ve la barra muerta aunque tiene tensión y bloquea el cierre.</td><td>TB7 suelto, fusibles de barra abiertos, PT de media tensión desconectado.</td><td>No forzar el cierre: sería un cierre fuera de fase. Revisar Q902A, Q920A o el equivalente de Gen Bus 3 en el tablero (lección 9), TB7 y PT.</td></tr>
@@ -211,7 +260,7 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 </tbody></table></div>
 </div>
 </section>
-<section class="band alt" id="tags">
+<section class="band" id="tags">
 <div class="in">
 <h2>Un mismo interruptor, dos nombres</h2>
 <p>El SCADA y las celdas usan J; los esquemas de bloqueo usan 52. Esta es la equivalencia de la Tabla 01 del procedimiento.</p>
@@ -223,7 +272,7 @@ g.hl{outline:none!important;animation:none}g.hl .hit{stroke:#f2b705!important;st
 <p><b>Por confirmar:</b> la Tabla 01 llama J07 al acoplador 52-07, pero J07 es también la celda del espesador, y la secuencia lo llama J12. El simulador usa J12. No confundas <b>52-01</b> (llegada de red a 22,9 kV) con <b>52-01-G1</b> (interruptor de GE1 a 480 V).</p>
 </div>
 </section>
-<footer class="band">
+<footer class="band alt">
 <div class="in">
 <p><b>Fuentes.</b> Folleto DMC 8000, boletín 5544333 (foto del HMI, pantalla Oneline, barra de íconos, cuatro niveles de acceso, alarmas con fecha y hora, exportación por USB). Procedimiento 5110-ER-003 Rev. 3: secuencias 4.1, 4.2 y 4.3, señales SCADA ↔ DMC, prioridades de Gen Bus y pantalla System Control. Manual de servicio del PCC3300, 0900-0670: primer arranque y sincronismo. Fotos del tablero del DMC.</p>
 <p class="mu">Simulador de entrenamiento, no una réplica del software del fabricante. No sustituye el manual de operación del DMC 8000 del sitio ni la autorización del CCE.</p>
@@ -250,11 +299,11 @@ let S,sim=0;
 const fxNone=()=>({dmc:false,comm:false,dc:false,j19:false,gat:false,hmi:false,bat:false,sg2:false,sig3:false,tb3:-1,fts:-1,off:-1,share:-1,f1452:-1,f1453:-1,f1456:-1,f1457:-1,f1458:-1,f3457:-1,f1459:-1,f1461:-1});
 function fresh(){return{
  grid:true,br:Object.fromEntries([...FEED,...INC].map(k=>[k,true]).concat([...MV,'SG1','SG2','SG3','G1','G2','G3','G4','G5','G6'].map(k=>[k,false]))),
- g:[0,1,2,3,4,5].map(()=>({mode:'auto',st:'off',t:0,sync:0,syncT:0,fs:0,kw:0,lock:false,code:null,man:0,manRun:0,prev:'auto',deadAt:-9,closedT:0,ovT:0,said:{}})),
+ g:[0,1,2,3,4,5].map(()=>({mode:'auto',st:'off',t:0,sy:null,syncT:0,fs:0,kw:0,lock:false,code:null,man:0,manRun:0,prev:'auto',deadAt:-9,closedT:0,ovT:0,said:{}})),
  inh:[true,true,true],
  dmc:{phase:'standby',timer:0,start:false,lous:false,t2:false,t3:false,rlu:false,nltReq:false,nltGrant:false,sgT:[0,0,0],blockLog:[false,false,false],fail:[false,false,false],pT:[0,0,0]},
  sig:{r1:false,r2:false,r3:false,off:false},fx:fxNone(),
- ctrl:'SCADA',user:0,sel:0,alarms:[],trend:[],scLog:[],flags:{},hz:0,ovT:0,err:[],pt:[0,0,0,0,0,0],t0:0,exam:null}}
+ ctrl:'SCADA',user:0,sel:0,alarms:[],trend:[],scLog:[],flags:{},hz:0,ovT:0,err:[],pt:[0,0,0,0,0,0],lab:newLab(),t0:0,exam:null}}
 const LEV=['Guest','Operator','Technician','Manager'];
 const now=()=>new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function alarm(txt,sev='info'){S.alarms.unshift({t:now(),txt,sev,ack:sev==='info'});S.alarms=S.alarms.slice(0,80)}
@@ -287,7 +336,7 @@ const mateOf=i=>i%2?i-1:i+1;
 function tryClose(i,why){const x=S.g[i],k='G'+(i+1);
  if(S.fx.f1452===i){code(i,1452);return false}
  const deadBus=!live(busOf(i));
- S.br[k]=true;x.closedT=0;if(deadBus)x.deadAt=sim;x.sync=0;x.syncT=0;return true}
+ S.br[k]=true;x.closedT=0;if(deadBus)x.deadAt=sim;x.sy=null;x.syncT=0;return true}
 function tryOpen(i,why){const k='G'+(i+1);if(!S.br[k])return true;
  if(S.fx.f1453===i&&why!=='trip'){code(i,1453);return false}
  S.br[k]=false;return true}
@@ -298,7 +347,7 @@ function shutdown(i,c,cool){const x=S.g[i];
 
 /* ================= lógica del DMC y de los PCC ================= */
 function tick(dt){
- sim+=dt;const d=S.dmc,g=S.g,fx=S.fx;
+ sim+=dt;stepLab(dt);const d=S.dmc,g=S.g,fx=S.fx;
  LIVE=energy();
  if(batOut()){if(!S.flags.batAl){S.flags.batAl=1;S.dmc.phase='standby'}}else if(S.flags.batAl){S.flags.batAl=0;standby('El tablero del DMC vuelve a tener 24 VDC: el PLC reinicia en espera')}
  const down=dmcDown();
@@ -350,22 +399,22 @@ function tick(dt){
   x.syncOK=false;x.sensing='';
   if(x.st==='rated'&&!S.br[k]){
    if(busLive){
-    x.fs=0;
+    x.fs=0;const o=x.sy||(x.sy=newSy(i));o.bus=fx.f1456===i?52:100;o.rot=fx.f1458!==i;stepSy(o,dt,fx.f1457===i);
     if(sensLost(i)){x.sensing='ve la barra muerta';code(i,3457)}
     else if(fx.f1456===i){x.sensing='barra fuera de rango';code(i,1456)}
     else if(fx.f1458===i){x.sensing='secuencia de fases distinta';code(i,1458)}
-    else if(fx.f1457===i){x.syncT+=dt;x.sensing='Δf 0,6 Hz · ΔV 7 %';if(x.syncT>=FAIL_SYNC)code(i,1457)}
-    else{x.sync+=dt;x.syncT+=dt;x.sensing=x.sync>=2?'en ventana':'ajustando';if(x.sync>=2){x.syncOK=true;S.flags.e1916=1}}
+    else if(fx.f1457===i){x.syncT+=dt;x.sensing='tensión 7 % baja (límite 5 %)';if(x.syncT>=FAIL_SYNC)code(i,1457)}
+    else{x.syncT+=dt;x.sensing=o.ok?'en ventana':'ajustando';if(o.ok){x.syncOK=true;S.flags.e1916=1}}
     if(auto&&x.syncOK&&!(S.inh[b]&&!down)){if(tryClose(i,'auto-sync'))alarm(`GE${i+1}: Sync Check OK (evento 1916), cierra a la barra viva (§7.2.2)`)}
    }else{
-    x.sync=0;x.syncT=0;x.sensing='barra muerta';
+    x.sy=null;x.syncT=0;x.sensing='barra muerta';
     if(auto&&!(S.inh[b]&&!down)){
      if(fx.tb3===b){x.fs+=dt;if(x.fs>=FS_BACKUP[i%2]){code(i,1475);if(tryClose(i,'backup'))alarm(`GE${i+1}: sin permiso de primer arranque por TB3-11/12; vence su First Start Backup Time y cierra a la barra muerta`,'warn');x.fs=0}}
      else{const mi=mateOf(i),m=S.g[mi];const mWait=m.mode==='auto'&&m.st==='rated'&&!S.br['G'+(mi+1)]&&!m.said[1452];
       if(!(mWait&&(m.fs>x.fs||(m.fs===x.fs&&mi<i)))){x.fs+=dt;if(x.fs>=0.8){if(tryClose(i,'first'))alarm(`GE${i+1}: gana el primer arranque y cierra a la barra muerta (§7.2.1)`);x.fs=0.01}}}
     }
    }
-  }else{x.sync=0;x.syncT=0;if(!(x.st==='rated'&&!S.br[k]))x.fs=0}
+  }else{x.sy=null;x.syncT=0;if(!(x.st==='rated'&&!S.br[k]))x.fs=0}
   // ya en línea: fallas que aparecen con carga
   if(onl(i)){x.closedT+=dt;
    if(fx.f1459===i&&x.closedT>2){shutdown(i,1459,false);alarm(`GE${i+1}: absorbe potencia de la barra (motoriza) → disparo por potencia inversa`,'alarm')}
@@ -656,9 +705,88 @@ $('vwT').addEventListener('click',e=>{const g=e.target.closest('[data-c]');if(g)
 $('vwT').addEventListener('keydown',e=>{const g=e.target.closest('[data-c]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick=g.dataset.c;render();const n=$('cb-'+pick);n&&n.focus()}});
 
 $('vtabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
-function viewUI(){['hmi','tab'].forEach(v=>{$('vw-'+v).setAttribute('aria-pressed',v===view)});$('hmi').hidden=view!=='hmi';$('vwT').hidden=view!=='tab';
+function viewUI(){['hmi','tab','sync'].forEach(v=>{$('vw-'+v).setAttribute('aria-pressed',v===view)});$('hmi').hidden=view!=='hmi';$('vwT').hidden=view!=='tab';$('vwS').hidden=view!=='sync';
  const dark=S.fx.hmi||batOut();$('hmi').classList.toggle('dead',dark);$('hdead').hidden=!dark;
- if(view==='tab')tabUI();}
+ if(view==='tab')tabUI();if(view==='sync')syncUI();}
+/* ================= sincronismo: reglas del PCC3300 (§7.2.2) ================= */
+const SYW={dv:5,df:1,ph:15,t:.5}; // ajustes de fábrica del manual
+const dec=(n,d=1)=>n.toFixed(d).replace('.',',').replace('-','−');
+const wrap=a=>((a+180)%360+360)%360-180;
+const newSy=i=>({ph:[95,-110,70,-130,120,-80][i],df:0,dv:[-7,6,-8,7,-6,8][i],rot:true,bus:100,dw:0,ok:false,fall:0,last:999,c:{}});
+const newLab=()=>({ph:150,f:60.35,v:92,df:.35,dv:-8,rot:true,bus:100,dw:0,ok:false,fall:0,last:999,c:{},closed:false,low:false,msg:''});
+// Permissive Close Allowed: todo en ventana durante Permissive Window Time, y además acercándose o a 10° o menos
+function permit(o,h){const a=Math.abs(o.ph);o.fall=a<o.last-1e-6?o.fall+h:0;o.last=a;
+ const c=o.c={rot:o.rot,bus:o.bus>=60&&o.bus<=110,dv:Math.abs(o.dv)<=SYW.dv+1e-6,df:Math.abs(o.df)<=SYW.df+1e-6,ph:a<=SYW.ph};
+ o.dw=c.rot&&c.bus&&c.dv&&c.df&&c.ph?o.dw+h:0;
+ if(!o.ok){if(o.dw>=SYW.t-1e-6&&(o.fall>=.1-1e-6||a<=10))o.ok=true}
+ else if(!c.rot||!c.bus||!c.dv||a>20)o.ok=false;
+ return o.ok}
+// grupo de la planta: el PCC corrige velocidad y tensión solo, en Auto y en Manual
+function stepSy(o,dt,stuck){for(let t=0;t<dt-1e-6;t+=.05){
+ if(stuck){o.df=.6;o.dv=-7}else{o.df=Math.max(-.5,Math.min(.5,-o.ph*.003));o.dv*=Math.exp(-1.2*.05)}
+ o.ph=wrap(o.ph+360*o.df*.05);permit(o,.05)}}
+function stepLab(dt){const o=S.lab;if(o.closed)return;for(let t=0;t<dt-1e-6;t+=.05){o.df=o.f-60;o.dv=o.v-100;o.ph=wrap(o.ph+360*o.df*.05);permit(o,.05)}}
+const gapV=o=>Math.round(480*Math.sqrt(Math.max(0,(1+o.dv/100)**2+1-2*(1+o.dv/100)*Math.cos(o.ph*Math.PI/180))));
+function why(o){const r=[],c=o.c;if(!c.rot)r.push('la secuencia de fases es distinta');if(!c.bus)r.push(`el PCC mide la barra en ${o.bus} %`);if(!c.dv)r.push(`la tensión difiere ${dec(o.dv)} %`);if(!c.df)r.push(`la frecuencia difiere ${dec(o.df,2)} Hz`);if(!c.ph)r.push(`el ángulo es ${Math.round(o.ph)}°`.replace('-','−'));
+ if(!r.length&&!o.ok)r.push(o.dw<SYW.t?`solo lleva ${dec(o.dw)} s dentro de la ventana`:'el ángulo pasa de 10° y no se está acercando');return r}
+
+/* ---------- vista ---------- */
+let syLab=true,syT=performance.now();
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+{const P=(a,r)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(1)).join(' ');
+ const arc=(a,b,r)=>`M${P(a,r)}A${r} ${r} 0 0 1 ${P(b,r)}`;
+ $('vwS').innerHTML=`<div class="sysrc" id="sysrc"><button id="sy-lab">Laboratorio</button>${GI.map(i=>`<button id="sy-src-${i}" data-i="${i}">GE${i+1}</button>`).join('')}</div>
+ <p class="syhint" id="syhint"></p>
+ <div class="sygrid"><svg viewBox="0 0 300 300" class="sy" role="img" aria-label="Sincronoscopio">
+ <circle cx="150" cy="150" r="140" fill="#14181b" stroke="#5d666d" stroke-width="6"/>
+ <path d="M150 150L${P(-15,118)}A118 118 0 0 1 ${P(15,118)}Z" fill="#1f7a43"/><path d="${arc(-20,-15,118)}${arc(15,20,118)}" stroke="#f2b705" stroke-width="5" fill="none"/>
+ ${Array.from({length:12},(_,i)=>`<path d="M${P(i*30,118)}L${P(i*30,i%3?110:102)}" stroke="#cfd6dc" stroke-width="${i%3?2:3}"/>`).join('')}
+ <text x="150" y="94" text-anchor="middle">±15°</text><text x="78" y="196" text-anchor="middle">↺ LENTO</text><text x="222" y="196" text-anchor="middle">RÁPIDO ↻</text>
+ <g id="syneedle"><path d="M146 168L150 38L154 168Z" fill="#f2b705"/></g><circle cx="150" cy="150" r="10" fill="#cfd6dc"/>
+ <text x="150" y="240" text-anchor="middle" class="bigt" id="syang"></text></svg>
+ <div class="syside"><svg viewBox="0 0 420 150" class="sy wv" role="img" aria-label="Ondas de tensión del grupo y de la barra"><rect width="420" height="150" rx="8" fill="#14181b"/><path d="M0 75H420" stroke="#3a4146"/><path id="sywb" fill="none" stroke="#8fb7d8" stroke-width="5"/><path id="sywg" fill="none" stroke="#f2b705" stroke-width="2.5"/></svg>
+ <p class="syleg"><span><i style="background:#8fb7d8"></i>Barra</span><span><i style="background:#f2b705"></i>Grupo</span><span id="sygap"></span></p>
+ <div class="syok" id="syok" role="status"></div></div></div>
+ <div class="btns" id="sylabk"><button id="sy-fd">Más lento</button><button id="sy-fu">Más rápido</button><button id="sy-vd">Menos tensión</button><button id="sy-vu">Más tensión</button><button id="sy-rot">Invertir dos fases</button><button id="sy-new">Empezar de nuevo</button></div>
+ <div class="btns syclose"><button id="sy-close" class="pri"></button></div><p class="symsg" id="symsg" role="status"></p>
+ <ul class="sycond">${[['rot','Secuencia de fases','igual'],['dv','Tensión','±5 %'],['df','Frecuencia','1 Hz'],['ph','Ángulo de fase','±15°'],['t','Tiempo cumpliendo todo','0,5 s']].map(([k,l,m])=>`<li id="syc-${k}"><i></i><div><b>${l}</b><small></small></div><span class="d"></span><span class="m">límite ${m}</span><span class="c"></span></li>`).join('')}</ul>`}
+// qué se muestra: laboratorio o un grupo de la planta
+function syNow(){if(syLab)return{o:S.lab,run:!S.lab.closed,fb:60,name:'el grupo'};
+ const i=S.sel,x=S.g[i],k='G'+(i+1),fb=onl(i)||online()?S.hz||60:60,z={ph:0,df:0,dv:0,rot:true,bus:100,dw:0,ok:false,c:{}};
+ if(x.st!=='rated')return{o:z,idle:`GE${i+1} está ${{off:'parado',crank:'arrancando',cool:'enfriando'}[x.st]}: todavía no hay nada que sincronizar.`};
+ if(S.br[k])return{o:z,fb,closed:1,idle:live(busOf(i))&&S.br['G'+(mateOf(i)+1)]||online()>1?`GE${i+1} está en paralelo: ahora se reparte la carga con los demás.`:`GE${i+1} es el único en la barra: los demás se sincronizan con él.`};
+ if(!live(busOf(i)))return{o:z,idle:`Barra muerta (menos de 20 %): GE${i+1} no tiene con qué sincronizar. En Auto cierra el que gane el primer arranque; en Manual, solo uno.`};
+ return{o:x.sy||z,run:!!x.sy,fb,blind:sensLost(i),name:'GE'+(i+1)}}
+function drawSy(){const n=syNow(),o=n.o,el=n.run&&!calm.matches?Math.min(.3,(performance.now()-syT)/1000):0,ph=o.ph+360*o.df*el;
+ const at=n.closed||o.closed?'0°':n.idle||n.blind?'—':`${Math.round(wrap(ph))}°`.replace('-','−');if($('syang').textContent!==at)$('syang').textContent=at;
+ $('syneedle').setAttribute('transform',`rotate(${ph.toFixed(1)} 150 150)`);$('syneedle').style.opacity=n.idle&&!n.closed||n.blind?.15:1;
+ const wave=(amp,sh)=>{let d='';for(let x=0;x<=420;x+=6)d+=(x?'L':'M')+x+' '+(75-amp*Math.sin((x/210*360+sh)*Math.PI/180)).toFixed(1);return d};
+ const live_=!n.idle||n.closed;$('sywb').setAttribute('d',live_&&!n.blind?wave(50*o.bus/100,0):'M0 75H420');$('sywg').setAttribute('d',live_?wave(50*(1+o.dv/100),ph):'M0 75H420')}
+(function loop(){if(view==='sync'&&!calm.matches)drawSy();requestAnimationFrame(loop)})();
+function syncUI(){const n=syNow(),o=n.o,c=o.c||{},i=S.sel,T=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+ $('sy-lab').classList.toggle('on',syLab);GI.forEach(j=>$('sy-src-'+j).classList.toggle('on',!syLab&&j===i));
+ T('syhint',syLab?'Aquí mueves tú la velocidad y la tensión, para entender qué busca el sincronizador. En el equipo real lo hace el PCC3300.':`GE${i+1} en la planta: el PCC3300 ajusta velocidad y tensión solo, en Auto y en Manual.`);
+ $('sylabk').hidden=!syLab;const run=!n.idle&&!(syLab&&o.closed);
+ T('sygap',run&&!n.blind?`Entre polos del 52: ${gapV(o)} V`:'');
+ const st=syLab&&o.closed?['ok','Interruptor cerrado']:n.idle?['',n.idle]:n.blind?['no','3457: el PCC ve la barra en 0 % aunque tiene tensión. No hay sincronismo posible.']:o.ok?['ok','Sync Check OK · evento 1916']:['no','Sin permiso de cierre: '+why(o).join('; ')+'.'];
+ $('syok').className='syok '+st[0];T('syok',st[1]);
+ const vb=480*o.bus/100,vg=480*(1+o.dv/100),fb=n.fb||60;
+ const row=(k,det,d,ok)=>{const e=$('syc-'+k),show=run&&!n.blind;e.className=show?(ok?'y':'n'):'';const q=(s,t)=>{const m=e.querySelector(s);if(m.textContent!==t)m.textContent=t};q('small',show?det:'');q('.d',show?d:'—');q('.c',show?(ok?'Cumple':'No cumple'):'')};
+ row('rot',`Grupo ${o.rot?'L1-L2-L3':'L1-L3-L2'} · Barra L1-L2-L3`,o.rot?'igual':'distinta',c.rot);
+ row('dv',`Grupo ${Math.round(vg)} V · Barra ${Math.round(vb)} V${o.bus<60?' (medida)':''}`,`${dec(o.dv)} %`,c.dv&&c.bus);
+ row('df',`Grupo ${dec(fb+o.df,2)} Hz · Barra ${dec(fb,2)} Hz`,`${dec(o.df,2)} Hz`,c.df);
+ row('ph',Math.abs(o.df)<.005?'La aguja no gira':`La aguja da una vuelta cada ${dec(1/Math.abs(o.df),0)} s`,`${Math.round(o.ph)}°`.replace('-','−'),c.ph);
+ row('t','Con la ventana cumplida sin interrupción',`${dec(Math.min(o.dw,9.9))} s`,o.dw>=SYW.t-1e-6);
+ T('sy-close',syLab?'Cerrar 52 (laboratorio)':`CB Close en GE${i+1}`);$('sy-close').disabled=syLab?o.closed:!!n.closed;
+ T('symsg',syLab?o.msg:S.pmsg||'');if(calm.matches||!n.run)drawSy()}
+$('vwS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=S.lab,id=b.id;
+ if(id==='sy-lab')syLab=true;else if(b.dataset.i){syLab=false;S.sel=+b.dataset.i;S.pmsg=''}
+ else if(id==='sy-new')S.lab=newLab();
+ else if(id==='sy-close'){if(!syLab){pcc('cbc');LIVE=energy()}
+  else if(o.ok){const a=Math.round(Math.abs(o.ph));o.closed=true;o.msg=`Cierre bueno, a ${a}° y con ${gapV(o)} V entre polos. ${o.df>0?'El grupo entró un poco más rápido, así que toma carga en vez de absorberla.':o.df<0?'Pero entró más lento que la barra: absorbe potencia al cerrar. Repite con la aguja girando hacia RÁPIDO.':''}`;o.ph=0;o.df=0;o.dv=0}
+  else{if(Math.abs(o.ph)>90)o.low=true;o.msg=`No cierra: ${why(o).join('; ')}. Forzado ahí, el cierre sería con ${gapV(o)} V entre polos: golpe de corriente y de par en el alternador y el acople.`}}
+ else if(!o.closed){if(id==='sy-fd')o.f=Math.max(59,+(o.f-.05).toFixed(2));if(id==='sy-fu')o.f=Math.min(61,+(o.f+.05).toFixed(2));if(id==='sy-vd')o.v=Math.max(88,o.v-2);if(id==='sy-vu')o.v=Math.min(112,o.v+2);if(id==='sy-rot')o.rot=!o.rot;o.df=o.f-60;o.dv=o.v-100;permit(o,0);o.msg=''}
+ render()});
 
 /* ================= panel local PCC3300 (UI) ================= */
 const PK=[['pk-off','Off','off'],['pk-auto','Auto','auto'],['pk-man','Manual','man'],['pk-start','Start','start'],['pk-stop','Stop','stop'],['pk-reset','Reset','reset'],['pk-cbc','CB Close','cbc'],['pk-cbo','CB Open','cbo'],['pk-trip','Disparo mecánico 52','trip']];
@@ -753,10 +881,10 @@ const L=[
  ['Abre **Grupos**. GE1 y GE2 llegan a nominal pero **ninguno cierra**: el cable de primer arranque **TB3-11/12** está abierto y no reciben permiso. Cada uno espera su **First Start Backup Time** (por eso debe ser distinto en cada grupo) y da **1475**.','nv-grupos',()=>S.flags.c1475&&(S.br.G1||S.br.G2)],
  ['Vuelve al **Oneline**: el otro grupo sincroniza normal y el DMC cierra SG011. Espera «Gen Bus 1 Ready».','nv-oneline',()=>S.sig.r1],
  ['Consola SCADA: **cierra J08, J12, J28, J24 y J40**.','sc-mv',()=>MV.every(k=>S.br[k])],
- ['Consola SCADA: envía **«Transformer Nº 2 is Energized»**. GE3 cierra; **GE4 se queda ajustando**: Δf y ΔV fuera de la ventana de sincronismo.','sc-t2',()=>S.br.SG2],
+ ['Consola SCADA: envía **«Transformer Nº 2 is Energized»**. GE3 cierra; **GE4 se queda ajustando**: su tensión está 7 % baja y el límite es 5 %. Míralo en la vista **Sincronismo**, botón GE4.','sc-t2',()=>S.br.SG2],
  ['Espera: al vencer el **Fail To Synchronize Time** GE4 da **1457**. Causas del manual: ajuste de tensión o frecuencia del grupo o de la barra, PT dañado o ventana de permiso muy estrecha. Abre **Alarmas** y búscalo.','nv-alarmas',()=>S.flags.c1457&&screen==='alarmas'],
  ['Consola SCADA: envía **«Transformer Nº 3 is Energized»**.','sc-t3',()=>S.br.SG3],
- ['Abre el panel local de **GE6**: **3457 Loss of Bus Voltage Sensing**. El PCC ve la barra muerta aunque tiene tensión, y bloquea el cierre para no cerrar fuera de fase. Revisar TB7, fusibles de barra y PT.','pt-5',()=>S.sel===5&&S.flags.c3457],
+ ['Abre el panel local de **GE6**: **3457 Loss of Bus Voltage Sensing**. El PCC ve la barra muerta aunque tiene tensión, y bloquea el cierre para no cerrar fuera de fase. Revisar TB7, fusibles de barra y PT. Espera a que GE5 cierre antes de seguir.','pt-5',()=>S.sel===5&&S.flags.c3457&&S.br.G3&&S.br.G5],
  ['Quedan **4 grupos** (3 333 kW) y las cargas suman 4 000 kW. Cierra solo **J05, J06 y J07** (2 800 kW) y deja J21 y J39 fuera hasta reparar.','sc-load',()=>S.br.J05&&S.br.J06&&S.br.J07],
  ['Abre **Demanda de carga**: carga por debajo de la capacidad. Avisa al CCE: GE4 con 1457 y GE6 con 3457 fuera de servicio, TB3-11/12 del par 1 por revisar.','nv-carga',()=>screen==='carga']]},
 {n:'5. Prueba sin carga (4.3)',setup(){},steps:[
@@ -819,6 +947,16 @@ const L=[
  ['Consola SCADA: envía **«Transformer Nº 3 is Energized»**. El DMC cierra SG013 y suma GE5 y GE6.','sc-t3',()=>S.sig.r3&&S.br.G5&&S.br.G6],
  ['Hay 4 grupos: 3 333 kW. **Cierra J05, J06 y J07** (2 800 kW) y no más: con J21 pasarías a 3 500 kW.','sc-load',()=>S.br.J05&&S.br.J06&&S.br.J07],
  ['Abre **Demanda de carga** y comprueba el margen. Avisa al CCE: GE1 con 1452 y GE2 con falla de arranque.','nv-carga',()=>screen==='carga']]},
+{n:'11. Sincronismo: igualar y cerrar',setup(){S.grid=false;[...FEED,...INC].forEach(k=>S.br[k]=false);Object.assign(S.g[0],{mode:'manual',mstart:true,st:'rated'});S.br.G1=true;alarm('GE1 en línea en Manual: Gen Bus 1 con tensión')},steps:[
+ ['Sincronizar es igualar un grupo a una barra **viva** antes de cerrar su 52. Primero lo haces tú a mano en el laboratorio; después verás al PCC3300 hacerlo solo.',null,()=>true],
+ ['Abre la vista **Sincronismo**. La aguja es el ángulo entre el grupo y la barra: arriba, coinciden; abajo, están opuestos.','vw-sync',()=>view==='sync'],
+ ['Pulsa **Cerrar 52** cuando la aguja pase por **abajo**. No te deja: lee qué falta y cuántos voltios habría entre los polos.','sy-close',()=>S.lab.low],
+ ['El grupo tiene 442 V y la barra 480 V. Pulsa **Más tensión** hasta que la diferencia sea de 2 % o menos.','sy-vu',()=>Math.abs(S.lab.dv)<=2],
+ ['La aguja gira rápido hacia RÁPIDO: al grupo le sobra velocidad. Pulsa **Más lento** hasta **+0,10 Hz** o menos, pero sin llegar a 0: con la aguja quieta nunca llegaría arriba.','sy-fd',()=>S.lab.df>.01&&S.lab.df<=.105],
+ ['Espera a que la aguja entre en el sector verde. Tras 0,5 s aparece **Sync Check OK**: pulsa **Cerrar 52**. Dentro de ±15° y a más de 0,14 Hz, el medio segundo no alcanza.','sy-close',()=>S.lab.closed],
+ ['Ahora la planta. GE1 ya está en la barra. En el panel local de **GE2** pulsa **Manual** y luego **Start**.',()=>{const h=manStep(1)();return h==='pk-cbc'?null:h},()=>S.g[1].mode==='manual'&&S.g[1].mstart],
+ ['En la vista Sincronismo elige **GE2** y no toques nada: el PCC corrige tensión y velocidad hasta llevar la aguja arriba.','sy-src-1',()=>!syLab&&S.sel===1&&(S.g[1].syncOK||S.br.G2)],
+ ['**Sync Check OK**. En Manual falta tu orden: pulsa **CB Close**. En Auto habría cerrado solo en este momento.','sy-close',()=>S.br.G2]]},
 {n:'Examen: apagón con fallas al azar',setup(){exam()},steps:[
  ['**Examen sin pistas.** Se cayó la red y hay **dos fallas escondidas**. Meta: dejar la planta en isla con **al menos 2 800 kW** de cargas críticas, sin sobrecarga, durante 5 s. Usa el HMI, la consola y los paneles locales. Se descuentan los errores de maniobra.',null,()=>true],
  ['Restablece la planta. Cuando cumplas la meta, el examen termina solo.',null,()=>examOK()]]},
@@ -836,7 +974,7 @@ function examOK(){const e=S.exam;if(!e||e.done)return !!e&&e.done;
  if(e.since!=null&&sim-e.since>=5){e.done=true;const t=Math.round(sim-e.t0),p=S.err.reduce((a,x)=>a+x.pts,0),tp=Math.max(0,Math.round((t-240)/10));e.nota=Math.max(0,100-p-tp);e.t=t;e.tp=tp;return true}return false}
 let li=0,si=0;
 $('lsel').innerHTML=L.map((l,i)=>`<option value="${i}">${esc(l.n)}</option>`).join('');
-function startLesson(i){li=i;si=0;S=fresh();screen='oneline';modal=null;view='hmi';pick='plc';L[i].setup();LIVE=energy();render()}
+function startLesson(i){li=i;si=0;S=fresh();screen='oneline';modal=null;view='hmi';pick='plc';syLab=true;L[i].setup();LIVE=energy();render()}
 $('lsel').onchange=e=>startLesson(+e.target.value);
 $('lReset').onclick=()=>startLesson(li);
 $('lNext').onclick=()=>{const st=L[li].steps[si];if(st&&st[2]()&&si<L[li].steps.length){si++;render()}};
@@ -850,11 +988,11 @@ function lessonUI(){
   $('lNext').disabled=true;return}
  $('lN').textContent=`Paso ${si+1} de ${steps.length}`;setHTML($('lT'),md(st[0]));
  const ok=st[2]();$('lNext').disabled=!ok;$('lNext').textContent=ok?'Siguiente':'Haz el paso…';
- const done=id=>id.startsWith('vw-')?view===id.slice(3):id.startsWith('cb-')?pick===id.slice(3):id.startsWith('nv-')?screen===id.slice(3):id==='ctl-t2'?S.dmc.t2:id==='ctl-op'?S.ctrl==='Operador':id==='ctl-scada'?S.ctrl==='SCADA':false;
+ const done=id=>id.startsWith('vw-')?view===id.slice(3):id.startsWith('cb-')?pick===id.slice(3):id==='sy-lab'?syLab:id.startsWith('sy-src-')?!syLab&&S.sel===+id.slice(7):id.startsWith('nv-')?screen===id.slice(3):id==='ctl-t2'?S.dmc.t2:id==='ctl-op'?S.ctrl==='Operador':id==='ctl-scada'?S.ctrl==='SCADA':false;
  const ids=typeof st[1]==='function'?[].concat(st[1]()||[]):[].concat(st[1]||[]);
- let nx=ids.find(id=>!done(id)&&$(id));if(nx&&/^(nv|ctl|ic|al)-/.test(nx)&&view!=='hmi')nx='vw-hmi';const ne=nx?$(nx):null;mark(ne);if(ne)ne.classList.add('hl');
+ let nx=ids.find(id=>!done(id)&&$(id));if(nx&&/^(nv|ctl|ic|al)-/.test(nx)&&view!=='hmi')nx='vw-hmi';if(nx&&/^sy-/.test(nx)&&view!=='sync')nx='vw-sync';const ne=nx?$(nx):null;mark(ne);if(ne)ne.classList.add('hl');
 }
-setInterval(()=>{tick(0.25);const st=L[li].steps[si];if(st&&si>0&&st[2]()){si++}render()},250);
+setInterval(()=>{tick(0.25);syT=performance.now();const st=L[li].steps[si];if(st&&si>0&&st[2]()){si++}render()},250);
 startLesson(0);
 if(location.hash==='#prueba')window.__sim={S:()=>S,tick,L:()=>[li,si],start:startLesson,pcc,examOK,live,view:v=>{view=v;render()},energy:()=>{LIVE=energy()}};
 }

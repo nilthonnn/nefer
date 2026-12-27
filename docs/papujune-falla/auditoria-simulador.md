@@ -16,11 +16,14 @@ PCC3300 (0900-0670) y las fotos del tablero. (S) = supuesto.
 | 7 | Los botones deben responder | La pantalla se redibujaba durante el clic: algunos se perdían y los mensajes se borraban | Solo se redibuja lo que cambia |
 | 8 | No inventar rótulos | Q1002A salía como dato del tablero | Marcado (S) |
 | 9 | Alcance pedido | Incluía el bloqueo G1-G2 | Retirado |
+| 10 | Manual del PCC3300, §7.2.2: ángulo, tensión, frecuencia y secuencia dentro de ventana durante 0,5 s | El sincronismo era solo un temporizador, y el 1457 daba por fuera de ventana 0,6 Hz cuando el límite de fábrica es 1 Hz | Se calcula con las reglas y ajustes de fábrica del manual; vista Sincronismo y lección 11 |
+| 11 | La lección 4 no debe provocar errores | Pedía tomar carga antes de que GE5 cerrara: sobrecarga | Espera a que GE5 cierre |
 
 ## Por confirmar en sitio
 
 - La Tabla 01 llama J07 al acoplador 52-07; la secuencia lo llama J12. El simulador usa J12.
 - La Tabla 02 describe 52-01-G5 y 52-02-G6 como «GE3 / GE4, bus 2». Parece un error de copia: el simulador usa GE5 / GE6, bus 3.
+- Ajustes de sincronismo de cada PCC3300: se usan los de fábrica (±5 %, 1 Hz, ±15°, 0,5 s; 1457 a 120 s).
 - Potencia de cada grupo: 833 kW (S), 5 MW entre 6. Leer la placa.
 - Carga en kW de J05, J06, J07, J21 y J39 (S).
 - Cuánto espera el DMC antes de dar por fallido un par: 15 s (S).
