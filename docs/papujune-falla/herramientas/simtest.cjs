@@ -17,6 +17,10 @@ const {chromium}=require('playwright');
    }
    res.push([i,fixes,await p.textContent('#cnt'),(await p.textContent('#diag')).slice(0,80)]);
   }
+  const reg=await p.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)];
+   return{marcas:q('#ev button').length,filas:q('#registro tbody').map(t=>t.rows.length),
+    fuera:q('#ev button.b').filter(b=>{const r=b.getBoundingClientRect(),c=b.parentElement.getBoundingClientRect();return r.left<c.left-1||r.right>c.right+1}).length}});
+  if(reg.marcas!==18||reg.filas.join()!=='18,8'||reg.fuera)errs.push('registro '+JSON.stringify(reg));
   await p.click('#pre button[data-i="1"]');
   for(let s=0;s<3;s++)await p.click('#bNext');
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

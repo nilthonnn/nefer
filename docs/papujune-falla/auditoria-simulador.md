@@ -35,8 +35,12 @@ PCC3300 (0900-0670) y las fotos del tablero. (S) = supuesto.
 - Orden de las otras dos barras cuando el SCADA elige una con «Priority Genbus Selection Command»: conservan su orden (S).
 - Prioridad 0: en la captura sale con «Genbus 2 not available» y el enlace SG012 sin estado. Puede ponerla el operador o el propio DMC.
 - Si los PCC3300 tienen la opción MLD (pantallas Paralleling/Basic Setup 7/9 a 9/9).
-- Estado de espera real del DMC. La pág. 2 pide System mode en Off y transición automática cerrada; las capturas de la pág. 7
-  muestran Transition type en Manual, Gen Bus 2 en prioridad 0 y J24 cerrado.
+- Estado de espera del DMC: la foto del 27/12 muestra SCADA, Auto-Soft Closed Transition, Off y Generator Bus 1, como pide la
+  pág. 2. Las capturas de la pág. 7 muestran otra cosa (Manual, Gen Bus 2 en prioridad 0 y J24 cerrado).
+- Barra inferior de la pantalla real: Oneline, Generator Summary, AC Metering, Trending, System Control, Load Demand, Event Log,
+  Alarm History, Scheduler y Generator Report. El simulador todavía usa nombres propios en español.
+- El registro del 26/12 muestra a GE2 y GE1 abriendo 1 s después de cerrar, con J08 abierto. El simulador no reproduce ese caso:
+  falta el código de falla de cada PCC3300.
 - Nivel de combustible de GE2: la captura de la pág. 7 marca 3276 %, valor propio de un sensor o cable en falla (S).
 - Etiquetas de los interruptores de GE3 a GE6: la pág. 7 dice 52-03-G3 a 52-06-G6; el procedimiento, 52-01-G3 a 52-02-G6.
 - Q516 como alimentación del PC A516, y número del interruptor de medición de GE5 y GE6 (S).

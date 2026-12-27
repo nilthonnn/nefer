@@ -74,6 +74,30 @@ ol.steps li.done b::after{content:" ✓"}
 ol.steps li.cur{outline:2px solid var(--ink)}
 ol.steps li.blk{border:2px solid var(--red)}
 ol.steps small{color:var(--mu);display:block}
+/* registro */
+.kpis .big{font-size:clamp(34px,4.4vw,50px)}
+.ev{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px 10px;margin:8px 0 18px}
+.ev .ln{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 12px;align-items:stretch}
+.ev .lb{font-size:14px;font-weight:600;align-self:center;line-height:1.25}
+.ev .tr{position:relative;height:46px;border-bottom:1px solid var(--ln);background:linear-gradient(var(--ln),var(--ln)) 0 0/0 0 no-repeat}
+.ev .tr::before{content:"";position:absolute;top:0;bottom:-1px;left:var(--rs);border-left:1.5px dashed var(--mu)}
+.ev .tr p{position:absolute;left:0;right:0;top:12px;margin:0;font-size:13px;color:var(--mu);text-align:left;max-width:calc(var(--rs) - 8px);line-height:1.2}
+.ev button.b{position:absolute;top:20px;height:20px;min-height:0;padding:0;border:0;border-radius:4px;background:var(--ink);color:var(--wh);font:600 12px/20px Inter,sans-serif;white-space:nowrap;text-align:center}
+.ev button.b::after{content:"";position:absolute;inset:-6px -2px}
+.ev button.b.h{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--wh) 3px 6px)}
+.ev button.k{position:absolute;top:0;width:24px;height:20px;min-height:0;padding:0;border:0;background:none;transform:translateX(-50%)}
+.ev button.k::before{content:"";position:absolute;left:7px;top:5px;width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
+.ev button.on{outline:3px solid var(--red);outline-offset:1px}
+.ev .ax{position:relative;height:22px;font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.ev .ax span{position:absolute;transform:translateX(-50%);top:4px}.ev .ax span:first-child{transform:none}
+.ev .rl{position:relative;height:20px;font-size:13px;font-weight:600}.ev .rl span{position:absolute;right:calc(100% - var(--rs));white-space:nowrap;padding-right:6px}
+.ev .lg{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.ev .lg i{display:inline-block;width:22px;height:12px;border-radius:3px;background:var(--ink);vertical-align:-1px;margin-right:6px}
+.ev .lg i.h{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--wh) 3px 6px)}.ev .lg i.k{width:10px;height:10px;border-radius:0;background:var(--red);transform:rotate(45deg);margin:0 9px 0 5px}
+#evr{margin:10px 0 0;font-size:15px;min-height:3.1em;max-width:none}
+.hr td:first-child{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.ev{padding:12px 10px 8px}.ev .ln{grid-template-columns:minmax(0,1fr)}.ev .lb{margin-top:8px}.ev .ln:first-child .lb,.ev .ln:last-child .lb{display:none}.ev .ax span:nth-child(even){display:none}}
+@media print{.ev{break-inside:avoid}#evr{display:none}.ev .ln{grid-template-columns:150px minmax(0,1fr)}}
 /* anexo */
 .esc{margin-top:28px}.esc>.par:first-child h3{margin-top:0}
 .par{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
@@ -136,13 +160,13 @@ table{font-size:9pt}th,td{padding:6px 8px}
 
 <header class="band" id="inicio">
 <div class="in">
-<span class="note">Documento de preparación · Fuente: procedimiento 5110-ER-003 Rev. 3 (18 pág.) y folleto del DMC 8000. Lo marcado (S) es supuesto a confirmar en sitio. Las causas son hipótesis, no hallazgos.</span>
-<h1>Papujune: los grupos esperan al SCADA, y el SCADA no pudo con algunas celdas</h1>
-<p class="lead">En esta planta los grupos <b>no arrancan solos</b> cuando cae la tensión. El DMC 8000 da arranque cuando el operador SCADA ha abierto las celdas de 22,9 kV y activa «Loss of utility sources confirmed» (pasos 1–7, pág. 5–6). Si una celda no obedece al SCADA, la secuencia se detiene ahí y el arranque pasa al personal de campo. Eso encaja con lo reportado: algunas celdas no aceptaron la secuencia y los grupos se arrancaron a mano.</p>
+<span class="note">Documento de preparación · Fuentes: registro del DMC 8000 del 26/12, procedimiento 5110-ER-003 Rev. 3 (18 pág.), manual del PCC3300 y folleto del DMC 8000. Lo marcado (S) es supuesto a confirmar en sitio. Las causas son hipótesis; las horas del registro, no.</span>
+<h1>Papujune: 1 h 29 min hasta el primer grupo listo, con la alarma de comunicación SCADA activa</h1>
+<p class="lead">En esta planta los grupos <b>no arrancan solos</b> cuando cae la tensión: el DMC 8000 espera al SCADA (pasos 1–7, pág. 5–6). El 26/12, a las 00:13:28, el DMC registró <b>«SCADA Communication Failure»</b> y dejó de conocer el estado de J08, J12 y J24. La alarma siguió activa hasta un <b>Alarm Reset</b> a la 01:41:50. <b>Ocho segundos después ya había grupos listos.</b> Eso encaja con lo reportado: las celdas no aceptaban la secuencia desde el SCADA.</p>
 <div class="todo">
-<div><b>1. Pide los registros, con hora</b>Alarmas del DMC 8000, fallas de cada PCC3300, eventos del SCADA y de los relés de las celdas. Sin esto, la causa no se puede demostrar.</div>
-<div><b>2. Pregunta al técnico de campo</b>Qué celdas fallaron, en qué paso, qué mostraba el SCADA y desde dónde arrancó (HMI del DMC, panel PCC3300 o local).</div>
-<div><b>3. Antes del próximo apagón</b>Selectores de las celdas en REMOTO, tensión de mando DC verificada (la corriente continua del cargador y el banco de baterías que alimenta relés, bobinas de apertura y cierre y motores de resorte de las celdas) y una rama de contingencia local escrita en el procedimiento.</div>
+<div><b>1. Completa el registro</b>El del DMC ya está. Faltan las alarmas de 01:40 a 01:56, las fallas de cada PCC3300 y los eventos del SCADA. Ahí está la causa del disparo de GE2.</div>
+<div><b>2. Pregunta al técnico y al CCE</b>Por qué cayó la comunicación, por qué la alarma no se reseteó antes y quién retiró cinco veces la señal de pérdida de red.</div>
+<div><b>3. Antes del próximo apagón</b>DMC sin alarmas retenidas, red de comunicación con UPS, selectores de las celdas en REMOTO, tensión de mando DC verificada (la corriente continua del cargador y el banco de baterías que alimenta relés, bobinas de apertura y cierre y motores de resorte de las celdas) y una rama de contingencia local escrita en el procedimiento.</div>
 </div>
 
 <div class="sim" id="simulador">
@@ -178,22 +202,23 @@ table{font-size:9pt}th,td{padding:6px 8px}
 </header>
 
 <nav class="scroll" aria-label="Secciones">
-<a href="#suceso">El suceso</a><a href="#roles">Quién hace qué</a><a href="#causas">Causas probables</a><a href="#manual">Arranque manual</a><a href="#preguntas">Preguntas</a><a href="#eventos">Eventos posibles</a><a href="#procedimiento">Observaciones al procedimiento</a><a href="#prevencion">Prevención</a><a href="#datos">Datos a recoger</a><a href="#anexo">Simulación de escenarios</a>
+<a href="#suceso">El suceso</a><a href="#registro">El registro</a><a href="#roles">Quién hace qué</a><a href="#causas">Causas probables</a><a href="#manual">Arranque manual</a><a href="#preguntas">Preguntas</a><a href="#eventos">Eventos posibles</a><a href="#procedimiento">Observaciones al procedimiento</a><a href="#prevencion">Prevención</a><a href="#datos">Datos a recoger</a><a href="#anexo">Simulación de escenarios</a>
 </nav>
 
 <section class="band dark" id="suceso">
 <div class="in two">
 <div>
 <h2>Lo que se sabe y lo que falta</h2>
-<p class="mu">Según el chat de ayer. Lo que está en rojo claro es lo que tienes que averiguar antes de la reunión.</p>
+<p class="mu">Según el chat del día y el registro del DMC. Lo que está en rojo claro es lo que tienes que averiguar antes de la reunión.</p>
 <ul class="tl">
 <li><span>Reporte</span><span>Los grupos de Papujune «no arrancaron».</span></li>
 <li><span>Causa dicha</span><span>Los operadores del SCADA no pudieron ejecutar la secuencia en algunas celdas.</span></li>
-<li><span>Respuesta</span><span>Los grupos sí respondieron cuando se fue a arrancarlos a mano; los arrancó el técnico de campo.</span></li>
-<li class="q"><span>Falta</span><span>Desde dónde se arrancaron: HMI del DMC 8000, panel PCC3300 de cada grupo o local en el motor.</span></li>
-<li class="q"><span>Falta</span><span>Qué celdas no respondieron, en qué paso (abrir alimentadores, abrir incomings o cerrar J08/J12/J28/J24/J40) y qué indicó el SCADA (Failure, Extracted, sin respuesta).</span></li>
-<li class="q"><span>Falta</span><span>Fecha y horas: apagón, intento SCADA, llegada de campo, arranque, energización, retorno de red.</span></li>
-<li class="q"><span>Falta</span><span>Cuántos grupos tomaron carga, qué cargas se energizaron y si hubo disparos o daños.</span></li>
+<li><span>Registro</span><span>Falla de comunicación con el SCADA de 00:13:28 a 01:41:50. Red fuera de J10 y J19 desde las 00:12:48; J19 cierra de nuevo a las 02:56:20.</span></li>
+<li><span>Arranque</span><span>El chat dice «a mano». El registro muestra a los seis grupos listos en 2 segundos, 8 s después del Alarm Reset en el DMC: encaja con una orden del DMC, no con un arranque grupo por grupo (S).</span></li>
+<li class="q"><span>Falta</span><span>Por qué cayó la comunicación, y si se recuperó antes del Reset o con él.</span></li>
+<li class="q"><span>Falta</span><span>El código de falla de GE2 y GE1 en sus PCC3300. El DMC solo dice «Common Alarm».</span></li>
+<li class="q"><span>Falta</span><span>Qué celdas no respondieron y qué indicó el SCADA (Failure, Extracted, sin respuesta).</span></li>
+<li class="q"><span>Falta</span><span>Qué cargas se energizaron. En las fotos no aparece ningún cierre de J08, J12 ni J24.</span></li>
 </ul>
 </div>
 <div>
@@ -204,7 +229,71 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <div><span class="big">4 MW</span><span>meta de carga en isla: 80 % de 5 MW (paso 25)</span></div>
 <div><span class="big">2</span><span>grupos mínimo para energizar el transformador de 15 MVA (paso 24)</span></div>
 </div>
-<p class="mu">Potencia de cada grupo: no figura en el procedimiento (falta). El folleto del DMC 8000 indica historial de alarmas con fecha y hora hasta 365 días y registro de datos de 90 días: el evento de ayer debe estar guardado.</p>
+<p class="mu">Potencia de cada grupo: no figura en el procedimiento (falta). El folleto del DMC 8000 indica historial de alarmas con fecha y hora hasta 365 días y registro de datos de 90 días: el evento sigue guardado; expórtalo antes de que se pierda.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="registro">
+<div class="in">
+<h2>El registro del 26/12: qué pasó, segundo a segundo</h2>
+<p>Sale de las fotos del <b>Event Log</b> y del <b>Alarm History</b> del DMC 8000, tomadas el 27/12. Las horas son del reloj del DMC. Faltan fotos de tres tramos: eventos de 01:55:33 a 01:56:04 y de 02:36:05 a 02:38:32, y alarmas de 01:40:07 a 01:56:03.</p>
+<div class="kpis">
+<div><span class="big">1 h 29</span><span>de la apertura de J10 al primer grupo listo</span></div>
+<div><span class="big">8 s</span><span>del Alarm Reset al primer grupo listo</span></div>
+<div><span class="big">1 s</span><span>estuvo GE2 en barra la primera vez</span></div>
+<div><span class="big">5</span><span>veces se activó y se retiró la señal de pérdida de red</span></div>
+</div>
+<h3>Quién estuvo conectado y cuándo</h3>
+<div class="ev" id="ev"></div>
+<h3>Línea de tiempo</h3>
+<div class="tw"><table class="stack hr"><thead><tr><th>Hora</th><th>Lo que dice el DMC</th><th>Lectura</th></tr></thead><tbody>
+<tr><td>00:12:48</td><td>52-01 y 52-03 Open</td><td>Abren J10 y J19: sale la red.</td></tr>
+<tr><td>00:13:28</td><td><b>SCADA Communication Failure.</b> 52-07, 52-16 y 52-26 Unknown. Generator Bus 1, 2 y 3 Not Available</td><td>40 s después. El DMC deja de conocer J12, J08 y J24, y ninguna barra queda disponible en automático.</td></tr>
+<tr><td>01:18:53</td><td>Utility 1, 2 y 3 Failure</td><td>Las tres en el mismo segundo: sería la señal «Loss of utility» del SCADA, no tres caídas (S). No arranca nada.</td></tr>
+<tr><td>01:26:26</td><td>Alarm Silence</td><td>Se calla la alarma, pero sigue activa 15 minutos más.</td></tr>
+<tr><td>01:39:58</td><td>Utility Return, y Failure 9 s después</td><td>La señal se retira y vuelve.</td></tr>
+<tr><td>01:41:50</td><td><b>Alarm Reset</b></td><td>Se borra la falla de SCADA. Un segundo después, J08, J12 y J24 figuran abiertos.</td></tr>
+<tr><td>01:41:58</td><td>Genset 2, 4, 5 y 6 Ready To Load; GE1 y GE3 en los 2 s siguientes</td><td>Los seis grupos arrancaron bien.</td></tr>
+<tr><td>01:41:59</td><td><b>GE2 Closed; Open a la 01:42:00</b></td><td>Primer disparo: 1 s en barra. Luego enfría 150 s y se detiene.</td></tr>
+<tr><td>01:42:04</td><td>Loadbus 1 Not Selected. GE1 abre; GE3 y GE4 cierran</td><td>El DMC pasa a la barra 2, como prevé el paso 10 (pág. 7).</td></tr>
+<tr><td>01:45:20</td><td>Loadbus 1 Selected; GE1 Closed</td><td>Vuelve la barra 1. GE1 aguanta 10 min.</td></tr>
+<tr><td>01:55:32</td><td>Utility Return</td><td>GE1 y GE4 abren un segundo después.</td></tr>
+<tr><td>01:56:05</td><td><b>GE1 Closed; Open a la 01:56:06.</b> Common Alarm</td><td>La misma conducta que GE2: 1 s en barra.</td></tr>
+<tr><td>01:57:10</td><td>GE2 Closed; GE1 Closed a las 02:01:06</td><td>Trabajan juntos 40 min sin disparar.</td></tr>
+<tr><td>02:32:46</td><td><b>Unexpected CB Close</b>, cuatro veces hasta las 02:35:37</td><td>Cierres que el DMC no esperaba. GE4 entra en Common Alarm 8 s después del primero y GE3 10 s después del último.</td></tr>
+<tr><td>02:41:00</td><td>Utility Return</td><td>GE1 y GE2 abren en ese segundo.</td></tr>
+<tr><td>02:41:44</td><td>Genbus 3 Minimum Capacity Not Met</td><td>GE5 y GE6 no aparecen cerrando en ninguna foto.</td></tr>
+<tr><td>02:51:06</td><td>Utility Failure y Return, dos veces en 44 s</td><td>GE1 y luego GE2 cierran y abren en 2 s o menos.</td></tr>
+<tr><td>02:56:20</td><td>52-03 Closed</td><td>J19 cierra: vuelve la red por la barra B.</td></tr>
+</tbody></table></div>
+<h3>Las ocho aperturas de GE1 y GE2</h3>
+<p>Cinco coinciden con el retiro de la señal de pérdida de red. Otra coincide con el cambio de barra. Quedan dos sin explicar, y son iguales: el primer cierre en la barra 1 después de activarse la señal dura 1 segundo.</p>
+<div class="tw"><table class="stack hr"><thead><tr><th>Hora</th><th>Grupo</th><th>Tiempo en barra</th><th>Qué coincidió</th><th>Lectura</th></tr></thead><tbody>
+<tr><td>01:42:00</td><td>GE2</td><td>1 s</td><td>Nada. J08, J12 y J24 abiertos</td><td>Sin explicar</td></tr>
+<tr><td>01:42:06</td><td>GE1</td><td>3 s</td><td>Loadbus 1 Not Selected, 2 s antes</td><td>Orden del DMC (S)</td></tr>
+<tr><td>01:55:33</td><td>GE1</td><td>10 min 13 s</td><td>Utility Return, 1 s antes</td><td>Se retiró la señal</td></tr>
+<tr><td>01:56:06</td><td>GE1</td><td>1 s</td><td>Common Alarm, 4 s después</td><td>Sin explicar</td></tr>
+<tr><td>02:41:00</td><td>GE1</td><td>39 min 54 s</td><td>Utility Return, mismo segundo</td><td>Se retiró la señal</td></tr>
+<tr><td>02:41:00</td><td>GE2</td><td>43 min 50 s</td><td>Utility Return, mismo segundo</td><td>Se retiró la señal</td></tr>
+<tr><td>02:51:08</td><td>GE1</td><td>menos de 1 s</td><td>Utility Return, mismo segundo; Common Alarm, 3 s después</td><td>Se retiró la señal</td></tr>
+<tr><td>02:51:51</td><td>GE2</td><td>2 s</td><td>Utility Return, 1 s antes</td><td>Se retiró la señal</td></tr>
+</tbody></table></div>
+<div class="two" style="margin-top:18px">
+<div class="box"><h3 style="margin-top:0">Por qué el registro no apoya la sobrecarga de GE2</h3>
+<ul style="margin:0;padding-inline-start:1.2em">
+<li><b>No había camino para la carga.</b> J08 figuraba abierto 8 s antes: la barra 1 no llegaba a 22,9 kV.</li>
+<li><b>Fue demasiado rápido.</b> El PCC3300 limita la corriente a 300 % (pág. 115) y a ese nivel su protección tarda 8 s, no 1 (pág. 128).</li>
+<li><b>Paró con enfriamiento.</b> Los códigos 1445 y 1472 son de parada (pág. 412), que corta sin enfriar (pág. 123), salvo que se haya cambiado el ajuste.</li>
+<li><b>GE1 hizo lo mismo</b> 14 minutos después: apunta a algo común a la barra 1.</li>
+</ul></div>
+<div class="box"><h3 style="margin-top:0">Lo que queda en pie (S)</h3>
+<ol style="margin:0;padding-inline-start:1.3em">
+<li><b>Cierre o posición del interruptor:</b> códigos 1452, 1454 o 1328 en el PCC3300.</li>
+<li><b>Permiso retirado por el DMC</b> justo después del cierre.</li>
+<li><b>Energización de TF-011,</b> de 3 MVA, si 52-03-SG011 ya estaba cerrado.</li>
+</ol>
+<p style="margin:12px 0 0">Lo decide el historial de GE2: <b>Home → Faults → History</b>, cerca de la 01:42. No lo borres. El reloj del PCC3300 puede no coincidir con el del DMC.</p></div>
 </div>
 </div>
 </section>
@@ -219,7 +308,7 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <tr><td><b>Operador SCADA (CCE)</b></td><td>Abre alimentadores e incomings J10, J19, J30. Cierra J08, J12, J28, J24, J40. Aplica cargas críticas (Tabla 08).</td><td>Envía «Loss of utility sources confirmed», «Transformer Nº 2/3 is Energized» y «Return of utility». Lee «Gen Bus Ready» y «System Available kW Capacity».</td><td>La secuencia se queda esperando: sin su señal el DMC no arranca ni cierra los enlaces 2 y 3.</td></tr>
 <tr><td><b>DMC 8000</b> (maestro)</td><td>Cuenta el retardo de falla de red, inhibe cierres, da arranque a los 6 grupos, libera cada par por prioridad y cierra los enlaces 52-03-SG011/012/013.</td><td>Lee por cable el estado de J10, J19 y J30 (paso 13). Habla con el SCADA por comunicación (Modbus TCP en el folleto).</td><td>Si cree que hay red, no arranca. Si falla un par completo, reinhibe y abre su enlace.</td></tr>
 <tr><td><b>PCC3300</b> (cada grupo)</td><td>Arranca, regula V y f, sincroniza y cierra 52-01/02-Gx a su bus. El primero cierra a barra muerta por «First Start».</td><td>Arranque e inhibición desde el DMC.</td><td>Si un grupo falla, sigue el otro del par (pág. 7, 10, 11).</td></tr>
-<tr><td><b>Personal de campo</b></td><td>Queda a disposición del CCE para maniobras en modo local (sección 5).</td><td>Radio P25, canal de mantenimiento eléctrico.</td><td>Es el respaldo cuando una celda no obedece al SCADA. Así ocurrió ayer.</td></tr>
+<tr><td><b>Personal de campo</b></td><td>Queda a disposición del CCE para maniobras en modo local (sección 5).</td><td>Radio P25, canal de mantenimiento eléctrico.</td><td>Es el respaldo cuando una celda no obedece al SCADA.</td></tr>
 </tbody></table></div>
 </div>
 </section>
@@ -227,15 +316,15 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <section class="band alt" id="causas">
 <div class="in">
 <h2>Por qué una celda no obedece al SCADA: ocho hipótesis por probabilidad</h2>
-<p>«Algunas celdas» y no todas apunta a algo propio de cada celda antes que a una caída general. El orden es criterio de especialista, no un hallazgo.</p>
+<p>El registro pone primero la comunicación: el DMC perdió J08, J12 y J24 en el mismo segundo. Las demás hipótesis siguen abiertas para las celdas que el DMC no registra. El orden es criterio de especialista, no un hallazgo.</p>
 <div class="tw"><table class="stack">
 <thead><tr><th>#</th><th>Hipótesis</th><th>Por qué encaja</th><th>Cómo se confirma</th><th>Cómo se evita</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><b>Selector LOCAL/REMOTO en LOCAL</b></td><td>Afecta celda por celda; muy común tras mantenimiento.</td><td>Posición del selector; señal «remoto» en el SCADA; registro del relé.</td><td>Revisar selectores al cerrar cada trabajo; alarma «celda en local» en el SCADA.</td></tr>
-<tr><td>2</td><td><b>Bloqueo 86 o protección sin reponer</b></td><td>El disparo del evento deja el cierre bloqueado en las celdas que actuaron.</td><td>Bandera o LED del relé; registro de eventos del relé.</td><td>Revisión de disparos y reposición autorizada en la lista post-evento.</td></tr>
-<tr><td>3</td><td><b>Interruptor extraído, en prueba o con resorte descargado</b></td><td>El SCADA lo muestra como «Extracted» o «Failure» (pantalla SCADA→DMC, pág. 6).</td><td>Estado en la pantalla; inspección de la celda.</td><td>Lista de interruptores insertados y resortes cargados por turno.</td></tr>
-<tr><td>4</td><td><b>DC de mando baja o perdida en parte de las celdas</b></td><td>En el apagón el cargador queda sin alimentación (S); si el DC va por circuitos, falla solo una parte.</td><td>Tensión DC en la barra de mando; alarma del cargador; lámparas de la celda.</td><td>Prueba de autonomía del banco; alarma de DC baja en el SCADA.</td></tr>
-<tr><td>5</td><td><b>Comunicación SCADA ↔ relé de la celda</b></td><td>Un switch o tramo de red sin UPS deja fuera solo las celdas que cuelgan de él (S).</td><td>LEDs del switch; diagnóstico de comunicación en el SCADA a la hora del evento.</td><td>Switches en UPS; alarma por pérdida de comunicación de cada celda.</td></tr>
+<tr><td>1</td><td><b>Comunicación con el SCADA</b></td><td><b>Registrada el 26/12</b>, 40 s después de abrir J10 y J19. Encaja con un switch o tramo de red que quedó sin alimentación (S).</td><td>LEDs del switch; diagnóstico de comunicación en el SCADA a la hora del evento.</td><td>Switches en UPS; alarma por pérdida de comunicación de cada celda.</td></tr>
+<tr><td>2</td><td><b>Selector LOCAL/REMOTO en LOCAL</b></td><td>Afecta celda por celda; muy común tras mantenimiento.</td><td>Posición del selector; señal «remoto» en el SCADA; registro del relé.</td><td>Revisar selectores al cerrar cada trabajo; alarma «celda en local» en el SCADA.</td></tr>
+<tr><td>3</td><td><b>Bloqueo 86 o protección sin reponer</b></td><td>El disparo del evento deja el cierre bloqueado en las celdas que actuaron.</td><td>Bandera o LED del relé; registro de eventos del relé.</td><td>Revisión de disparos y reposición autorizada en la lista post-evento.</td></tr>
+<tr><td>4</td><td><b>Interruptor extraído, en prueba o con resorte descargado</b></td><td>El SCADA lo muestra como «Extracted» o «Failure» (pantalla SCADA→DMC, pág. 6).</td><td>Estado en la pantalla; inspección de la celda.</td><td>Lista de interruptores insertados y resortes cargados por turno.</td></tr>
+<tr><td>5</td><td><b>DC de mando baja o perdida en parte de las celdas</b></td><td>En el apagón el cargador queda sin alimentación (S); si el DC va por circuitos, falla solo una parte.</td><td>Tensión DC en la barra de mando; alarma del cargador; lámparas de la celda.</td><td>Prueba de autonomía del banco; alarma de DC baja en el SCADA.</td></tr>
 <tr><td>6</td><td><b>Enclavamiento de secuencia</b></td><td>Una celda no cierra porque otra no abrió, o porque el chequeo de sincronismo no admite barra muerta (S).</td><td>Lógica de enclavamientos del tablero; registro del relé.</td><td>Documentar enclavamientos en el procedimiento; probarlos.</td></tr>
 <tr><td>7</td><td><b>Orden o señal fuera de secuencia</b></td><td>Señal no activada («Loss of utility», «Transformer energized») o maniobra en otro orden.</td><td>Registro de eventos del SCADA: quién hizo qué y cuándo.</td><td>Simulacro con el CCE; lista de pasos en la pantalla.</td></tr>
 <tr><td>8</td><td><b>Estado falso de un incoming en el DMC</b></td><td>El DMC lee J10/J19/J30 por cable; un contacto malo le hace creer que hay red y no da arranque (S).</td><td>Comparar el HMI del DMC con la celda; medir el contacto.</td><td>Prueba de esas entradas cableadas en cada mantenimiento.</td></tr>
@@ -255,8 +344,9 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <tr><td><b>B. Desde el panel PCC3300 de cada grupo</b> (Manual / Run)</td><td>El grupo arranca, pero los cierres a barra y los enlaces dependen del DMC o de maniobra manual.</td><td>Cerrar a barra sin arbitraje del DMC: dos grupos cerrando a la vez en barra muerta o fuera de fase.</td><td>¿Cerraron los grupos solos a su bus? ¿Quién cerró el enlace 52-03-SG01x?</td></tr>
 <tr><td><b>C. Local en el motor</b></td><td>Solo prueba de que el motor gira; no toma carga.</td><td>Ninguno para la red; no resuelve el apagón.</td><td>¿Se usó solo para verificar?</td></tr>
 </tbody></table></div>
-<h3>Lo que esto dice del sistema</h3>
-<p>Si los grupos respondieron en manual, <b>los motores y sus controles estaban sanos</b>. La falla está en la cadena de permisos: celdas de 22,9 kV, señales SCADA→DMC o modos. Con eso puedes decir al cliente que no es un problema de los grupos sino de la secuencia, salvo que los registros digan otra cosa.</p>
+<h3>Lo que el registro dice del sistema</h3>
+<p>Los seis grupos quedaron listos entre 8 y 10 s después del Alarm Reset en el DMC: <b>los motores arrancaron bien</b>, y todo apunta a la ruta A. La demora estuvo en la cadena de permisos, no en los grupos.</p>
+<p>No digas que los grupos salieron limpios: GE2 y GE1 abrieron al segundo de cerrar, y GE1, GE3 y GE4 dejaron «Common Alarm». Esas causas siguen pendientes.</p>
 </div>
 </section>
 
@@ -323,7 +413,7 @@ table{font-size:9pt}th,td{padding:6px 8px}
 
 <footer class="band">
 <div class="in">
-<p><b>Fuentes.</b> Procedimiento de operación de grupos electrógenos Papujune 5110-ER-003, Rev. 3, 18 páginas (las páginas citadas son de ese documento). Folleto del DMC 8000 PowerCommand (5544333). Chat del día del evento.</p>
+<p><b>Fuentes.</b> Procedimiento de operación de grupos electrógenos Papujune 5110-ER-003, Rev. 3, 18 páginas (las páginas citadas son de ese documento). Folleto del DMC 8000 PowerCommand (5544333). Manual de servicio del PCC3300 (0900-0670). Fotos del Event Log y del Alarm History del DMC 8000 tomadas el 27/12/2026. Chat del día del evento.</p>
 <p class="mu">Análisis de ingeniería para preparación. No sustituye la revisión de los registros del evento ni la firma de un ingeniero colegiado responsable de la instalación. Las rutas de arranque manual, la lógica exacta del DMC y la ubicación de las celdas de carga son supuestos (S).</p>
 </div>
 </footer>
@@ -413,7 +503,7 @@ const FL={
   a:'Retirar carga y reponerla por pasos dentro del 80 % de 5 MW.',
   p:'Tabla de cargas con kW en la pantalla del SCADA.',fx:'Reaplicar por pasos'}
 };
-const PRESETS=[['Secuencia normal',[]],['Suceso de ayer (celdas)',['local','r86','rack']],['Sin comunicación',['comm']],['Sin DC de mando',['dc']],['Falla de grupos',['pair']],['Sobrecarga',['load']]];
+const PRESETS=[['Secuencia normal',[]],['Suceso reportado (celdas)',['local','r86','rack']],['Sin comunicación',['comm']],['Sin DC de mando',['dc']],['Falla de grupos',['pair']],['Sobrecarga',['load']]];
 
 /* ---------- estado ---------- */
 let F=new Set(),FX=new Set(),st,k,blk,auto=null,msg='';
@@ -536,19 +626,21 @@ $('pre').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;F=new Se
 
 /* ---------- contenido ---------- */
 const QA=[
-['¿Por qué no arrancaron solos los grupos?','Porque en Papujune el arranque no es por detección de tensión. El DMC 8000 da arranque cuando el operador SCADA ha abierto alimentadores e incomings y activa «Loss of utility sources confirmed» (pasos 1–7, pág. 5–6). Si la secuencia se detiene antes, los grupos se quedan esperando. Hay que establecer en qué paso se detuvo.'],
+['¿Por qué no arrancaron solos los grupos?','Porque en Papujune el arranque no es por detección de tensión: el DMC 8000 espera la secuencia y la señal del SCADA (pasos 1–7, pág. 5–6). El 26/12 además tenía activa la alarma «SCADA Communication Failure» desde las 00:13:28 y ninguna barra disponible en automático. A la 01:41:50 se pulsó Alarm Reset y en 8 s hubo grupos listos.'],
 ['¿Qué significa «no pudieron meter la secuencia en algunas celdas»?','Que el SCADA ordenó abrir o cerrar celdas de 22,9 kV y algunas no ejecutaron la orden. Las celdas entran en tres momentos: abrir alimentadores (paso 1), abrir incomings (paso 2) y cerrar J08, J12, J28, J24, J40 (paso 14). Si fue en los pasos 1–2, el DMC no da arranque, y eso explica que los grupos «no arrancaran».'],
-['¿Lo arrancaron desde el DMC 8000?','Es la pregunta abierta. Desde el HMI del DMC la coordinación de cierres se mantiene. Desde cada PCC3300 el grupo arranca, pero los cierres a barra quedan sin arbitraje. Ver la sección «Arranque manual».'],
-['¿Fallaron los grupos?','Lo reportado indica que no: respondieron cuando se arrancaron a mano. La falla está en la cadena de permisos (celdas, señales o modos). Los registros del PCC3300 de cada grupo lo confirmarán.'],
+['¿Lo arrancaron desde el DMC 8000?','El registro apunta a que sí: los seis grupos quedaron listos en 2 segundos, justo después de un Alarm Reset en el DMC. Un arranque a mano, panel por panel, los habría dejado listos con minutos de diferencia. Confírmalo con el técnico.'],
+['¿Fallaron los grupos?','Arrancar, arrancaron los seis. Pero GE2 abrió 1 s después de cerrar, GE1 repitió lo mismo 14 minutos más tarde, y GE1, GE3 y GE4 dejaron «Common Alarm». La causa está en el historial de cada PCC3300, que aún falta leer.'],
+['¿Por qué se disparó GE2? ¿Fue por carga?','El registro no lo apoya. GE2 estuvo 1 s en barra y J08 figuraba abierto, así que la carga de los alimentadores no podía llegarle. Quedan tres posibilidades: el interruptor o su contacto de posición, un permiso retirado por el DMC o la energización del transformador TF-011. Lo decide el código de falla del PCC3300. Ver «El registro».'],
+['¿Por qué se tardó 1 h 29 min?','La alarma de comunicación con el SCADA estuvo activa 1 h 28 min de ese tiempo. La señal de pérdida de red llegó a la 01:18:53, la alarma se silenció a la 01:26:26 y se reseteó recién a la 01:41:50. Falta saber si la comunicación ya se había recuperado y solo faltaba el Reset, o si volvió en ese momento.'],
 ['¿Quién es responsable de cada maniobra?','El operador SCADA (CCE) opera las celdas de 22,9 kV y activa las señales. El DMC arranca grupos y cierra los enlaces 52-03-SG01x. Cada PCC3300 sincroniza y cierra su grupo. El personal de campo maniobra en local a pedido del CCE (sección 5).'],
 ['¿El sistema es automático?','Es semiautomático. Lo automático empieza con la señal del SCADA y se limita a los grupos y a los interruptores de 480 V. El paso 14 dice expresamente que cerrar las celdas de 22,9 kV «es responsabilidad del operador del sistema SCADA».'],
 ['¿Cuánta carga se puede tomar en isla?','La meta es el 80 % de 5 MW, unos 4 MW (paso 25), con la información de «System Available kW Capacity» (paso 23). Las cargas críticas de la sección 2 suman 22,9 MW, así que solo entran los equipos puntuales de la Tabla 08.'],
 ['¿Cuántos grupos hacen falta?','Al menos 2 para energizar un transformador de 15 MVA (paso 24). En la secuencia, el Gen Bus 1 energiza TF-012 y TF-013 desde la barra de 22,9 kV al cerrar J24 y J40.'],
 ['¿Qué pasa si falla un grupo o un par?','Si falla uno, sigue el otro del par. Si fallan los dos, el DMC reinhibe ese par y abre su enlace; la planta queda con menos grupos (pág. 7, 10, 11).'],
 ['¿Qué pasa cuando vuelve la red?','Transición abierta (4.2): el SCADA retira cargas y abre J08, J24, J40; activa «Return of utility»; el DMC abre los enlaces; cada PCC3300 abre su grupo; el SCADA cierra los incomings; el DMC retira el arranque y los grupos se detienen. El procedimiento no pone la isla en paralelo con la red.'],
-['¿Dónde quedó registrado el evento?','Historial de alarmas del DMC con fecha y hora (hasta 365 días) y registro de datos de 90 días (folleto), historial de fallas de cada PCC3300, eventos del SCADA y registros de eventos de los relés de las celdas. Hay que pedirlos con la hora de cada equipo.'],
+['¿Dónde quedó registrado el evento?','En el DMC 8000: botones «Event Log» y «Alarm History» de la barra inferior. Guarda hasta 365 días de alarmas (folleto). También en el historial de fallas de cada PCC3300, en los eventos del SCADA y en los relés de las celdas. Hay que pedirlos con la hora de cada equipo.'],
 ['¿Por qué no se detectó en las pruebas?','La prueba sin carga (4.3) arranca los grupos y los cierra a sus buses, pero los enlaces 52-03-SG011/012/013 permanecen abiertos (paso 21) y no se maniobra ninguna celda de 22,9 kV. La prueba no ejercita lo que falló.'],
-['¿Cómo evitamos que se repita?','Selectores en REMOTO y DC de mando verificados por turno, alarmas de «celda en local» y de pérdida de comunicación en el SCADA, una rama de contingencia local en el procedimiento y un simulacro periódico que maniobre las celdas. Ver «Prevención».'],
+['¿Cómo evitamos que se repita?','DMC sin alarmas retenidas, red de comunicación con UPS, selectores en REMOTO y DC de mando verificados por turno, alarmas de «celda en local» y de pérdida de comunicación en el SCADA, una rama de contingencia local en el procedimiento y un simulacro periódico que maniobre las celdas. Ver «Prevención».'],
 ['¿El procedimiento está vigente?','Es la Rev. 3, pero la casilla «Aprobado por» está vacía y las fechas no coinciden: 14/11/2025 en la cabecera y 14/11/2026 en la tabla de firmas. Conviene formalizarlo con las correcciones de la sección de observaciones.'],
 ['¿Hay riesgo de devolver tensión a la red?','El paso 2 abre solo J10, J19 y J30, pero el unifilar y la Tabla 01 muestran J11, J20 y J31 también cerrados a red. Si no están abiertos o enclavados, los grupos podrían alimentar la línea externa. Hay que confirmarlo.'],
 ['¿Qué es «First Start System»?','Es el arbitraje para cerrar en barra muerta. El primer grupo listo cierra su interruptor y los demás sincronizan con él antes de cerrar, de modo que nunca cierran dos grupos a la vez sin sincronizar (paso 10).']
@@ -578,7 +670,7 @@ const OBS=[
 ['Tabla 01 · pág. 3','52-07 figura como «(J07)»; en el unifilar el acoplador A–B es J12, y J07 es la celda del espesador (Tabla 08).','Corregir a 52-07 (J12).'],
 ['Tabla 02 · pág. 4','En 5110-SG-013 dice «GE3/GE4 – bus de generadores 2»; debe ser GE5/GE6 – bus 3.','Corregir.'],
 ['Paso 15 · pág. 9','Llama «tercer transformador» a 5110-TF-012.','Corregir a «segundo transformador».'],
-['Sección 3 y pág. 7','El texto dice transición automática cerrada; la captura del HMI muestra «Manual» activo, y el título de 4.1 dice «abierta o cerrada».','Fijar el modo correcto de espera y alinear texto y capturas.'],
+['Sección 3 y pág. 7','El texto dice transición automática cerrada; la captura del HMI muestra «Manual» activo, y el título de 4.1 dice «abierta o cerrada». El 27/12 la pantalla real estaba en Auto-Soft Closed Transition.','Fijar el modo correcto de espera y alinear texto y capturas.'],
 ['Sección 2 y paso 25','Las cargas críticas suman 22,9 MW y la meta en isla es 4 MW.','Tabla de cargas con kW por equipo y orden de reposición.'],
 ['Hoja de firmas · pág. 1','Sin firma de aprobación; fecha 14/11/2025 en la cabecera y 14/11/2026 en la tabla.','Aprobar formalmente y unificar la fecha.'],
 ['4.3 · numeración','Los pasos de 4.3 empiezan en el 13, y la pantalla de modos no indica qué modo bloquea al SCADA.','Renumerar y documentar los modos del DMC y su efecto.']
@@ -586,11 +678,31 @@ const OBS=[
 $('obs').innerHTML=OBS.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):'<b>'+esc(c)+'</b>'}</td>`).join('')}</tr>`).join('');
 
 const CK={
- chk1:['Todas las celdas de la secuencia en REMOTO: J05, J06, J07, J08, J10, J11, J12, J19, J20, J21, J24, J28, J30, J31, J39, J40','Interruptores insertados y resortes cargados en esas celdas','Relés sin bandera ni bloqueo 86 pendiente','Tensión DC de mando y estado del cargador y del banco de la sala 5110-ER-002','Switches de red SCADA ↔ DMC ↔ relés alimentados desde UPS','El «SCADA counter» del DMC avanzando','Modos del DMC según el procedimiento: Controller Selection, System mode y Transition type','Los 6 PCC3300 en automático, sin alarmas activas','Baterías de arranque y combustible de los 6 grupos'],
- chk2:['Rama de contingencia local en 4.1, con responsables y radio P25','Alarmas en el SCADA de «celda en local», «DC baja» y «pérdida de comunicación»','Prueba trimestral de mando remoto de celdas (S)','Simulacro anual de apagón con el CCE y el personal de campo (S)','Corregir las diez observaciones y aprobar el procedimiento','Tabla de cargas críticas con kW y orden de reposición','Documentar cómo arrancar desde el HMI del DMC si falla el SCADA','Sincronizar la hora de DMC, SCADA y relés para comparar registros'],
- chk3:['Historial de alarmas del DMC 8000 del día, exportado por USB o correo','Tendencias del DMC: kW, V y f de los buses durante el evento','Códigos de falla de los 6 PCC3300','Lista de eventos del SCADA: órdenes, respuestas y operador','Registros de eventos de los relés de las celdas implicadas','Fotos de selectores y relés como quedaron','Hora de cada hito, con la diferencia entre relojes'],
- chk4:['¿Qué celdas no respondieron y en qué paso?','¿Qué indicó el SCADA: Failure, Extracted o nada?','¿Selector en LOCAL o REMOTO? ¿Resorte cargado? ¿86 activo?','¿Llegó «Loss of utility» al DMC? ¿Qué modos mostraba su HMI?','¿Desde dónde arrancaste: HMI del DMC, PCC3300 o local?','¿Los grupos cerraron solos a su bus? ¿Quién cerró los enlaces?','¿Cuántos grupos y cuánta carga se tomaron? ¿Hubo disparos?','¿Cómo se volvió a la red y en qué estado quedaron los modos?']
+ chk1:['Todas las celdas de la secuencia en REMOTO: J05, J06, J07, J08, J10, J11, J12, J19, J20, J21, J24, J28, J30, J31, J39, J40','Interruptores insertados y resortes cargados en esas celdas','Relés sin bandera ni bloqueo 86 pendiente','Tensión DC de mando y estado del cargador y del banco de la sala 5110-ER-002','Switches de red SCADA ↔ DMC ↔ relés alimentados desde UPS','El «SCADA counter» del DMC avanzando','Alarm History del DMC sin «SCADA Communication Failure» activa ni retenida','Modos del DMC según el procedimiento: Controller Selection, System mode y Transition type','Los 6 PCC3300 en automático, sin alarmas activas','Baterías de arranque y combustible de los 6 grupos'],
+ chk2:['Rama de contingencia local en 4.1, con responsables y radio P25','Paso previo a 4.1: revisar y resetear las alarmas del DMC, con el personal lejos de los grupos porque pueden arrancar','Proteger la señal «Loss of utility» contra retiros breves, y registrar quién la activa y quién la retira (S)','Alarmas en el SCADA de «celda en local», «DC baja» y «pérdida de comunicación»','Prueba trimestral de mando remoto de celdas (S)','Simulacro anual de apagón con el CCE y el personal de campo (S)','Corregir las diez observaciones y aprobar el procedimiento','Tabla de cargas críticas con kW y orden de reposición','Documentar cómo arrancar desde el HMI del DMC si falla el SCADA','Sincronizar la hora de DMC, SCADA y relés para comparar registros'],
+ chk3:['Alarm History del DMC de 01:40:07 a 01:56:03: ahí debe estar la alarma de GE2','Event Log del DMC de 01:55:33 a 01:56:04 y de 02:36:05 a 02:38:32','Exportación completa del DMC por USB o correo, no solo fotos','Historial de fallas de los 6 PCC3300, empezando por GE2 y GE1','Trending del DMC: kW y corriente de GE2 de 01:41 a 01:43','Eventos del SCADA: cierres de J08, J12, J24 y alimentadores, y cambios de «Loss of utility»','Estado de 52-03-SG011 a la 01:41:59','Registros de eventos de los relés de las celdas implicadas','Hora de cada reloj: DMC, PCC3300, SCADA y relés'],
+ chk4:['¿Por qué cayó la comunicación con el DMC a las 00:13:28? ¿Qué switch quedó sin energía?','¿Cuándo volvió: antes del Reset o con él?','¿Por qué se silenció la alarma a la 01:26 y se reseteó a la 01:41?','¿Quién activó y retiró «Loss of utility» cinco veces, y por qué?','¿Quién cerró interruptores entre las 02:32 y las 02:35? ¿Cuáles?','¿Qué celdas no respondieron y qué indicó el SCADA: Failure, Extracted o nada?','¿Se cerró J08 en algún momento? ¿Qué cargas entraron?','¿Alguien arrancó grupos desde el PCC3300, o todo salió del DMC?']
 };
+/* ---------- registro: quien estuvo conectado ---------- */
+{const S=x=>x.split(':').reduce((a,v)=>a*60+ +v,0),T=11400,pc=s=>s/T*100,RS=S('01:41:50');
+ const dur=(a,b)=>{const d=S(b)-S(a),h=d/3600|0,m=d%3600/60|0,s=d%60;return d<60?d+' s':(h?h+' h ':'')+m+' min'+(h||!s?'':' '+s+' s')};
+ const L=[
+ ['Red en la barra B (J19 cerrado)',[['00:00:00','00:12:49','','antes del evento'],['02:56:20','03:10:00','','J19 cierra de nuevo']]],
+ ['Alarma de comunicación SCADA',[['00:13:28','01:41:50','1 h 28 min','activa hasta el Alarm Reset']]],
+ ['Señal de pérdida de red',[['01:18:53','01:39:58','','activa'],['01:40:07','01:55:32','','activa'],['01:56:03','02:41:00','45 min','activa'],['02:51:06','02:51:08','k','activa'],['02:51:47','02:51:50','k','activa']]],
+ ['GE1 en barra',[['01:42:03','01:42:06','k','abre 2 s después de «Loadbus 1 Not Selected»'],['01:45:20','01:55:33','','abre al retirarse la señal'],['01:56:05','01:56:06','k','sin explicar; Common Alarm'],['02:01:06','02:41:00','40 min','abre al retirarse la señal'],['02:51:08','02:51:08','k','abre al retirarse la señal; Common Alarm']]],
+ ['GE2 en barra',[['01:41:59','01:42:00','k','sin explicar'],['01:57:10','02:41:00','44 min','abre al retirarse la señal'],['02:51:49','02:51:51','k','abre al retirarse la señal']]],
+ ['GE3 en barra',[['01:42:06','01:55:33','h','hora de apertura sin foto; se supone junto con GE4 (S)']]],
+ ['GE4 en barra',[['01:42:11','01:55:33','','abre al retirarse la señal']]],
+ ['GE5 y GE6 en barra',[],'Listos desde 01:41:58. Sin ningún cierre en las fotos.']];
+ const mk=(n,[a,b,k,c])=>{const s=k==='k',tx=n+': de '+a+' a '+b+(k==='h'?' o poco después':' · '+(a===b?'menos de 1 s':dur(a,b)))+'. '+c[0].toUpperCase()+c.slice(1)+'.';
+  return s?`<button type="button" class="k" style="left:${pc(S(a))}%" data-t="${esc(tx)}" aria-label="${esc(tx)}"></button>`:`<button type="button" class="b${k==='h'?' h':''}" style="left:calc(${pc(S(a))}% + 1px);width:calc(${pc(S(b)-S(a))}% - 2px)" data-t="${esc(tx)}" aria-label="${esc(tx)}">${k==='h'?'':esc(k)}</button>`};
+ const ax=[];for(let m=0;m<=180;m+=30)ax.push(`<span style="left:${pc(m*60)}%">0${m/60|0}:${m%60?'30':'00'}</span>`);
+ $('ev').style.setProperty('--rs',pc(RS)+'%');
+ $('ev').innerHTML=`<div class="ln"><span class="lb"></span><div class="rl"><span>Alarm Reset 01:41:50 ▸</span></div></div>`+L.map(([n,m,v])=>`<div class="ln"><span class="lb">${esc(n)}</span><div class="tr">${v?`<p>${esc(v)}</p>`:''}${m.map(x=>mk(n,x)).join('')}</div></div>`).join('')+`<div class="ln"><span class="lb"></span><div class="ax">${ax.join('')}</div></div><ul class="lg"><li><i></i>Conectado o activo</li><li><i class="k"></i>Duró 3 segundos o menos</li><li><i class="h"></i>Hora de apertura sin foto (S)</li></ul><p id="evr" role="status" class="mu">Toca o señala una marca para ver sus horas. Todas están también en la tabla.</p>`;
+ const show=e=>{const x=e.target.closest('button[data-t]');if(!x)return;$('ev').querySelectorAll('.on').forEach(y=>y.classList.remove('on'));x.classList.add('on');$('evr').textContent=x.dataset.t;$('evr').classList.remove('mu')};
+ ['click','pointerover','focusin'].forEach(v=>$('ev').addEventListener(v,show));}
+
 Object.entries(CK).forEach(([id,arr])=>$(id).innerHTML=arr.map((t,i)=>`<li><label><input type="checkbox" id="${id}-${i}"><span>${esc(t)}</span></label></li>`).join(''));
 
 /* ---------- anexo: corre los escenarios ---------- */
