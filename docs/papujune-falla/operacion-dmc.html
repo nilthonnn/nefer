@@ -81,6 +81,46 @@ ol.steps small{color:var(--mu);display:block}
 @media(min-width:981px){.par .board .scroll svg{min-width:0}}
 @media(max-width:980px){.par{grid-template-columns:minmax(0,1fr)}}
 ol.steps.plain{grid-template-columns:minmax(0,1fr);margin-top:12px}ol.steps.plain li{font-size:15px}ol.steps.plain strong{font-family:"Inter Tight",Inter,sans-serif;display:block;font-size:16px}
+/* didáctico */
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.ideas div{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px 14px 64px;position:relative}
+.ideas span{position:absolute;left:16px;top:12px;font:700 34px/1 "Inter Tight",Inter,sans-serif;color:var(--red)}
+.ideas b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+.glos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.glos div{background:var(--wh);border:1px solid var(--ln);border-left:4px solid var(--ink);border-radius:8px;padding:10px 12px;font-size:15px}
+.glos b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+#capas .board .scroll svg{display:block;width:100%;height:auto;min-width:720px}
+.retos{display:grid;gap:4px;background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+.retos div{display:flex;gap:10px;align-items:flex-start}
+.retos i{width:18px;height:18px;border:2px solid var(--ln);border-radius:4px;flex:none;margin-top:2px}
+.retos .ok i{background:var(--grn);border-color:var(--grn)}.retos .ok{color:var(--mu);text-decoration:line-through}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.pcc{background:#2a3136;border-radius:12px;padding:12px;color:#eef1f3}
+.scr{background:#0d0f11;border:2px solid #4c545c;border-radius:6px;padding:10px 12px;font-size:14px}
+.scr .hd{color:#a6afb8}.scr .md{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:4px 0 8px}.scr .md span{color:#ffb4ae;font-size:16px}
+.scr dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:3px 8px;margin:0}.scr dt{color:#a6afb8}.scr dd{margin:0}.scr .g{color:#3cc27a}
+.cbd{display:inline-block;width:11px;height:11px;border-radius:2px;background:#3cc27a;margin-right:6px}.cbd.c{background:var(--red)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.keys button{min-height:44px;padding:0 6px;font-size:14px;background:#d5dbe0;color:#0d0f11;border-color:#0d0f11}.keys button.on{background:#e8251a;color:#fff;border-color:#e8251a}
+.busbox{display:flex;flex-direction:column;gap:10px}
+.bus{border:3px dashed var(--dead);border-radius:10px;padding:14px;text-align:center;background:var(--wh)}
+.bus.live{border:5px solid var(--ink)}.bus button{margin-top:8px;width:100%}
+.warnb{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.sys{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:12px;display:grid;gap:6px;font-size:15px}
+.sys label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.sys input{width:20px;height:20px;accent-color:var(--red)}
+ol.log{list-style:none;margin:6px 0 0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+ol.log li{padding:5px 0;border-bottom:1px solid var(--ln)}ol.log small{color:var(--mu);margin-right:8px}
+ol.log li.warn{color:light-dark(#8a5300,#ffcf73)}ol.log li.bad{color:var(--red)}ol.log li.good{color:var(--grn)}
+.tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.tr{grid-template-columns:minmax(0,1fr)}}
+.tr .board,.tr .side{grid-area:auto}.tr .board .scroll svg{display:block;width:100%;height:auto;min-width:640px}
+.opts{display:grid;gap:8px;margin-top:10px}.opts button{text-align:left;font-weight:500;line-height:1.35;padding:10px 14px;height:auto}
+.opts button.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}.opts button.good{border:2px solid var(--grn);color:var(--grn);font-weight:600}
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px}
+.q{background:var(--wh);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+ol.steps.print-only{display:none}
+
 /* tablas */
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--wh)}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ln)}
@@ -126,7 +166,7 @@ ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{font-size:8.5
 table{font-size:9pt}th,td{padding:6px 8px}
 .tl li{border-color:#a9b2ba}.tl li.q span:last-child{color:#b3170f}
 .lead{font-size:12pt}.big{font-size:28pt}
-.anx{break-before:page}.esc{margin-top:6mm}.par{display:block;break-inside:avoid;margin-bottom:4mm}.par .diag,.par>.box{margin-top:6px}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
+#lab,#quiz,.opts,#tR,.retos{display:none!important}ol.steps.print-only{display:grid!important}.tr{grid-template-columns:minmax(0,1fr)}.tr .board .scroll svg{min-width:0}.anx{break-before:page}.esc{margin-top:6mm}.par{display:block;break-inside:avoid;margin-bottom:4mm}.par .diag,.par>.box{margin-top:6px}.esc svg{width:86%;height:auto;display:block;margin:0 auto}.esc .diag{padding:8px 12px}.esc .diag dl{font-size:9pt}
 .esc .board{margin:6px 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -137,20 +177,46 @@ table{font-size:9pt}th,td{padding:6px 8px}
 
 <header class="band" id="inicio">
 <div class="in">
-<span class="note">Guía de operación · Fuentes: procedimiento 5110-ER-003 Rev. 3, manual de servicio del PCC3300 (0900-0670, ed. 23, 712 pág.) y folleto del DMC 8000 (5544333). Lo marcado (S) es supuesto a confirmar en el HMI del sitio.</span>
-<h1>Operación y arranque manual con el DMC 8000</h1>
-<p class="lead">El DMC 8000 decide <b>cuándo</b> arrancan los grupos y <b>en qué orden</b> se energizan los Gen Bus. Cada PCC3300 decide <b>cómo</b> arranca su motor y <b>cuándo</b> cierra su interruptor. Si el arranque se hace desde el DMC, esa coordinación se mantiene. Si se hace desde el panel de cada PCC3300 en Manual, el operador pasa a ser quien coordina, y el manual lo dice sin rodeos: en Manual el PCC <b>no entra al arbitraje de primer arranque</b> y <b>no obedece la inhibición de cierre del DMC</b>.</p>
-<div class="todo">
-<div><b>Ruta preferida: desde el DMC</b>El DMC mantiene las prioridades de los Gen Bus, la inhibición de cierre y el cierre de los enlaces 52-03-SG01x. Exige que el SCADA ya haya abierto las celdas de 22,9 kV.</div>
-<div><b>Ruta de contingencia: PCC3300 en Manual</b>Un solo grupo por Gen Bus cierra a barra muerta; el otro cierra solo con «Sync Check OK». Se coordina por radio con el CCE y se hace paso a paso.</div>
-<div><b>Al terminar, de vuelta a automático</b>PCC3300 en Auto, DMC en su modo de espera y selectores de las celdas en REMOTO. Si algo queda en Manual, el próximo apagón no arranca solo.</div>
+<span class="note">Guía para aprender · Fuentes: procedimiento 5110-ER-003 Rev. 3, manual de servicio del PCC3300 (0900-0670, ed. 23) y folleto del DMC 8000 (5544333). Lo marcado (S) es supuesto a confirmar en el HMI del sitio.</span>
+<h1>Arranque manual con el DMC 8000, explicado para practicarlo</h1>
+<p class="lead">Tres ideas bastan para entender toda la planta. Abajo las vas a ver en un dibujo, las vas a probar en dos paneles PCC3300 simulados y vas a hacer el arranque manual completo en un entrenador que te corrige cada error.</p>
+<div class="ideas">
+<div><span>1</span><b>El SCADA abre la puerta</b>Hasta que las celdas de 22,9 kV no se abren y el SCADA no avisa al DMC, nada arranca.</div>
+<div><span>2</span><b>El DMC dirige</b>Da el arranque a los 6 grupos, decide qué Gen Bus va primero y cierra los enlaces.</div>
+<div><span>3</span><b>Cada PCC3300 ejecuta</b>Arranca su motor, sincroniza y cierra su interruptor. En Manual, el que decide es el operador.</div>
 </div>
 </div>
 </header>
 
 <nav class="scroll" aria-label="Secciones">
-<a href="#quien">Quién manda</a><a href="#espera">Estado de espera</a><a href="#dmc">El DMC 8000</a><a href="#pcc">Modos del PCC3300</a><a href="#paralelo">Cierre a barra</a><a href="#rutaA">Arranque desde el DMC</a><a href="#rutaB">Arranque desde el PCC3300</a><a href="#parada">Parada y retorno</a><a href="#codigos">Códigos de falla</a><a href="#entrega">Entrega a automático</a><a href="#manuales">Manuales</a>
+<a href="#capas">Quién le habla a quién</a><a href="#quien">Cada interruptor</a><a href="#espera">Estado de espera</a><a href="#dmc">El DMC 8000</a><a href="#pcc">Modos del PCC3300</a><a href="#lab">Practica con los paneles</a><a href="#paralelo">Auto contra Manual</a><a href="#rutaA">Arranque desde el DMC</a><a href="#rutaB">Entrenador</a><a href="#parada">Parada y retorno</a><a href="#codigos">Códigos</a><a href="#quiz">Cuestionario</a><a href="#entrega">Entrega</a><a href="#manuales">Manuales</a>
 </nav>
+
+<section class="band alt" id="capas">
+<div class="in">
+<h2>Quién le habla a quién</h2>
+<p>Piensa en una carrera de relevos. El SCADA despeja la pista (abre celdas), el DMC da la largada y el orden de salida, y cada PCC3300 corre su tramo. Si un corredor no recibe el testigo, se queda parado aunque esté en perfectas condiciones: eso es lo que parece haber pasado en el suceso.</p>
+<div class="board"><div class="scroll"><svg viewBox="0 0 1000 430" role="img" aria-label="Diagrama de capas: SCADA, DMC 8000 y seis controles PCC3300 con sus señales">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<rect x="40" y="20" width="920" height="80" rx="10" fill="var(--pn)" stroke="var(--ink)" stroke-width="2"/>
+<text x="60" y="50" font-size="20" font-weight="700">SCADA · operador del CCE</text>
+<text x="60" y="76" font-size="15">Abre y cierra las celdas de 22,9 kV (J05…J40) · manda señales al DMC</text>
+<rect x="250" y="160" width="500" height="80" rx="10" fill="var(--ink)"/>
+<text x="500" y="192" font-size="20" font-weight="700" text-anchor="middle" style="fill:var(--wh)">DMC 8000 · el director</text>
+<text x="500" y="218" font-size="15" text-anchor="middle" style="fill:var(--wh)">arranque · prioridad de Gen Bus · inhibición · enlaces 52-03-SG01x</text>
+<line x1="420" y1="100" x2="420" y2="158" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+<text x="410" y="125" font-size="13" text-anchor="end">«Loss of utility sources confirmed»</text>
+<text x="410" y="143" font-size="13" text-anchor="end">«Transformer Nº 2 / 3 is Energized»</text>
+<line x1="580" y1="158" x2="580" y2="100" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+<text x="590" y="125" font-size="13">«Gen Bus 1/2/3 Ready»</text>
+<text x="590" y="143" font-size="13">«System Available kW Capacity»</text>
+<g id="pccs"></g>
+<text x="500" y="420" font-size="13" text-anchor="middle" style="fill:var(--mu)">Cada par de grupos cierra a su Gen Bus de 480 V; los PCC de un mismo par arbitran entre sí el primer cierre por el cable TB3-11.</text>
+</svg></div></div>
+<h3>Palabras que vas a oír</h3>
+<div class="glos" id="glos"></div>
+</div>
+</section>
 
 <section class="band" id="quien">
 <div class="in">
@@ -238,35 +304,53 @@ table{font-size:9pt}th,td{padding:6px 8px}
 </div>
 </section>
 
-<section class="band" id="paralelo">
+<section class="band" id="lab">
 <div class="in">
-<h2>Cómo cierra cada grupo a su Gen Bus</h2>
-<p>Manual 0900-0670, §7.2. Esta es la parte que más cambia entre Auto y Manual.</p>
+<h2>Practica con dos paneles PCC3300</h2>
+<p>GE1 y GE2 comparten el Gen Bus 1. Los botones hacen lo que dice el manual del PCC3300 (§6.1, §7.2). Prueba primero en <b>Auto</b> con la señal del DMC, y después en <b>Manual</b>. Fíjate en lo que cambia.</p>
+<div class="retos" id="retos"></div>
+<div class="lab">
+<div class="pcc" id="p1"></div>
+<div class="busbox">
+<div class="bus" id="bus">Gen Bus 1<br><b>sin tensión</b></div>
+<div class="sys">
+<b>Señales del DMC</b>
+<label><input type="checkbox" id="dmcStart"> Señal de arranque</label>
+<label><input type="checkbox" id="dmcInh"> Inhibición de cierre</label>
+<button id="labReset">Reiniciar</button>
+</div>
+</div>
+<div class="pcc" id="p2"></div>
+</div>
+<div class="box" style="margin-top:12px"><b>Lo que pasó</b><ol class="log" id="log" aria-live="polite"></ol></div>
+</div>
+</section>
+
+<section class="band alt" id="paralelo">
+<div class="in">
+<h2>Lo que acabas de ver, en una tabla</h2>
 <div class="two">
 <div class="box">
 <h3 style="margin-top:0">Barra muerta: primer arranque</h3>
-<p>Si el Gen Bus está a menos del 20 % de la tensión nominal, los grupos <b>arbitran</b> por el cable de primer arranque (TB3-11/TB3-12): durante 800 ms cada uno emite pulsos al azar; el que no oye a otro gana y cierra. Los demás esperan a que el bus tenga tensión y sincronizan.</p>
-<p>Si el arbitraje falla, cada PCC se da permiso solo al cumplirse su <b>First Start Backup Time</b>. Por eso ese tiempo debe ser distinto en cada grupo: si son iguales, dos grupos pueden cerrar a la vez sobre la barra muerta.</p>
+<p>Con el Gen Bus a menos del 20 % de tensión, en <b>Auto</b> los PCC arbitran por el cable TB3-11: durante 800 ms emiten pulsos al azar y el que no oye a otro gana y cierra. Si el arbitraje falla, cada uno se da permiso al cumplirse su <b>First Start Backup Time</b>, que por eso debe ser distinto en cada grupo (§7.2.1).</p>
 </div>
 <div class="box">
 <h3 style="margin-top:0">Barra viva: sincronismo</h3>
-<p>Con el bus entre 60 y 110 % de tensión, el PCC iguala frecuencia, tensión y ángulo. Cuando las diferencias quedan dentro de la ventana durante el tiempo fijado, activa <b>Permissive Close Allowed</b> (evento 1916, «Sync Check OK») y cierra.</p>
-<p>Esta verificación <b>sigue activa en Manual</b>: el botón CB Close sobre una barra viva solo cierra si el sincronismo está bien.</p>
+<p>Con el bus entre 60 y 110 % de tensión, el PCC iguala frecuencia, tensión y ángulo. Cuando lo logra activa «Sync Check OK» (evento 1916) y recién ahí puede cerrar. <b>Esto sigue protegiendo en Manual</b> (§7.2.2).</p>
 </div>
 </div>
-<h3>Auto contra Manual, según el manual</h3>
-<div class="tw scroll"><table class="stack">
+<div class="tw scroll" style="margin-top:14px"><table class="stack">
 <thead><tr><th>Función</th><th>En Auto</th><th>En Manual</th><th>Sección</th></tr></thead>
 <tbody>
-<tr><td><b>Arbitraje de primer arranque</b></td><td>Participa</td><td><b>No participa</b>: «The PCC is not in Manual mode» es condición para entrar</td><td>7.2.1</td></tr>
-<tr><td><b>Cierre a barra muerta</b></td><td>Solo el ganador del arbitraje</td><td>Con el botón CB Close, <b>sin arbitraje</b></td><td>7.2.1, tabla 99</td></tr>
-<tr><td><b>Cierre a barra viva</b></td><td>Automático con Sync Check OK</td><td>Botón CB Close, y solo con Sync Check OK</td><td>7.2.2</td></tr>
-<tr><td><b>Inhibición de cierre del DMC</b></td><td>Abre o impide el cierre</td><td><b>No genera orden de apertura</b>: «if the PCC is not in Manual mode»</td><td>7.5</td></tr>
-<tr><td><b>Señal de arranque remota</b></td><td>Arranca el grupo</td><td>Sin efecto</td><td>6.1.3</td></tr>
+<tr><td><b>Arbitraje de primer arranque</b></td><td>Participa</td><td><b>No participa</b></td><td>7.2.1</td></tr>
+<tr><td><b>Cierre a barra muerta</b></td><td>Solo el ganador del arbitraje</td><td>Con CB Close, <b>sin arbitraje</b></td><td>7.2.1</td></tr>
+<tr><td><b>Cierre a barra viva</b></td><td>Automático con Sync Check OK</td><td>CB Close, y solo con Sync Check OK</td><td>7.2.2</td></tr>
+<tr><td><b>Inhibición de cierre del DMC</b></td><td>Abre o impide el cierre</td><td><b>No abre el interruptor</b></td><td>7.5</td></tr>
+<tr><td><b>Señal de arranque del DMC</b></td><td>Arranca el grupo</td><td>Sin efecto</td><td>6.1.3</td></tr>
 </tbody></table></div>
 <div class="diag" style="margin-top:16px">
-<h3>La regla que no se negocia en Manual</h3>
-<p style="margin:0">Sobre un Gen Bus muerto, <b>un solo grupo</b> pulsa CB Close, y solo después de confirmar por radio que su enlace 52-03-SG01x está abierto y que ningún otro grupo del mismo Gen Bus está cerrando. El segundo grupo cierra después, con «Sync Check OK». En Manual el PCC no impide que dos operadores cierren a la vez sobre la barra muerta: eso deja dos máquinas en paralelo sin sincronizar.</p>
+<h3>La regla de oro en Manual</h3>
+<p style="margin:0">Sobre un Gen Bus muerto, <b>un solo grupo</b> pulsa CB Close, y solo después de confirmar por radio. El segundo cierra después, con «Sync Check OK». En Manual el PCC no impide que dos operadores cierren a la vez sobre la barra muerta.</p>
 </div>
 </div>
 </section>
@@ -281,9 +365,17 @@ table{font-size:9pt}th,td{padding:6px 8px}
 
 <section class="band" id="rutaB">
 <div class="in">
-<h2>Ruta B: arranque desde cada PCC3300, con el DMC fuera</h2>
-<p>Solo si el DMC no puede dar arranque (sin comunicación, falla del DMC o del PLC) y el CCE lo ordena. Hace falta: un operador por grupo con radio, uno en la sala 5110-ER-003 para los enlaces, y el CCE dirigiendo. Sigue el mismo orden que la secuencia 4.1, para que los Gen Bus 2 y 3 sincronicen a un bus vivo.</p>
-<ol class="steps plain" id="stB"></ol>
+<h2>Entrenador: arranque manual con el DMC fuera</h2>
+<p>Eres el especialista y el CCE te pide arrancar la planta desde cada PCC3300 porque el DMC no da arranque. En cada paso elige qué se hace ahora. Si te equivocas, te explico por qué y lo intentas de nuevo.</p>
+<div class="tr">
+<div class="board"><div class="scroll"><svg id="tuni" viewBox="0 0 1000 400" role="img" aria-label="Unifilar del entrenador"></svg></div>
+<p class="mu" style="font-size:14px;margin:6px 4px 0">Rojo = cerrado, verde = abierto; línea gruesa = con tensión.</p></div>
+<div class="side">
+<div class="box"><span class="who" id="tN">Paso 1 de 12</span><div class="now" id="tQ"></div><div class="opts" id="tO"></div><div id="tF" aria-live="polite"></div></div>
+<div class="box"><b>Marcador</b><p class="mu" id="tS" style="margin:4px 0 8px">Sin errores todavía.</p><button id="tR">Empezar de nuevo</button></div>
+</div>
+</div>
+<ol class="steps plain print-only" id="tprint"></ol>
 <div class="diag" style="margin-top:16px">
 <h3>Detener la maniobra si…</h3>
 <ul style="margin:0;padding-left:20px">
@@ -319,6 +411,15 @@ table{font-size:9pt}th,td{padding:6px 8px}
 <tr><td><b>611</b></td><td>Parada en caliente sin enfriamiento</td><td>Parada de emergencia, falla crítica o paso a Off con carga</td></tr>
 <tr><td><b>2942</b></td><td>Falla del modo Battle Short</td><td>Se activó el interruptor de Battle Short sin estar habilitado. Ese modo ignora fallas no críticas: solo con supervisión.</td></tr>
 </tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="quiz">
+<div class="in">
+<h2>Comprueba lo que aprendiste</h2>
+<p>Ocho preguntas como las que te pueden hacer. Elige una respuesta y verás la explicación.</p>
+<div class="qz" id="qz"></div>
+<p class="mu" id="qzS" style="margin-top:12px"></p>
 </div>
 </section>
 
@@ -381,18 +482,6 @@ stA:[['CCE autoriza; revisar alarmas','Confirmar el apagón. En el HMI, ver las 
  ['Gen Bus 2 y 3','El DMC cierra SG012 y sincronizan GE3 y GE4. Con «Transformer Nº 3 is Energized», cierra SG013 y sincronizan GE5 y GE6.','Pasos 16–22'],
  ['Tomar carga','Leer «System Available kW Capacity» y cerrar cargas críticas por la tabla 08, sin pasar del 80 % de 5 MW.','Pasos 23–25'],
  ['Devolver el modo','Dejar la selección de control como estaba antes del evento.','(S)']],
-stB:[['CCE autoriza la Ruta B','Asigna una persona a cada par de grupos y una a la sala 5110-ER-003. Todos en el mismo canal de radio; cada paso se confirma antes del siguiente.','Sección 5'],
- ['Red aislada','Verificar y confirmar por radio J10, J19, J30 y J11, J20, J31 abiertos, y alimentadores abiertos. Sin esto no se sigue.','Pasos 1–2'],
- ['Todo abierto en 480 V','Verificar abiertos los 6 interruptores de paralelismo y los enlaces 52-03-SG011, SG012 y SG013.','Tabla de interruptores'],
- ['Arrancar GE1 y GE2','En cada panel: Manual y Start. Esperar valores nominales.','§6.1.3'],
- ['Solo GE1 cierra a barra muerta','El grupo designado por el CCE pulsa CB Close con el Gen Bus 1 muerto. Confirmar «Gen Bus 1 con tensión».','§7.2.1'],
- ['GE2 sincroniza','Esperar «Sync Check OK» en el panel de GE2 y pulsar CB Close.','§7.2.2'],
- ['Cerrar SG011','En la sala 5110-ER-003: cerrar 52-03-SG011 (en local, o desde el HMI del DMC si responde). El TF-011 queda energizado.','(S)'],
- ['Subir la media tensión','Cerrar J08 y luego J12, J28, J24 y J40. La barra de 22,9 kV y los TF-012 y TF-013 quedan energizados.','Paso 14'],
- ['Cerrar SG012','Con GE3 y GE4 abiertos, cerrar 52-03-SG012: el Gen Bus 2 recibe tensión desde el TF-012.','Paso 16'],
- ['GE3 y GE4 sincronizan','Manual y Start; esperar valores nominales; CB Close solo con «Sync Check OK» (es barra viva, no se arbitra).','§7.2.2'],
- ['Gen Bus 3','Igual: cerrar 52-03-SG013 con GE5 y GE6 abiertos; luego arrancan y sincronizan.','Pasos 20–22'],
- ['Tomar carga por pasos','Cargas críticas por tabla 08, una a una, vigilando frecuencia y kW de cada grupo. No pasar del 80 % de 5 MW.','Pasos 24–25']],
 stP:[['Confirmar la red','El CCE confirma con el proveedor de la red externa que puede alimentar la sala 5110-ER-002.','4.2 · paso 1'],
  ['Quitar carga','SCADA abre gradualmente las cargas tomadas durante el apagón.','Paso 2'],
  ['Abrir mains de generación','SCADA abre J08 (52-16), J24 (52-26) y J40 (52-38).','Paso 3'],
@@ -403,6 +492,180 @@ stP:[['Confirmar la red','El CCE confirma con el proveedor de la red externa que
  ['Entregar a automático','Revisar la lista de entrega de abajo.','Sección 3']]
 };
 Object.entries(ST).forEach(([id,a])=>$(id).innerHTML=a.map(([t,d,r],i)=>`<li><b>${i+1}</b><span><strong>${md(t)}</strong> ${md(d)}<small>${md(r)}</small></span></li>`).join(''));
+/* ---------- diagrama de capas ---------- */
+(()=>{let s='';[1,2,3,4,5,6].forEach((n,i)=>{const x=95+i*150;
+ s+=`<line x1="${x+50}" y1="240" x2="${x+50}" y2="298" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ar)"/>`+
+ `<rect x="${x}" y="300" width="100" height="62" rx="8" fill="var(--wh)" stroke="var(--ink)" stroke-width="2"/>`+
+ `<text x="${x+50}" y="326" font-size="15" font-weight="700" text-anchor="middle">PCC3300</text><text x="${x+50}" y="348" font-size="14" text-anchor="middle">GE${n}</text>`;
+ if(n%2)s+=`<path d="M${x+100} 331 H${x+150}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text x="${x+125}" y="385" font-size="12" text-anchor="middle" style="fill:var(--red)">Gen Bus ${(n+1)/2}</text>`});
+ s+=`<rect x="290" y="263" width="420" height="20" rx="4" fill="var(--wh)"/><text x="500" y="278" font-size="13" text-anchor="middle" style="fill:var(--mu)">señal de arranque · inhibición de cierre (por par, según prioridad)</text>`;
+ $('pccs').innerHTML=s})();
+
+/* ---------- glosario ---------- */
+$('glos').innerHTML=[
+['DMC 8000','Controlador maestro de la planta. Coordina los 6 grupos y los 3 Gen Bus. En el chat le dicen «DCM8000».'],
+['PCC3300','Control de cada grupo electrógeno. Arranca el motor, regula, sincroniza y cierra su interruptor.'],
+['Gen Bus','Barra de 480 V donde cierran dos grupos (GE1-GE2, GE3-GE4, GE5-GE6).'],
+['Barra muerta / viva','Muerta: sin tensión (menos del 20 %). Viva: con tensión de otra fuente; hay que sincronizar para cerrar.'],
+['Primer arranque','Arbitraje entre los PCC para que solo uno cierre a la barra muerta. Solo funciona en Auto.'],
+['Sync Check OK','Aviso del PCC de que frecuencia, tensión y ángulo coinciden con la barra: ya puede cerrar.'],
+['Inhibición de cierre','Señal del DMC que impide cerrar a un par de grupos hasta que le toque su turno.'],
+['Enlace 52-03-SG01x','Interruptor entre el Gen Bus y su transformador elevador a 22,9 kV. Lo cierra el DMC.'],
+['Incoming','Celda de llegada de la red externa (J10, J19, J30). Hay que abrirla antes de arrancar en isla.'],
+['DC de mando','Tensión continua de baterías que mueve relés, bobinas y resortes de las celdas.'],
+['CCE','Centro de Control de Energía: el operador SCADA que dirige la maniobra.'],
+['Isla','La planta alimentada solo por los grupos, separada de la red externa.']
+].map(([t,d])=>`<div><b>${esc(t)}</b>${esc(d)}</div>`).join('');
+
+/* ---------- laboratorio de dos paneles ---------- */
+const RETOS=[['a1','Auto: activa la «Señal de arranque» y mira cómo un solo grupo gana el primer arranque'],['a2','Auto: con los grupos cerrados, activa la «Inhibición de cierre»'],['m1','Manual: arranca GE1 (Manual y luego Start antes de 10 s)'],['m2','Manual: cierra GE1 a la barra muerta y luego GE2 con Sync Check OK'],['m3','Prueba el error: pulsa CB Close en GE2 antes de Sync Check OK'],['m4','Prueba el peligro: los dos en Manual cierran a la vez sobre la barra muerta']];
+let done=new Set();
+const renderRetos=()=>{$('retos').innerHTML='<b>Retos</b>'+RETOS.map(([id,t])=>`<div class="${done.has(id)?'ok':''}"><i></i>${esc(t)}</div>`).join('')};
+const reto=id=>{if(!done.has(id)){done.add(id);renderRetos()}};
+const P=[1,2].map(n=>({n,mode:'auto',prev:'auto',wait:0,eng:'off',t:0,cb:false,sync:0,kill:0,inhLog:false,first:0}));
+let logA=[];
+const log=(t,cls='')=>{logA.unshift({t,cls,h:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});logA=logA.slice(0,14);
+ $('log').innerHTML=logA.map(l=>`<li class="${l.cls}"><small>${l.h}</small>${md(l.t)}</li>`).join('')};
+const live=()=>P.some(p=>p.cb&&p.eng==='rated');
+const other=p=>P[2-p.n];
+const startEng=p=>{if(p.eng==='off'){p.eng='crank';p.t=Date.now()}};
+const stopEng=(p,why)=>{if(p.cb){p.cb=false;log(`GE${p.n}: abre su interruptor 52-0${p.n}-G${p.n}.`)}if(p.eng!=='off'){p.eng='off';log(`GE${p.n}: ${why}`)}};
+function press(p,b){
+ const now=Date.now();
+ if(b==='auto'){p.mode='auto';p.wait=0;log(`GE${p.n} pasa a **Auto**: ahora obedece la señal de arranque del DMC.`)}
+ if(b==='manual'){if(p.mode==='manual')return;p.prev=p.mode==='wait'?p.prev:p.mode;p.mode='wait';p.wait=now;
+  if(p.eng!=='off'){p.kill=now;log(`GE${p.n} en marcha pasa a Manual: si no pulsas **Start** enseguida se apaga sin enfriamiento (el manual da 250 ms; aquí 1,5 s). §6.1.3`,'warn')}
+  else log(`GE${p.n}: Manual. Tienes **10 s** para pulsar Start o vuelve a ${p.prev==='auto'?'Auto':'Off'}. §6.1.3`)}
+ if(b==='start'){if(p.mode!=='wait'){log(`GE${p.n}: Start solo funciona justo después de pulsar Manual.`,'warn');return}
+  p.mode='manual';p.kill=0;if(p.eng==='off'){startEng(p);log(`GE${p.n}: arranque manual. La señal del DMC ya no lo afecta. §6.4.3`);reto('m1')}else log(`GE${p.n}: sigue en marcha, ahora en Manual.`)}
+ if(b==='stop'){if(p.mode==='auto'&&p.eng!=='off'){const hot=p.cb;stopEng(p,'pasa a Off en marcha: parada **sin enfriamiento**'+(hot?'; con carga daría la advertencia 611.':'.'));if(hot)log('Código 611: parada en caliente. §6.1.1','bad')}
+  else if(p.eng!=='off')stopEng(p,'parada manual: abre el interruptor, enfría y para. Queda en Off.');
+  p.mode='off';p.wait=0;p.kill=0;log(`GE${p.n} en **Off**: así no arranca en el próximo apagón.`)}
+ if(b==='close'){
+  if(p.cb)return;
+  if(p.mode!=='manual'){log(`GE${p.n}: en ${p.mode==='auto'?'Auto':'Off'} el botón CB Close no manda; en Auto cierra el propio PCC (primer arranque o sincronismo).`,'warn');return}
+  if(p.eng!=='rated'){log(`GE${p.n}: no está en tensión y frecuencia nominales, no puede cerrar.`,'warn');return}
+  if(!live()){p.cb=true;p.first=1;log(`GE${p.n} cierra a la **barra muerta sin arbitraje** (en Manual no hay primer arranque). Confirma por radio que nadie más está cerrando. §7.2.1`,'warn')}
+  else if(p.sync>=1){p.cb=true;log(`GE${p.n}: Sync Check OK, cierra a la barra viva. §7.2.2`,'good');if(other(p).cb&&other(p).first)reto('m2')}
+  else{log(`GE${p.n}: **no cierra**. La barra tiene tensión y todavía no hay Sync Check OK. El PCC protege aunque estés en Manual. §7.2.2`,'bad');reto('m3')}}
+ if(b==='open'){if(p.cb){p.cb=false;log(`GE${p.n}: abre su interruptor.`)}}
+ draw2();
+}
+function both(){P.forEach(p=>{p.cb=true});log('**Los dos cierran a la vez sobre la barra muerta**, sin arbitraje ni sincronismo: dos máquinas quedan en paralelo fuera de fase. Golpe de par, corrientes muy altas y disparo de protecciones (simulado).','bad');
+ setTimeout(()=>{P.forEach(p=>{p.cb=false});log('Disparan los dos interruptores. Esto es lo que evita el arbitraje de primer arranque en Auto, y lo que en Manual solo evita la coordinación por radio.','bad');draw2()},900);reto('m4');draw2()}
+function tick(){
+ const now=Date.now(),dS=$('dmcStart').checked,inh=$('dmcInh').checked;
+ P.forEach(p=>{
+  if(p.mode==='wait'&&now-p.wait>10000){p.mode=p.prev;log(`GE${p.n}: pasaron 10 s sin Start, vuelve a ${p.prev==='auto'?'Auto':'Off'}. §6.1.3`,'warn')}
+  if(p.kill&&now-p.kill>1500){p.kill=0;p.mode='wait';stopEng(p,'se apagó **sin enfriamiento** por pasar a Manual en marcha sin Start. §6.1.3');log('Código 611 si tenía carga.','bad')}
+  if(p.eng==='crank'&&now-p.t>2500){p.eng='rated';log(`GE${p.n} en tensión y frecuencia nominales.`)}
+  if(p.mode==='auto'){
+   if(dS)startEng(p);
+   else if(p.eng!=='off')stopEng(p,'el DMC quitó la señal de arranque: enfría y para.');
+   if(inh&&p.cb){p.cb=false;log(`GE${p.n}: la inhibición del DMC abre su interruptor (está en Auto). §7.5`);reto('a2')}
+  }else if(inh&&p.cb&&!p.inhLog){p.inhLog=true;log(`GE${p.n} está en Manual: **la inhibición del DMC no abre su interruptor**. §7.5`,'warn')}
+  if(!inh)p.inhLog=false;
+ });
+ const L=live();
+ P.forEach(p=>{p.sync=(L&&!p.cb&&p.eng==='rated')?Math.min(1,p.sync+0.2/2.5):0});
+ if(!inh&&!L){const c=P.filter(p=>p.mode==='auto'&&p.eng==='rated'&&!p.cb);if(c.length){const w=c[Math.floor(Math.random()*c.length)];w.cb=true;w.first=1;
+  log(`Primer arranque: GE${w.n} gana el arbitraje (800 ms) y cierra a la barra muerta.${c.length>1?` GE${other(w).n} perdió: espera a la barra viva para sincronizar.`:''} §7.2.1`,'good');reto('a1')}}
+ else if(!inh)P.forEach(p=>{if(p.mode==='auto'&&p.eng==='rated'&&!p.cb&&p.sync>=1){p.cb=true;log(`GE${p.n} sincroniza: Sync Check OK y cierra solo. §7.2.2`,'good')}});
+ draw2();
+}
+function panel(p){
+ const L=live(),m={auto:'AUTO',manual:'MANUAL',off:'OFF',wait:'MANUAL · pulsa Start'}[p.mode];
+ const left=p.mode==='wait'?Math.max(0,10-Math.floor((Date.now()-p.wait)/1000)):'';
+ const eng={off:'Parado',crank:'Arrancando…',rated:'En nominal'}[p.eng];
+ const v=p.eng==='rated'?'480 V · 60,0 Hz':p.eng==='crank'?'subiendo…':'0 V · 0 Hz';
+ const sy=p.cb?'—':!L?'barra muerta':p.eng!=='rated'?'—':p.sync>=1?'<b class="g">Sync Check OK</b>':`sincronizando ${Math.round(p.sync*100)} %`;
+ return `<div class="scr"><div class="hd"><b>GE${p.n}</b> · PCC3300</div><div class="md">${m}${left!==''?` <span>${left} s</span>`:''}</div>
+ <dl><dt>Motor</dt><dd>${eng}</dd><dt>Salida</dt><dd>${v}</dd><dt>52-0${p.n}-G${p.n}</dt><dd><span class="cbd ${p.cb?'c':''}"></span>${p.cb?'Cerrado':'Abierto'}</dd><dt>Sincronismo</dt><dd>${sy}</dd></dl></div>
+ <div class="keys">${[['auto','Auto'],['manual','Manual'],['start','Start'],['stop','Stop / Off'],['close','CB Close'],['open','CB Open']].map(([k,t])=>`<button data-p="${p.n}" data-k="${k}" class="${(k==='auto'&&p.mode==='auto')||(k==='manual'&&(p.mode==='manual'||p.mode==='wait'))?'on':''}">${t}</button>`).join('')}</div>`}
+function draw2(){
+ P.forEach(p=>{$('p'+p.n).innerHTML=panel(p)});
+ const L=live();$('bus').className='bus'+(L?' live':'');
+ const dbl=!L&&P.every(p=>p.mode==='manual'&&p.eng==='rated'&&!p.cb);
+ $('bus').innerHTML=`Gen Bus 1<br><b>${L?'con tensión · 480 V':'sin tensión'}</b>`+(dbl?'<button id="both" class="warnb">CB Close en los dos a la vez</button>':'');
+ if(dbl)$('both').onclick=both;
+}
+document.querySelector('.lab').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)press(P[b.dataset.p-1],b.dataset.k)});
+$('labReset').onclick=()=>{P.forEach(p=>Object.assign(p,{mode:'auto',wait:0,eng:'off',cb:false,sync:0,kill:0,first:0}));$('dmcStart').checked=false;$('dmcInh').checked=false;logA=[];log('Todo en reposo: los dos PCC en Auto, grupos parados, Gen Bus 1 sin tensión.')};
+renderRetos();$('labReset').onclick();setInterval(tick,200);
+
+/* ---------- entrenador ---------- */
+const TS=[
+{q:'El CCE confirma el apagón y te pide arrancar desde cada grupo. ¿Qué haces primero?',ok:'Repartir a la gente: una persona por par de grupos, una en la sala 5110-ER-003, todos en el mismo canal de radio',x:[['Arrancar los 6 grupos en Manual de inmediato','Sin aislar la red ni coordinar, nadie sabe quién cierra primero. En Manual no hay arbitraje: la coordinación eres tú y la radio.'],['Cerrar las cargas críticas para no perder producción','No hay ninguna fuente todavía. Primero se arma la isla; las cargas van al final.']],why:'En la Ruta B cada paso se confirma por radio antes del siguiente.'},
+{q:'La gente ya está en su sitio. ¿Qué sigue?',ok:'Abrir y confirmar abiertos los incomings J10, J19, J30 (y J11, J20, J31) y los alimentadores',x:[['Cerrar el enlace 52-03-SG011','Todavía no hay grupos en marcha; y con los incomings cerrados, la isla quedaría unida a la red externa.'],['Arrancar GE1','Antes hay que aislar la planta de la red externa. Si los incomings quedan cerrados, energizarías la red.']],why:'Es lo mismo que hace el SCADA en los pasos 1 y 2. Si una celda no obedece, se abre en local.'},
+{q:'La red externa está aislada. ¿Y ahora?',ok:'Verificar abiertos los 6 interruptores de paralelismo y los enlaces 52-03-SG011, SG012 y SG013',x:[['Cerrar J08 para tener la barra de 22,9 kV lista','J08 sin fuente no sirve, y con un enlace mal posicionado podrías juntar fuentes sin sincronizar más adelante.'],['Pasar los 6 PCC a Manual al mismo tiempo','Se pasa a Manual grupo por grupo, cuando le toca. Así no se confunden los cierres.']],why:'Todo abierto en 480 V: cada cierre posterior será deliberado.'},
+{q:'¿Qué par de grupos arrancas primero?',ok:'GE1 y GE2: Manual y Start en cada panel, y esperar valores nominales',x:[['GE3 y GE4','El Gen Bus 2 se energiza desde la media tensión. Si GE3 cierra a barra muerta, tendrías dos islas que luego se juntan fuera de fase al cerrar J24 o SG012.'],['Los 6 a la vez, para ganar tiempo','Los Gen Bus 2 y 3 deben esperar a que la media tensión esté arriba. Arrancarlos antes no adelanta nada y aumenta el riesgo de cerrar donde no toca.']],why:'Igual que Priority GenBus 1 = 1 en el DMC.'},
+{q:'GE1 y GE2 están en nominal, el Gen Bus 1 sin tensión. ¿Cómo cierras?',ok:'Solo GE1 (el que designó el CCE) pulsa CB Close sobre la barra muerta',x:[['GE1 y GE2 pulsan CB Close a la vez para ganar tiempo','En Manual el PCC no arbitra: los dos cerrarían sobre la barra muerta sin sincronizar. Dos máquinas en paralelo fuera de fase.'],['Esperar a que el PCC elija solo quién cierra','Eso es el primer arranque, y solo funciona en Auto. En Manual nadie elige por ti.']],why:'Regla de oro: un solo grupo por Gen Bus cierra a barra muerta (§7.2.1).'},
+{q:'El Gen Bus 1 ya tiene tensión de GE1. ¿Qué hace GE2?',ok:'GE2 espera «Sync Check OK» en su panel y recién entonces pulsa CB Close',x:[['Cierra apenas llega a nominal','La barra está viva: hay que sincronizar. El PCC no cerrará sin Sync Check OK, y forzarlo es peligroso.'],['Se queda en vacío; con un grupo basta','Un solo grupo no alcanza para energizar el transformador de 15 MVA: el procedimiento pide al menos dos (paso 24).']],why:'Sobre barra viva el PCC protege aunque esté en Manual (§7.2.2).'},
+{q:'Gen Bus 1 con dos grupos. ¿Qué cierras ahora?',ok:'Cerrar el enlace 52-03-SG011: el TF-011 queda energizado',x:[['El enlace 52-03-SG012','El TF-012 aún no tiene tensión: SG012 no tiene qué conectar. Primero se sube la media tensión.'],['Las cargas críticas','Todavía no hay barra de 22,9 kV con tensión.']],why:'Es el paso 11 que normalmente hace el DMC.'},
+{q:'El TF-011 está energizado. ¿Qué sigue?',ok:'Cerrar J08 y luego J12, J28, J24 y J40: la barra de 22,9 kV y los TF-012 y TF-013 quedan con tensión',x:[['Cerrar las cargas críticas para aprovechar los dos grupos','Primero se completa el sistema. Con solo dos grupos y el transformador recién energizado, una carga grande puede tumbar la frecuencia.'],['Arrancar GE3 y GE4 y cerrarlos a su Gen Bus','Su Gen Bus todavía está muerto y quedarían como una isla aparte. Cuando J24 y SG012 cierren, se juntarían sin sincronizar.']],why:'Paso 14 del procedimiento.'},
+{q:'El TF-012 está energizado desde la media tensión. ¿Qué haces?',ok:'Cerrar 52-03-SG012 con GE3 y GE4 abiertos: el Gen Bus 2 recibe tensión desde el transformador',x:[['Arrancar GE3 y cerrarlo antes de SG012','Cerraría sobre su barra muerta y SG012 uniría después dos fuentes sin sincronizar.'],['Cerrar SG012 con GE3 ya cerrado a su barra','Es el mismo problema: dos fuentes que se encuentran a través del enlace sin control de sincronismo.']],why:'Paso 16: primero bus vivo desde arriba, luego los grupos sincronizan.'},
+{q:'El Gen Bus 2 tiene tensión. ¿Cómo entran GE3 y GE4?',ok:'GE3 y GE4: Manual y Start, esperar nominal y CB Close solo con «Sync Check OK»',x:[['CB Close apenas arrancan, porque es barra muerta','No es barra muerta: ya tiene tensión desde el TF-012. Es un cierre con sincronismo.'],['Uno cierra a barra muerta y el otro sincroniza','No hay barra muerta en el Gen Bus 2. Los dos sincronizan.']],why:'Es barra viva: no hay arbitraje, cada uno sincroniza (§7.2.2).'},
+{q:'¿Y el Gen Bus 3?',ok:'Igual: cerrar 52-03-SG013 con GE5 y GE6 abiertos; luego arrancan y sincronizan',x:[['GE5 cierra a barra muerta y después se cierra SG013','Mismo error que en el Gen Bus 2: dos fuentes se juntarían por el enlace sin sincronizar.'],['No hace falta: con 4 grupos alcanza','Puede alcanzar para la carga, pero el procedimiento arma los tres Gen Bus. Si el CCE decide lo contrario, que quede registrado.']],why:'Pasos 20 a 22.'},
+{q:'Seis grupos en barra. ¿Cómo tomas carga?',ok:'Cargas críticas de la tabla 08, una a una, vigilando frecuencia y kW, sin pasar del 80 % de 5 MW',x:[['Cerrar todas las cargas juntas para terminar rápido','El escalón de carga hace caer la frecuencia y puede disparar los grupos: vuelves a cero.'],['Cerrar primero la carga más grande','Conviene empezar por lo crítico y dentro de la capacidad que informa el DMC. La más grande primero es el escalón más brusco.']],why:'Pasos 23 a 25. Al terminar: todo de vuelta a automático.'}];
+let tk=0,terr=0,topts=[];
+const TN={g:[110,230,430,550,750,870],gb:[[90,250],[410,570],[730,890]],sg:[170,490,810]};
+function tstate(k){const s={inc:k<2,fd:k<2&&true,run:[k>=4,k>=4,k>=10,k>=10,k>=11,k>=11],cb:[k>=5,k>=6,k>=10,k>=10,k>=11,k>=11],sg:[k>=7,k>=9,k>=11],mv:k>=8,ld:k>=12};return s}
+function tdraw(){
+ const s=tstate(tk),src=new Set();
+ // nodos vivos: gen bus, trafos, barra MT
+ const gb=[0,1,2].map(i=>s.run[2*i]&&s.cb[2*i]||s.run[2*i+1]&&s.cb[2*i+1]);
+ let mv=false;for(let it=0;it<3;it++){[0,1,2].forEach(i=>{const tf=gb[i]&&s.sg[i];if(tf&&(i===0?s.mv:s.mv))mv=true;if(mv&&s.mv&&s.sg[i])gb[i]=true})}
+ const tf=[0,1,2].map(i=>(gb[i]&&s.sg[i])||(mv&&s.mv));
+ const C=v=>v?'var(--ink)':'var(--dead)',W=v=>v?5:2,D=v=>v?'':'stroke-dasharray="5 4"';
+ const ln=(x1,y1,x2,y2,v)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C(v)}" stroke-width="${W(v)}" ${D(v)}/>`;
+ const bx=(x,y,c,lab,lx)=>`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="2" fill="${c?'var(--red)':'var(--grn)'}"/>`+(lab?`<text x="${x+(lx??12)}" y="${y+5}" font-size="12">${lab}</text>`:'');
+ let o='';
+ TN.g.forEach((x,i)=>{const r=s.run[i],b=Math.floor(i/2);
+  o+=ln(x,64,x,87,r)+ln(x,103,x,130,r&&s.cb[i]||gb[b]&&s.cb[i])+bx(x,95,s.cb[i],'G'+(i+1))+
+  `<circle cx="${x}" cy="40" r="22" fill="${r?'var(--ink)':'var(--wh)'}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="45" font-size="14" font-weight="700" text-anchor="middle" style="fill:${r?'var(--wh)':'var(--ink)'}">GE${i+1}</text>`});
+ TN.gb.forEach(([a,b],i)=>{o+=ln(a,130,b,130,gb[i])+`<text x="${a}" y="150" font-size="12">Gen Bus ${i+1}</text>`;
+  const x=TN.sg[i];o+=ln(x,130,x,157,gb[i])+ln(x,173,x,196,tf[i])+bx(x,165,s.sg[i],'SG01'+(i+1))+
+  `<circle cx="${x}" cy="208" r="12" fill="none" stroke="${C(tf[i])}" stroke-width="2.5"/><circle cx="${x}" cy="224" r="12" fill="none" stroke="${C(tf[i])}" stroke-width="2.5"/><text x="${x+18}" y="220" font-size="12">TF-01${i+1}</text>`+
+  ln(x,236,x,262,tf[i])+ln(x,278,x,300,mv)+bx(x,270,s.mv,['J08','J24','J40'][i])});
+ o+=ln(50,300,950,300,mv)+`<text x="945" y="292" font-size="12" text-anchor="end">22,9 kV · barras A, B y C (J12 y J28)</text>`;
+ [[80,'J10'],[390,'J19'],[705,'J30']].forEach(([x,l])=>{o+=ln(x,300,x,332,mv&&s.inc)+bx(x,340,s.inc,l)+ln(x,348,x,372,false)+`<text x="${x}" y="392" font-size="12" text-anchor="middle">Red (caída)</text>`});
+ [[280,'Cargas A'],[600,'Cargas B'],[900,'Cargas C']].forEach(([x,l])=>{const v=mv&&(s.fd||s.ld);o+=ln(x,300,x,332,mv)+bx(x,340,s.fd||s.ld,'',0)+ln(x,348,x,372,v)+`<path d="M${x-6} 366 L${x} 376 L${x+6} 366" fill="none" stroke="${C(v)}" stroke-width="2"/><text x="${x}" y="392" font-size="12" text-anchor="middle">${l}</text>`});
+ $('tuni').innerHTML=o;
+}
+function tshow(fb){
+ tdraw();
+ if(tk>=TS.length){$('tN').textContent='Completo';$('tQ').textContent='Planta en isla con 6 grupos y cargas críticas.';$('tO').innerHTML='';
+  $('tF').innerHTML=`<div class="box ok" style="margin-top:10px">${terr?`Terminaste con ${terr} error${terr>1?'es':''}. Repásalos y vuelve a intentarlo.`:'Sin errores. Ahora explícaselo a alguien en voz alta, paso por paso.'} Al terminar la maniobra real, todo vuelve a automático (lista de entrega).</div>`;return}
+ const t=TS[tk];$('tN').textContent=`Paso ${tk+1} de ${TS.length}`;$('tQ').textContent=t.q;
+ topts=[[t.ok,null],...t.x].map(a=>({t:a[0],fb:a[1]})).sort(()=>Math.random()-.5);
+ $('tO').innerHTML=topts.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join('');
+ $('tF').innerHTML=fb||'';
+}
+$('tO').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=topts[b.dataset.i],t=TS[tk];
+ if(o.fb===null){tk++;tshow(`<div class="box ok" style="margin-top:10px"><b>Correcto.</b> ${esc(t.why)}</div>`)}
+ else{terr++;b.disabled=true;b.classList.add('bad');$('tF').innerHTML=`<div class="diag" style="margin-top:10px"><b style="color:var(--red)">No.</b> ${esc(o.fb)}</div>`}
+ $('tS').textContent=terr?`${terr} error${terr>1?'es':''} hasta ahora.`:'Sin errores todavía.'};
+$('tR').onclick=()=>{tk=0;terr=0;$('tS').textContent='Sin errores todavía.';tshow()};
+$('tprint').innerHTML=TS.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t.ok)}<small>${esc(t.why)}</small></span></li>`).join('');
+tshow();
+
+/* ---------- cuestionario ---------- */
+const QZ=[
+['Los grupos arrancaron en Manual sin problema. ¿Qué te dice eso?',['Que los motores y sus controles estaban sanos; la falla estuvo en la cadena de permisos (celdas, señales o modos)','Que el DMC 8000 está dañado','Que hay que cambiar los PCC3300'],0,'Si en Manual arrancan y cierran, el grupo funciona. Lo que falló fue algo que impide el arranque automático: celdas que no abrieron, una señal que no llegó o un modo mal puesto.'],
+['En el procedimiento, el sistema DMC está «en modo OFF» en espera. ¿Y el PCC3300 en Off?',['Igual: espera para arrancar solo','En Off el PCC3300 no deja arrancar el grupo; su modo de espera es Auto','Off es el modo de prueba'],1,'Misma palabra, distinto significado. Un PCC olvidado en Off es una causa clásica de «no arrancó».'],
+['Pulsas Manual en un PCC3300 y te distraes 15 segundos. ¿Qué pasa?',['Queda en Manual hasta que pulses Start','Vuelve al modo anterior a los 10 s','Arranca solo'],1,'El panel da 10 s para pulsar Start; si no, vuelve al modo previo (§6.1.3).'],
+['Dos grupos en Manual, barra muerta. ¿Quién impide que cierren a la vez?',['El arbitraje de primer arranque','El DMC con su inhibición','Nadie: solo la coordinación por radio'],2,'En Manual el PCC no entra al arbitraje (§7.2.1) y la inhibición del DMC no abre el interruptor (§7.5).'],
+['GE2 en Manual, Gen Bus con tensión, pulsas CB Close sin Sync Check OK. ¿Qué pasa?',['Cierra igual','No cierra hasta que haya sincronismo','Se apaga el grupo'],1,'Sobre barra viva el PCC exige Permissive Close Allowed también en Manual (§7.2.2).'],
+['¿Por qué no se arrancan GE3 y GE4 primero?',['Porque su Gen Bus se energiza desde la media tensión y deben sincronizar a un bus vivo','Porque son más pequeños','Porque el DMC no los conoce'],0,'Si cerraran a barra muerta, se formaría una segunda isla que luego se uniría a la primera sin sincronizar.'],
+['Un grupo da el código 1475. ¿Qué revisas?',['El cableado de primer arranque TB3-11/TB3-12 entre los grupos','El nivel de combustible','La celda J10'],0,'1475 = no recibió permiso de primer arranque a tiempo; la causa típica es ese cableado (§10.8.85).'],
+['Terminó la emergencia. ¿Qué es lo último que haces?',['Dejar los grupos en Manual por si vuelve a caer','Dejar los PCC en Auto, el DMC en espera y las celdas en REMOTO, y exportar alarmas','Apagar el DMC para reiniciarlo'],1,'Si algo queda en Manual u Off, el siguiente apagón no arranca solo.']];
+let qok=0,qans=0;
+$('qz').innerHTML=QZ.map(([q,o],i)=>`<div class="q" data-q="${i}"><b>${i+1}. ${esc(q)}</b><div class="opts">${o.map((t,j)=>`<button data-j="${j}">${esc(t)}</button>`).join('')}</div><div class="qf"></div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.q');if(d.dataset.done)return;const i=+d.dataset.q,j=+b.dataset.j,[,,c,ex]=QZ[i];
+ d.dataset.done=1;qans++;if(j===c)qok++;d.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===c)x.classList.add('good');else if(k===j)x.classList.add('bad')});
+ d.querySelector('.qf').innerHTML=`<p style="margin:8px 0 0"><b style="color:${j===c?'var(--grn)':'var(--red)'}">${j===c?'Correcto.':'No.'}</b> ${esc(ex)}</p>`;
+ $('qzS').textContent=`${qok} de ${qans} correctas${qans===QZ.length?' · terminado':''}.`};
+
 const snap=()=>({ck:[...document.querySelectorAll('.chk input')].filter(i=>i.checked).map(i=>i.id)});
 window.claude?.hot?.snapshot(snap);
 const start=d=>(d?.ck||[]).forEach(i=>{const e=$(i);if(e)e.checked=true});
