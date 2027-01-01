@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PantallaMenú demo</title>
+<meta name="claude:search" content="Demo de una pantalla de menú digital para un restaurante: rota sola entre la carta con precios, una promoción del día y el menú del día. Se ve como un letrero de TV oscuro con precios grandes en ámbar. También llamado cartelería digital o menu board.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root { color-scheme:dark; --bg:#1a1410; --card:#2a2018; --text:#fff7ec; --muted:#e8cfae; --accent:#ffb02e; --hot:#e8452c; }
+  * { box-sizing:border-box; margin:0; min-width:0; }
+  html, body { height:100%; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh; overflow:hidden; }
+  .slide { position:absolute; inset:0; padding:max(4vmin,16px) max(5vmin,16px,env(safe-area-inset-right,0px)) max(4vmin,16px) max(5vmin,16px,env(safe-area-inset-left,0px)); display:none; flex-direction:column; gap:2.5vmin; }
+  .slide.on { display:flex; animation:in .6s ease; }
+  @keyframes in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:2vmin; flex-wrap:wrap; }
+  h1 { font-size:clamp(26px,6vmin,72px); color:var(--accent); letter-spacing:.5px; }
+  .hora { font-size:clamp(14px,2.6vmin,28px); color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); grid-auto-rows:1fr; gap:2.4vmin; flex:1; align-content:stretch; }
+  .item { background:var(--card); border-radius:2vmin; padding:2.2vmin 2.6vmin; display:flex; justify-content:space-between; gap:2vmin; align-items:center; }
+  .item b { font-size:clamp(17px,3.4vmin,40px); }
+  .item small { display:block; color:var(--muted); font-size:clamp(12px,2.2vmin,24px); margin-top:.6vmin; }
+  .precio { font-size:clamp(20px,4.4vmin,54px); font-weight:800; color:var(--accent); white-space:nowrap; }
+  .promo { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:3vmin;
+           background:radial-gradient(circle at 50% 40%, #5a2a12, var(--bg) 70%); border-radius:3vmin; padding:4vmin; }
+  .promo .tag { background:var(--hot); color:#fff; padding:1vmin 3vmin; border-radius:99px; font-weight:800; font-size:clamp(14px,3vmin,34px); }
+  .promo h2 { font-size:clamp(30px,9vmin,120px); line-height:1.05; }
+  .promo .big { font-size:clamp(40px,14vmin,180px); font-weight:900; color:var(--accent); }
+  footer { color:var(--muted); font-size:clamp(11px,2vmin,22px); display:flex; justify-content:space-between; flex-wrap:wrap; gap:1vmin; }
+  .dots { display:flex; gap:1vmin; } .dots i { width:1.4vmin; height:1.4vmin; min-width:8px; min-height:8px; border-radius:50%; background:#5b4634; } .dots i.on { background:var(--accent); }
+</style>
+</head>
+<body>
+<section class="slide on">
+  <header><h1>Pollería El Misti</h1><span class="hora" data-hora></span></header>
+  <div class="grid">
+    <div class="item"><div><b>1/4 de pollo</b><small>papas + ensalada</small></div><span class="precio">S/ 16.90</span></div>
+    <div class="item"><div><b>1/2 pollo</b><small>papas + ensalada + cremas</small></div><span class="precio">S/ 31.90</span></div>
+    <div class="item"><div><b>Pollo entero</b><small>papas familiares + ensalada</small></div><span class="precio">S/ 59.90</span></div>
+    <div class="item"><div><b>Chicha morada 1 L</b><small>hecha en casa</small></div><span class="precio">S/ 8.00</span></div>
+  </div>
+  <footer><span>Pedidos por WhatsApp · Yape y Plin · <em>negocio y precios de ejemplo</em></span><span class="dots"></span></footer>
+</section>
+<section class="slide">
+  <header><h1>Promoción de hoy</h1><span class="hora" data-hora></span></header>
+  <div class="promo">
+    <span class="tag">SOLO HASTA LAS 6 P. M.</span>
+    <h2>1/2 pollo + gaseosa 1 L</h2>
+    <span class="big">S/ 34.90</span>
+  </div>
+  <footer><span>Precio actualizado por WhatsApp en minutos</span><span class="dots"></span></footer>
+</section>
+<section class="slide">
+  <header><h1>Menú del día</h1><span class="hora" data-hora></span></header>
+  <div class="grid">
+    <div class="item"><div><b>Entrada</b><small>sopa de casa o ensalada</small></div><span class="precio">incluido</span></div>
+    <div class="item"><div><b>Lomo saltado</b><small>con arroz y papas</small></div><span class="precio">S/ 14.00</span></div>
+    <div class="item"><div><b>Adobo arequipeño</b><small>solo domingos</small></div><span class="precio">S/ 18.00</span></div>
+    <div class="item"><div><b>Postre</b><small>queso helado</small></div><span class="precio">S/ 5.00</span></div>
+  </div>
+  <footer><span>Funciona aunque se corte el internet</span><span class="dots"></span></footer>
+</section>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const pintar = () => {
+    document.querySelectorAll('.dots').forEach(d => d.innerHTML = slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join(''));
+    const h = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    document.querySelectorAll('[data-hora]').forEach(e => e.textContent = h);
+  };
+  pintar();
+  setInterval(() => { slides[i].classList.remove('on'); i = (i + 1) % slides.length; slides[i].classList.add('on'); pintar(); }, 7000);
+  setInterval(pintar, 30000);
+</script>
+</body>
+</html>

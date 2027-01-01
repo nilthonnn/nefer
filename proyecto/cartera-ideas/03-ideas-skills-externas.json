@@ -1,0 +1,117 @@
+{
+ "costo_vida": 940,
+ "ideas": [
+  {
+   "nombre": "A · PantallaMenú (cartelería digital tipo Yodeck)",
+   "puntaje": {
+    "modelo_probado": 5,
+    "demanda_local": 2,
+    "recurrente": 5,
+    "margen": 3,
+    "ventaja_fundador": 4,
+    "competencia": 4,
+    "riesgo_bajo": 5
+   },
+   "economia": {
+    "inversion": 1500,
+    "utilidad_venta": 170,
+    "utilidad_cliente_mes": 50,
+    "captacion_mes": 100,
+    "ventas_mes": [
+     2,
+     3,
+     4
+    ],
+    "clientes_acum": [
+     2,
+     8,
+     20
+    ]
+   }
+  },
+  {
+   "nombre": "B · Pantallas LED armadas en Arequipa",
+   "puntaje": {
+    "modelo_probado": 4,
+    "demanda_local": 3,
+    "recurrente": 2,
+    "margen": 5,
+    "ventaja_fundador": 4,
+    "competencia": 3,
+    "riesgo_bajo": 3
+   },
+   "economia": {
+    "inversion": 6000,
+    "utilidad_venta": 2100,
+    "utilidad_cliente_mes": 0,
+    "captacion_mes": 150,
+    "ventas_mes": [
+     0,
+     1,
+     2
+    ],
+    "clientes_acum": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "nombre": "C · GPS/telemetría con plataforma propia",
+   "puntaje": {
+    "modelo_probado": 4,
+    "demanda_local": 3,
+    "recurrente": 5,
+    "margen": 3,
+    "ventaja_fundador": 2,
+    "competencia": 1,
+    "riesgo_bajo": 3
+   },
+   "economia": {
+    "inversion": 1200,
+    "utilidad_venta": 80,
+    "utilidad_cliente_mes": 30,
+    "captacion_mes": 150,
+    "ventas_mes": [
+     3,
+     6,
+     8
+    ],
+    "clientes_acum": [
+     3,
+     15,
+     40
+    ]
+   }
+  },
+  {
+   "nombre": "D · SST Express + Inspección con etiquetas NFC",
+   "puntaje": {
+    "modelo_probado": 4,
+    "demanda_local": 4,
+    "recurrente": 4,
+    "margen": 5,
+    "ventaja_fundador": 5,
+    "competencia": 3,
+    "riesgo_bajo": 4
+   },
+   "economia": {
+    "inversion": 400,
+    "utilidad_venta": 400,
+    "utilidad_cliente_mes": 120,
+    "captacion_mes": 50,
+    "ventas_mes": [
+     2,
+     3,
+     4
+    ],
+    "clientes_acum": [
+     0,
+     2,
+     5
+    ]
+   }
+  }
+ ]
+}
